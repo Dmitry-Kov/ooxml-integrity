@@ -13,6 +13,11 @@ import subprocess
 import sys
 import tarfile
 
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib  # type: ignore[no-redef]
+
 import pytest
 
 import demo_worker
@@ -220,16 +225,45 @@ def pinned_release(tmp_path_factory):
     tag = f"v{PINNED}"
     git = shutil.which("git")
     if git is None:
-        pytest.skip(f"git is not available to take the sources of {tag}")
+        pytest.skip(f"pinned release test skipped: git is not available to extract tag {tag}")
+    in_repo = subprocess.run(
+        [git, "-C", str(ROOT), "rev-parse", "--git-dir"], capture_output=True)
+    if in_repo.returncode != 0:
+        pytest.skip(
+            f"pinned release test skipped: {ROOT} is not a Git repository, so tag {tag} "
+            f"cannot be extracted ({in_repo.stderr.decode(errors='replace').strip()})"
+        )
+    has_tag = subprocess.run(
+        [git, "-C", str(ROOT), "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"],
+        capture_output=True,
+    )
+    if has_tag.returncode != 0:
+        pytest.skip(
+            f"pinned release test skipped: Git tag {tag} is not present in this checkout "
+            f"(shallow or tagless checkouts such as default CI skip this test; fetch {tag} to run it)"
+        )
     archive = subprocess.run(
         [git, "-C", str(ROOT), "archive", "--format=tar", tag,
-         "src/ooxml_integrity", "demo/bridge.py"], capture_output=True)
-    if archive.returncode != 0:
-        pytest.skip(f"this checkout does not have the sources of {tag}: "
-                    + archive.stderr.decode(errors="replace").strip())
+         "src/ooxml_integrity", "demo/bridge.py", "pyproject.toml"], capture_output=True)
+    assert archive.returncode == 0, (
+        f"git archive failed for existing tag {tag}: "
+        + archive.stderr.decode(errors="replace").strip()
+    )
     release = tmp_path_factory.mktemp("pinned-release").resolve()
     with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
         tar.extractall(release, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+
+    # Provide distribution metadata from the tag's own pyproject.toml on PYTHONPATH
+    # so worker.js's importlib.metadata.version() reads the pinned tag rather than
+    # the ambient checkout environment (which may already be a newer candidate).
+    with (release / "pyproject.toml").open("rb") as fh:
+        dist_version = tomllib.load(fh)["project"]["version"]
+    dist_info = release / "src" / f"ooxml_integrity-{dist_version}.dist-info"
+    dist_info.mkdir()
+    (dist_info / "METADATA").write_text(
+        f"Metadata-Version: 2.1\nName: ooxml-integrity\nVersion: {dist_version}\n",
+        encoding="utf-8",
+    )
 
     spec = release / "spec.json"
     spec.write_text(json.dumps({
@@ -247,6 +281,7 @@ def pinned_release(tmp_path_factory):
     if Path(results["startup"]["package"]) != release / "src" / "ooxml_integrity":
         pytest.skip(f"the installed package cannot be replaced by the sources of {tag} "
                     f"here: it was imported from {results['startup']['package']}")
+    assert Path(results["startup"]["distribution"]) == release / "src"
     return results
 
 

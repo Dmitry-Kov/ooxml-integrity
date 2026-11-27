@@ -15,6 +15,7 @@ bridges can be compared answer by answer:
 from __future__ import annotations
 
 import ast
+import importlib.metadata
 import json
 import os
 import re
@@ -113,6 +114,9 @@ def run(demo: Path, work: Path, cases: list[dict[str, Any]],
         started = json.loads(run_python(doctor, py))
         startup = {
             "package": str(Path(ooxml_integrity.__file__).resolve().parent),
+            "distribution": str(Path(
+                importlib.metadata.distribution("ooxml-integrity").locate_file("")
+            ).resolve()),
             "installed": installed_version,
             "version": run_python(version, py),
             "verify": py.get("verify") is not None,
