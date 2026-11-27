@@ -492,7 +492,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_report_destination(dest, protected)
             is_directory = dest.is_dir()
-            shared = any(same_file(dest, other) for _, other in report_targets)
+            # Also two names for one file that is not there yet, such as
+            # Report.json and report.json where case is ignored.
+            shared = [(o, d) for o, d in report_targets if same_file(dest, d)]
         except ValueError as e:
             print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
             return EXIT_USAGE
@@ -503,8 +505,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ooxml-integrity: {option}: {dest} is a directory", file=sys.stderr)
             return EXIT_USAGE
         if shared:
-            print("ooxml-integrity: --json-out and --sarif must use separate paths",
-                  file=sys.stderr)
+            print(f"ooxml-integrity: {option}: {dest} is the same file as the "
+                  f"{shared[0][0]} report {shared[0][1]}. Choose a separate "
+                  "report path.", file=sys.stderr)
             return EXIT_USAGE
         report_targets.append((option, dest))
 

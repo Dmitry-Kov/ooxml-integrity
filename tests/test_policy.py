@@ -10,6 +10,7 @@ from __future__ import annotations
 import errno
 import json
 import os
+import unicodedata
 
 import pytest
 from conftest import read_part, repack, run_cli
@@ -485,6 +486,127 @@ def test_report_destination_cannot_consume_the_first_shell_match(
     assert option in result.stderr
     assert first.read_bytes() == first_bytes
     assert second.read_bytes() == second_bytes
+
+
+def _finds_any_case(directory):
+    """Measured on the directory itself, not asked of the code under test."""
+    probe = directory / "CaseProbe"
+    probe.write_text("", encoding="utf-8")
+    try:
+        return (directory / "caseprobe").exists()
+    finally:
+        probe.unlink()
+
+
+@pytest.mark.parametrize("neighbour", [False, True], ids=["empty-directory", "beside-a-file"])
+def test_report_names_that_differ_only_by_case_never_share_a_file(
+        tmp_path, tmp_docx, capsys, neighbour):
+    """Neither report exists yet, so no inode says they are one file. Where
+    case is ignored the JSON report used to replace the SARIF one, exit 0."""
+    from ooxml_integrity.cli import main
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    one_file = _finds_any_case(reports)
+    if neighbour:
+        (reports / "Notes.txt").write_text("kept", encoding="utf-8")
+    sarif, machine = reports / "Report.json", reports / "report.json"
+    args = ["check", str(tmp_docx), "--no-config"]
+
+    status = main([*args, "--sarif", str(sarif), "--json-out", str(machine)])
+    error = capsys.readouterr().err
+    written = sorted(p.name for p in reports.iterdir() if p.name != "Notes.txt")
+    if one_file:
+        assert status == 2
+        assert "--sarif" in error and "--json-out" in error
+        assert written == []
+    else:
+        assert status == 0
+        assert written == ["Report.json", "report.json"]
+        assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+        assert "files" in json.loads(machine.read_text(encoding="utf-8"))
+
+    # Control: names that differ by more than case are two reports everywhere.
+    sarif, machine = reports / "Scan.sarif.json", reports / "scan.json"
+    assert main([*args, "--sarif", str(sarif), "--json-out", str(machine)]) == 0
+    assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+    assert "files" in json.loads(machine.read_text(encoding="utf-8"))
+
+
+def test_report_names_that_differ_only_by_unicode_form_are_refused(
+        tmp_path, tmp_docx, capsys):
+    """APFS and HFS+ read a composed and a decomposed letter as one name, and
+    the JSON report replaced the SARIF one there. Nothing short of writing
+    shows what a directory does, so the pair is refused on every volume."""
+    from ooxml_integrity.cli import main
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    composed, decomposed = (unicodedata.normalize(form, "отчёт.json")
+                            for form in ("NFC", "NFD"))
+    assert composed != decomposed
+    args = ["check", str(tmp_docx), "--no-config"]
+
+    status = main([*args, "--sarif", str(reports / composed),
+                   "--json-out", str(reports / decomposed)])
+    error = capsys.readouterr().err
+    assert status == 2
+    assert "--sarif" in error and "--json-out" in error
+    assert list(reports.iterdir()) == []
+
+    # Control: another name with the same letter is a second report.
+    sarif, machine = reports / composed, reports / ("второй-" + decomposed)
+    assert main([*args, "--sarif", str(sarif), "--json-out", str(machine)]) == 0
+    assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+    assert "files" in json.loads(machine.read_text(encoding="utf-8"))
+
+
+def test_same_file_for_paths_that_do_not_exist_yet(tmp_path):
+    from ooxml_integrity.paths import same_file
+
+    one_file = _finds_any_case(tmp_path)
+    out = tmp_path / "out"
+    out.mkdir()
+    # One new name in two cases, in an empty directory and beside a file.
+    assert same_file(out / "Report.json", out / "report.json") is one_file
+    (out / "Notes.txt").write_text("kept", encoding="utf-8")
+    assert same_file(out / "Report.json", out / "report.json") is one_file
+    # One new name below two spellings of a directory that exists.
+    assert same_file(tmp_path / "OUT" / "r.json", out / "r.json") is one_file
+    # A directory that holds both spellings tells them apart.
+    if not one_file:
+        (out / "notes.TXT").write_text("another file", encoding="utf-8")
+        assert not same_file(out / "Report.json", out / "report.json")
+
+    # Controls: the same new path is one file, and other names never are.
+    assert same_file(out / "r.json", out / "r.json")
+    assert same_file(out / "r.json", tmp_path / "out" / "." / "r.json")
+    assert not same_file(out / "a.json", out / "b.json")
+    assert not same_file(out / "r.json", tmp_path / "r.json")
+    # Once one of them exists, the directory itself answers.
+    (out / "Report.json").write_text("{}", encoding="utf-8")
+    assert same_file(out / "Report.json", out / "report.json") is one_file
+    assert not same_file(out / "Report.json", out / "other.json")
+
+
+@pytest.mark.parametrize("option", ["--sarif", "--json-out", "--write-baseline"])
+def test_report_destination_cannot_be_a_document_in_another_case(
+        tmp_path, base_docx, option):
+    document = tmp_path / "Agreement.docx"
+    original = base_docx.read_bytes()
+    document.write_bytes(original)
+    one_file = _finds_any_case(tmp_path)
+    report = tmp_path / "agreement.DOCX"
+
+    result = run_cli("check", str(document), "--no-config", option, str(report))
+    assert document.read_bytes() == original
+    if one_file:
+        assert result.returncode == 2, result.stdout + result.stderr
+        assert option in result.stderr
+        assert [p.name for p in tmp_path.iterdir()] == ["Agreement.docx"]
+    else:
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert isinstance(json.loads(report.read_text(encoding="utf-8")), dict)
 
 
 @pytest.mark.parametrize("explicit", [False, True], ids=["default", "custom-path"])
