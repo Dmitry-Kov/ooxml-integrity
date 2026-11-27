@@ -319,6 +319,11 @@ def _run_mcp(args) -> int:
     return serve(config=args.config, no_config=args.no_config, fail_on=fail_on)
 
 
+def _cannot_write(option: str, path: str, error: OSError) -> None:
+    print(f"ooxml-integrity: {option}: cannot write {path}: "
+          f"{error.strerror or error}", file=sys.stderr)
+
+
 def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
     """Write a report file; a path that cannot be written is a usage error.
 
@@ -333,8 +338,7 @@ def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
         print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
         return False
     except OSError as e:
-        print(f"ooxml-integrity: {option}: cannot write {path}: {e.strerror or e}",
-              file=sys.stderr)
+        _cannot_write(option, path, e)
         return False
     return True
 
@@ -483,15 +487,22 @@ def main(argv: list[str] | None = None) -> int:
         if not dest_str:
             continue
         dest = Path(dest_str)
+        # As in `_write_json`: a destination the system refuses to look at is
+        # a usage error here, not a traceback that exits like a finding.
         try:
             check_report_destination(dest, protected)
+            is_directory = dest.is_dir()
+            shared = any(same_file(dest, other) for _, other in report_targets)
         except ValueError as e:
             print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
             return EXIT_USAGE
-        if dest.is_dir():
+        except OSError as e:
+            _cannot_write(option, dest_str, e)
+            return EXIT_USAGE
+        if is_directory:
             print(f"ooxml-integrity: {option}: {dest} is a directory", file=sys.stderr)
             return EXIT_USAGE
-        if any(same_file(dest, other) for _, other in report_targets):
+        if shared:
             print("ooxml-integrity: --json-out and --sarif must use separate paths",
                   file=sys.stderr)
             return EXIT_USAGE

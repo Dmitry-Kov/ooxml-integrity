@@ -7,6 +7,7 @@ and masks something new, is worse than no suppression at all.
 """
 from __future__ import annotations
 
+import errno
 import json
 import os
 
@@ -282,12 +283,42 @@ def test_a_baseline_count_is_kept_as_written(tmp_path):
      and d / "b.json"),
     ("--write-baseline", lambda d: d / "missing" / "b.json"),
     ("--sarif", lambda d: d / "missing" / "r.sarif"),
+    ("--json-out", lambda d: d / "missing" / "r.json"),
+    # Below a regular file: the system refuses to look the destination up.
+    ("--write-baseline", lambda d: (d / "plain").write_text("x") and d / "plain" / "b.json"),
+    ("--sarif", lambda d: (d / "plain").write_text("x") and d / "plain" / "r.sarif"),
+    ("--json-out", lambda d: (d / "plain").write_text("x") and d / "plain" / "r.json"),
 ])
 def test_cli_reports_unreadable_input_as_a_usage_error(tmp_path, base_docx, option, setup):
     r = run_cli("check", str(base_docx), option, str(setup(tmp_path)))
     assert r.returncode == 2, r.stdout + r.stderr
     assert "Traceback" not in r.stderr
     assert r.stderr.startswith("ooxml-integrity: ")
+
+
+@pytest.mark.parametrize("option, key", [("--sarif", "runs"), ("--json-out", "files")])
+def test_an_os_error_at_a_report_destination_is_a_usage_error(
+        tmp_path, tmp_docx, monkeypatch, capsys, option, key):
+    """Exit 1 means findings: a destination the system will not let the check
+    look at has to end as exit 2 with one line, whatever the error is."""
+    from ooxml_integrity import cli
+
+    report = tmp_path / "report.json"
+    args = ["check", str(tmp_docx), "--no-config", option, str(report)]
+    # Control: the same run is clean and writes the report.
+    assert cli.main(args) == 0
+    assert key in json.loads(report.read_text(encoding="utf-8"))
+    report.unlink()
+    capsys.readouterr()
+
+    def refused(destination, inputs):
+        raise PermissionError(errno.EACCES, "Permission denied", str(destination))
+
+    monkeypatch.setattr(cli, "check_report_destination", refused)
+    assert cli.main(args) == 2
+    error = capsys.readouterr().err
+    assert error.startswith(f"ooxml-integrity: {option}: ") and str(report) in error
+    assert not report.exists()
 
 
 @pytest.mark.parametrize("option", ["--sarif", "--write-baseline"])
