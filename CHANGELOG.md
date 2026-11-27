@@ -57,10 +57,11 @@
   `--sarif`; OS errors while inspecting or writing `--sarif` or `--json-out`
   exit `2` without a traceback, and if `--sarif` and `--json-out` resolve to
   one file on the file system (including two new names that alias on a
-  case-insensitive or Unicode-normalizing volume), the CLI and Action
-  publisher refuse to overwrite the first report with the second and exit `2`
-  (leaving the completed `--sarif` report intact when the collision is only
-  visible once it exists). `action.yml` probes `check --help` for `--json-out`
+  case-insensitive or Unicode-normalizing volume), the CLI and Action refuse
+  to overwrite the first report with the second and exit `2` (in the Action,
+  `.github/publish_json_report.py` exits `1` and the `action.yml` step reports
+  that failure as exit `2`), leaving the completed `--sarif` report intact
+  when the collision is only visible once it exists. `action.yml` probes `check --help` for `--json-out`
   to run in a single pass on newer checkers and falls back to two passes when
   `version` or `source` installs an older release (`0.11.0` or earlier). `cli.py`,
   `mcp_server.py`, `anonymize.py` and `demo/bridge.py` all delegate to

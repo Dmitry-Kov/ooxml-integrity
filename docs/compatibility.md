@@ -409,10 +409,11 @@ ooxml-integrity check edited/*.docx --write-baseline
 CLI and GitHub Action report destinations with multiple hard links also
 cause exit `2`. This includes refreshing a baseline that has another name
 linked to the same file. Use a new report path or a baseline with a single
-hard link. When the Action publishes JSON and SARIF, it validates both
-destinations before publishing and repeats the file-system identity check
-before publishing the second report, leaving the first intact and exiting `2`
-if both names resolve to one file.
+hard link. When the Action publishes JSON and SARIF, `.github/publish_json_report.py`
+validates both destinations before publishing and repeats the file-system
+identity check before publishing the second report, leaving the first intact
+and exiting `1` if both names resolve to one file, which the `action.yml` step
+reports as exit `2`.
 
 `--write-baseline` is a separate recording operation: it writes the raw
 findings and exits `0` even when they include errors. It returns before normal
