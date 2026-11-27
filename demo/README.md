@@ -47,12 +47,14 @@ its deployment job run. A newer Pages run cancels a superseded run.
   both representations with the CLI invoked using that filename; checking still
   uses separate input/source paths, including when both files have the same
   name. Doctor calls `cli.main(["doctor"])` and its JSON variant.
-- The pinned `0.11.0` has no `verify()`. With such a release the bridge runs
-  `cli.main(["check", "--no-config", ...])` beside the input file, once for the
-  human report and once with `--json`, so each check reads the file twice. The
-  reports match the `verify()` ones except that a source that cannot be read is
-  named `../source/<name>` in `FID000`. This path goes away when the pin moves
-  to a release with `verify()`.
+- The pinned `0.11.0` has no `verify()`. For that release only, the bridge
+  keeps the adapter it had before `verify()` (`_run_check_0_11`): one pass with
+  the public `check`, `check_pptx`, `compare` and `coverage_for`, and human
+  output from that release's `_print_human` and `_print_coverage`. The public
+  demo therefore answers as it did. A test takes the sources of the `v0.11.0`
+  tag and requires the same answer from this bridge and from the bridge that
+  release shipped, for every request in its list. Delete the adapter when the
+  pin moves to a release with `verify()`.
 
 The page has no analytics, cookies, service worker or persistent document
 storage. Startup requests go to **cdn.jsdelivr.net**, **pypi.org** and

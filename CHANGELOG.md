@@ -58,9 +58,10 @@
   single pass on newer checkers and falls back to two passes when `version` or
   `source` installs an older release (`0.11.0` or earlier). `cli.py`,
   `mcp_server.py`, `anonymize.py` and `demo/bridge.py` all delegate to
-  `runner.py` with no private `cli._*` imports; while the demo pins a release
-  without `verify()`, `demo/bridge.py` gets the same report from two `check`
-  runs of that release's CLI.
+  `runner.py` with no private `cli._*` imports. The one exception is the
+  adapter `demo/bridge.py` had before `verify()`: it is kept, with that
+  release's internal helpers, only for the `0.11.0` the demo pins, which has
+  no `verify()`, and goes when the pin moves.
 
 ## 0.11.0 — 2026-11-20
 

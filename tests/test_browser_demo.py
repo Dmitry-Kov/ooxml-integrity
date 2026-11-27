@@ -1,16 +1,21 @@
 """Keep the static Pyodide adapter faithful to the installed CLI contract."""
-import ast
 from contextlib import redirect_stdout
 import hashlib
+import io
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import re
 import runpy
+import shutil
+import subprocess
 import sys
+import tarfile
 
 import pytest
 
+import demo_worker
 import ooxml_integrity
 from ooxml_integrity.cli import main
 from ooxml_integrity import fonts
@@ -20,21 +25,13 @@ DEMO = ROOT / "demo"
 pytestmark = pytest.mark.skipif(not (DEMO / "bridge.py").is_file(),
                                 reason="static demo is not shipped in the PyPI sdist")
 
-
-@pytest.fixture(params=["checkout", "release-without-verify"])
-def checker(request, monkeypatch):
-    """The package the worker installed: this checkout, as in the wheel
-    preview, or a release that predates `verify()` and `runner.py`, as the
-    0.11.0 that the public demo pins."""
-    if request.param == "release-without-verify":
-        monkeypatch.delattr(ooxml_integrity, "verify")
-        monkeypatch.delattr(ooxml_integrity, "runner")
-        monkeypatch.setitem(sys.modules, "ooxml_integrity.runner", None)
-    return request.param
+#: The release the public demo installs. Its bridge predates verify(), and
+#: `_run_check_0_11` in demo/bridge.py keeps that adapter for it.
+PINNED = "0.11.0"
 
 
 @pytest.fixture
-def bridge(checker):
+def bridge():
     return runpy.run_path(str(DEMO / "bridge.py"))
 
 
@@ -51,116 +48,222 @@ def browser_fonts(monkeypatch):
         func.cache_clear()
 
 
-def _worker_python():
-    """The Python that demo/worker.js runs with `py.runPython`, in file order."""
-    worker = (DEMO / "worker.js").read_text(encoding="utf-8")
-    # A JavaScript string in either quote; these read the same as Python ones.
-    literal = "|".join(rf"{quote}(?:[^{quote}\\]|\\.)*{quote}" for quote in "\"'")
-    return [ast.literal_eval(code)
-            for code in re.findall(rf"py\.runPython\(({literal})\)", worker)]
+def _case(case, path, source=None, **files):
+    """A request and the files it finds: `files` maps a path to what it holds."""
+    listed = [{"path": name, "link": holds[5:]} if holds.startswith("link:")
+              else {"path": name, "holds": holds.replace("unreadable ", ""),
+                    "unreadable": holds.startswith("unreadable ")}
+              for name, holds in files.items()]
+    return {"id": case, "path": path, "source": source, "files": listed}
 
 
-def _run_python(code, namespace):
-    """`py.runPython`: run `code`, return the value of its last expression."""
-    *body, last = ast.parse(code).body
-    exec(compile(ast.Module(body, type_ignores=[]), "<worker.js>", "exec"), namespace)
-    if isinstance(last, ast.Expr):
-        return eval(compile(ast.Expression(last.value), "<worker.js>", "eval"), namespace)
-    exec(compile(ast.Module([last], type_ignores=[]), "<worker.js>", "exec"), namespace)
-    return None
+def _upload(case, name, holds, source=None):
+    """What the worker does with one upload, or with two of the same name."""
+    files = {f"input/{name}": holds}
+    if source:
+        files[f"source/{name}"] = source
+    return _case(case, f"input/{name}", f"source/{name}" if source else None, **files)
 
 
-def test_worker_startup_and_requests(checker, browser_fonts, tmp_path, monkeypatch):
-    """What demo/worker.js does once the checker is installed, in Python.
+#: Uploaded names that could be read as an option, a pattern or a home directory.
+NAMES = {
+    "help-option": "--help.docx", "fail-on-option": "--fail-on=warn.docx",
+    "json-option-and-brackets": "--json [1].docx", "dash-and-cyrillic": "-учёт.docx",
+    "brackets": "[ab].docx", "star": "*.docx", "question-mark": "x?.docx",
+    "tilde": "~.docx", "at-sign": "@something.docx", "hidden": ".hidden.docx",
+    "decomposed-accent": "отчёт é.DOCX",
+}
 
-    With either checker the page starts and checks documents. The same
-    bridge once failed both ways: its import of `verify` stopped startup on
-    the pinned release, and the checkout wheel stopped at the worker's read
-    of `__version__`, which the bridge no longer had.
-    """
-    installed, doctor, version, request = _worker_python()
-    # The names the worker needs from the bridge. A new one belongs here too.
-    assert (doctor, version, request) == (
-        """dispatch('{"action":"doctor"}')""", "__version__", "dispatch(_demo_request)")
+REQUESTS = [
+    # What the page can send: the worker writes the uploads, then asks.
+    _upload("clean", "clean.docx", "clean"),
+    _upload("defect", "edited.docx", "edited"),
+    _upload("pair-under-one-name", "same.docx", "edited", source="clean"),
+    _upload("deck", "deck.pptx", "deck"),
+    _upload("broken-document", "broken.docx", "broken"),
+    _upload("broken-deck", "broken.pptx", "broken"),
+    _upload("broken-source", "edited.docx", "clean", source="broken"),
+    _upload("both-broken", "broken.docx", "broken", source="broken"),
+    _upload("deck-named-docx", "deck.docx", "deck"),
+    _upload("document-named-pptx", "base.pptx", "clean"),
+    _upload("unsupported-extension", "hello.pdf", "clean"),
+    _upload("deck-with-a-source", "deck.pptx", "deck", source="clean"),
+    *(_upload(f"name-{case}", name, "edited", source="clean") for case, name in NAMES.items()),
+    # What only a direct call of the bridge can ask for.
+    _case("missing-source", "input/edited.docx", "source/absent.docx",
+          **{"input/edited.docx": "clean"}),
+    _case("broken-document-missing-source", "input/broken.docx", "source/absent.docx",
+          **{"input/broken.docx": "broken"}),
+    _case("missing-document", "input/absent.docx"),
+    _case("missing-deck", "input/absent.pptx"),
+    _case("missing-directory", "no-directory/missing.docx"),
+    _case("missing-name-in-brackets", "input/absent[1].docx"),
+    _case("pattern-beside-a-match", "input/invoic?.docx", **{"input/invoice.docx": "clean"}),
+    _case("star-pattern-beside-matches", "input/a*.docx",
+          **{"input/agreement.docx": "edited", "input/another.docx": "clean"}),
+    _case("directory-as-document", "input/directory.docx", **{"input/directory.docx": "directory"}),
+    _case("directory-as-source", "input/edited.docx", "source/directory.docx",
+          **{"input/edited.docx": "clean", "source/directory.docx": "directory"}),
+    _case("unreadable-document", "input/private.docx", **{"input/private.docx": "unreadable clean"}),
+    _case("unreadable-source", "input/edited.docx", "source/private.docx",
+          **{"input/edited.docx": "clean", "source/private.docx": "unreadable clean"}),
+    # The document's directory is a link: `source/` beside it is another directory.
+    _case("linked-directory", "linked/base.docx", "source/original.docx",
+          **{"real/deep/base.docx": "clean", "real/source/original.docx": "clean",
+             "source/original.docx": "broken", "linked": "link:real/deep"}),
+    _case("source-named-like-an-option", "real/base.docx", "real/--original.docx",
+          **{"real/base.docx": "clean", "real/--original.docx": "clean"}),
+]
 
-    work = tmp_path / "work"
-    for directory in ("input", "source"):
-        (work / directory).mkdir(parents=True)
-    monkeypatch.chdir(work)                       # py.FS.chdir("/work")
-    py = {"__name__": "__main__"}
-    installed_version = _run_python(installed, py)
-    _run_python((DEMO / "bridge.py").read_text(encoding="utf-8"), py)
-    assert ("verify" in vars(ooxml_integrity)) == (checker == "checkout")
 
-    started = json.loads(_run_python(doctor, py))
-    assert started["exit_code"] == 0, started["human"]
-    assert started["json"]["status"] == "ready"
-    assert _run_python(version, py) == installed_version == ooxml_integrity.__version__
+def _check_the_worker(results, version):
+    """The page starts and checks documents: what both checkers have to give."""
+    startup = results["startup"]
+    assert startup["doctor"]["exit_code"] == 0, startup["doctor"]["human"]
+    assert startup["doctor"]["status"] == "ready"
+    assert startup["version"] == startup["installed"] == version
 
-    def check(name, document, source=None, coverage=True):
-        message = {"action": "check", "coverage": coverage, "path": f"input/{name}"}
-        (work / message["path"]).write_bytes(document)
-        if source is not None:
-            message["source"] = f"source/{name}"
-            (work / message["source"]).write_bytes(source)
-        py["_demo_request"] = json.dumps(message)
-        try:
-            result = json.loads(_run_python(request, py))
-        finally:
-            del py["_demo_request"]
-            for written in ("path", "source"):
-                if written in message:
-                    (work / message[written]).unlink()
-        # Later requests name their files from the same directory.
-        assert Path.cwd().samefile(work)
-        assert result["json"]["version"] == installed_version
-        (report,) = result["json"]["files"]
-        assert report["path"] == name
-        assert result["human"].startswith(f"{name}: ")
-        return result["exit_code"], report
+    def report(case, coverage=True, name=None):
+        answer = results["answers"][case]["coverage" if coverage else "no-coverage"]["worker"]
+        result = answer["result"]
+        assert result["json"]["version"] == version
+        (file,) = result["json"]["files"]
+        # The name, without the worker's directory.
+        name = name or next(r["path"] for r in REQUESTS if r["id"] == case).split("/")[-1]
+        assert file["path"] == name and result["human"].startswith(f"{name}: ")
+        errors = {f["code"] for f in file["findings"] if f["severity"] == "error"}
+        return result["exit_code"], errors, file
 
-    def errors(report):
-        return {f["code"] for f in report["findings"] if f["severity"] == "error"}
+    code, errors, file = report("clean")
+    assert (code, file["findings"]) == (0, [])
+    assert file["coverage"]["items"]
+    assert "coverage" not in report("clean", coverage=False)[2]
 
-    example = {p.name: p.read_bytes() for p in (DEMO / "examples").iterdir()}
-
-    code, report = check("clean.docx", example["base.docx"])
-    assert (code, report["findings"]) == (0, [])
-    assert report["coverage"]["items"]
-
+    assert report("defect")[:2] == (1, {"CMT005"})
     # The edited file and its source arrive under one name, as two uploads do.
-    code, report = check("same.docx", example["agreement.docx"], example["base.docx"])
-    assert (code, errors(report)) == (1, {"CMT005", "FID001"})
-    code, report = check("same.docx", example["agreement.docx"], coverage=False)
-    assert (code, errors(report)) == (1, {"CMT005"})
-    assert "coverage" not in report
+    assert report("pair-under-one-name")[:2] == (1, {"CMT005", "FID001"})
+    assert report("pair-under-one-name", coverage=False)[:2] == (1, {"CMT005", "FID001"})
+    # A name that reads like an option or a pattern is still that one file.
+    assert report("name-json-option-and-brackets")[:2] == (1, {"CMT005", "FID001"})
 
-    code, report = check("deck.pptx", example["deck.pptx"])
-    assert code == 1 and errors(report)
-    assert all(c.startswith("PPT") for c in errors(report))
+    code, errors, _ = report("deck")
+    assert code == 1 and errors and all(c.startswith("PPT") for c in errors)
+    code, errors, _ = report("broken-document")
+    assert code == 1 and errors and all(c.startswith("PKG") for c in errors)
+    # A source that cannot be read, or is not there, is an error in the
+    # report: not a comparison that passed, and not a failed request.
+    assert report("broken-source")[:2] == (1, {"FID000"})
+    assert report("missing-source")[:2] == (1, {"FID000"})
+    # A document that is not there is reported under the name asked for,
+    # whatever lies beside it that the name could match as a pattern.
+    code, errors, _ = report("pattern-beside-a-match")
+    assert code == 1 and errors and all(c.startswith("PKG") for c in errors)
 
-    # A name that reads like an option or a glob is still one file.
-    code, report = check("--json [1].docx", example["agreement.docx"])
-    assert (code, errors(report)) == (1, {"CMT005"})
-
-    # A source that cannot be read is an error, not a comparison that passed.
-    code, report = check("edited.docx", example["base.docx"], b"not a ZIP")
-    assert (code, errors(report)) == (1, {"FID000"})
-    code, report = check("broken.docx", b"not a ZIP")
-    assert code == 1 and errors(report)
-    assert all(c.startswith("PKG") for c in errors(report))
+    refused = results["answers"]["unsupported-extension"]["coverage"]["worker"]
+    assert refused["raised"].startswith("ValueError: Unsupported file")
 
 
-def test_cli_usage_error_is_not_an_empty_report(tmp_path, monkeypatch):
-    """Without verify() the report comes from the CLI. Exit 2 prints no
-    report, so it has to surface as an error, with the directory restored."""
-    run_cli = runpy.run_path(str(DEMO / "bridge.py"))["_run_cli"]
-    (tmp_path / "input").mkdir()
-    monkeypatch.chdir(tmp_path)
-    # A glob that matches nothing is a usage error; the name is not a file.
-    with pytest.raises(RuntimeError, match=re.escape("missing[1].docx")):
-        run_cli(Path("input/missing[1].docx"), None, True)
-    assert Path.cwd().samefile(tmp_path)
+def test_worker_steps_on_the_checkout(browser_fonts, tmp_path):
+    """What demo/worker.js does once the checker is installed, in Python, with
+    the package of this checkout, as the wheel preview installs it. The
+    worker reads `__version__` from the bridge, which once no longer had it."""
+    worker = demo_worker.worker_python(DEMO)
+    # The names the worker needs from the bridge. A new one belongs here too.
+    assert worker[1:] == [
+        """dispatch('{"action":"doctor"}')""", "__version__", "dispatch(_demo_request)"]
+
+    before = Path.cwd()
+    results = demo_worker.run(DEMO, tmp_path / "work", REQUESTS)
+    assert Path.cwd() == before
+    assert results["startup"]["verify"] is True
+    _check_the_worker(results, ooxml_integrity.__version__)
+
+
+def test_bridge_starts_without_verify(browser_fonts, monkeypatch):
+    """The release the public demo pins has no verify(). The bridge imported
+    it unconditionally, which stopped the page at startup. Shown here with
+    this checkout's package stripped of it; the tests below use the release."""
+    monkeypatch.delattr(ooxml_integrity, "verify")
+    monkeypatch.delattr(ooxml_integrity, "runner")
+    monkeypatch.setitem(sys.modules, "ooxml_integrity.runner", None)
+    _, doctor, version, request = demo_worker.worker_python(DEMO)
+    py = {"__name__": "__main__"}
+
+    demo_worker.run_python((DEMO / "bridge.py").read_text(encoding="utf-8"), py)
+    assert py["verify"] is None
+    assert json.loads(demo_worker.run_python(doctor, py))["exit_code"] == 0
+    assert demo_worker.run_python(version, py) == ooxml_integrity.__version__
+
+    # A check then goes to the adapter kept for that release, and only there.
+    asked = []
+    py["_run_check_0_11"] = lambda *args: asked.append(args) or {"exit_code": 0}
+    py["_demo_request"] = json.dumps({"action": "check", "coverage": True,
+                                      "path": "input/a.docx", "source": "source/a.docx"})
+    assert json.loads(demo_worker.run_python(request, py)) == {"exit_code": 0}
+    assert asked == [(Path("input/a.docx"), Path("source/a.docx"), True)]
+
+
+def test_the_adapter_for_the_pinned_release_goes_when_the_pin_moves():
+    pinned = re.search(r'^const CHECKER_VERSION = "([^"]+)";$',
+                       (DEMO / "worker.js").read_text(encoding="utf-8"), re.M)[1]
+    assert pinned == PINNED, (
+        f"worker.js now pins {pinned}. If that release has verify(), delete "
+        "_run_check_0_11 from demo/bridge.py and the tests of the pinned release here.")
+
+
+@pytest.fixture(scope="module")
+def pinned_release(tmp_path_factory):
+    """The worker's steps on the sources of the pinned release, taken from its
+    tag, with every request also put to the bridge as that release shipped it."""
+    tag = f"v{PINNED}"
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip(f"git is not available to take the sources of {tag}")
+    archive = subprocess.run(
+        [git, "-C", str(ROOT), "archive", "--format=tar", tag,
+         "src/ooxml_integrity", "demo/bridge.py"], capture_output=True)
+    if archive.returncode != 0:
+        pytest.skip(f"this checkout does not have the sources of {tag}: "
+                    + archive.stderr.decode(errors="replace").strip())
+    release = tmp_path_factory.mktemp("pinned-release").resolve()
+    with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+        tar.extractall(release, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+
+    spec = release / "spec.json"
+    spec.write_text(json.dumps({
+        "demo": str(DEMO), "work": str(release / "work"), "cases": REQUESTS,
+        "released_bridge": str(release / "demo" / "bridge.py"),
+        "results": str(release / "results.json"),
+    }), encoding="utf-8")
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = os.pathsep.join(
+        filter(None, [str(release / "src"), environment.get("PYTHONPATH")]))
+    ran = subprocess.run([sys.executable, demo_worker.__file__, str(spec)],
+                         env=environment, cwd=release, capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    results = json.loads((release / "results.json").read_text(encoding="utf-8"))
+    if Path(results["startup"]["package"]) != release / "src" / "ooxml_integrity":
+        pytest.skip(f"the installed package cannot be replaced by the sources of {tag} "
+                    f"here: it was imported from {results['startup']['package']}")
+    return results
+
+
+def test_worker_steps_on_the_pinned_release(pinned_release):
+    """The same steps with the release itself, which has no verify()."""
+    assert pinned_release["startup"]["verify"] is False
+    _check_the_worker(pinned_release, PINNED)
+
+
+@pytest.mark.parametrize("case", [request["id"] for request in REQUESTS])
+def test_bridge_answers_on_the_pinned_release_as_its_own_bridge_did(pinned_release, case):
+    """With the pinned release the demo has to behave as it did before
+    verify(): every answer, or the exception in its place, is the same as
+    from the bridge that release shipped, in every field."""
+    answers = pinned_release["answers"][case]
+    if "skipped" in answers:
+        pytest.skip(answers["skipped"])
+    for coverage in ("coverage", "no-coverage"):
+        assert answers[coverage]["worker"] == answers[coverage]["released"]
 
 
 @pytest.mark.parametrize("coverage", [False, True])
@@ -239,9 +342,7 @@ def test_corrupt_docx_is_reported(bridge, tmp_path):
 def test_python_exception_is_not_swallowed(bridge, monkeypatch):
     def broken(*args, **kwargs):
         raise RuntimeError("simulated parser failure")
-    # The checker is reached through verify(), or through the CLI without it.
-    entry = "verify" if bridge["verify"] is not None else "main"
-    monkeypatch.setitem(bridge["run_check"].__globals__, entry, broken)
+    monkeypatch.setitem(bridge["run_check"].__globals__, "verify", broken)
     with pytest.raises(RuntimeError, match="simulated parser failure"):
         bridge["run_check"]("file.docx")
 
