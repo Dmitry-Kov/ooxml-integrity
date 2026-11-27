@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import json
 import os
+import runpy
 
 import pytest
-from test_action_contract import _check_step
+from conftest import names_in, one_name
+from test_action_contract import ACTION, _check_step
 
 from ooxml_integrity.policy import make_baseline
 
@@ -112,6 +114,68 @@ def test_action_refuses_a_shared_destination_for_both_reports(tmp_path, tmp_docx
         assert destination.read_bytes() == b"previous report"
     else:
         assert not destination.exists()
+
+
+@pytest.mark.parametrize("previous", [None, "sarif", "json-report"])
+def test_action_never_publishes_two_reports_into_one_file(tmp_path, tmp_docx, previous):
+    """`Report.json` and `report.json` are one file where case is ignored: the
+    JSON report was then published over the SARIF one, exit 0. Where they are
+    two files, both are published."""
+    named = {"sarif": tmp_path / "Report.json", "json-report": tmp_path / "report.json"}
+    one_file = one_name(tmp_path, "Report.json", "report.json")
+    if previous:
+        named[previous].write_bytes(b"previous report")
+
+    result, outputs = _check_step(tmp_path, {"files": tmp_docx.name, "sarif": "Report.json",
+                                             "json-report": "report.json"})
+    reports = [tmp_path / name for name in names_in(tmp_path) if name.lower() == "report.json"]
+    if one_file:
+        assert result.returncode == 2, result.stdout + result.stderr
+        assert outputs["exit-code"] == "2" and "reports-ready" not in outputs
+        assert "json-report" in result.stderr and "sarif" in result.stderr
+        assert [p.read_bytes() for p in reports] == ([b"previous report"] if previous else [])
+    else:
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert outputs["exit-code"] == "0" and len(reports) == 2
+        assert "runs" in json.loads(named["sarif"].read_text(encoding="utf-8"))
+        assert "files" in json.loads(named["json-report"].read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("first, second", [
+    pytest.param("Report.json", "report.json", id="case"),
+    pytest.param("\u0390.json", "\u0399\u0308\u0301.json", id="greek-case-and-accents"),
+    pytest.param("Straße.json", "STRASSE.json", id="sharp-s"),
+    pytest.param("scan.sarif", "scan.json", id="two-names-everywhere"),
+])
+def test_publisher_lets_the_directory_say_whether_two_reports_are_one_file(
+        tmp_path, monkeypatch, first, second):
+    """The publisher itself, with names whose spelling does not tell: APFS
+    reads the Greek pair as one name, exFAT keeps the sharp s apart."""
+    publisher = ACTION.parent / ".github" / "publish_json_report.py"
+    if not publisher.is_file():
+        pytest.skip("the Action's publisher is not shipped in the PyPI sdist")
+    publish = runpy.run_path(str(publisher))["publish"]
+    produced, out = tmp_path / "produced", tmp_path / "out"
+    produced.mkdir()
+    out.mkdir()
+    report, sarif = produced / "report.json", produced / "report.sarif"
+    report.write_text('{"files": [], "config": null}', encoding="utf-8")
+    sarif.write_text('{"runs": []}', encoding="utf-8")
+    one_file = one_name(out, first, second)
+    for name, value in (("OOXML_AGAINST", ""), ("OOXML_CONFIG", "none"), ("OOXML_BASELINE", ""),
+                        ("OOXML_SARIF", str(out / first)),
+                        ("OOXML_JSON_REPORT", str(out / second))):
+        monkeypatch.setenv(name, value)
+
+    if one_file:
+        with pytest.raises(ValueError, match="json-report and --sarif"):
+            publish(report, sarif)
+        assert names_in(out) == []
+    else:
+        publish(report, sarif)
+        assert (out / first).read_bytes() == sarif.read_bytes()
+        assert (out / second).read_bytes() == report.read_bytes()
+        assert len(names_in(out)) == 2
 
 
 @pytest.mark.parametrize("filename, explicit", [

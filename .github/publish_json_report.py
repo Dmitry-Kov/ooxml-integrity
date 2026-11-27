@@ -7,7 +7,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from ooxml_integrity.paths import check_report_destination, same_file
+from ooxml_integrity.paths import (
+    ReportFiles, SameReportFile, check_report_destination, emptied,
+)
 
 
 def publish(report: Path, sarif: Path) -> None:
@@ -37,11 +39,21 @@ def publish(report: Path, sarif: Path) -> None:
             raise ValueError(f"{option}: {exc}") from exc
         if destination.is_dir():
             raise ValueError(f"{option}: {destination} is a directory")
-        if any(same_file(destination, other) for _, other in copies):
-            raise ValueError("json-report and --sarif must use separate paths")
         copies.append((source, destination))
-    for source, destination in copies:
-        shutil.copyfile(source, destination)
+
+    # Both destinations are opened before either report is copied: only the
+    # file system can say that two names, new ones included, are one file.
+    reports = ReportFiles()
+    try:
+        try:
+            opened = [(source, reports.open(destination)) for source, destination in copies]
+        except SameReportFile as exc:
+            raise ValueError("json-report and --sarif must use separate paths") from exc
+        for source, handle in opened:
+            with source.open("rb") as stream, emptied(handle):
+                shutil.copyfileobj(stream, handle)
+    finally:
+        reports.close()
 
 
 if __name__ == "__main__":

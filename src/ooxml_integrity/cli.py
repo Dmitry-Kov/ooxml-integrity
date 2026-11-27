@@ -19,10 +19,12 @@ from __future__ import annotations
 
 import argparse
 import glob
+import io
 import json
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import BinaryIO
 
 from . import __version__
 from .coverage import CoverageReport, coverage_for
@@ -31,7 +33,9 @@ from .expect import Expectation
 from .finding import Finding, Severity
 from .introduced import REASON as INHERITED, source_findings
 from .package import LoadedPackage
-from .paths import check_report_destination, same_file
+from .paths import (
+    ReportFiles, SameReportFile, check_report_destination, emptied, same_file,
+)
 from .policy import (
     BASELINE_EXCLUSION_REASONS, ConfigError, DEFAULT_BASELINE, Policy,
     make_baseline, read_baseline,
@@ -324,6 +328,11 @@ def _cannot_write(option: str, path: str, error: OSError) -> None:
           f"{error.strerror or error}", file=sys.stderr)
 
 
+def _dump(doc, fh) -> None:
+    json.dump(doc, fh, indent=2, ensure_ascii=False)
+    fh.write("\n")
+
+
 def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
     """Write a report file; a path that cannot be written is a usage error.
 
@@ -332,11 +341,63 @@ def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
     try:
         check_report_destination(Path(path), inputs)
         with open(path, "w", encoding="utf-8") as fh:
-            json.dump(doc, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
+            _dump(doc, fh)
     except ValueError as e:
         print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
         return False
+    except OSError as e:
+        _cannot_write(option, path, e)
+        return False
+    return True
+
+
+def _open_report_files(requested: list[tuple[str, str]], protected: list[Path],
+                       reports: ReportFiles) -> dict[str, BinaryIO] | None:
+    """Check every requested report file, then open them all, before any
+    report is written. After an error, which is printed, the result is None.
+
+    As in `_write_json`, a destination the system refuses is a usage error,
+    not a traceback that exits like a finding.
+    """
+    for option, name in requested:
+        dest = Path(name)
+        try:
+            check_report_destination(dest, protected)
+            is_directory = dest.is_dir()
+        except ValueError as e:
+            print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
+            return None
+        except OSError as e:
+            _cannot_write(option, name, e)
+            return None
+        if is_directory:
+            print(f"ooxml-integrity: {option}: {dest} is a directory", file=sys.stderr)
+            return None
+
+    # Two names can be one file, such as Report.json and report.json where
+    # case is ignored. Only the file system can say so, and of names that do
+    # not exist yet only once one does: `reports` opens them and compares.
+    opened: dict[str, BinaryIO] = {}
+    for option, name in requested:
+        try:
+            opened[option] = reports.open(Path(name))
+        except SameReportFile as e:
+            other = next(o for o, n in requested if Path(n) == e.other)
+            print(f"ooxml-integrity: {option}: {name} is the same file as the "
+                  f"{other} report {e.other}. Choose a separate report path.",
+                  file=sys.stderr)
+            return None
+        except OSError as e:
+            _cannot_write(option, name, e)
+            return None
+    return opened
+
+
+def _write_report(doc, handle: BinaryIO, path: str, option: str) -> bool:
+    """Write a report to a destination that `_open_report_files` opened."""
+    try:
+        with io.TextIOWrapper(emptied(handle), encoding="utf-8") as fh:
+            _dump(doc, fh)
     except OSError as e:
         _cannot_write(option, path, e)
         return False
@@ -415,8 +476,14 @@ def main(argv: list[str] | None = None) -> int:
         refresh = Path(args.write_baseline) if args.write_baseline else None
         # Refreshing the named baseline is intentional. A different output
         # name might be a symbolic or hard link back to that input.
-        if (refresh is None or refresh.name != baseline.name
-                or not same_file(refresh.parent, baseline.parent)):
+        try:
+            refreshed = (refresh is not None and refresh.name == baseline.name
+                         and same_file(refresh.parent, baseline.parent))
+        except OSError:
+            # Not shown to be the same directory: the baseline stays protected,
+            # and writing reports what is wrong with the path.
+            refreshed = False
+        if not refreshed:
             protected.append(baseline)
     source_pkg = (
         try_open(args.against, policy.archive)
@@ -481,58 +548,38 @@ def main(argv: list[str] | None = None) -> int:
             path, findings, policy, expectations, allowance, inherited_from,
         )
 
-    # Validate all requested file outputs before writing any of them.
-    report_targets: list[tuple[str, Path]] = []
-    for option, dest_str in (("--sarif", args.sarif), ("--json-out", args.json_out)):
-        if not dest_str:
-            continue
-        dest = Path(dest_str)
-        # As in `_write_json`: a destination the system refuses to look at is
-        # a usage error here, not a traceback that exits like a finding.
-        try:
-            check_report_destination(dest, protected)
-            is_directory = dest.is_dir()
-            # Also two names for one file that is not there yet, such as
-            # Report.json and report.json where case is ignored.
-            shared = [(o, d) for o, d in report_targets if same_file(dest, d)]
-        except ValueError as e:
-            print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
-            return EXIT_USAGE
-        except OSError as e:
-            _cannot_write(option, dest_str, e)
-            return EXIT_USAGE
-        if is_directory:
-            print(f"ooxml-integrity: {option}: {dest} is a directory", file=sys.stderr)
-            return EXIT_USAGE
-        if shared:
-            print(f"ooxml-integrity: {option}: {dest} is the same file as the "
-                  f"{shared[0][0]} report {shared[0][1]}. Choose a separate "
-                  "report path.", file=sys.stderr)
-            return EXIT_USAGE
-        report_targets.append((option, dest))
-
-    if args.sarif:
-        doc = build_sarif({str(p): f for p, f in results.items()},
-                          {str(p): d + matched.get(p, []) for p, d in hidden.items()})
-        if not _write_json(doc, args.sarif, "--sarif", protected):
-            return EXIT_USAGE
+    requested = [(option, name) for option, name in
+                 (("--sarif", args.sarif), ("--json-out", args.json_out)) if name]
+    reports = ReportFiles()
+    opened = _open_report_files(requested, protected, reports)
+    if opened is None:
+        return EXIT_USAGE
 
     payload: dict | None = None
-    if args.json or args.json_out:
-        files = [
-            json_file(
-                p, f, hidden.get(p, []), matched.get(p, []),
-                expectations=bool(expectations),
-                coverage=coverage[p] if coverage_requested else None,
-            )
-            for p, f in results.items()
-        ]
-        payload = json_payload(files, threshold, policy, args.baseline,
-                               introduced=args.introduced)
+    try:
+        if args.sarif:
+            doc = build_sarif({str(p): f for p, f in results.items()},
+                              {str(p): d + matched.get(p, []) for p, d in hidden.items()})
+            if not _write_report(doc, opened["--sarif"], args.sarif, "--sarif"):
+                return EXIT_USAGE
 
-    if args.json_out and payload is not None:
-        if not _write_json(payload, args.json_out, "--json-out", protected):
-            return EXIT_USAGE
+        if args.json or args.json_out:
+            files = [
+                json_file(
+                    p, f, hidden.get(p, []), matched.get(p, []),
+                    expectations=bool(expectations),
+                    coverage=coverage[p] if coverage_requested else None,
+                )
+                for p, f in results.items()
+            ]
+            payload = json_payload(files, threshold, policy, args.baseline,
+                                   introduced=args.introduced)
+
+        if args.json_out and payload is not None:
+            if not _write_report(payload, opened["--json-out"], args.json_out, "--json-out"):
+                return EXIT_USAGE
+    finally:
+        reports.close()
 
     if args.json and payload is not None:
         json.dump(payload, sys.stdout, indent=2, ensure_ascii=True)
