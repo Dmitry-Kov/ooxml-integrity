@@ -2247,12 +2247,7 @@ def check_outputs(paths: Sequence[str | Path], out_dir: str | Path,
     for name in names:
         target = Path(out_dir) / name
         for source in paths:
-            try:
-                replaces = same_file(Path(source), target)
-            except OSError as e:
-                raise Refused(f"cannot tell whether the output {target} would replace "
-                              f"the input {source}: {e.strerror or e}") from None
-            if replaces:
+            if same_file(Path(source), target):
                 raise Refused(f"the output {target} would replace the input {source}; "
                               "anonymize never writes over its inputs, so choose another "
                               "output directory")

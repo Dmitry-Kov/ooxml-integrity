@@ -7,9 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from ooxml_integrity.paths import (
-    ReportFiles, SameReportFile, check_report_destination, emptied,
-)
+from ooxml_integrity.paths import check_report_destination, same_file
 
 
 def publish(report: Path, sarif: Path) -> None:
@@ -27,7 +25,7 @@ def publish(report: Path, sarif: Path) -> None:
         config = data["config"] or ""
     inputs.extend(Path(name) for name in (os.environ["OOXML_BASELINE"], config) if name)
 
-    copies: list[tuple[Path, Path]] = []
+    copies: list[tuple[str, Path, Path]] = []
     for option, source, name in (("--sarif", sarif, os.environ["OOXML_SARIF"]),
                                  ("json-report", report, os.environ["OOXML_JSON_REPORT"])):
         if not name:
@@ -39,21 +37,24 @@ def publish(report: Path, sarif: Path) -> None:
             raise ValueError(f"{option}: {exc}") from exc
         if destination.is_dir():
             raise ValueError(f"{option}: {destination} is a directory")
-        copies.append((source, destination))
+        if any(same_file(destination, other) for _, _, other in copies):
+            raise ValueError("json-report and --sarif must use separate paths")
+        copies.append((option, source, destination))
 
-    # Both destinations are opened before either report is copied: only the
-    # file system can say that two names, new ones included, are one file.
-    reports = ReportFiles()
-    try:
-        try:
-            opened = [(source, reports.open(destination)) for source, destination in copies]
-        except SameReportFile as exc:
-            raise ValueError("json-report and --sarif must use separate paths") from exc
-        for source, handle in opened:
-            with source.open("rb") as stream, emptied(handle):
-                shutil.copyfileobj(stream, handle)
-    finally:
-        reports.close()
+    written: list[tuple[str, Path]] = []
+    for option, source, destination in copies:
+        for previous_option, previous_destination in written:
+            try:
+                same = os.path.samefile(previous_destination, destination)
+            except FileNotFoundError:
+                same = False
+            if same:
+                raise ValueError(
+                    f"{option}: {destination} is the same file as {previous_option} "
+                    f"{previous_destination}; {option} report was not written"
+                )
+        shutil.copyfile(source, destination)
+        written.append((option, destination))
 
 
 if __name__ == "__main__":

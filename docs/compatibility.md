@@ -392,10 +392,15 @@ If the destination of `--sarif`, `--json-out` (unreleased) or `--write-baseline`
 document or the `--against` source, including through a symbolic or hard
 link, `check` exits with usage code `2` before writing. It also refuses to
 overwrite any existing `.docx`, `.pptx`, `.potx` or `.ppsx` file, or to share
-the same destination between `--sarif` and `--json-out`. This matters
-when a shell expands a glob after the option and the first matching filename
-becomes its output path. Putting `--write-baseline` last writes the default
-`.ooxml-integrity-baseline.json`.
+the same destination between `--sarif` and `--json-out`. When both report
+paths already resolve to the same file, `check` exits `2` before writing
+either; when both paths are new and the file system maps them to one file
+once the first exists (for example, case-insensitive or Unicode-normalizing
+names), `check` detects the collision via the file system after writing
+`--sarif`, leaves `--sarif` intact, does not write `--json-out`, and exits
+`2`. This also protects documents when a shell expands a glob after the option
+and the first matching filename becomes its output path. Putting
+`--write-baseline` last writes the default `.ooxml-integrity-baseline.json`.
 
 ```sh
 ooxml-integrity check edited/*.docx --write-baseline
@@ -404,8 +409,10 @@ ooxml-integrity check edited/*.docx --write-baseline
 CLI and GitHub Action report destinations with multiple hard links also
 cause exit `2`. This includes refreshing a baseline that has another name
 linked to the same file. Use a new report path or a baseline with a single
-hard link. When the Action publishes JSON and SARIF, it checks both
-destinations before writing either report.
+hard link. When the Action publishes JSON and SARIF, it validates both
+destinations before publishing and repeats the file-system identity check
+before publishing the second report, leaving the first intact and exiting `2`
+if both names resolve to one file.
 
 `--write-baseline` is a separate recording operation: it writes the raw
 findings and exits `0` even when they include errors. It returns before normal

@@ -1,6 +1,7 @@
 """The Action's JSON report must preserve the run's inputs and existing documents."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import runpy
@@ -133,7 +134,13 @@ def test_action_never_publishes_two_reports_into_one_file(tmp_path, tmp_docx, pr
         assert result.returncode == 2, result.stdout + result.stderr
         assert outputs["exit-code"] == "2" and "reports-ready" not in outputs
         assert "json-report" in result.stderr and "sarif" in result.stderr
-        assert [p.read_bytes() for p in reports] == ([b"previous report"] if previous else [])
+        if previous:
+            assert [p.read_bytes() for p in reports] == [b"previous report"]
+        else:
+            assert "Report.json" in result.stderr and "report.json" in result.stderr
+            assert "not written" in result.stderr
+            assert len(reports) == 1
+            assert "runs" in json.loads(reports[0].read_text(encoding="utf-8"))
     else:
         assert result.returncode == 0, result.stdout + result.stderr
         assert outputs["exit-code"] == "0" and len(reports) == 2
@@ -168,14 +175,56 @@ def test_publisher_lets_the_directory_say_whether_two_reports_are_one_file(
         monkeypatch.setenv(name, value)
 
     if one_file:
-        with pytest.raises(ValueError, match="json-report and --sarif"):
+        with pytest.raises(ValueError) as refused:
             publish(report, sarif)
-        assert names_in(out) == []
+        message = str(refused.value)
+        assert "json-report" in message and "--sarif" in message and "not written" in message
+        assert str(out / first) in message and str(out / second) in message
+        written = names_in(out)
+        assert len(written) == 1
+        assert (out / written[0]).read_bytes() == sarif.read_bytes()
     else:
         publish(report, sarif)
         assert (out / first).read_bytes() == sarif.read_bytes()
         assert (out / second).read_bytes() == report.read_bytes()
         assert len(names_in(out)) == 2
+
+
+def test_publisher_os_error_while_comparing_two_report_files_refuses_second(
+        tmp_path, monkeypatch):
+    """An OS error in os.path.samefile fails closed and leaves only the first report."""
+    publisher = ACTION.parent / ".github" / "publish_json_report.py"
+    if not publisher.is_file():
+        pytest.skip("the Action's publisher is not shipped in the PyPI sdist")
+    publish = runpy.run_path(str(publisher))["publish"]
+    produced, out = tmp_path / "produced", tmp_path / "out"
+    produced.mkdir()
+    out.mkdir()
+    report, sarif = produced / "report.json", produced / "report.sarif"
+    report.write_text('{"files": [], "config": null}', encoding="utf-8")
+    sarif.write_text('{"runs": []}', encoding="utf-8")
+    dest_sarif, dest_json = out / "scan.sarif", out / "scan.json"
+    for name, value in (("OOXML_AGAINST", ""), ("OOXML_CONFIG", "none"), ("OOXML_BASELINE", ""),
+                        ("OOXML_SARIF", str(dest_sarif)),
+                        ("OOXML_JSON_REPORT", str(dest_json))):
+        monkeypatch.setenv(name, value)
+
+    def fail_samefile(first, second):
+        raise OSError(errno.EIO, os.strerror(errno.EIO))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os.path, "samefile", fail_samefile)
+        with pytest.raises(OSError) as refused:
+            publish(report, sarif)
+    assert refused.value.errno == errno.EIO
+    assert dest_sarif.read_bytes() == sarif.read_bytes()
+    assert not dest_json.exists()
+
+    # Control: without the error, both reports are published.
+    dest_sarif.unlink()
+    publish(report, sarif)
+    assert dest_sarif.read_bytes() == sarif.read_bytes()
+    assert dest_json.read_bytes() == report.read_bytes()
 
 
 @pytest.mark.parametrize("filename, explicit", [

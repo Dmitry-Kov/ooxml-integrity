@@ -54,9 +54,15 @@
   existing multi-file `check --json` envelope (`version` + `files[]`,
   unchanged). `check --json-out PATH` writes the JSON report to disk without
   replacing human stdout and applies the same destination safety checks as
-  `--sarif`; `action.yml` probes `check --help` for `--json-out` to run in a
-  single pass on newer checkers and falls back to two passes when `version` or
-  `source` installs an older release (`0.11.0` or earlier). `cli.py`,
+  `--sarif`; OS errors while inspecting or writing `--sarif` or `--json-out`
+  exit `2` without a traceback, and if `--sarif` and `--json-out` resolve to
+  one file on the file system (including two new names that alias on a
+  case-insensitive or Unicode-normalizing volume), the CLI and Action
+  publisher refuse to overwrite the first report with the second and exit `2`
+  (leaving the completed `--sarif` report intact when the collision is only
+  visible once it exists). `action.yml` probes `check --help` for `--json-out`
+  to run in a single pass on newer checkers and falls back to two passes when
+  `version` or `source` installs an older release (`0.11.0` or earlier). `cli.py`,
   `mcp_server.py`, `anonymize.py` and `demo/bridge.py` all delegate to
   `runner.py` with no private `cli._*` imports. The one exception is the
   adapter `demo/bridge.py` had before `verify()`: it is kept, with that
