@@ -155,9 +155,11 @@ def _check_the_worker(results, version):
     assert report("broken-source")[:2] == (1, {"FID000"})
     assert report("missing-source")[:2] == (1, {"FID000"})
     # A document that is not there is reported under the name asked for,
-    # whatever lies beside it that the name could match as a pattern.
-    code, errors, _ = report("pattern-beside-a-match")
-    assert code == 1 and errors and all(c.startswith("PKG") for c in errors)
+    # whatever lies beside it that the name could match as a pattern. Windows
+    # has no such name to ask for.
+    if sys.platform != "win32":
+        code, errors, _ = report("pattern-beside-a-match")
+        assert code == 1 and errors and all(c.startswith("PKG") for c in errors)
 
     refused = results["answers"]["unsupported-extension"]["coverage"]["worker"]
     assert refused["raised"].startswith("ValueError: Unsupported file")

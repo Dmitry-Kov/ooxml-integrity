@@ -75,6 +75,7 @@ def _lay_out(work: Path, demo: Path, files: list[dict[str, Any]]) -> str | None:
                     path.read_bytes()
                 except OSError:
                     continue
+                path.chmod(0o600)  # or Windows would not let the next case remove it
                 return "this user reads a file whatever its permissions"
     except (OSError, NotImplementedError) as error:
         return f"{file['path']!r} cannot be made here: {error}"
