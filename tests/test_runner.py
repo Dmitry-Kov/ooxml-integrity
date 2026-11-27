@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import copy
 import hashlib
 import io
 import json
@@ -13,15 +14,19 @@ from lxml import etree
 from ooxml_integrity import (
     SCHEMA_VERSION,
     VERIFICATION_REPORT_SCHEMA,
+    Expectation,
     LoadedPackage,
+    Policy,
     Severity,
     VerificationReport,
     __version__,
+    check,
     cli,
     runner,
     verify,
 )
 from ooxml_integrity import archive as archive_mod
+from ooxml_integrity.policy import make_baseline
 from tests.conftest import ROOT, read_part, repack
 
 EXPECTED_VERIFICATION_DICT_KEYS = {
@@ -243,6 +248,73 @@ def test_verify_single_pass_zip_reads(
     report = verify(edited, against=base_docx, introduced=True, coverage=True)
     assert report.exit_code == 1
     assert len(opens) == 2
+
+
+def test_verify_does_not_spend_the_callers_baseline(runs_dir: Path) -> None:
+    """A baseline is the caller's record of what is accepted. `verify()` used
+    to count it down in place, so the second of two identical calls failed on
+    a finding the first one had hidden."""
+    doc = runs_dir / "t4_fast_fee" / "agreement.docx"
+    found = check(doc)
+    assert [(f.code, f.severity) for f in found] == [("CMT005", Severity.ERROR)]
+    baseline = make_baseline({str(doc): found})["findings"]
+    recorded = dict(baseline)
+    assert sum(recorded.values()) == 1
+
+    reports = [verify(doc, baseline=baseline) for _ in range(3)]
+
+    assert baseline == recorded
+    for report in reports:
+        assert report.passed and report.exit_code == runner.EXIT_OK
+        assert report.findings == ()
+        assert [(s.finding.code, s.reason) for s in report.suppressed] == [
+            ("CMT005", "in baseline"),
+        ]
+
+    # Controls: the baseline is what hides the finding, and one call still
+    # counts, so a recorded count of zero hides nothing.
+    for unaccepted in (None, {key: 0 for key in recorded}):
+        report = verify(doc, baseline=unaccepted)
+        assert not report.passed and report.exit_code == runner.EXIT_FINDINGS
+        assert [(f.code, f.severity) for f in report.findings] == [
+            ("CMT005", Severity.ERROR),
+        ]
+        assert report.suppressed == ()
+
+
+def test_verify_leaves_its_arguments_as_they_were(
+    base_docx: Path, runs_dir: Path,
+) -> None:
+    """Every argument `verify()` could write to, in one call made twice."""
+    edited = bytearray((runs_dir / "t4_fast_fee" / "agreement.docx").read_bytes())
+    source = io.BytesIO(base_docx.read_bytes())
+    source.seek(11)
+    policy = Policy(
+        severity={"FID014": "off"},
+        expectations=[Expectation("FID002", {"tag": "pStyle"}, reason="restyled")],
+    )
+    expect = [Expectation("FID001", {"tag": "commentReference"}), "FID001:before=2,after=1"]
+    baseline = {"edited.docx::CMT005::word/comments.xml": 1}
+    before = copy.deepcopy((bytes(edited), policy, expect, baseline))
+
+    def run() -> VerificationReport:
+        return verify(
+            edited, against=source, policy=policy, expect=expect,
+            baseline=baseline, introduced=True, label="edited.docx",
+        )
+
+    first, second = run(), run()
+
+    assert (bytes(edited), policy, expect, baseline) == before
+    assert source.tell() == 11 and not source.closed
+    assert first.to_dict() == second.to_dict()
+    # Each argument took part: nothing is left to fail on.
+    assert first.passed and first.findings == ()
+    assert sorted(e.finding.code for e in first.expected) == ["FID001", "FID002"]
+    assert ("CMT005", "in baseline") in [
+        (s.finding.code, s.reason) for s in first.suppressed
+    ]
+    assert "FID014" in {s.finding.code for s in first.suppressed}
 
 
 def test_verify_fail_closed_and_validation(

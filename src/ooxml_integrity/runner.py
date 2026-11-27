@@ -545,9 +545,13 @@ def verify(
         str(target_pkg.path) if target_pkg is not None and target_pkg.path is not None
         else (str(target) if isinstance(target, (str, Path)) else display_path)
     )
+    # `apply_baseline` spends the counts it is given: one CLI run shares them
+    # between its files. Here they are the caller's record of what is accepted,
+    # so each call spends a copy and a repeated call gives the same verdict.
+    allowance = dict(baseline) if baseline is not None else None
     kept, hidden, matched = apply_policy(
         policy_path, raw_findings, active_policy,
-        all_expectations, baseline, inherited_from,
+        all_expectations, allowance, inherited_from,
     )
 
     failed = fails(kept, threshold)
