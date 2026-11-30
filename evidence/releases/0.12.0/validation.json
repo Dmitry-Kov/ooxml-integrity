@@ -1,0 +1,280 @@
+{
+ "scope": "Local candidate packaging verification; no fresh editor/model runs. Publication hashes are a separate record.",
+ "version": "0.12.0",
+ "base_head": "52ea6f3afa819e9639f23d07f8759ed655f7513f",
+ "merged_changes": [
+  "#143",
+  "#144",
+  "#145",
+  "#146",
+  "#147",
+  "#148"
+ ],
+ "python": "3.12.15",
+ "platform": "macOS-27.2.1-arm64-arm-64bit",
+ "tools": {
+  "uv": "0.13.5",
+  "build_backend": "hatchling, through `uv build`",
+  "twine": "7.0.0",
+  "lxml": "6.1.3",
+  "pytest": "9.2.0",
+  "fonttools": "4.68.0",
+  "python-docx": "1.2.0",
+  "ruff": "0.16.10",
+  "mypy": "2.4.1",
+  "lxml-stubs": "0.5.1"
+ },
+ "paths": {
+  "$REPO": "the repository checkout on branch release/0.12.0, main 52ea6f3 with this preparation change uncommitted",
+  "$VENV": "the checkout's Python 3.12 environment, the checkout installed editable ('.[dev]') plus ruff, mypy and lxml-stubs",
+  "$OUT": "a directory outside the repository that received every output of these commands",
+  "$CORPORA": "sparse clones of the public corpora at the commits research/realworld_scan.py pins, made with its fetch command, outside the repository (421 MB, 2,497 documents and decks)"
+ },
+ "local_archive_sha256": {
+  "ooxml_integrity-0.12.0-py3-none-any.whl": "183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0",
+  "ooxml_integrity-0.12.0.tar.gz": "574642c0affa049d721deb942d33139bb414811129c75127256ed9267da111d2"
+ },
+ "commands": {
+  "pytest": {
+   "command": [
+    "$VENV/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-ra"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 132,
+   "stdout_sha256": "0496530ceda14a750a451b735e69ca8a3426be0dfaf9e94fc38c5cca9817a73a",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "pytest-network-denied": {
+   "command": [
+    "/usr/bin/sandbox-exec",
+    "-p",
+    "(version 1)(allow default)(deny network*)",
+    "$VENV/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-ra"
+   ],
+   "exit_code": 1,
+   "duration_seconds": 129,
+   "stdout_sha256": "2b3e9d98431eb0ab26e4dea7ae53a2394a99f42432b9b026b71dfb8a844e01c5",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "note": "1 failed, 3393 passed, 6 skipped. The failure is tests/test_docx_agent.py::test_macos_sandbox_allows_docx_save_but_blocks_other_files_and_network: it starts sandbox-exec itself, which macOS refuses inside another sandbox (sandbox_apply: Operation not permitted). It passes in the run without the outer sandbox."
+  },
+  "corpus": {
+   "command": [
+    "$VENV/bin/python",
+    "research/build_docx_evidence.py",
+    "evaluate",
+    "--output",
+    "$OUT/docx-beta.json"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 4,
+   "stdout_sha256": "0ae850ba1b9417910a77530e05c21c43971ccdfc6e9202da9ea512cd1bbd62e8",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "revisions": {
+   "command": [
+    "$VENV/bin/python",
+    "research/review_revision_text.py",
+    "--evidence-dir",
+    "evidence/docx-paragraph-revision-ids",
+    "--saved-outputs",
+    "--output",
+    "$OUT/revisions-current.json"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 1,
+   "stdout_sha256": "0d71230f11779e0e115b811d9cc70c78ae0fe690dc1546fcdb6ba92ed1d28848",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "frozen": {
+   "command": [
+    "$VENV/bin/python",
+    "research/replay_frozen_docx.py"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 5,
+   "stdout_sha256": "7686a7416ce9c0ba82545eec50e134b8764de45e35d7c62a5c585b1c368fb494",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "comment-stories": {
+   "command": [
+    "$VENV/bin/python",
+    "research/comment_story_evidence.py",
+    "evaluate"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 1,
+   "stdout_sha256": "10891d01a63aad614d5270ca35a3337ea99f3a69e70bbdf3d31a51d6474b6796",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "deck": {
+   "command": [
+    "$VENV/bin/python",
+    "research/assert_deck.py",
+    "corpus/deck.pptx"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 0,
+   "stdout_sha256": "906daebb2c9557a16571dee6e689be934da23a591b83d8a45fac9e65d7f48f1e",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build": {
+   "command": [
+    "uv",
+    "build",
+    "--out-dir",
+    "$OUT/dist",
+    "."
+   ],
+   "exit_code": 0
+  },
+  "twine": {
+   "command": [
+    "uvx",
+    "twine",
+    "check",
+    "--strict",
+    "$OUT/dist/ooxml_integrity-0.12.0-py3-none-any.whl",
+    "$OUT/dist/ooxml_integrity-0.12.0.tar.gz"
+   ],
+   "exit_code": 0
+  },
+  "wheel-smoke": {
+   "command": [
+    "$OUT/wheel-env/bin/python",
+    "research/release_smoke.py",
+    "--version",
+    "0.12.0"
+   ],
+   "exit_code": 0,
+   "environment": "a fresh Python 3.12 environment holding the wheel and lxml 6.2.1, nothing else"
+  },
+  "sdist-smoke": {
+   "command": [
+    "$OUT/sdist-env/bin/python",
+    "research/release_smoke.py",
+    "--version",
+    "0.12.0"
+   ],
+   "exit_code": 0,
+   "environment": "a fresh Python 3.12 environment holding the package built from the sdist and lxml 6.2.1, nothing else"
+  },
+  "sdist-pytest": {
+   "command": [
+    "/usr/bin/sandbox-exec",
+    "-p",
+    "(version 1)(allow default)(deny network*)",
+    "/usr/bin/env",
+    "PYTHONPATH=$OUT/sdist-src/src",
+    "$VENV/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=--strict-markers",
+    "-ra"
+   ],
+   "cwd": "$OUT/sdist-src",
+   "exit_code": 0,
+   "duration_seconds": 40,
+   "stdout_sha256": "2ca68f4ab5de7ea66903e461d8a792eb1b8d8cac5c3c0f07d0444c5eeb98b0a0",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "corpora-fetch": {
+   "command": [
+    "$VENV/bin/python",
+    "research/realworld_scan.py",
+    "fetch",
+    "$CORPORA"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 138
+  },
+  "public-corpora": {
+   "command": [
+    "<fresh environment>/bin/python",
+    "-I",
+    "scan.py",
+    "$CORPORA",
+    "$OUT/results-<version>.json"
+   ],
+   "note": "Run once in a fresh environment holding ooxml-integrity 0.11.0 from PyPI and once in one holding the candidate wheel with [pptx]. The script calls check() or check_pptx() per file and writes every finding; public-corpora.json holds the comparison.",
+   "exit_code": 0,
+   "duration_seconds": {
+    "0.11.0": 9.7,
+    "0.12.0": 8.8
+   }
+  },
+  "anonymize": {
+   "command": [
+    "$VENV/bin/python",
+    "research/anonymize_eval.py",
+    "--corpora",
+    "$CORPORA",
+    "--output",
+    "$OUT/anonymize-results.json"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 201,
+   "stdout_sha256": "12beef21a010412b20449004496f1c16b4ec91675fd12f6a4597a8126360f4a0",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "note": "stdout is byte for byte that of the 0.11.0 record (the same SHA-256)."
+  }
+ },
+ "lint": {
+  "ruff check .": "All checks passed!",
+  "mypy (mypy 2.4.1, lxml-stubs 0.5.1, the versions CI pins)": "Success: no issues found in 33 source files"
+ },
+ "not_run": {
+  "browser": "The real Chromium/Pyodide suite was not run locally. The pull request's Distributions and Browser runtime jobs run it against the wheel they build.",
+  "other-pythons": "Python 3.12 only. The pull request's CI matrix runs the suite on 3.9 to 3.14.",
+  "windows": "No Windows run locally; CI runs the suite on Windows with Python 3.9, 3.12 and 3.14.",
+  "office": "No file was opened in Word or PowerPoint for this release."
+ },
+ "pytest_summary": "3394 passed, 6 skipped in 131.97s (0:02:11)",
+ "pytest_skips": {
+  "missing-font cases, skipped because those fonts are installed here": 6
+ },
+ "sdist_pytest_summary": "1346 passed, 314 skipped in 39.27s",
+ "sdist_skips": {
+  "evidence/ corpus is not shipped in the PyPI sdist": 163,
+  "the agent hook is not in this tree": 74,
+  "static demo is not shipped in the PyPI sdist": 61,
+  "demo is not shipped in the sdist": 6,
+  "research/ scripts are not shipped in the PyPI sdist": 4,
+  "fonts installed here": 6
+ },
+ "new_controls_on_0.11.0": {
+  "scope": "The inputs of the 0.12.0 smoke controls, tried with ooxml-integrity 0.11.0 installed from PyPI.",
+  "requirements without an extra": "fonttools>=4.40, lxml>=4.9, tomli>=1.1 on Python < 3.11",
+  "from ooxml_integrity import verify": "ImportError",
+  "check corpus/base.docx --no-config --json-out out.json": "exit 2, unrecognized arguments: --json-out",
+  "a destination spelled as a directory": "not tried: on macOS the system refuses to open such a name, so 0.11.0 exits 2 here; the Windows behaviour is covered by the test suite on the CI's Windows legs"
+ },
+ "comparison_with_0.11.0_records": {
+  "docx-beta.json": "equal to evidence/releases/0.11.0/docx-beta.json apart from checker_version",
+  "revisions.json": "equal to evidence/releases/0.11.0/revisions.json apart from checker_version, checker_source_sha256 and checker_files_sha256"
+ },
+ "preserved_historical_files": {
+  "tracked_files_under_evidence_before": 4594,
+  "modified_or_deleted": 0,
+  "added": [
+   "evidence/releases/0.12.0/README.md",
+   "evidence/releases/0.12.0/docx-beta.json",
+   "evidence/releases/0.12.0/public-corpora.json",
+   "evidence/releases/0.12.0/revisions.json",
+   "evidence/releases/0.12.0/validation.json"
+  ],
+  "demo_modified": 0
+ }
+}

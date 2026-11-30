@@ -18,7 +18,7 @@ pip install ooxml-integrity              # .docx checks (lxml only)
 pip install "ooxml-integrity[pptx]"      # add fonttools for .pptx text measurement
 ```
 
-The unreleased packaging change moves `fonttools` to the `[pptx]` extra:
+0.12.0 moves `fonttools` to the `[pptx]` extra:
 checking `.pptx` decks without `[pptx]` returns `PPT000` (`ERROR`) for text
 measurement while package and geometry checks still run.
 
