@@ -22,7 +22,7 @@ None of them needs a model, a renderer, or the network.
     >>> for f in compare("original.docx", "edited.docx"):
     ...     print(f)
 """
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 from .archive import ArchiveLimits, PackageIssue, PackageSource
 from .coverage import CoverageItem, CoverageReport, CoverageStatus, coverage_for

@@ -3,7 +3,7 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.11.0 release notes](releases/0.11.0.md) before changing a version pin.
+[0.12.0 release notes](releases/0.12.0.md) before changing a version pin.
 
 ## What a release can change
 
@@ -33,7 +33,7 @@ unused. This does not authorize accepting revisions or certify a clean document.
 
 ## Rule codes, severity and exit status
 
-The unreleased packaging change moves `fonttools` into the optional `[pptx]`
+0.12.0 moves `fonttools` into the optional `[pptx]`
 extra (`pip install "ooxml-integrity[pptx]"`). This is an incompatible install
 change for `.pptx` users: a plain `pip install ooxml-integrity` now installs
 only `lxml` (plus `tomli` on Python 3.10 and older), so checking a `.pptx` deck
@@ -388,7 +388,7 @@ are applied before the exit decision. `--quiet` affects human display only.
 A missing named input is a `PKG000` finding, whereas a missing `--against`
 source is a usage error. Process crashes or termination are not valid reports.
 
-If the destination of `--sarif`, `--json-out` (unreleased) or `--write-baseline` points to an input
+If the destination of `--sarif`, `--json-out` (0.12.0) or `--write-baseline` points to an input
 document or the `--against` source, including through a symbolic or hard
 link, `check` exits with usage code `2` before writing. It also refuses to
 overwrite any existing `.docx`, `.pptx`, `.potx` or `.ppsx` file, or to share
@@ -430,12 +430,12 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.11.0 | Meaning |
+| Output | Version in 0.12.0 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.11.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
-| `verify().to_dict()` (unreleased) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
+| `check --json` / `--json-out` | Top-level `version: "0.12.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
+| `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.11.0"` | Capability schema and checker package, respectively. |
+| `doctor --json` | `schema_version: 1` and `version: "0.12.0"` | Capability schema and checker package, respectively. |
 | Baseline file | `version: 2` | Counted finding identity format, not the package version. |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 
@@ -457,7 +457,7 @@ a result is the `check --json --coverage` report described below, and keeps
 that contract. Since 0.7.0 the server reads its config once, when it starts,
 not on every call; restart it to apply a config you changed.
 
-The unreleased `verify()` Python API, `VerificationReport`, and its
+The `verify()` Python API added in 0.12.0, `VerificationReport`, and its
 `to_dict()` JSON format are provisional and may change before `1.0`. The
 `to_dict()` payload carries `"schema": "ooxml-integrity.verification-report.v1"`
 and `"schema_version": 1` so callers can tell it apart from the multi-file

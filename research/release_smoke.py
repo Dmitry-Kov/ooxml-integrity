@@ -1,7 +1,7 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.11.0
+    python research/release_smoke.py --version 0.12.0
 No Office, network, or font files are needed for these DOCX/CLI contracts.
 """
 from __future__ import annotations
@@ -757,6 +757,56 @@ def main():
                                      deck_baseline, "--json", code=1).stdout)
         assert [f["code"] for f in unbaselined["files"][0]["findings"]] == ["FID000"]
 
+        # 0.12.0. fonttools is in the [pptx] extra: a plain installation does
+        # not require it, and without it a deck's text cannot be measured.
+        requirements = metadata.requires("ooxml-integrity") or []
+        assert not [r for r in requirements if r.startswith("fonttools") and "extra" not in r]
+        assert [r for r in requirements if r.startswith("fonttools") and "'pptx'" in r.replace('"', "'")]
+        doctor = json.loads(cli("doctor", "--json").stdout)
+        metrics = next(c for c in doctor["capabilities"] if c["id"] == "pptx.font-metrics")
+        from importlib.util import find_spec
+        if find_spec("fontTools") is None:
+            assert doctor["status"] == "ready" and metrics["status"] == "optional-missing"
+            unmeasured = json.loads(cli("check", root / "corpus/deck.pptx", "--no-config",
+                                        "--json", code=1).stdout)
+            assert "PPT000" in {f["code"] for f in unmeasured["files"][0]["findings"]}
+        else:
+            assert metrics["status"] != "optional-missing"
+
+        # verify(): one document, one pass, from a path or from bytes.
+        from ooxml_integrity import VERIFICATION_REPORT_SCHEMA, verify
+        verified = verify(edited, against=source)
+        assert verified.exit_code == 1
+        as_dict = verified.to_dict()
+        assert as_dict["schema"] == VERIFICATION_REPORT_SCHEMA == "ooxml-integrity.verification-report.v1"
+        assert as_dict["schema_version"] == 1
+        envelope = verified.to_cli_report()
+        assert envelope["version"] == args.version
+        from_path = {f["code"] for f in envelope["files"][0]["findings"]}
+        assert {"CMT005", "FID001"} <= from_path
+        in_memory = verify(edited.read_bytes(), against=source.read_bytes())
+        assert {f["code"] for f in in_memory.to_cli_report()["files"][0]["findings"]} == from_path
+        assert verify(source).exit_code == 0
+
+        # --json-out writes the JSON report and leaves the human report on stdout.
+        json_out = work / "out.json"
+        human = cli("check", edited, "--against", source, "--no-config", "--json-out", json_out, code=1)
+        assert "CMT005" in human.stdout and not human.stdout.lstrip().startswith("{")
+        assert {"CMT005", "FID001"} <= {
+            f["code"] for f in json.loads(json_out.read_text(encoding="utf-8"))["files"][0]["findings"]}
+        # Two reports never share a file, and a destination spelled as a
+        # directory is refused before anything is written.
+        shared = work / "shared.json"
+        refused = cli("check", source, "--no-config", "--sarif", shared, "--json-out", shared, code=2)
+        assert "--sarif" in refused.stderr and "--json-out" in refused.stderr and not shared.exists()
+        kept = work / "kept.json"
+        kept.write_bytes(b"OLD report")
+        for option in ("--sarif", "--json-out"):
+            for ending in ("/", "/."):
+                refused = cli("check", source, "--no-config", option, str(kept) + ending, code=2)
+                assert refused.stderr.startswith(f"ooxml-integrity: {option}: ")
+                assert kept.read_bytes() == b"OLD report"
+
         baseline = work / "baseline.json"
         cli("check", edited, "--against", source, "--no-config", "--write-baseline", baseline)
         data = json.loads(baseline.read_text())
@@ -819,6 +869,9 @@ def main():
           "source already had from the CLI, Python and mcp but not a new repeat or lost "
           "content, FID015 on a lost bookmark a field points at, FID016 on a field "
           "written as text and its expectation, "
+          "0.12.0 fonttools only in the [pptx] extra with Doctor ready without it, "
+          "verify() from a path and from bytes with its schema, --json-out beside the human report, "
+          "two reports refused one file and a destination spelled as a directory refused, "
           "0.11.0 CMT003/CMT005 on a text box whose reference is only in its fallback, "
           "FID001 ERROR for a reference moved into the fallback and only warnings for a "
           "dropped fallback, FTN002 on an ordinary footnote 0, reports refused over the "

@@ -238,7 +238,7 @@ Per-file coverage resolves the faces requested by the deck itself, which may
 differ from these probes.
 
 `doctor` exits `0` when all essential capabilities are available, including a
-usable exact or metric-compatible font setup. The unreleased packaging change
+usable exact or metric-compatible font setup. 0.12.0
 makes `fonttools` optional (extra `[pptx]`): when `fonttools` is not installed,
 `doctor` reports `pptx.font-metrics` with status `optional-missing` and overall
 status `ready` (exit `0`), because DOCX checks do not need font metrics. It
