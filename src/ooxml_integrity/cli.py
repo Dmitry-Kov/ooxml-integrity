@@ -32,7 +32,7 @@ from .expect import Expectation
 from .finding import Finding, Severity
 from .introduced import REASON as INHERITED, source_findings
 from .package import LoadedPackage
-from .paths import check_report_destination, same_file
+from .paths import check_report_destination, check_report_spelling, same_file
 from .policy import (
     BASELINE_EXCLUSION_REASONS, ConfigError, DEFAULT_BASELINE, Policy,
     make_baseline, read_baseline,
@@ -331,6 +331,7 @@ def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
     Exit 1 means findings, so a crash there would read as a failing document.
     """
     try:
+        check_report_spelling(path)
         check_report_destination(Path(path), inputs)
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(doc, fh, indent=2, ensure_ascii=False)
@@ -491,6 +492,7 @@ def main(argv: list[str] | None = None) -> int:
         # As in `_write_json`: a destination the system refuses to look at is
         # a usage error here, not a traceback that exits like a finding.
         try:
+            check_report_spelling(dest_str)
             check_report_destination(dest, protected)
             is_directory = dest.is_dir()
             shared = any(same_file(dest, other) for _, other in report_targets)

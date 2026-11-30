@@ -117,6 +117,41 @@ def test_action_refuses_a_shared_destination_for_both_reports(tmp_path, tmp_docx
         assert not destination.exists()
 
 
+@pytest.mark.parametrize("variable, option", [("OOXML_SARIF", "--sarif"),
+                                              ("OOXML_JSON_REPORT", "json-report")])
+@pytest.mark.parametrize("suffix", ["/", "/."])
+@pytest.mark.parametrize("existing", [True, False], ids=["existing-file", "absent"])
+def test_publisher_does_not_write_a_file_for_a_destination_spelled_as_a_directory(
+        tmp_path, monkeypatch, variable, option, suffix, existing):
+    """`Path("previous.json/.")` is `previous.json`: the publisher copied the
+    report over that file, exit 0, on every platform."""
+    publisher = ACTION.parent / ".github" / "publish_json_report.py"
+    if not publisher.is_file():
+        pytest.skip("the Action's publisher is not shipped in the PyPI sdist")
+    publish = runpy.run_path(str(publisher))["publish"]
+    produced, out = tmp_path / "produced", tmp_path / "out"
+    produced.mkdir()
+    out.mkdir()
+    report, sarif = produced / "report.json", produced / "report.sarif"
+    report.write_text('{"files": [], "config": null}', encoding="utf-8")
+    sarif.write_text('{"runs": []}', encoding="utf-8")
+    previous = out / "previous.json"
+    if existing:
+        previous.write_bytes(b"OLD report")
+    for name, value in (("OOXML_AGAINST", ""), ("OOXML_CONFIG", "none"), ("OOXML_BASELINE", ""),
+                        ("OOXML_SARIF", ""), ("OOXML_JSON_REPORT", "")):
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv(variable, str(previous) + suffix)
+
+    with pytest.raises(ValueError) as refused:
+        publish(report, sarif)
+    assert str(refused.value).startswith(f"{option}: ") and "directory" in str(refused.value)
+    if existing:
+        assert previous.read_bytes() == b"OLD report"
+    else:
+        assert names_in(out) == []
+
+
 @pytest.mark.parametrize("previous", [None, "sarif", "json-report"])
 def test_action_never_publishes_two_reports_into_one_file(tmp_path, tmp_docx, previous):
     """`Report.json` and `report.json` are one file where case is ignored: the

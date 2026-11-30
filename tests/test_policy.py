@@ -377,6 +377,67 @@ def test_report_destination_with_trailing_slash_preserves_existing_file(
         assert not report.exists()
 
 
+@pytest.mark.parametrize("spelling, expected", [
+    ("report.json", False),
+    ("out/report.json", False),
+    ("out/.hidden.json", False),
+    ("out/report..json", False),
+    ("report.json/", True),
+    ("report.json/.", True),
+    ("report.json/..", True),
+    ("out/", True),
+    (".", True),
+    ("..", True),
+])
+def test_a_destination_spelled_as_a_directory_is_read_from_its_text(spelling, expected):
+    """`Path("report.json/.")` is `report.json`, so the ending is gone before
+    any check sees it; Windows then opens the file. The text still has it."""
+    from ooxml_integrity.paths import names_directory
+
+    assert names_directory(spelling) is expected
+
+
+def test_a_backslash_ends_a_directory_only_where_it_separates(monkeypatch):
+    from ooxml_integrity.paths import names_directory
+
+    # POSIX: a backslash is a character of the file name.
+    monkeypatch.setattr(os, "sep", "/")
+    monkeypatch.setattr(os, "altsep", None)
+    assert names_directory("report.json\\.") is False
+    assert names_directory("report.json\\") is False
+    # Windows: both separators end a directory name.
+    monkeypatch.setattr(os, "sep", "\\")
+    monkeypatch.setattr(os, "altsep", "/")
+    for spelling in ("report.json\\.", "report.json\\", "out\\report.json/.", "out/report.json\\.."):
+        assert names_directory(spelling) is True
+    assert names_directory("out\\report.json") is False
+
+
+def test_two_absent_names_are_compared_as_text_not_as_paths(tmp_path):
+    """On Windows `Path("Report.json") == Path("report.json")`, whether or not
+    the directory folds case. Two names that do not exist yet were refused
+    there before either was written, with a message that named neither."""
+    from ooxml_integrity.paths import same_file
+
+    class Folding(type(Path())):
+        """A path that compares the way WindowsPath does."""
+
+        def __eq__(self, other):
+            return str(self).lower() == str(other).lower()
+
+        def __hash__(self):
+            return hash(str(self).lower())
+
+    first, second = Folding(tmp_path / "Report.json"), Folding(tmp_path / "report.json")
+    assert first == second                     # what pathlib says on Windows
+    assert not same_file(first, second)        # no file says they are one
+    assert same_file(first, Folding(tmp_path / "Report.json"))
+
+    # Once one exists, the directory answers.
+    first.write_bytes(b"")
+    assert same_file(first, second) is second.exists()
+
+
 @pytest.mark.parametrize("option", ["--sarif", "--write-baseline"])
 @pytest.mark.parametrize("input_role", ["checked", "against"])
 @pytest.mark.parametrize("alias", ["direct", "symlink", "hardlink"])

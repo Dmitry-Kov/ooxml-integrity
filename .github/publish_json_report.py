@@ -7,7 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from ooxml_integrity.paths import check_report_destination, same_file
+from ooxml_integrity.paths import check_report_destination, check_report_spelling, same_file
 
 
 def publish(report: Path, sarif: Path) -> None:
@@ -32,6 +32,8 @@ def publish(report: Path, sarif: Path) -> None:
             continue
         destination = Path(name)
         try:
+            # `Path` has already dropped a trailing separator or `/.`.
+            check_report_spelling(name)
             check_report_destination(destination, inputs)
         except ValueError as exc:
             raise ValueError(f"{option}: {exc}") from exc

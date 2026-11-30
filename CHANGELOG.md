@@ -61,7 +61,11 @@
   to overwrite the first report with the second and exit `2` (in the Action,
   `.github/publish_json_report.py` exits `1` and the `action.yml` step reports
   that failure as exit `2`), leaving the completed `--sarif` report intact
-  when the collision is only visible once it exists. `action.yml` probes `check --help` for `--json-out`
+  when the collision is only visible once it exists. A report destination
+  spelled as a directory (a trailing separator, or a final `.` or `..`) is
+  refused with exit `2` and nothing is written: Windows opened the file
+  before `\.`, and the Action's publisher copied a report over the file
+  before `/` or `/.` on every platform. `action.yml` probes `check --help` for `--json-out`
   to run in a single pass on newer checkers and falls back to two passes when
   `version` or `source` installs an older release (`0.11.0` or earlier). `cli.py`,
   `mcp_server.py`, `anonymize.py` and `demo/bridge.py` all delegate to
