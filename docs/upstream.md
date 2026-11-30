@@ -2,7 +2,8 @@
 
 Findings from the corpus and the [review-history benchmark](../evidence/review-history-benchmark/README.md)
 were filed upstream, each with a self-contained reproduction. adeu fixed two
-and docx-cli three; the others are open.
+and docx-cli three. The Codex finding was confirmed in its issue and closed as
+not planned; the others are open.
 
 | Project | Finding | Status |
 |---|---|---|
@@ -16,7 +17,7 @@ and docx-cli three; the others are open.
 | [docx-cli](https://github.com/kklimuk/docx-cli/issues/22) | an untracked `replace` inside another author's pending insertion that holds a nested deletion replaces the wrong span | fixed in 0.28.0 (PR #21); in the [recheck](../evidence/review-history-recheck/README.md) the untracked K4 edit on S2 is completed and preserved (0.27.0: incomplete and damaged) |
 | [docxengine](https://github.com/ruwadgroup/docxengine/issues/1) | a new comment writes `w14:paraId` into a comments part that does not declare `w14`; Word reports unreadable content | open |
 | [docxengine](https://github.com/ruwadgroup/docxengine/issues/2), [SecurityRonin/docx-mcp](https://github.com/SecurityRonin/docx-mcp/issues/21) | a reply has no anchor in the document, and Word does not display it | open |
-| [Codex](https://github.com/openai/codex/issues/53077) | replying to a comment, the code the model generated declares `commentsExtended` with a content type Word refuses (`PKG010`), and anchors the reply nowhere (`CMT005`) | open |
+| [Codex](https://github.com/openai/codex/issues/53077) | replying to a comment, the code the model generated declares `commentsExtended` with a content type Word refuses (`PKG010`), and anchors the reply nowhere (`CMT005`) | closed as not planned on 2026-11-29. The closing comment, posted by `etraut-openai` as a response from Codex, confirms that both defects came from the generated edit: correcting the content type lets Word open the file, and anchoring the reply at its parent's range makes it visible |
 
 Fixture contributions merged upstream: [adeu #138](https://github.com/dealfluence/adeu/pull/138)
 (comment projection across LibreOffice, Word for Mac and Word for Windows) and
