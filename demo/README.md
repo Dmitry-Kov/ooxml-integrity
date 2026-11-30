@@ -35,18 +35,26 @@ its deployment job run. A newer Pages run cancels a superseded run.
   to `/usr/share/fonts/` in the worker's memory-only filesystem before any checks
   or font-directory caching. Startup finishes with a Doctor capability check.
 - `FileReader` reads selected files into memory. Transferable buffers go to the
-  worker, which writes `input/<name>` and `source/<name>`, calls public `check`,
-  `check_pptx` and `compare`, and unlinks both files after every run, including
-  errors. No files, filenames or findings are uploaded. Selected `File` objects
-  remain until removed; the visible report remains until the next run or the tab
-  is closed.
-- Human output calls the package's `_print_human` and `_print_coverage` helpers.
-  JSON follows `check --no-config --json [--coverage]`; the CLI has no reusable
-  JSON formatter. Report headings and JSON `files[].path` show only the filename,
-  not the internal `input/` directory. Tests compare both representations with
-  the CLI invoked using that filename; checking still uses separate input/source
-  paths, including when both files have the same name.
-  Doctor calls `cli.main(["doctor"])` and its JSON variant.
+  worker, which writes `input/<name>` and `source/<name>`, calls the public
+  `verify()` runner, and unlinks both files after every run, including errors.
+  No files, filenames or findings are uploaded. Selected `File` objects remain
+  until removed; the visible report remains until the next run or the tab is
+  closed.
+- Human and JSON output come directly from `verify()` (`to_text()` and
+  `to_cli_report()`), sharing the same runner and formatters as `check
+  --no-config --json [--coverage]`. Report headings and JSON `files[].path`
+  show only the filename, not the internal `input/` directory. Tests compare
+  both representations with the CLI invoked using that filename; checking still
+  uses separate input/source paths, including when both files have the same
+  name. Doctor calls `cli.main(["doctor"])` and its JSON variant.
+- The pinned `0.11.0` has no `verify()`. For that release only, the bridge
+  keeps the adapter it had before `verify()` (`_run_check_0_11`): one pass with
+  the public `check`, `check_pptx`, `compare` and `coverage_for`, and human
+  output from that release's `_print_human` and `_print_coverage`. The public
+  demo therefore answers as it did. A test takes the sources of the `v0.11.0`
+  tag and requires the same answer from this bridge and from the bridge that
+  release shipped, for every request in its list. Delete the adapter when the
+  pin moves to a release with `verify()`.
 
 The page has no analytics, cookies, service worker or persistent document
 storage. Startup requests go to **cdn.jsdelivr.net**, **pypi.org** and

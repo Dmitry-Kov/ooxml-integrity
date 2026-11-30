@@ -7,7 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from ooxml_integrity.paths import check_report_destination, same_file
+from ooxml_integrity.paths import check_report_destination, check_report_spelling, same_file
 
 
 def publish(report: Path, sarif: Path) -> None:
@@ -25,23 +25,38 @@ def publish(report: Path, sarif: Path) -> None:
         config = data["config"] or ""
     inputs.extend(Path(name) for name in (os.environ["OOXML_BASELINE"], config) if name)
 
-    copies: list[tuple[Path, Path]] = []
+    copies: list[tuple[str, Path, Path]] = []
     for option, source, name in (("--sarif", sarif, os.environ["OOXML_SARIF"]),
                                  ("json-report", report, os.environ["OOXML_JSON_REPORT"])):
         if not name:
             continue
         destination = Path(name)
         try:
+            # `Path` has already dropped a trailing separator or `/.`.
+            check_report_spelling(name)
             check_report_destination(destination, inputs)
         except ValueError as exc:
             raise ValueError(f"{option}: {exc}") from exc
         if destination.is_dir():
             raise ValueError(f"{option}: {destination} is a directory")
-        if any(same_file(destination, other) for _, other in copies):
+        if any(same_file(destination, other) for _, _, other in copies):
             raise ValueError("json-report and --sarif must use separate paths")
-        copies.append((source, destination))
-    for source, destination in copies:
+        copies.append((option, source, destination))
+
+    written: list[tuple[str, Path]] = []
+    for option, source, destination in copies:
+        for previous_option, previous_destination in written:
+            try:
+                same = os.path.samefile(previous_destination, destination)
+            except FileNotFoundError:
+                same = False
+            if same:
+                raise ValueError(
+                    f"{option}: {destination} is the same file as {previous_option} "
+                    f"{previous_destination}; {option} report was not written"
+                )
         shutil.copyfile(source, destination)
+        written.append((option, destination))
 
 
 if __name__ == "__main__":

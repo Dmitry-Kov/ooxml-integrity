@@ -155,6 +155,23 @@ def read_part(path: Path, part: str) -> str:
         return z.read(part).decode("utf-8")
 
 
+def one_name(directory: Path, first: str, second: str) -> bool:
+    """Whether `directory` reads the two names as one. Measured by making one
+    and looking for the other, not asked of the code under test."""
+    made = directory / first
+    made.write_bytes(b"")
+    try:
+        return (directory / second).exists()
+    finally:
+        made.unlink()
+
+
+def names_in(directory: Path) -> list[str]:
+    """What `directory` holds, sorted. Without the `._name` files that macOS
+    puts beside files on a volume that cannot keep their attributes."""
+    return sorted(p.name for p in directory.iterdir() if not p.name.startswith("._"))
+
+
 def run_cli(*args: str) -> subprocess.CompletedProcess:
     """Invoke the CLI the way a user would, in its own process."""
     return subprocess.run(

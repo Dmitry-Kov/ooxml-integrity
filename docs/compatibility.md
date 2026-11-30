@@ -388,13 +388,19 @@ are applied before the exit decision. `--quiet` affects human display only.
 A missing named input is a `PKG000` finding, whereas a missing `--against`
 source is a usage error. Process crashes or termination are not valid reports.
 
-If the destination of `--sarif` or `--write-baseline` points to an input
+If the destination of `--sarif`, `--json-out` (unreleased) or `--write-baseline` points to an input
 document or the `--against` source, including through a symbolic or hard
 link, `check` exits with usage code `2` before writing. It also refuses to
-overwrite any existing `.docx`, `.pptx`, `.potx` or `.ppsx` file. This matters
-when a shell expands a glob after the option and the first matching filename
-becomes its output path. Putting `--write-baseline` last writes the default
-`.ooxml-integrity-baseline.json`.
+overwrite any existing `.docx`, `.pptx`, `.potx` or `.ppsx` file, or to share
+the same destination between `--sarif` and `--json-out`. When both report
+paths already resolve to the same file, `check` exits `2` before writing
+either; when both paths are new and the file system maps them to one file
+once the first exists (for example, case-insensitive or Unicode-normalizing
+names), `check` detects the collision via the file system after writing
+`--sarif`, leaves `--sarif` intact, does not write `--json-out`, and exits
+`2`. This also protects documents when a shell expands a glob after the option
+and the first matching filename becomes its output path. Putting
+`--write-baseline` last writes the default `.ooxml-integrity-baseline.json`.
 
 ```sh
 ooxml-integrity check edited/*.docx --write-baseline
@@ -403,8 +409,11 @@ ooxml-integrity check edited/*.docx --write-baseline
 CLI and GitHub Action report destinations with multiple hard links also
 cause exit `2`. This includes refreshing a baseline that has another name
 linked to the same file. Use a new report path or a baseline with a single
-hard link. When the Action publishes JSON and SARIF, it checks both
-destinations before writing either report.
+hard link. When the Action publishes JSON and SARIF, `.github/publish_json_report.py`
+validates both destinations before publishing and repeats the file-system
+identity check before publishing the second report, leaving the first intact
+and exiting `1` if both names resolve to one file, which the `action.yml` step
+reports as exit `2`.
 
 `--write-baseline` is a separate recording operation: it writes the raw
 findings and exits `0` even when they include errors. It returns before normal
@@ -423,7 +432,8 @@ These versions identify different things:
 
 | Output | Version in 0.11.0 | Meaning |
 | --- | --- | --- |
-| `check --json` | Top-level `version: "0.11.0"` | Installed checker package version; there is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.11.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
+| `verify().to_dict()` (unreleased) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
 | `doctor --json` | `schema_version: 1` and `version: "0.11.0"` | Capability schema and checker package, respectively. |
 | Baseline file | `version: 2` | Counted finding identity format, not the package version. |
@@ -446,6 +456,12 @@ around the report can change until a release documents them. The report inside
 a result is the `check --json --coverage` report described below, and keeps
 that contract. Since 0.7.0 the server reads its config once, when it starts,
 not on every call; restart it to apply a config you changed.
+
+The unreleased `verify()` Python API, `VerificationReport`, and its
+`to_dict()` JSON format are provisional and may change before `1.0`. The
+`to_dict()` payload carries `"schema": "ooxml-integrity.verification-report.v1"`
+and `"schema_version": 1` so callers can tell it apart from the multi-file
+`check --json` envelope (`to_cli_report()`), which keeps the contract below.
 
 CLI JSON always has `version`, `fail_on`, `config`, `baseline`, and `files`.
 `config` and `baseline` are null when unused. Since 0.10.0,

@@ -7,11 +7,14 @@ and masks something new, is worse than no suppression at all.
 """
 from __future__ import annotations
 
+import errno
 import json
 import os
+import unicodedata
+from pathlib import Path
 
 import pytest
-from conftest import read_part, repack, run_cli
+from conftest import names_in, one_name, read_part, repack, run_cli
 
 from ooxml_integrity import ERROR, INFO, WARN, Finding, Severity
 from ooxml_integrity.policy import (
@@ -282,12 +285,157 @@ def test_a_baseline_count_is_kept_as_written(tmp_path):
      and d / "b.json"),
     ("--write-baseline", lambda d: d / "missing" / "b.json"),
     ("--sarif", lambda d: d / "missing" / "r.sarif"),
+    ("--json-out", lambda d: d / "missing" / "r.json"),
+    # Below a regular file: the system refuses to look the destination up.
+    ("--write-baseline", lambda d: (d / "plain").write_text("x") and d / "plain" / "b.json"),
+    ("--sarif", lambda d: (d / "plain").write_text("x") and d / "plain" / "r.sarif"),
+    ("--json-out", lambda d: (d / "plain").write_text("x") and d / "plain" / "r.json"),
 ])
 def test_cli_reports_unreadable_input_as_a_usage_error(tmp_path, base_docx, option, setup):
     r = run_cli("check", str(base_docx), option, str(setup(tmp_path)))
     assert r.returncode == 2, r.stdout + r.stderr
     assert "Traceback" not in r.stderr
     assert r.stderr.startswith("ooxml-integrity: ")
+
+
+@pytest.mark.parametrize("option, key", [("--sarif", "runs"), ("--json-out", "files")])
+def test_an_os_error_at_a_report_destination_is_a_usage_error(
+        tmp_path, tmp_docx, monkeypatch, capsys, option, key):
+    """Exit 1 means findings: a destination the system will not let the check
+    look at has to end as exit 2 with one line, whatever the error is."""
+    from ooxml_integrity import cli
+
+    report = tmp_path / "report.json"
+    args = ["check", str(tmp_docx), "--no-config", option, str(report)]
+    # Control: the same run is clean and writes the report.
+    assert cli.main(args) == 0
+    assert key in json.loads(report.read_text(encoding="utf-8"))
+    report.unlink()
+    capsys.readouterr()
+
+    def refused(destination, inputs):
+        raise PermissionError(errno.EACCES, "Permission denied", str(destination))
+
+    monkeypatch.setattr(cli, "check_report_destination", refused)
+    assert cli.main(args) == 2
+    error = capsys.readouterr().err
+    assert error.startswith(f"ooxml-integrity: {option}: ") and str(report) in error
+    assert not report.exists()
+
+
+def test_an_os_error_while_comparing_two_report_files_is_a_usage_error(
+        tmp_path, tmp_docx, monkeypatch, capsys):
+    """After writing --sarif, comparing it with --json-out via os.path.samefile
+    must fail closed: an OS error exits 2 and does not write --json-out."""
+    from ooxml_integrity import cli
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    sarif, machine = reports / "report.sarif", reports / "report.json"
+    args = ["check", str(tmp_docx), "--no-config",
+            "--sarif", str(sarif), "--json-out", str(machine)]
+
+    def fail_samefile(first, second):
+        raise OSError(errno.EIO, os.strerror(errno.EIO))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os.path, "samefile", fail_samefile)
+        assert cli.main(args) == 2
+    error = capsys.readouterr().err
+    assert error.startswith("ooxml-integrity: --json-out: ") and str(machine) in error
+    assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+    assert not machine.exists()
+
+    # Control: with an answer the same run writes both reports.
+    sarif.unlink()
+    assert cli.main(args) == 0
+    assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+    assert "files" in json.loads(machine.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("option", ["--sarif", "--json-out"])
+@pytest.mark.parametrize("suffix", ["/", "/."])
+@pytest.mark.parametrize("existing", [True, False], ids=["existing-file", "absent"])
+def test_report_destination_with_trailing_slash_preserves_existing_file(
+        tmp_path, tmp_docx, capsys, option, suffix, existing):
+    """A trailing slash asks for a directory: never replace or create a regular file."""
+    from ooxml_integrity import cli
+
+    report = tmp_path / "previous.json"
+    if existing:
+        report.write_bytes(b"OLD report")
+    target = str(report) + suffix
+
+    status = cli.main(["check", str(tmp_docx), "--no-config", option, target])
+    error = capsys.readouterr().err
+    assert status == 2
+    assert error.startswith(f"ooxml-integrity: {option}: ")
+    assert "Traceback" not in error
+    if existing:
+        assert report.read_bytes() == b"OLD report"
+    else:
+        assert not report.exists()
+
+
+@pytest.mark.parametrize("spelling, expected", [
+    ("report.json", False),
+    ("out/report.json", False),
+    ("out/.hidden.json", False),
+    ("out/report..json", False),
+    ("report.json/", True),
+    ("report.json/.", True),
+    ("report.json/..", True),
+    ("out/", True),
+    (".", True),
+    ("..", True),
+])
+def test_a_destination_spelled_as_a_directory_is_read_from_its_text(spelling, expected):
+    """`Path("report.json/.")` is `report.json`, so the ending is gone before
+    any check sees it; Windows then opens the file. The text still has it."""
+    from ooxml_integrity.paths import names_directory
+
+    assert names_directory(spelling) is expected
+
+
+def test_a_backslash_ends_a_directory_only_where_it_separates(monkeypatch):
+    from ooxml_integrity.paths import names_directory
+
+    # POSIX: a backslash is a character of the file name.
+    monkeypatch.setattr(os, "sep", "/")
+    monkeypatch.setattr(os, "altsep", None)
+    assert names_directory("report.json\\.") is False
+    assert names_directory("report.json\\") is False
+    # Windows: both separators end a directory name.
+    monkeypatch.setattr(os, "sep", "\\")
+    monkeypatch.setattr(os, "altsep", "/")
+    for spelling in ("report.json\\.", "report.json\\", "out\\report.json/.", "out/report.json\\.."):
+        assert names_directory(spelling) is True
+    assert names_directory("out\\report.json") is False
+
+
+def test_two_absent_names_are_compared_as_text_not_as_paths(tmp_path):
+    """On Windows `Path("Report.json") == Path("report.json")`, whether or not
+    the directory folds case. Two names that do not exist yet were refused
+    there before either was written, with a message that named neither."""
+    from ooxml_integrity.paths import same_file
+
+    class Folding(type(Path())):
+        """A path that compares the way WindowsPath does."""
+
+        def __eq__(self, other):
+            return str(self).lower() == str(other).lower()
+
+        def __hash__(self):
+            return hash(str(self).lower())
+
+    first, second = Folding(tmp_path / "Report.json"), Folding(tmp_path / "report.json")
+    assert first == second                     # what pathlib says on Windows
+    assert not same_file(first, second)        # no file says they are one
+    assert same_file(first, Folding(tmp_path / "Report.json"))
+
+    # Once one exists, the directory answers.
+    first.write_bytes(b"")
+    assert same_file(first, second) is second.exists()
 
 
 @pytest.mark.parametrize("option", ["--sarif", "--write-baseline"])
@@ -456,6 +604,144 @@ def test_report_destination_cannot_consume_the_first_shell_match(
     assert second.read_bytes() == second_bytes
 
 
+#: Pairs that some file systems read as one name and others as two. What a
+#: rule over the spelling says is beside the point: APFS reads the Greek pair
+#: as one name although its case-folded NFC forms differ, and exFAT keeps
+#: `Straße` and `STRASSE` apart although they fold to the same letters.
+NAME_PAIRS = [
+    pytest.param("Report.json", "report.json", id="case"),
+    pytest.param(unicodedata.normalize("NFC", "отчёт.json"),
+                 unicodedata.normalize("NFD", "отчёт.json"), id="composed-letter"),
+    pytest.param("\u0390.json", "\u0399\u0308\u0301.json", id="greek-case-and-accents"),
+    pytest.param("Straße.json", "STRASSE.json", id="sharp-s"),
+]
+
+
+@pytest.mark.parametrize("first, second", NAME_PAIRS)
+def test_two_report_names_are_one_file_only_if_the_directory_says_so(
+        tmp_path, tmp_docx, capsys, first, second):
+    """Neither report exists yet, so no inode says whether they are one file.
+    Where they are, the JSON report used to replace the SARIF one, exit 0;
+    where they are not, the pair must not be refused."""
+    from ooxml_integrity.cli import main
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    one_file = one_name(reports, first, second)
+    sarif, machine = reports / first, reports / second
+    args = ["check", str(tmp_docx), "--no-config"]
+
+    status = main([*args, "--sarif", str(sarif), "--json-out", str(machine)])
+    error = capsys.readouterr().err
+    if one_file:
+        assert status == 2
+        assert "--sarif" in error and "--json-out" in error
+        assert str(sarif) in error and str(machine) in error
+        assert "not written" in error
+        written = names_in(reports)
+        assert len(written) == 1
+        assert "runs" in json.loads((reports / written[0]).read_text(encoding="utf-8"))
+    else:
+        assert status == 0
+        assert len(names_in(reports)) == 2
+        assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+        assert "files" in json.loads(machine.read_text(encoding="utf-8"))
+
+    # Control: names that are two files everywhere are two reports everywhere.
+    sarif, machine = reports / "scan.sarif", reports / "scan.json"
+    assert main([*args, "--sarif", str(sarif), "--json-out", str(machine)]) == 0
+    assert "runs" in json.loads(sarif.read_text(encoding="utf-8"))
+    assert "files" in json.loads(machine.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("holder", ["--sarif", "--json-out"])
+def test_a_report_under_a_second_name_is_not_written_over(tmp_path, tmp_docx, capsys, holder):
+    """One of the two names already holds a report. Where the other name is
+    the same file, nothing may be emptied or replaced before that is known."""
+    from ooxml_integrity.cli import main
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    one_file = one_name(reports, "Report.json", "report.json")
+    named = {"--sarif": reports / "Report.json", "--json-out": reports / "report.json"}
+    previous = json.dumps({"previous": "x" * 100_000}).encode()
+    named[holder].write_bytes(previous)
+
+    status = main(["check", str(tmp_docx), "--no-config",
+                   "--sarif", str(named["--sarif"]), "--json-out", str(named["--json-out"])])
+    capsys.readouterr()
+    if one_file:
+        assert status == 2
+        assert [(reports / name).read_bytes() for name in names_in(reports)] == [previous]
+    else:
+        assert status == 0
+        assert "runs" in json.loads(named["--sarif"].read_text(encoding="utf-8"))
+        assert "files" in json.loads(named["--json-out"].read_text(encoding="utf-8"))
+
+
+def test_report_names_in_a_directory_at_the_path_length_limit(
+        tmp_path, tmp_docx, monkeypatch, capsys):
+    """From inside such a directory short names work, while a lookup by
+    absolute path is too long for the system. A check that looked a neighbour
+    up that way read the error as "case matters" and let the JSON report
+    replace the SARIF one."""
+    from ooxml_integrity.cli import main
+
+    try:
+        limit = os.pathconf(tmp_path, "PC_PATH_MAX")
+    except (AttributeError, ValueError, OSError) as e:
+        pytest.skip(f"no path length limit to reach here: {e}")
+    room = limit - 94 - len(os.fsencode(tmp_path)) - 1
+    if room < 1:
+        pytest.skip("the temporary directory is already at the path length limit")
+    deep = tmp_path
+    while room > 255:
+        deep = deep / ("d" * 200)
+        deep.mkdir()
+        room -= 201
+    deep = deep / ("e" * room)
+    deep.mkdir()
+    monkeypatch.chdir(deep)
+    neighbour = Path("Neighbour" + "x" * 150)
+    neighbour.touch()
+    assert len(os.fsencode(deep / neighbour)) > limit
+    one_file = one_name(Path("."), "Report.json", "report.json")
+
+    status = main(["check", str(tmp_docx), "--no-config",
+                   "--sarif", "Report.json", "--json-out", "report.json"])
+    capsys.readouterr()
+    written = [name for name in names_in(Path(".")) if name != neighbour.name]
+    if one_file:
+        assert status == 2
+        assert len(written) == 1
+        assert "runs" in json.loads(Path(written[0]).read_text(encoding="utf-8"))
+    else:
+        assert (status, written) == (0, ["Report.json", "report.json"])
+        assert "runs" in json.loads(Path("Report.json").read_text(encoding="utf-8"))
+        assert "files" in json.loads(Path("report.json").read_text(encoding="utf-8"))
+    neighbour.unlink()
+
+
+@pytest.mark.parametrize("option", ["--sarif", "--json-out", "--write-baseline"])
+def test_report_destination_cannot_be_a_document_in_another_case(
+        tmp_path, base_docx, option):
+    document = tmp_path / "Agreement.docx"
+    original = base_docx.read_bytes()
+    document.write_bytes(original)
+    report = tmp_path / "agreement.DOCX"
+    one_file = report.exists()
+
+    result = run_cli("check", str(document), "--no-config", option, str(report))
+    assert document.read_bytes() == original
+    if one_file:
+        assert result.returncode == 2, result.stdout + result.stderr
+        assert option in result.stderr
+        assert names_in(tmp_path) == ["Agreement.docx"]
+    else:
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert isinstance(json.loads(report.read_text(encoding="utf-8")), dict)
+
+
 @pytest.mark.parametrize("explicit", [False, True], ids=["default", "custom-path"])
 def test_report_destination_baseline_records_all_positional_documents(
         tmp_path, runs_dir, monkeypatch, explicit):
@@ -478,7 +764,9 @@ def test_report_destination_baseline_records_all_positional_documents(
     assert {key.split("::", 1)[0] for key in findings} == set(names)
 
 
-@pytest.mark.parametrize("option, key", [("--sarif", "runs"), ("--write-baseline", "findings")])
+@pytest.mark.parametrize("option, key", [
+    ("--sarif", "runs"), ("--json-out", "files"), ("--write-baseline", "findings"),
+])
 def test_report_destination_can_replace_a_previous_report(tmp_path, tmp_docx, option, key):
     # Longer than any new report, so a replacement that kept the old tail
     # would leave a file that is no longer JSON.
