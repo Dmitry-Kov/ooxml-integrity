@@ -27,7 +27,8 @@
  "paths": {
   "$REPO": "the repository checkout on branch release/0.12.0, main 52ea6f3 with this preparation change uncommitted",
   "$VENV": "the checkout's Python 3.12 environment, the checkout installed editable ('.[dev]') plus ruff, mypy and lxml-stubs",
-  "$OUT": "a directory outside the repository that received every output of these commands"
+  "$OUT": "a directory outside the repository that received every output of these commands",
+  "$CORPORA": "sparse clones of the public corpora at the commits research/realworld_scan.py pins, made with its fetch command, outside the repository (421 MB, 2,497 documents and decks)"
  },
  "local_archive_sha256": {
   "ooxml_integrity-0.12.0-py3-none-any.whl": "183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0",
@@ -188,6 +189,46 @@
    "duration_seconds": 40,
    "stdout_sha256": "2ca68f4ab5de7ea66903e461d8a792eb1b8d8cac5c3c0f07d0444c5eeb98b0a0",
    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "corpora-fetch": {
+   "command": [
+    "$VENV/bin/python",
+    "research/realworld_scan.py",
+    "fetch",
+    "$CORPORA"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 138
+  },
+  "public-corpora": {
+   "command": [
+    "<fresh environment>/bin/python",
+    "-I",
+    "scan.py",
+    "$CORPORA",
+    "$OUT/results-<version>.json"
+   ],
+   "note": "Run once in a fresh environment holding ooxml-integrity 0.11.0 from PyPI and once in one holding the candidate wheel with [pptx]. The script calls check() or check_pptx() per file and writes every finding; public-corpora.json holds the comparison.",
+   "exit_code": 0,
+   "duration_seconds": {
+    "0.11.0": 9.7,
+    "0.12.0": 8.8
+   }
+  },
+  "anonymize": {
+   "command": [
+    "$VENV/bin/python",
+    "research/anonymize_eval.py",
+    "--corpora",
+    "$CORPORA",
+    "--output",
+    "$OUT/anonymize-results.json"
+   ],
+   "exit_code": 0,
+   "duration_seconds": 201,
+   "stdout_sha256": "12beef21a010412b20449004496f1c16b4ec91675fd12f6a4597a8126360f4a0",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "note": "stdout is byte for byte that of the 0.11.0 record (the same SHA-256)."
   }
  },
  "lint": {
@@ -195,8 +236,6 @@
   "mypy (mypy 2.4.1, lxml-stubs 0.5.1, the versions CI pins)": "Success: no issues found in 33 source files"
  },
  "not_run": {
-  "public-corpora-comparison": "The preparing machine had no copy of the public corpora, and research/realworld_scan.py fetch, which clones six public repositories, was not started. The 0.10.0 and 0.11.0 records hold this comparison; this one does not.",
-  "anonymize": "research/anonymize_eval.py reads the same public corpora; not run for the same reason.",
   "browser": "The real Chromium/Pyodide suite was not run locally. The pull request's Distributions and Browser runtime jobs run it against the wheel they build.",
   "other-pythons": "Python 3.12 only. The pull request's CI matrix runs the suite on 3.9 to 3.14.",
   "windows": "No Windows run locally; CI runs the suite on Windows with Python 3.9, 3.12 and 3.14.",
@@ -232,6 +271,7 @@
   "added": [
    "evidence/releases/0.12.0/README.md",
    "evidence/releases/0.12.0/docx-beta.json",
+   "evidence/releases/0.12.0/public-corpora.json",
    "evidence/releases/0.12.0/revisions.json",
    "evidence/releases/0.12.0/validation.json"
   ],

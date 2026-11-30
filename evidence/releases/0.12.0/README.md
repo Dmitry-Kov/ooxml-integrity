@@ -23,8 +23,9 @@ Historical evidence/labels and current published demo bytes are unchanged.
 | Frozen checker | 16 passed, 122 deselected; historical checker/hash contracts unchanged. |
 | Comment-story pairs | 4 pairs, 3 TP, 0 FP, 0 FN. |
 | Reference PPTX | Exactly the 11 expected findings with available local fonts. |
-| Public corpora, 0.11.0 against 0.12.0 | **Not run.** The preparing machine had no copy of the public corpora, and `research/realworld_scan.py fetch`, which clones six public repositories, was not started. The 0.10.0 and 0.11.0 records hold this comparison. |
-| Anonymize measurement | **Not run**, for the same reason: it reads the public corpora. |
+| Public corpora, 0.11.0 against 0.12.0 | 2,497 files (1,887 DOCX, 610 decks): no file changes its findings. Both versions report the same 2,150 findings on 443 files, with no crash. |
+| Public corpora, bytes against paths | New: with 0.12.0, each of the 2,497 files passed as bytes gets the findings it gets from its path. |
+| Anonymize measurement | Rerun on the candidate checkout, with the public corpora at their pinned commits; its printed output is byte for byte that of the 0.11.0 record. |
 | Wheel and sdist | Strict Twine validation passes. Each archive was installed into a fresh environment whose only other package is `lxml`; source bytes match, `py.typed` is installed and the smoke passes with the 0.12.0 controls (below). |
 | Real Chromium/Pyodide wheel preview | **Not run locally.** The pull request's `Distributions` and `Browser runtime` jobs run all seven scenarios against the wheel they build. |
 
@@ -50,12 +51,20 @@ the difference shows only on Windows, where the test suite covers it.
 
 [validation.json](validation.json) records commands, versions, durations and
 log hashes where they were captured, and the local archive hashes;
-[producer](docx-beta.json) and [revision](revisions.json) receipts retain
-independent scopes. The evaluations and the full suite ran with the network
+[producer](docx-beta.json), [revision](revisions.json) and
+[public corpora](public-corpora.json) receipts retain independent scopes. The evaluations and the full suite ran with the network
 available; the sdist suite and one full-suite run ran with it denied by
-`sandbox-exec`. The build, the two installations and the 0.11.0 comparison
-need the network. Outputs went to a directory outside the repository. None of
+`sandbox-exec`. The build, the installations, the public corpora fetch and the
+0.11.0 comparison need the network. Outputs went to a directory outside the repository. None of
 the 4,594 tracked files under `evidence/` and no file of `demo/` was modified.
+
+The public corpora comparison calls `check()` for each `.docx` and
+`check_pptx()` for each `.pptx`, `.potx` and `.ppsx` under the clones that
+`python research/realworld_scan.py fetch` makes, once with 0.11.0 from PyPI and
+once with the candidate wheel and its `[pptx]` extra, each in a fresh
+environment with the same `lxml` and `fonttools`, and compares every field of
+every finding per file. The second scan gives the candidate each file's bytes
+instead of its path. `compare()` against a source is not part of either scan.
 
 The local wheel does not depend on this record: it holds only `src/`. The
 sdist ships `docs/`, so its local hash is that of the tree before the final
@@ -73,6 +82,8 @@ python research/review_revision_text.py --evidence-dir evidence/docx-paragraph-r
 python research/replay_frozen_docx.py
 python research/comment_story_evidence.py evaluate
 python research/assert_deck.py corpus/deck.pptx
+python research/realworld_scan.py fetch ../ooxml-corpora
+python research/anonymize_eval.py --corpora ../ooxml-corpora --output tmp/new-0.12.0-anonymize.json
 python -m build --outdir tmp/new-0.12.0-dist
 python -m twine check --strict tmp/new-0.12.0-dist/*
 mkdir tmp/new-0.12.0-sdist && tar -xzf tmp/new-0.12.0-dist/*.tar.gz -C tmp/new-0.12.0-sdist --strip-components=1
