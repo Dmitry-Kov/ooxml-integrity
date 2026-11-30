@@ -14,6 +14,47 @@
   scores the earlier captures as 0.8.4 did. The
   [fix record](evidence/fix-repairs/README.md) scans the new captures; no
   entry changes.
+- **Incompatible change: `fonttools` is now in the optional `[pptx]` extra.**
+  `pip install ooxml-integrity` installs only `lxml` (plus `tomli` on Python
+  3.10 and older) for `.docx` checks. Checking a `.pptx` deck without `[pptx]`
+  now reports `PPT000` ERROR (text measurement unavailable; package and
+  geometry checks still run) and exits `1` at the default threshold. Install
+  `pip install "ooxml-integrity[pptx]"` wherever `.pptx` decks are checked.
+  The GitHub Action (`action.yml`) installs `[pptx]` automatically, the
+  pre-commit hook (`.pre-commit-hooks.yaml`) adds `fonttools>=4.40`, and the
+  browser demo already loads `fonttools` from Pyodide.
+- **`doctor` reports `ready` (exit `0`) when optional `fonttools` is absent.**
+  Without `[pptx]`, `doctor` records `runtime.fonttools` as `unavailable`,
+  `pptx.font-metrics` with status `optional-missing` and confidence
+  `unavailable`, overall status `ready`, and exits `0` so DOCX-only
+  environments are not flagged as broken. When `fonttools` is installed but no
+  usable system fonts are found, `doctor` still reports overall status
+  `degraded` with `pptx.font-metrics` status `unavailable` (exit `1`).
+- **Slimmer PyPI source distribution (`sdist`).** The `sdist` excludes the
+  repository-only `evidence/` and `research/` directories while keeping the
+  package, core tests, `corpus/`, `runs/`, `docs/` and integration metadata.
+  Tests that require `research/` or `evidence/` are not collected (or are
+  skipped) when running from an unpacked `sdist`; the full test suite runs
+  only from a Git checkout.
+- **Single-pass `LoadedPackage` and in-memory `PackageSource` inputs.**
+  `LoadedPackage.open()`, `check()`, `compare()`, `coverage_for()`,
+  `introduced()` and `check_pptx()` now accept `bytes`, `bytearray`,
+  `memoryview` (enforcing `ArchiveLimits` on `nbytes`, including multibyte
+  formats), seekable binary streams and pre-opened `LoadedPackage` objects.
+  CLI and MCP runs open each checked document and `--against` source once
+  instead of re-reading the ZIP across check, fidelity, coverage and
+  `--introduced`. Binary media members are stream-verified in 64 KiB chunks
+  for ZIP budgets and CRC integrity without retaining their raw bytes in
+  memory unless `include_media=True` is requested (calling
+  `LoadedPackage.open(pkg, include_media=True)` on an in-memory package that
+  skipped media raises `ValueError`). Measured Python heap peak via
+  `tracemalloc` — excluding native C `libxml2` tree allocations — on
+  synthetic `corpus/base.docx` copies with stored media
+  ([evidence](evidence/loaded-package-memory/README.md), `0.11.0` `58733a6` ->
+  `2bedf23`): `cli check --against --coverage --introduced` fell from
+  40.14 MiB to 2.13 MiB on a 20 MiB pair and from 20.17 MiB to 2.18 MiB across
+  a 5×10 MiB batch against a 10 MiB source (standalone `compare()`: 0.14 MiB
+  vs 0.15 MiB).
 
 ## 0.11.0 — 2026-11-20
 
