@@ -1,18 +1,21 @@
-"""Local MCP server, so an agent can check a document before returning it.
+"""Local MCP server, so an agent can check and repair a document before returning it.
 
 `ooxml-integrity mcp` speaks the Model Context Protocol over stdin and stdout:
 JSON-RPC 2.0, one message per line. A tool server needs four methods of it -
 `initialize`, `ping`, `tools/list` and `tools/call` - and those are small
 enough to implement here, so the server adds no dependency and opens no
-socket. It reads only the files a call names, on this machine; like the
+socket. It acts only on the local files a call names, on this machine; like the
 agent's own file tools, it is not confined to the project directory.
 
-Two tools, each one run of the CLI:
+Four tools, each matching its CLI command:
 
     check(path)                      ooxml-integrity check PATH --json --coverage
-    compare(source, edited[, expect])
+    compare(source, edited[, expect, introduced])
                                      ooxml-integrity check EDITED --against SOURCE
                                          --json --coverage
+    fix(path, output[, against, force])
+                                     ooxml-integrity fix PATH -o OUTPUT --json
+    doctor()                         ooxml-integrity doctor --json
 
 The checks run through the shared runner (`runner.verify`, applying config,
 expectations, coverage and the JSON report through the same path as the CLI),
@@ -39,10 +42,13 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from . import __version__
+from .doctor import build_report as build_doctor_report
 from .expect import Expectation
 from .finding import Severity
+from .fix import FixUsageError, fix as run_fix
+from .paths import names_directory
 from .policy import ConfigError, Policy
-from .runner import EXIT_OK, format_verdict, verify
+from .runner import EXIT_FINDINGS, EXIT_OK, format_verdict, verify
 
 verdict = format_verdict
 
@@ -60,11 +66,17 @@ INSTRUCTIONS = (
     "for review content an edit lost: comments, tracked changes, notes, "
     "headers. After editing a document, call compare with the original as "
     "source and your output as edited, and fix or report what it finds before "
-    "returning the file. If the user asked for a change that removes something, "
-    "such as accepting a tracked change, declare it in expect. Use check when "
-    "there is no original. The verdict says 'clean' only when nothing was "
-    "found and every surface was checked; 'no findings in checked surfaces' "
-    "means part of the file was not assessed, listed under coverage."
+    "returning the file. For uniquely repairable .docx defects (orphaned "
+    "comment replies CMT005, duplicate revision ids REV001, mismatched "
+    "related content types PKG010), call fix with a new output path. If the "
+    "user asked for a change that removes something, such as accepting a "
+    "tracked change, declare it in expect. Use check when there is no "
+    "original, and doctor to inspect available capabilities and font metrics "
+    "(.pptx text measurement requires 'ooxml-integrity[pptx]', e.g. "
+    "uvx --from 'ooxml-integrity[pptx]' ooxml-integrity mcp). The verdict "
+    "says 'clean' only when nothing was found and every surface was checked; "
+    "'no findings in checked surfaces' means part of the file was not "
+    "assessed, listed under coverage."
 )
 
 _PATH = {"type": "string",
@@ -78,7 +90,9 @@ TOOLS: list[dict[str, Any]] = [
         "description": (
             "Self-check one .docx or .pptx: comment anchors, footnotes, styles, "
             "numbering, relationships and tracked-change markup in a document; "
-            "text that overflows its box and shapes off the slide in a deck. "
+            "text that overflows its box and shapes off the slide in a deck "
+            "(.pptx text measurement requires the optional [pptx] extra / "
+            "fonttools; without it PPT000 is reported). "
             "Same as `ooxml-integrity check PATH --json --coverage`. Without "
             "the original it cannot see what an edit removed, such as a "
             "deleted comment: use compare when the original is available. "
@@ -167,6 +181,71 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False,
                         "idempotentHint": True, "openWorldHint": False},
     },
+    {
+        "name": "fix",
+        "title": "Write a verified repaired copy of a .docx",
+        "description": (
+            "Write a repaired, re-checked copy of a .docx to output (never in "
+            "place). Applies the three deterministic repairs whose result is "
+            "unique: anchor-replies (CMT005 on a reply whose parent is "
+            "anchored), renumber-revisions (REV001 duplicate revision w:id), "
+            "and content-type (PKG010 mismatched related Override content "
+            "type). Same as `ooxml-integrity fix PATH -o OUTPUT --json`. "
+            "Lost content is never invented. Nothing is written unless "
+            "exit_code is 0 (repaired)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {**_PATH, "description": "the .docx to repair; "
+                         + _PATH["description"]},
+                "output": {
+                    "type": "string",
+                    "description": (
+                        "new destination .docx path on this machine (must not "
+                        "be path or against; URLs and network paths are "
+                        "rejected)"
+                    ),
+                },
+                "against": {
+                    **_PATH,
+                    "description": (
+                        "optional original .docx; also proves the repaired "
+                        "copy loses nothing relative to it that path did not; "
+                        + _PATH["description"]
+                    ),
+                },
+                "force": {
+                    "type": "boolean",
+                    "description": (
+                        "true replaces an existing output file (never path or "
+                        "against). Default false"
+                    ),
+                },
+            },
+            "required": ["path", "output"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False,
+                        "idempotentHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "doctor",
+        "title": "Report runtime capabilities and .pptx font availability",
+        "description": (
+            "Inspect local runtime capabilities: safe XML parser settings, "
+            "archive resource limits, and whether optional fonttools ([pptx] "
+            "extra) and metric-compatible fonts are available for .pptx text "
+            "measurement. Same as `ooxml-integrity doctor --json`."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+    },
 ]
 
 
@@ -185,8 +264,7 @@ class _RpcError(Exception):
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]+:")
 
 
-def local_path(value: Any, name: str) -> Path:
-    """A regular file on this machine, or ToolError. Nothing is fetched."""
+def _validate_local_spelling(value: Any, name: str) -> str:
     if not isinstance(value, str) or not value:
         raise ToolError(f"{name} must be the path of a file on this machine")
     if "\x00" in value:
@@ -197,13 +275,27 @@ def local_path(value: Any, name: str) -> Path:
     if value.startswith(("\\\\", "//")):
         raise ToolError(f"{name}: {value!r} is a network path; only files on "
                         "this machine are read")
-    path = Path(os.path.expanduser(value))
+    return value
+
+
+def local_path(value: Any, name: str) -> Path:
+    """A regular file on this machine, or ToolError. Nothing is fetched."""
+    spelling = _validate_local_spelling(value, name)
+    path = Path(os.path.expanduser(spelling))
     if not path.exists():
-        raise ToolError(f"{name}: file not found: {value} (relative paths "
+        raise ToolError(f"{name}: file not found: {spelling} (relative paths "
                         f"resolve against {os.getcwd()})")
     if not path.is_file():
-        raise ToolError(f"{name}: not a regular file: {value}")
+        raise ToolError(f"{name}: not a regular file: {spelling}")
     return path
+
+
+def local_output_path(value: Any, name: str) -> Path:
+    """A local output file destination (which need not exist yet)."""
+    spelling = _validate_local_spelling(value, name)
+    if names_directory(spelling):
+        raise ToolError(f"{name}: {spelling} names a directory, not a file")
+    return Path(os.path.expanduser(spelling))
 
 
 def _expectations(entries: Any) -> list[Expectation]:
@@ -247,6 +339,12 @@ class Server:
         return ("config changed since the server started; the one read at "
                 "start was used")
 
+    def _require_policy(self) -> Policy:
+        if self.config_error or self.policy is None:
+            raise ToolError(f"config: {self.config_error} (read when the server "
+                            "started; restart it after fixing the file)")
+        return self.policy
+
     # ------------------------------------------------------------ tools
     def run(self, edited_arg: Any, source_arg: Any = None,
             expect_arg: Any = None, introduced_arg: Any = None, *,
@@ -257,10 +355,7 @@ class Server:
         edited = local_path(edited_arg, edited_name)
         source = (local_path(source_arg, "source")
                   if source_arg is not None else None)
-        policy = self.policy
-        if self.config_error or policy is None:
-            raise ToolError(f"config: {self.config_error} (read when the server "
-                            "started; restart it after fixing the file)")
+        policy = self._require_policy()
         threshold = self.fail_on or policy.fail_on
         report = verify(
             edited,
@@ -278,16 +373,70 @@ class Server:
             "report": report.to_cli_report(),
         }
 
+    def run_doctor(self) -> dict[str, Any]:
+        report = build_doctor_report()
+        unavailable = any(
+            item["status"] == "unavailable" for item in report["capabilities"]
+        )
+        exit_code = EXIT_FINDINGS if unavailable else EXIT_OK
+        fonttools_ver = report["runtime"]["fonttools"]
+        head = (
+            f"ooxml-integrity {report['version']} doctor: {report['status']} "
+            f"(fonttools {fonttools_ver})"
+        )
+        if fonttools_ver == "unavailable":
+            head += (
+                "; install 'ooxml-integrity[pptx]' (or run "
+                "uvx --from 'ooxml-integrity[pptx]' ooxml-integrity mcp) "
+                "for .pptx text measurement"
+            )
+        return {
+            "verdict": head,
+            "exit_code": exit_code,
+            "report": report,
+        }
+
+    def run_fix_tool(self, args: dict[str, Any]) -> dict[str, Any]:
+        force_arg = args.get("force")
+        if force_arg is not None and not isinstance(force_arg, bool):
+            raise ToolError("force must be true or false")
+        policy = self._require_policy()
+        path = local_path(args.get("path"), "path")
+        output = local_output_path(args.get("output"), "output")
+        against = (local_path(args.get("against"), "against")
+                   if args.get("against") is not None else None)
+        try:
+            report = run_fix(
+                path,
+                output,
+                against=against,
+                force=bool(force_arg),
+                limits=policy.archive,
+            )
+        except FixUsageError as e:
+            raise ToolError(str(e)) from None
+        dest = f" -> {output}" if report.status == "repaired" else ""
+        return {
+            "verdict": f"{path}: {report.status} - {report.reason}{dest}",
+            "exit_code": report.exit_code,
+            "report": report.as_dict(),
+        }
+
     def _tool(self, name: str, args: dict) -> dict:
         if name == "check":
             return self.run(args.get("path"))
-        return self.run(args.get("edited"), args.get("source"),
-                        args.get("expect"), args.get("introduced"),
-                        edited_name="edited")
+        if name == "compare":
+            return self.run(args.get("edited"), args.get("source"),
+                            args.get("expect"), args.get("introduced"),
+                            edited_name="edited")
+        if name == "fix":
+            return self.run_fix_tool(args)
+        return self.run_doctor()
 
     def call(self, params: dict) -> dict:
         name = params.get("name")
-        if name not in ("check", "compare"):
+        known_names = {t["name"] for t in TOOLS}
+        if not isinstance(name, str) or name not in known_names:
             raise _RpcError(INVALID_PARAMS, f"unknown tool: {name!r}")
         args = params.get("arguments") or {}
         if not isinstance(args, dict):
@@ -299,6 +448,8 @@ class Server:
                 raise ToolError(f"{name} does not take: {', '.join(unknown)}")
             if name == "compare" and args.get("source") is None:
                 raise ToolError("compare needs source, the original document")
+            if name == "fix" and args.get("output") is None:
+                raise ToolError("fix needs output, the destination .docx path")
             outcome = self._tool(name, args)
         except ToolError as e:
             return {"content": [{"type": "text", "text": str(e)}],

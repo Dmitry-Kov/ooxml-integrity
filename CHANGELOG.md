@@ -53,6 +53,12 @@
   existing `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.docm`, `.dotx`, `.dotm`,
   `.pptm`, `.potm` and `.ppsm` files.
 - **PyPI classifier.** `pyproject.toml` lists `Development Status :: 4 - Beta`.
+- **`fix` and `doctor` tools in `ooxml-integrity mcp`, plus `[pptx]` guidance.**
+  Agents connected over MCP can now call `fix` to write a verified repaired
+  copy of a `.docx` (`CMT005` orphaned replies, `REV001` duplicate revision
+  ids, `PKG010` related Override content types — never in place) and `doctor`
+  to inspect runtime capabilities and `.pptx` font availability, with explicit
+  `ooxml-integrity[pptx]` / `uvx` guidance when `fonttools` is absent.
 
 ## 0.12.0 — 2026-12-02
 

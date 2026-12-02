@@ -85,18 +85,23 @@ def test_initialize_negotiates_the_protocol_version():
     assert "compare" in first["instructions"]
 
 
-def test_tools_list_describes_both_tools():
+def test_tools_list_describes_all_tools():
     replies = exchange(init(), INITIALIZED,
                        {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     tools = {t["name"]: t for t in replies[1]["result"]["tools"]}
-    assert sorted(tools) == ["check", "compare"]
+    assert sorted(tools) == ["check", "compare", "doctor", "fix"]
     assert tools["check"]["inputSchema"]["required"] == ["path"]
     assert tools["compare"]["inputSchema"]["required"] == ["source", "edited"]
+    assert tools["fix"]["inputSchema"]["required"] == ["path", "output"]
+    assert tools["doctor"]["inputSchema"]["properties"] == {}
     expect_item = tools["compare"]["inputSchema"]["properties"]["expect"]["items"]
     assert expect_item["required"] == ["code", "reason"]
-    for t in tools.values():
-        assert t["annotations"]["readOnlyHint"] is True
-        assert t["annotations"]["openWorldHint"] is False
+    for name in ("check", "compare", "doctor"):
+        assert tools[name]["annotations"]["readOnlyHint"] is True
+        assert tools[name]["annotations"]["openWorldHint"] is False
+    assert tools["fix"]["annotations"]["readOnlyHint"] is False
+    assert tools["fix"]["annotations"]["destructiveHint"] is False
+    assert tools["fix"]["annotations"]["openWorldHint"] is False
 
 
 def test_protocol_errors_do_not_end_the_session():
@@ -363,3 +368,74 @@ def test_compare_checks_both_paths(base_docx):
     assert missing["isError"] and "needs source" in missing["content"][0]["text"]
     extra = tool("check", {"path": BASE, "against": BASE})
     assert extra["isError"] and "against" in extra["content"][0]["text"]
+
+
+def test_doctor_matches_cli_doctor_json():
+    result = tool("doctor", {})
+    cli_res = run_cli("doctor", "--json")
+    expected = json.loads(cli_res.stdout)
+    structured = result["structuredContent"]
+    assert result["isError"] is False
+    assert structured["exit_code"] == cli_res.returncode
+    assert structured["report"] == expected
+    assert f"ooxml-integrity {__version__} doctor:" in structured["verdict"]
+
+
+def test_doctor_hints_pptx_extra_when_fonttools_missing(monkeypatch):
+    from ooxml_integrity import doctor as doctor_mod
+
+    monkeypatch.setattr(doctor_mod, "fonttools_available", lambda: False)
+    monkeypatch.setattr(
+        doctor_mod,
+        "_version",
+        lambda dist: "unavailable" if dist == "fonttools" else "1.0",
+    )
+    server = Server(no_config=True)
+    server.protocol = "2025-06-18"
+    res = server.call({"name": "doctor", "arguments": {}})
+    assert res["isError"] is False
+    assert res["structuredContent"]["exit_code"] == cli.EXIT_OK
+    assert "ooxml-integrity[pptx]" in res["structuredContent"]["verdict"]
+
+
+def test_fix_writes_verified_repaired_copy_and_refuses_unsafe_outputs(tmp_path, base_docx):
+    import re
+    from conftest import read_part, repack
+
+    # Introduce a duplicate revision id (REV001) on base.docx (shipped in sdist).
+    doc_xml = read_part(base_docx, "word/document.xml")
+    matches = list(re.finditer(r'(<w:(?:ins|del)\b[^>]*?\bw:id=")([^"]+)(")', doc_xml))
+    assert len(matches) >= 2
+    first_id = matches[0].group(2)
+    second = matches[1]
+    dup_xml = (
+        doc_xml[:second.start(2)]
+        + first_id
+        + doc_xml[second.end(2):]
+    )
+    broken = repack(base_docx, tmp_path / "broken.docx", {"word/document.xml": dup_xml.encode()})
+    repaired = tmp_path / "repaired.docx"
+
+    result = tool("fix", {"path": str(broken), "output": str(repaired), "against": str(base_docx)})
+    assert result["isError"] is False
+    structured = result["structuredContent"]
+    assert structured["exit_code"] == 0
+    assert structured["report"]["status"] == "repaired"
+    assert repaired.is_file()
+
+    # Refuses existing output unless force=True, and always refuses in-place output.
+    exists_err = tool("fix", {"path": str(broken), "output": str(repaired)})
+    assert exists_err["isError"] is True
+    assert "already exists" in exists_err["content"][0]["text"]
+
+    forced = tool("fix", {"path": str(broken), "output": str(repaired), "force": True})
+    assert forced["isError"] is False
+    assert forced["structuredContent"]["exit_code"] == 0
+
+    in_place = tool("fix", {"path": str(broken), "output": str(broken), "force": True})
+    assert in_place["isError"] is True
+    assert "never repairs in place" in in_place["content"][0]["text"]
+
+    url_out = tool("fix", {"path": str(broken), "output": "https://example.com/out.docx"})
+    assert url_out["isError"] is True
+    assert "is a URL" in url_out["content"][0]["text"]
