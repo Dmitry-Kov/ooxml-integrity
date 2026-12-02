@@ -19,14 +19,17 @@ from .finding import Finding
 from .package import LoadedPackage
 from .comments import (
     DOCUMENT,
+    FOOTNOTES_TYPE,
     STRICT,
     STRICT_DOCUMENT,
     check_comment_root,
     check_main_document_root,
     comment_part,
     comment_tree,
+    footnote_tree,
     main_document,
     main_part,
+    related_part,
     story_parts,
 )
 from .content_types import related as related_content_types
@@ -155,13 +158,12 @@ def _element_surface(root, tag: str, identifier: str, singular: str,
 
 
 def _combined_surface(stories, supporting, tag: str, supporting_tag: str,
-                      identifier: str, label: str, *, gap: str,
-                      primary_references: bool = False) -> CoverageItem:
+                      identifier: str, label: str, *, gap: str) -> CoverageItem:
     """Describe checks that consider both references and definitions."""
     if stories is None:
         return _item(identifier, CoverageStatus.SKIPPED, gap)
     references = sum(1 for root in stories for node in root.iter(W + tag)
-                     if not primary_references or not alternative_branch(node))
+                     if not alternative_branch(node))
     definitions = (
         len(supporting.findall(W + supporting_tag))
         if supporting is not None else 0
@@ -333,7 +335,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                 None if document is None
                 else [document, *(trees[part] for part in stories[1:])],
                 comments_tree, "commentReference", "comment", "docx.comments",
-                "comment", gap=gap, primary_references=True,
+                "comment", gap=gap,
             )
     except (ValueError, etree.XMLSyntaxError) as e:
         comments_surface = _item(
@@ -341,15 +343,24 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             f"comments could not be resolved or parsed: {e}",
         )
 
+    if document is None:
+        footnotes_surface = _item("docx.footnotes", CoverageStatus.SKIPPED, gap)
+    else:
+        try:
+            footnotes = related_part(parts, FOOTNOTES_TYPE, names=name_set, main=main)
+            footnotes_surface = _combined_surface(
+                [document], footnote_tree(trees, footnotes), "footnoteReference",
+                "footnote", "docx.footnotes", "footnote", gap=gap,
+            )
+        except (ValueError, etree.XMLSyntaxError) as e:
+            footnotes_surface = _item("docx.footnotes", CoverageStatus.SKIPPED,
+                                      f"footnotes could not be resolved or parsed: {e}")
+
     items.extend((
         _element_surface(document, "numPr", "docx.numbering",
                          "numbered-list property", "numbered-list properties",
                          gap=gap),
-        _combined_surface(
-            None if document is None else [document], trees.get("word/footnotes.xml"),
-            "footnoteReference", "footnote", "docx.footnotes", "footnote",
-            gap=gap,
-        ),
+        footnotes_surface,
         comments_surface,
     ))
 

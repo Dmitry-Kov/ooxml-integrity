@@ -25,6 +25,21 @@
   from exit `0` to `1`. Restore the comments to their intended passages or
   record the intentional exchange in a baseline. The swap was verified on
   synthetic DOCX pairs, including a contract opened in LibreOffice.
+- **Check footnote references in the primary branch of AlternateContent.**
+  If a footnote's last reference survives only in the fallback, `check`
+  now reports `FTN002` ERROR and exits `1` at the default threshold.
+  Restore the reference in the primary branch. A stale ID confined to
+  the fallback no longer triggers `FTN001`, and coverage counts only
+  primary references. Verified only on synthetic documents.
+- **Follow the main document's footnotes relationship.** Losing this
+  relationship now gives `FTN001` for each active reference, even if
+  `word/footnotes.xml` still exists. A previously clean document now exits
+  `1` at the default threshold. Restore the relationship to the intended
+  part. A correctly linked, renamed part now passes if unresolved references
+  were its only errors. An ambiguous or unreadable relationship or target
+  gives `FTN003` ERROR and skipped footnote coverage. Repair the target or
+  relationship before rerunning, including with `--introduced`. Verified
+  on synthetic DOCX files.
 
 ## 0.12.0 — 2026-12-02
 
