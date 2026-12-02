@@ -30,9 +30,8 @@ DEMO = ROOT / "demo"
 pytestmark = pytest.mark.skipif(not (DEMO / "bridge.py").is_file(),
                                 reason="static demo is not shipped in the PyPI sdist")
 
-#: The release the public demo installs. Its bridge predates verify(), and
-#: `_run_check_0_11` in demo/bridge.py keeps that adapter for it.
-PINNED = "0.11.0"
+#: The release the public demo installs (`worker.js` `CHECKER_VERSION`).
+PINNED = "0.12.0"
 
 
 @pytest.fixture
@@ -186,36 +185,10 @@ def test_worker_steps_on_the_checkout(browser_fonts, tmp_path):
     _check_the_worker(results, ooxml_integrity.__version__)
 
 
-def test_bridge_starts_without_verify(browser_fonts, monkeypatch):
-    """The release the public demo pins has no verify(). The bridge imported
-    it unconditionally, which stopped the page at startup. Shown here with
-    this checkout's package stripped of it; the tests below use the release."""
-    monkeypatch.delattr(ooxml_integrity, "verify")
-    monkeypatch.delattr(ooxml_integrity, "runner")
-    monkeypatch.setitem(sys.modules, "ooxml_integrity.runner", None)
-    _, doctor, version, request = demo_worker.worker_python(DEMO)
-    py = {"__name__": "__main__"}
-
-    demo_worker.run_python((DEMO / "bridge.py").read_text(encoding="utf-8"), py)
-    assert py["verify"] is None
-    assert json.loads(demo_worker.run_python(doctor, py))["exit_code"] == 0
-    assert demo_worker.run_python(version, py) == ooxml_integrity.__version__
-
-    # A check then goes to the adapter kept for that release, and only there.
-    asked = []
-    py["_run_check_0_11"] = lambda *args: asked.append(args) or {"exit_code": 0}
-    py["_demo_request"] = json.dumps({"action": "check", "coverage": True,
-                                      "path": "input/a.docx", "source": "source/a.docx"})
-    assert json.loads(demo_worker.run_python(request, py)) == {"exit_code": 0}
-    assert asked == [(Path("input/a.docx"), Path("source/a.docx"), True)]
-
-
-def test_the_adapter_for_the_pinned_release_goes_when_the_pin_moves():
+def test_worker_pins_declared_release():
     pinned = re.search(r'^const CHECKER_VERSION = "([^"]+)";$',
                        (DEMO / "worker.js").read_text(encoding="utf-8"), re.M)[1]
-    assert pinned == PINNED, (
-        f"worker.js now pins {pinned}. If that release has verify(), delete "
-        "_run_check_0_11 from demo/bridge.py and the tests of the pinned release here.")
+    assert pinned == PINNED, f"worker.js pins {pinned}, expected {PINNED}"
 
 
 @pytest.fixture(scope="module")
@@ -286,8 +259,8 @@ def pinned_release(tmp_path_factory):
 
 
 def test_worker_steps_on_the_pinned_release(pinned_release):
-    """The same steps with the release itself, which has no verify()."""
-    assert pinned_release["startup"]["verify"] is False
+    """The same steps on the sources of the pinned release tag."""
+    assert pinned_release["startup"]["verify"] is True
     _check_the_worker(pinned_release, PINNED)
 
 
