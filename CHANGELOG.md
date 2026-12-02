@@ -40,6 +40,11 @@
   gives `FTN003` ERROR and skipped footnote coverage. Repair the target or
   relationship before rerunning, including with `--introduced`. Verified
   on synthetic DOCX files.
+- **SARIF rule descriptions and deterministic default levels.** Each rule in
+  `runs[].tool.driver.rules` now carries a human-readable `shortDescription`,
+  `helpUri` pointing to `docs/rules.md`, and a canonical `defaultConfiguration`
+  level that no longer depends on which finding instance appeared first.
+  Individual `results[].level` entries continue to reflect post-policy severity.
 
 ## 0.12.0 — 2026-12-02
 

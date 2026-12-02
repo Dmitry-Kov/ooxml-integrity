@@ -808,6 +808,36 @@ def test_sarif_keeps_suppressed_findings_and_says_why():
     assert res["suppressions"][0]["justification"] == "ignore: by design"
 
 
+def test_sarif_rules_carry_static_descriptions_help_uri_and_order_independent_defaults(root):
+    import re
+    from ooxml_integrity.sarif import RULE_METADATA, RULES_HELP_URI
+
+    # Every rule code referenced anywhere in src/ooxml_integrity must have SARIF metadata.
+    src_dir = root / "src" / "ooxml_integrity"
+    referenced = {
+        code
+        for py in src_dir.glob("*.py")
+        for code in re.findall(
+            r"\b(?:PKG|XML|REL|STY|NUM|FTN|CMT|REV|TBL|SDT|TXT|FID|PPT|INT|EXP)\d{3}\b",
+            py.read_text(encoding="utf-8"),
+        )
+    }
+    assert referenced == set(RULE_METADATA)
+
+    # Mixed-severity rules (e.g. STY001 character warn vs paragraph error) keep a
+    # deterministic driver defaultConfiguration regardless of finding order, while
+    # per-result levels still reflect each instance's post-policy severity.
+    warn_first = build_sarif({"a.docx": [F("STY001", WARN, "rStyle"), F("STY001", ERROR, "pStyle")]})
+    err_first = build_sarif({"a.docx": [F("STY001", ERROR, "pStyle"), F("STY001", WARN, "rStyle")]})
+    rule_a = warn_first["runs"][0]["tool"]["driver"]["rules"][0]
+    rule_b = err_first["runs"][0]["tool"]["driver"]["rules"][0]
+    assert rule_a == rule_b
+    assert rule_a["shortDescription"]["text"] != "STY001"
+    assert rule_a["helpUri"] == RULES_HELP_URI
+    assert rule_a["defaultConfiguration"] == {"level": "error"}
+    assert [r["level"] for r in warn_first["runs"][0]["results"]] == ["warning", "error"]
+
+
 # ---------------------------------------------------------------- end to end
 def test_cli_config_lowers_a_rule_and_the_run_passes(tmp_path, base_docx, tmp_docx):
     """The scenario the whole module exists for, exercised through the CLI."""
