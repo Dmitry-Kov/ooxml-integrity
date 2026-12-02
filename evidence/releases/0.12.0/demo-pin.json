@@ -1,0 +1,490 @@
+{
+ "scope": "Post-publication demo pin; synthetic public inputs only; local browser results precede pin PR merge and Pages deployment.",
+ "base_commit": "f6beaca160756487683a9e499895ad54e98c5828",
+ "published_version": "0.12.0",
+ "published_wheel_sha256": "183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0",
+ "node": "v24.22.1",
+ "playwright": "1.63.0",
+ "public_pypi": {
+  "stats": {
+   "startTime": "2026-12-02T11:35:25.742Z",
+   "duration": 124366.786,
+   "expected": 7,
+   "skipped": 0,
+   "unexpected": 0,
+   "flaky": 0
+  },
+  "scenarios": [
+   {
+    "title": "real package: examples, JSON, coverage, Doctor and narrow layout",
+    "status": "passed",
+    "duration_ms": 15013,
+    "retry": 0
+   },
+   {
+    "title": "uploads: same names, remove/reselect, corrupt input and recovery",
+    "status": "passed",
+    "duration_ms": 7046,
+    "retry": 0
+   },
+   {
+    "title": "unavailable runtime: visible startup error, disabled checks, reload recovery",
+    "status": "passed",
+    "duration_ms": 6227,
+    "retry": 0
+   },
+   {
+    "title": "unavailable font: visible startup error, disabled checks, reload recovery",
+    "status": "passed",
+    "duration_ms": 7511,
+    "retry": 0
+   },
+   {
+    "title": "feedback is voluntary and sends no selected document or report data",
+    "status": "passed",
+    "duration_ms": 6407,
+    "retry": 0
+   },
+   {
+    "title": "delayed runtime download: progress remains visible and then a real check succeeds",
+    "status": "passed",
+    "duration_ms": 9662,
+    "retry": 0
+   },
+   {
+    "title": "60-second deadline terminates a busy Python worker; reload restores checks",
+    "status": "passed",
+    "duration_ms": 70876,
+    "retry": 0
+   }
+  ],
+  "metadata": {
+   "commit": "f6beaca160756487683a9e499895ad54e98c5828",
+   "changedTrackedFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "SECURITY.md",
+    "demo/README.md",
+    "demo/bridge.py",
+    "demo/index.html",
+    "demo/worker.js",
+    "docs/compatibility.md",
+    "docs/configuration.md",
+    "docs/pilot.md",
+    "docs/releases/0.12.0.md",
+    "tests/test_browser_demo.py",
+    "tests/test_runner.py"
+   ],
+   "mode": "release",
+   "checkerVersion": "0.12.0",
+   "pyodideVersion": "314.0.6",
+   "preview": null,
+   "pageSha256": {
+    "index.html": "e810977985354e8abaea4cc42d505f037bba3b188bb65ddca3db2991d9649aaa",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "3061d0c0ad44c00d6a6edae99d58706d572db20be8714c70e8e1300ff92e7899",
+    "worker.js": "cabf100aa0e2d797cca5e8f84a622b26d0a849c8cf61ebedd38f7ffd3a0ef1d9",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+   },
+   "actualWorkers": 1
+  },
+  "environment": {
+   "commit": "f6beaca160756487683a9e499895ad54e98c5828",
+   "changedTrackedFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "SECURITY.md",
+    "demo/README.md",
+    "demo/bridge.py",
+    "demo/index.html",
+    "demo/worker.js",
+    "docs/compatibility.md",
+    "docs/configuration.md",
+    "docs/pilot.md",
+    "docs/releases/0.12.0.md",
+    "tests/test_browser_demo.py",
+    "tests/test_runner.py"
+   ],
+   "mode": "release",
+   "checkerVersion": "0.12.0",
+   "pyodideVersion": "314.0.6",
+   "preview": null,
+   "pageSha256": {
+    "index.html": "e810977985354e8abaea4cc42d505f037bba3b188bb65ddca3db2991d9649aaa",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "3061d0c0ad44c00d6a6edae99d58706d572db20be8714c70e8e1300ff92e7899",
+    "worker.js": "cabf100aa0e2d797cca5e8f84a622b26d0a849c8cf61ebedd38f7ffd3a0ef1d9",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+   },
+   "browser": "153.0.8010.12",
+   "viewport": {
+    "width": 390,
+    "height": 900
+   },
+   "footer": "ooxml-integrity 0.12.0 \u00b7 Pyodide 314.0.6"
+  },
+  "doctor": {
+   "schema_version": 1,
+   "version": "0.12.0",
+   "status": "ready",
+   "runtime": {
+    "python": "3.14.2",
+    "implementation": "CPython",
+    "platform": "Emscripten-5.0.3-wasm32-32bit",
+    "lxml": "6.0.2.0",
+    "libxml2": "2.9.10",
+    "fonttools": "4.62.1"
+   },
+   "fonts": {
+    "probes": [
+     {
+      "requested": "Calibri",
+      "resolved_family": "Carlito",
+      "path": "/usr/share/fonts/Carlito-Regular.ttf",
+      "face_index": 0,
+      "confidence": "metric"
+     },
+     {
+      "requested": "Arial",
+      "resolved_family": "Liberation Sans",
+      "path": "/usr/share/fonts/LiberationSans-Regular.ttf",
+      "face_index": 0,
+      "confidence": "metric"
+     },
+     {
+      "requested": "Times New Roman",
+      "resolved_family": "Liberation Serif",
+      "path": "/usr/share/fonts/LiberationSerif-Regular.ttf",
+      "face_index": 0,
+      "confidence": "metric"
+     }
+    ],
+    "failures": []
+   },
+   "capabilities": [
+    {
+     "id": "xml.safe-parser",
+     "status": "available",
+     "confidence": "exact",
+     "detail": "DTD loading, entity expansion, network access, recovery and huge-tree mode are disabled"
+    },
+    {
+     "id": "archive.resource-limits",
+     "status": "available",
+     "confidence": "exact",
+     "detail": "4096 entries; 268435456 archive bytes; 16777216 central directory bytes; 536870912 total expanded bytes; 134217728 bytes per expanded entry; 1000:1 compression ratio"
+    },
+    {
+     "id": "pptx.font-metrics",
+     "status": "available",
+     "confidence": "metric",
+     "detail": "3/3 representative font families are usable; fontconfig not installed"
+    }
+   ],
+   "unavailable_checks": [
+    {
+     "id": "docx.header-footer-semantics",
+     "reason": "header/footer Word semantics and layout are not inspected"
+    },
+    {
+     "id": "docx.media-content",
+     "reason": "embedded media bytes and visual rendering are not inspected"
+    },
+    {
+     "id": "docx.strict-wordprocessingml",
+     "reason": "Strict WordprocessingML namespaces are outside current rules"
+    },
+    {
+     "id": "pptx.fidelity.source",
+     "reason": "PPTX source comparison is not implemented"
+    },
+    {
+     "id": "pptx.grouped-shapes",
+     "reason": "group transforms are not composed"
+    },
+    {
+     "id": "pptx.tables",
+     "reason": "PowerPoint table text and geometry are not modelled"
+    },
+    {
+     "id": "pptx.smartart",
+     "reason": "SmartArt ownership and generated layout are not modelled"
+    },
+    {
+     "id": "pptx.charts",
+     "reason": "chart text and generated geometry are not modelled"
+    },
+    {
+     "id": "pptx.fields",
+     "reason": "DrawingML field values are not resolved"
+    },
+    {
+     "id": "pptx.rotated-bounds",
+     "reason": "rotation is not applied to collision or slide-edge bounds"
+    },
+    {
+     "id": "pptx.vertical-text",
+     "reason": "vertical text layout is not measured"
+    },
+    {
+     "id": "pptx.master-layout-objects",
+     "reason": "master-only and layout-only visible objects are not checked"
+    }
+   ]
+  },
+  "package_downloads": [
+   {
+    "url": "https://files.pythonhosted.org/packages/dc/9d/847bee173aaaf5d2f98399d85abc38db1e7ac838be7435fe7074fec30c22/ooxml_integrity-0.12.0-py3-none-any.whl",
+    "method": "GET"
+   }
+  ]
+ },
+ "checkout_wheel": {
+  "stats": {
+   "startTime": "2026-12-02T11:43:01.719Z",
+   "duration": 124612.553,
+   "expected": 7,
+   "skipped": 0,
+   "unexpected": 0,
+   "flaky": 0
+  },
+  "scenarios": [
+   {
+    "title": "real package: examples, JSON, coverage, Doctor and narrow layout",
+    "status": "passed",
+    "duration_ms": 14407,
+    "retry": 0
+   },
+   {
+    "title": "uploads: same names, remove/reselect, corrupt input and recovery",
+    "status": "passed",
+    "duration_ms": 6011,
+    "retry": 0
+   },
+   {
+    "title": "unavailable runtime: visible startup error, disabled checks, reload recovery",
+    "status": "passed",
+    "duration_ms": 5191,
+    "retry": 0
+   },
+   {
+    "title": "unavailable font: visible startup error, disabled checks, reload recovery",
+    "status": "passed",
+    "duration_ms": 6497,
+    "retry": 0
+   },
+   {
+    "title": "feedback is voluntary and sends no selected document or report data",
+    "status": "passed",
+    "duration_ms": 5390,
+    "retry": 0
+   },
+   {
+    "title": "delayed runtime download: progress remains visible and then a real check succeeds",
+    "status": "passed",
+    "duration_ms": 16718,
+    "retry": 0
+   },
+   {
+    "title": "60-second deadline terminates a busy Python worker; reload restores checks",
+    "status": "passed",
+    "duration_ms": 69903,
+    "retry": 0
+   }
+  ],
+  "metadata": {
+   "commit": "f6beaca160756487683a9e499895ad54e98c5828",
+   "changedTrackedFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "SECURITY.md",
+    "demo/README.md",
+    "demo/bridge.py",
+    "demo/index.html",
+    "demo/worker.js",
+    "docs/compatibility.md",
+    "docs/configuration.md",
+    "docs/pilot.md",
+    "docs/releases/0.12.0.md",
+    "tests/test_browser_demo.py",
+    "tests/test_runner.py"
+   ],
+   "mode": "wheel",
+   "checkerVersion": "0.12.0",
+   "pyodideVersion": "314.0.6",
+   "preview": {
+    "kind": "local-wheel-preview",
+    "version": "0.12.0",
+    "wheel": "ooxml_integrity-0.12.0-py3-none-any.whl",
+    "sha256": "508b3b902e32b72067a9d834c24190ce7fc1ee557498347c4b47e889d0180b19"
+   },
+   "pageSha256": {
+    "index.html": "e810977985354e8abaea4cc42d505f037bba3b188bb65ddca3db2991d9649aaa",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "3061d0c0ad44c00d6a6edae99d58706d572db20be8714c70e8e1300ff92e7899",
+    "worker.js": "6537f9ee6218e889bf102554b8de4c42b9302e50e6c3b7467254efd40c77a4f8",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+   },
+   "actualWorkers": 1
+  },
+  "environment": {
+   "commit": "f6beaca160756487683a9e499895ad54e98c5828",
+   "changedTrackedFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "SECURITY.md",
+    "demo/README.md",
+    "demo/bridge.py",
+    "demo/index.html",
+    "demo/worker.js",
+    "docs/compatibility.md",
+    "docs/configuration.md",
+    "docs/pilot.md",
+    "docs/releases/0.12.0.md",
+    "tests/test_browser_demo.py",
+    "tests/test_runner.py"
+   ],
+   "mode": "wheel",
+   "checkerVersion": "0.12.0",
+   "pyodideVersion": "314.0.6",
+   "preview": {
+    "kind": "local-wheel-preview",
+    "version": "0.12.0",
+    "wheel": "ooxml_integrity-0.12.0-py3-none-any.whl",
+    "sha256": "508b3b902e32b72067a9d834c24190ce7fc1ee557498347c4b47e889d0180b19"
+   },
+   "pageSha256": {
+    "index.html": "e810977985354e8abaea4cc42d505f037bba3b188bb65ddca3db2991d9649aaa",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "3061d0c0ad44c00d6a6edae99d58706d572db20be8714c70e8e1300ff92e7899",
+    "worker.js": "6537f9ee6218e889bf102554b8de4c42b9302e50e6c3b7467254efd40c77a4f8",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+   },
+   "browser": "153.0.8010.12",
+   "viewport": {
+    "width": 390,
+    "height": 900
+   },
+   "footer": "ooxml-integrity 0.12.0 \u00b7 Pyodide 314.0.6"
+  },
+  "doctor": {
+   "schema_version": 1,
+   "version": "0.12.0",
+   "status": "ready",
+   "runtime": {
+    "python": "3.14.2",
+    "implementation": "CPython",
+    "platform": "Emscripten-5.0.3-wasm32-32bit",
+    "lxml": "6.0.2.0",
+    "libxml2": "2.9.10",
+    "fonttools": "4.62.1"
+   },
+   "fonts": {
+    "probes": [
+     {
+      "requested": "Calibri",
+      "resolved_family": "Carlito",
+      "path": "/usr/share/fonts/Carlito-Regular.ttf",
+      "face_index": 0,
+      "confidence": "metric"
+     },
+     {
+      "requested": "Arial",
+      "resolved_family": "Liberation Sans",
+      "path": "/usr/share/fonts/LiberationSans-Regular.ttf",
+      "face_index": 0,
+      "confidence": "metric"
+     },
+     {
+      "requested": "Times New Roman",
+      "resolved_family": "Liberation Serif",
+      "path": "/usr/share/fonts/LiberationSerif-Regular.ttf",
+      "face_index": 0,
+      "confidence": "metric"
+     }
+    ],
+    "failures": []
+   },
+   "capabilities": [
+    {
+     "id": "xml.safe-parser",
+     "status": "available",
+     "confidence": "exact",
+     "detail": "DTD loading, entity expansion, network access, recovery and huge-tree mode are disabled"
+    },
+    {
+     "id": "archive.resource-limits",
+     "status": "available",
+     "confidence": "exact",
+     "detail": "4096 entries; 268435456 archive bytes; 16777216 central directory bytes; 536870912 total expanded bytes; 134217728 bytes per expanded entry; 1000:1 compression ratio"
+    },
+    {
+     "id": "pptx.font-metrics",
+     "status": "available",
+     "confidence": "metric",
+     "detail": "3/3 representative font families are usable; fontconfig not installed"
+    }
+   ],
+   "unavailable_checks": [
+    {
+     "id": "docx.header-footer-semantics",
+     "reason": "header/footer Word semantics and layout are not inspected"
+    },
+    {
+     "id": "docx.media-content",
+     "reason": "embedded media bytes and visual rendering are not inspected"
+    },
+    {
+     "id": "docx.strict-wordprocessingml",
+     "reason": "Strict WordprocessingML namespaces are outside current rules"
+    },
+    {
+     "id": "pptx.fidelity.source",
+     "reason": "PPTX source comparison is not implemented"
+    },
+    {
+     "id": "pptx.grouped-shapes",
+     "reason": "group transforms are not composed"
+    },
+    {
+     "id": "pptx.tables",
+     "reason": "PowerPoint table text and geometry are not modelled"
+    },
+    {
+     "id": "pptx.smartart",
+     "reason": "SmartArt ownership and generated layout are not modelled"
+    },
+    {
+     "id": "pptx.charts",
+     "reason": "chart text and generated geometry are not modelled"
+    },
+    {
+     "id": "pptx.fields",
+     "reason": "DrawingML field values are not resolved"
+    },
+    {
+     "id": "pptx.rotated-bounds",
+     "reason": "rotation is not applied to collision or slide-edge bounds"
+    },
+    {
+     "id": "pptx.vertical-text",
+     "reason": "vertical text layout is not measured"
+    },
+    {
+     "id": "pptx.master-layout-objects",
+     "reason": "master-only and layout-only visible objects are not checked"
+    }
+   ]
+  },
+  "package_downloads": [
+   {
+    "url": "http://127.0.0.1:8766/_wheels/ooxml_integrity-0.12.0-py3-none-any.whl",
+    "method": "GET"
+   }
+  ]
+ }
+}

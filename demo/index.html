@@ -209,19 +209,19 @@ even when the resulting document has no broken references.</pre>
     <section id="install" class="install" aria-labelledby="install-title">
       <div class="section-head">
         <h2 id="install-title">Put it after the step that edits documents</h2>
-        <p>Run after a generation script, agent edit or template merge, with the original available for comparison. Python 3.9+, with <code>lxml</code> and <code>fonttools</code> (plus <code>tomli</code> on Python 3.9–3.10). Installed checks need no model calls or network.</p>
+        <p>Run after a generation script, agent edit or template merge, with the original available for comparison. Python 3.9+, with <code>lxml</code> (plus <code>tomli</code> on Python 3.9–3.10) and optional <code>[pptx]</code> (<code>fonttools</code>) for decks. Installed checks need no model calls or network.</p>
       </div>
       <div class="install-grid">
         <div>
           <h3>Command line</h3>
-          <pre class="cmd">pip install ooxml-integrity
+          <pre class="cmd">pip install "ooxml-integrity[pptx]"
 ooxml-integrity check out/*.docx --against templates/master.docx
 ooxml-integrity check deck.pptx --coverage</pre>
           <p>Exit <code>0</code>: no findings at the failure threshold; <code>1</code>: findings at or above <code>--fail-on</code>; <code>2</code>: usage error. Use coverage to see what was checked and <code>--json</code> for machines.</p>
         </div>
         <div>
           <h3>GitHub Action</h3>
-          <pre class="cmd">- uses: Dmitry-Kov/ooxml-integrity@v0.11.0
+          <pre class="cmd">- uses: Dmitry-Kov/ooxml-integrity@v0.12.0
   with:
     files: "out/**/*.docx"
     against: templates/master.docx

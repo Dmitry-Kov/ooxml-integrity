@@ -26,8 +26,8 @@ its deployment job run. A newer Pages run cancels a superseded run.
   from its official jsDelivr URL (latest stable verified 2026-09-06), then loads
   the built-in `lxml`, `fonttools` and `micropip` packages. `fonttools` is a pure
   Python wheel. Python 3.14 already includes `tomllib`, so it does not need `tomli`.
-- `CHECKER_VERSION = "0.11.0"` in `worker.js` supplies the exact
-  `ooxml-integrity==0.11.0` requirement to micropip. Startup verifies distribution
+- `CHECKER_VERSION = "0.12.0"` in `worker.js` supplies the exact
+  `ooxml-integrity==0.12.0` requirement to micropip. Startup verifies distribution
   and module versions before enabling checks; the footer shows the installed
   version. A new PyPI release does not change this demo automatically. Updating
   the pin requires the browser suites to pass with that version.
@@ -47,14 +47,6 @@ its deployment job run. A newer Pages run cancels a superseded run.
   both representations with the CLI invoked using that filename; checking still
   uses separate input/source paths, including when both files have the same
   name. Doctor calls `cli.main(["doctor"])` and its JSON variant.
-- The pinned `0.11.0` has no `verify()`. For that release only, the bridge
-  keeps the adapter it had before `verify()` (`_run_check_0_11`): one pass with
-  the public `check`, `check_pptx`, `compare` and `coverage_for`, and human
-  output from that release's `_print_human` and `_print_coverage`. The public
-  demo therefore answers as it did. A test takes the sources of the `v0.11.0`
-  tag and requires the same answer from this bridge and from the bridge that
-  release shipped, for every request in its list. Delete the adapter when the
-  pin moves to a release with `verify()`.
 
 The page has no analytics, cookies, service worker or persistent document
 storage. Startup requests go to **cdn.jsdelivr.net**, **pypi.org** and

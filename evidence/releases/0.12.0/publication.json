@@ -1,0 +1,254 @@
+{
+ "verified_utc": "2026-12-02T11:33:10.525066+00:00",
+ "version": "0.12.0",
+ "tag_object": "17d67b7a7457147768cd6707da6074915096e68d",
+ "tag_commit": "f6beaca160756487683a9e499895ad54e98c5828",
+ "release": {
+  "assets": [
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/821921348",
+    "contentType": "application/octet-stream",
+    "createdAt": "2026-12-02T11:22:48Z",
+    "digest": "sha256:183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0",
+    "downloadCount": 0,
+    "id": "RA_kwDOUKGohs4w_YZE",
+    "label": "",
+    "name": "ooxml_integrity-0.12.0-py3-none-any.whl",
+    "size": 199995,
+    "state": "uploaded",
+    "updatedAt": "2026-12-02T11:22:48Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.12.0/ooxml_integrity-0.12.0-py3-none-any.whl"
+   },
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/821921342",
+    "contentType": "application/x-gtar",
+    "createdAt": "2026-12-02T11:22:48Z",
+    "digest": "sha256:c6d495b7fcb80492b30a613c8e53cd2d7337fb8582aca14234a1f0bcc2ed1d2d",
+    "downloadCount": 0,
+    "id": "RA_kwDOUKGohs4w_YY-",
+    "label": "",
+    "name": "ooxml_integrity-0.12.0.tar.gz",
+    "size": 1825665,
+    "state": "uploaded",
+    "updatedAt": "2026-12-02T11:22:49Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.12.0/ooxml_integrity-0.12.0.tar.gz"
+   },
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/821921340",
+    "contentType": "application/octet-stream",
+    "createdAt": "2026-12-02T11:22:48Z",
+    "digest": "sha256:e3cfb05493fe558f0ed1f9a50016603b196fc684a8e8511e53cd7f60bf34c205",
+    "downloadCount": 0,
+    "id": "RA_kwDOUKGohs4w_YY8",
+    "label": "",
+    "name": "SHA256SUMS",
+    "size": 212,
+    "state": "uploaded",
+    "updatedAt": "2026-12-02T11:22:48Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.12.0/SHA256SUMS"
+   }
+  ],
+  "isDraft": false,
+  "isPrerelease": false,
+  "publishedAt": "2026-12-02T11:22:49Z",
+  "tagName": "v0.12.0",
+  "targetCommitish": "main",
+  "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.12.0"
+ },
+ "sha256": {
+  "ooxml_integrity-0.12.0-py3-none-any.whl": "183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0",
+  "ooxml_integrity-0.12.0.tar.gz": "c6d495b7fcb80492b30a613c8e53cd2d7337fb8582aca14234a1f0bcc2ed1d2d"
+ },
+ "pypi_urls": [
+  {
+   "filename": "ooxml_integrity-0.12.0-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/dc/9d/847bee173aaaf5d2f98399d85abc38db1e7ac838be7435fe7074fec30c22/ooxml_integrity-0.12.0-py3-none-any.whl",
+   "size": 199995,
+   "upload_time_iso_8601": "2026-12-02T11:22:33.113319Z",
+   "digests": {
+    "blake2b_256": "dc9d847bee173aaaf5d2f98399d85abc38db1e7ac838be7435fe7074fec30c22",
+    "md5": "aea6f223eaff61b3c73cd75adc93cc6a",
+    "sha256": "183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0"
+   }
+  },
+  {
+   "filename": "ooxml_integrity-0.12.0.tar.gz",
+   "url": "https://files.pythonhosted.org/packages/ef/38/bf8a64ef5142b7fc28cb2135d41385ec880b57844a432d1c8463920b757e/ooxml_integrity-0.12.0.tar.gz",
+   "size": 1825665,
+   "upload_time_iso_8601": "2026-12-02T11:22:34.724038Z",
+   "digests": {
+    "blake2b_256": "ef38bf8a64ef5142b7fc28cb2135d41385ec880b57844a432d1c8463920b757e",
+    "md5": "e18c8340b7920eb3653b97944cae0a9a",
+    "sha256": "c6d495b7fcb80492b30a613c8e53cd2d7337fb8582aca14234a1f0bcc2ed1d2d"
+   }
+  }
+ ],
+ "hash_agreement": "GitHub Release assets = SHA256SUMS = PyPI metadata",
+ "local_candidate_matches": {
+  "ooxml_integrity-0.12.0-py3-none-any.whl": true,
+  "ooxml_integrity-0.12.0.tar.gz": false
+ },
+ "local_candidate_note": "The candidate validation.json sdist hash precedes final preparation notes under docs/; the published wheel is byte-identical to the local candidate wheel.",
+ "source_ci": {
+  "conclusion": "success",
+  "databaseId": 46404442904,
+  "event": "push",
+  "headSha": "f6beaca160756487683a9e499895ad54e98c5828",
+  "jobs": [
+   {
+    "completedAt": "2026-11-30T10:55:34Z",
+    "conclusion": "success",
+    "databaseId": 141798999942,
+    "name": "mypy",
+    "startedAt": "2026-11-30T10:55:17Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:00:45Z",
+    "conclusion": "success",
+    "databaseId": 141799000297,
+    "name": "tests (py3.14 / ubuntu-latest)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T10:55:26Z",
+    "conclusion": "success",
+    "databaseId": 141799000301,
+    "name": "ruff (pyflakes)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:02:44Z",
+    "conclusion": "success",
+    "databaseId": 141799000356,
+    "name": "tests (py3.14 / windows-latest)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T10:59:38Z",
+    "conclusion": "success",
+    "databaseId": 141799000380,
+    "name": "tests (py3.9 / ubuntu-24.04)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:02:01Z",
+    "conclusion": "success",
+    "databaseId": 141799000383,
+    "name": "tests (py3.12 / ubuntu-latest)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T10:55:46Z",
+    "conclusion": "success",
+    "databaseId": 141799000412,
+    "name": "the action checks its own fixtures",
+    "startedAt": "2026-11-30T10:55:19Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:01:22Z",
+    "conclusion": "success",
+    "databaseId": 141799000430,
+    "name": "tests (py3.12 / macos-latest)",
+    "startedAt": "2026-11-30T10:55:19Z"
+   },
+   {
+    "completedAt": "2026-11-30T10:58:55Z",
+    "conclusion": "success",
+    "databaseId": 141799000435,
+    "name": "tests (py3.11 / ubuntu-latest)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:02:54Z",
+    "conclusion": "success",
+    "databaseId": 141799000485,
+    "name": "tests (py3.12 / windows-latest)",
+    "startedAt": "2026-11-30T10:55:19Z"
+   },
+   {
+    "completedAt": "2026-11-30T10:59:39Z",
+    "conclusion": "success",
+    "databaseId": 141799000492,
+    "name": "tests (py3.10 / ubuntu-latest)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:00:59Z",
+    "conclusion": "success",
+    "databaseId": 141799000508,
+    "name": "tests (py3.13 / ubuntu-latest)",
+    "startedAt": "2026-11-30T10:55:19Z"
+   },
+   {
+    "completedAt": "2026-11-30T11:00:12Z",
+    "conclusion": "success",
+    "databaseId": 141799000627,
+    "name": "tests (py3.9 / windows-latest)",
+    "startedAt": "2026-11-30T10:55:18Z"
+   }
+  ],
+  "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/46404442904",
+  "workflowName": "CI"
+ },
+ "release_run": {
+  "conclusion": "success",
+  "databaseId": 46869969164,
+  "event": "push",
+  "headSha": "f6beaca160756487683a9e499895ad54e98c5828",
+  "jobs": [
+   {
+    "completedAt": "2026-12-02T11:19:08Z",
+    "conclusion": "success",
+    "databaseId": 143421242336,
+    "name": "Verify release prerequisites",
+    "startedAt": "2026-12-02T11:19:00Z"
+   },
+   {
+    "completedAt": "2026-12-02T11:19:34Z",
+    "conclusion": "success",
+    "databaseId": 143421355318,
+    "name": "Verify the published Action ref",
+    "startedAt": "2026-12-02T11:19:11Z"
+   },
+   {
+    "completedAt": "2026-12-02T11:22:13Z",
+    "conclusion": "success",
+    "databaseId": 143421355603,
+    "name": "build / Wheel, sdist and Pyodide",
+    "startedAt": "2026-12-02T11:19:11Z"
+   },
+   {
+    "completedAt": "2026-12-02T11:22:37Z",
+    "conclusion": "success",
+    "databaseId": 143423140123,
+    "name": "Publish to PyPI",
+    "startedAt": "2026-12-02T11:22:19Z"
+   },
+   {
+    "completedAt": "2026-12-02T11:22:51Z",
+    "conclusion": "success",
+    "databaseId": 143423371363,
+    "name": "Create GitHub Release",
+    "startedAt": "2026-12-02T11:22:40Z"
+   }
+  ],
+  "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/46869969164",
+  "workflowName": "Release"
+ },
+ "public_install": {
+  "download_info": {
+   "url": "https://files.pythonhosted.org/packages/dc/9d/847bee173aaaf5d2f98399d85abc38db1e7ac838be7435fe7074fec30c22/ooxml_integrity-0.12.0-py3-none-any.whl",
+   "archive_info": {
+    "hashes": {
+     "sha256": "183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0"
+    },
+    "hash": "sha256=183bf18898f2cf0e8c413a6ab5d56b1cc3f63ce7a26fc728416da84629b362c0"
+   }
+  },
+  "version": "0.12.0",
+  "no_cache": true,
+  "smoke_exit_code": 0,
+  "smoke_stdout_sha256": "7358b92274684b8f95fc306c5954d7bfca5fd7557a70d7a7ee9ff59c78dd8997",
+  "python": "3.12.15"
+ }
+}

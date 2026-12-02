@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.12.0 — release candidate
+## 0.12.0 — 2026-12-02
 
-[Upgrade notes and validation](docs/releases/0.12.0.md). Publication follows the
-release workflow; the version/tag are not published by this preparation change.
+[Upgrade notes and verified publication](docs/releases/0.12.0.md). Published
+package, GitHub Release archives and checksums agree; public consumer/demo pins
+are updated after the publication smoke test.
 
 - **Evidence:** the [post-release recheck](evidence/review-history-recheck/README.md)
   adds docx-cli 0.29.0. Every verdict is 0.28.0's: 10 of 56 outputs are
