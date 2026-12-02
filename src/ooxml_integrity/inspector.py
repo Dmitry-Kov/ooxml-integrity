@@ -31,6 +31,7 @@ from .comments import (
     DOCUMENT,
     FOOTNOTES_TYPE,
     MAIN_DOCUMENT,
+    SPREADSHEET_DOCUMENTS,
     STRICT,
     STRICT_DOCUMENT,
     check_comment_root,
@@ -518,6 +519,14 @@ class Inspector:
             self._add("PKG009", ERROR,
                       f"{STRICT}, so the Word checks were NOT run - only the "
                       "package structure was checked", part=self.main)
+        elif tree.tag in SPREADSHEET_DOCUMENTS:
+            self._add(
+                "PKG006", ERROR,
+                f"{self.main} is a SpreadsheetML workbook ({tree.tag!r}); "
+                "spreadsheet checks (.xlsx/.xlsm) are not supported - "
+                "only .docx and .pptx are checked",
+                part=self.main,
+            )
         elif tree.tag != DOCUMENT:
             self._add("PKG006", ERROR,
                       f"{self.main} is the main document part but has root "

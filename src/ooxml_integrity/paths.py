@@ -6,6 +6,11 @@ import stat
 from pathlib import Path
 
 DECK_SUFFIXES = (".pptx", ".potx", ".ppsx")
+OFFICE_DOCUMENT_SUFFIXES = (
+    ".docx", ".docm", ".dotx", ".dotm",
+    *DECK_SUFFIXES, ".pptm", ".potm", ".ppsm",
+    ".xlsx", ".xlsm", ".xltx", ".xltm",
+)
 
 
 def same_file(a: Path, b: Path) -> bool:
@@ -59,7 +64,7 @@ def check_report_destination(destination: Path, inputs: list[Path]) -> None:
 
     # A shell-expanded glob can put the first document in the output argument.
     if stat.S_ISREG(existing.st_mode):
-        suffixes = (".docx", *DECK_SUFFIXES)
+        suffixes = OFFICE_DOCUMENT_SUFFIXES
         if destination.suffix.lower() in suffixes or destination.resolve().suffix.lower() in suffixes:
             raise ValueError(f"refusing to overwrite {destination}. "
                              "Put the input files first and use a separate report path.")

@@ -20,6 +20,7 @@ from .package import LoadedPackage
 from .comments import (
     DOCUMENT,
     FOOTNOTES_TYPE,
+    SPREADSHEET_DOCUMENTS,
     STRICT,
     STRICT_DOCUMENT,
     check_comment_root,
@@ -275,6 +276,10 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     if strict:
         document = None
         gap = f"{main}: {STRICT}"
+    elif document is not None and document.tag in SPREADSHEET_DOCUMENTS:
+        document = None
+        gap = (f"{main} is a SpreadsheetML workbook; spreadsheet checks "
+               "(.xlsx/.xlsm) are not supported")
     elif document is not None and document.tag != DOCUMENT:
         document = None
         gap = (f"{main} is the main document part but is not a "

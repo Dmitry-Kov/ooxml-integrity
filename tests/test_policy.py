@@ -581,8 +581,10 @@ def test_write_baseline_preserves_input_baseline_under_a_different_name(tmp_path
     assert report.read_bytes() == baseline.read_bytes() == original
 
 
-@pytest.mark.parametrize("option", ["--sarif", "--write-baseline"])
-@pytest.mark.parametrize("extension", ["docx", "DoCx", "PpTx", "PoTx", "PpSx"])
+@pytest.mark.parametrize("option", ["--sarif", "--write-baseline", "--json-out"])
+@pytest.mark.parametrize("extension", [
+    "docx", "DoCx", "docm", "dotx", "PpTx", "PoTx", "PpSx", "pptm", "xlsx", "XlSm",
+])
 def test_report_destination_cannot_consume_the_first_shell_match(
         tmp_path, base_docx, root, option, extension):
     edited = tmp_path / "edited"

@@ -461,6 +461,50 @@ def test_a_main_part_that_is_not_a_word_document_is_an_error(root):
         ("error", "ppt/presentation.xml")]
 
 
+def test_spreadsheetml_workbook_reports_explicit_unsupported_format(tmp_path):
+    import zipfile
+
+    xlsx = tmp_path / "sheet.xlsx"
+    with zipfile.ZipFile(xlsx, "w") as zf:
+        zf.writestr(
+            "[Content_Types].xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Override PartName="/xl/workbook.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            "</Types>",
+        )
+        zf.writestr(
+            "_rels/.rels",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+            'Target="xl/workbook.xml"/>'
+            "</Relationships>",
+        )
+        zf.writestr(
+            "xl/workbook.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            "<sheets/>"
+            "</workbook>",
+        )
+
+    [pkg006] = [f for f in check(xlsx) if f.code == "PKG006"]
+    assert (pkg006.severity.value, pkg006.part) == ("error", "xl/workbook.xml")
+    assert "SpreadsheetML" in pkg006.message
+    assert "not supported" in pkg006.message
+
+    styles = next(i for i in coverage_for(xlsx, []).items if i.id == "docx.styles")
+    assert styles.status.value == "skipped"
+    assert "SpreadsheetML" in styles.reason
+
+    with pytest.raises(ValueError, match="SpreadsheetML"):
+        compare(xlsx, xlsx)
+
+
 @pytest.mark.parametrize("second, ambiguous", [
     ("word/trial.xml", True),
     ("/word/document.xml", False),      # the same part, spelled absolutely

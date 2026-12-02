@@ -45,6 +45,14 @@
   `helpUri` pointing to `docs/rules.md`, and a canonical `defaultConfiguration`
   level that no longer depends on which finding instance appeared first.
   Individual `results[].level` entries continue to reflect post-policy severity.
+- **Explicit SpreadsheetML diagnostic and broader Office report-overwrite guard.**
+  Checking an `.xlsx`/`.xlsm` workbook now states directly in `PKG006` (and in
+  skipped `--coverage` and `FID000` messages) that SpreadsheetML is not
+  supported and only `.docx` and `.pptx` are checked. Report-writing flags
+  (`--sarif`, `--json-out`, `--write-baseline`) also refuse to overwrite
+  existing `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.docm`, `.dotx`, `.dotm`,
+  `.pptm`, `.potm` and `.ppsm` files.
+- **PyPI classifier.** `pyproject.toml` lists `Development Status :: 4 - Beta`.
 
 ## 0.12.0 — 2026-12-02
 

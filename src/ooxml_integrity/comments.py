@@ -19,6 +19,10 @@ DOCUMENT = W + 'document'
 # The rules only know Transitional names; a Strict document is reported, not checked.
 STRICT_DOCUMENT = '{http://purl.oclc.org/ooxml/wordprocessingml/main}document'
 STRICT = 'Strict Open XML (ISO/IEC 29500 Strict) is not supported'
+SPREADSHEET_DOCUMENTS = frozenset({
+    '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}workbook',
+    '{http://purl.oclc.org/ooxml/spreadsheetml/main}workbook',
+})
 
 
 def relationships_part(part: str) -> str:
@@ -123,6 +127,12 @@ def check_main_document_root(root: etree._Element, part: str) -> etree._Element:
     """Validate an already-parsed main-document XML root element."""
     if root.tag == STRICT_DOCUMENT:
         raise ValueError(f'{part}: {STRICT}')
+    if root.tag in SPREADSHEET_DOCUMENTS:
+        raise ValueError(
+            f'{part} is a SpreadsheetML workbook ({root.tag!r}); '
+            'spreadsheet checks (.xlsx/.xlsm) are not supported - '
+            'only .docx and .pptx are checked'
+        )
     if root.tag != DOCUMENT:
         raise ValueError(f'{part} is the main document part but has root {root.tag!r}')
     return root
