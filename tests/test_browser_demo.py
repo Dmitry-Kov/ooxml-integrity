@@ -176,7 +176,7 @@ def test_worker_steps_on_the_checkout(browser_fonts, tmp_path):
     worker = demo_worker.worker_python(DEMO)
     # The names the worker needs from the bridge. A new one belongs here too.
     assert worker[1:] == [
-        """dispatch('{"action":"doctor"}')""", "__version__", "dispatch(_demo_request)"]
+        "__version__", """dispatch('{"action":"doctor"}')""", "dispatch(_demo_request)"]
 
     before = Path.cwd()
     results = demo_worker.run(DEMO, tmp_path / "work", REQUESTS)

@@ -103,7 +103,7 @@ def run(demo: Path, work: Path, cases: list[dict[str, Any]],
     """
     import ooxml_integrity
 
-    installed, doctor, version, request = worker_python(demo)
+    installed, version, doctor, request = worker_python(demo)
     work.mkdir(parents=True, exist_ok=True)
     before = os.getcwd()
     os.chdir(work)                                     # py.FS.chdir("/work")
