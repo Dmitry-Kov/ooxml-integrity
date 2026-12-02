@@ -366,9 +366,10 @@ def main():
         assert f"xmlns:ns0='{namespace}'" in document
         assert f'w:xpath="/ns0:{outer}[1]/ns0:{inner}[1]"' in document
 
-        # 0.6.0: the installed `ooxml-integrity mcp` serves check and compare
-        # over stdio. A compare call returns the CLI's own report for the same
-        # pair, and a URL is refused without being fetched.
+        # 0.6.0+: the installed `ooxml-integrity mcp` serves check, compare,
+        # fix and doctor over stdio. A compare call returns the CLI's own
+        # report for the same pair, doctor matches `doctor --json`, and a URL
+        # is refused without being fetched.
         def rpc(rid, method, params):
             return json.dumps({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
         session = "\n".join([
@@ -380,13 +381,16 @@ def main():
                                   "arguments": {"source": str(source), "edited": str(edited)}}),
             rpc(3, "tools/call", {"name": "check",
                                   "arguments": {"path": "https://example.com/contract.docx"}}),
+            rpc(4, "tools/call", {"name": "doctor", "arguments": {}}),
         ]) + "\n"
         served = subprocess.run([str(console), "mcp", "--no-config"], input=session,
                                 capture_output=True, text=True, cwd=root, timeout=300)
         assert served.returncode == 0, served.stderr
         replies = {r["id"]: r for r in map(json.loads, served.stdout.splitlines())}
         assert replies[0]["result"]["serverInfo"]["version"] == args.version
-        assert {t["name"] for t in replies[1]["result"]["tools"]} == {"check", "compare"}
+        assert {t["name"] for t in replies[1]["result"]["tools"]} == {
+            "check", "compare", "fix", "doctor"
+        }
         expected = json.loads(cli("check", edited, "--against", source, "--no-config",
                                   "--json", "--coverage", code=1).stdout)
         compared = replies[2]["result"]
@@ -395,6 +399,10 @@ def main():
         assert compared["structuredContent"]["exit_code"] == 1
         refused = replies[3]["result"]
         assert refused["isError"] is True and "URL" in refused["content"][0]["text"], refused
+        mcp_doc = replies[4]["result"]
+        assert mcp_doc["isError"] is False
+        assert mcp_doc["structuredContent"]["exit_code"] == 0
+        assert mcp_doc["structuredContent"]["report"]["version"] == args.version
 
         # 0.7.0: PKG010 reports the content type Word refuses on a Codex
         # output, and fix writes a re-checked copy with it and the unanchored
