@@ -50,6 +50,45 @@ def test_default_install_uses_the_selected_action_ref():
     assert 'python -m pip install --quiet "ooxml-integrity[pptx]==$OOXML_VERSION"' in install
 
 
+def test_marketplace_metadata_limits():
+    """GitHub Marketplace rejects an Action whose description is 125+ characters."""
+    lines = ACTION.read_text(encoding="utf-8").splitlines()
+    name = ""
+    description = ""
+    branding: dict[str, str] = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("name:"):
+            name = line.split(":", 1)[1].strip().strip("\"'")
+        elif line.startswith("description:"):
+            raw = line.split(":", 1)[1].strip()
+            if raw in (">-", ">", "|", "|-"):
+                folded: list[str] = []
+                i += 1
+                while i < len(lines) and (not lines[i] or lines[i].startswith("  ")):
+                    folded.append(lines[i].strip())
+                    i += 1
+                joiner = " " if raw.startswith(">") else "\n"
+                description = joiner.join(p for p in folded if p)
+                continue
+            description = raw.strip("\"'")
+        elif line == "branding:":
+            i += 1
+            while i < len(lines) and lines[i].startswith("  "):
+                key, val = lines[i].strip().split(":", 1)
+                branding[key.strip()] = val.strip().strip("\"'")
+                i += 1
+            continue
+        i += 1
+
+    assert 0 < len(name) <= 50, f"Action name length {len(name)} out of range"
+    assert 0 < len(description) < 125, (
+        f"GitHub Marketplace requires action.yml description < 125 chars, got {len(description)}"
+    )
+    assert branding.get("icon") and branding.get("color")
+
+
 def _check_step(workdir, inputs):
     bash = shutil.which("bash")
     if os.name == "nt" and (git := shutil.which("git")):

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **GitHub Marketplace Action description length.** Shorten the top-level
+  `description` in `action.yml` below GitHub Marketplace's 125-character limit
+  and enforce that limit in `tests/test_action_contract.py`.
+
 ## 0.13.0 — 2026-12-03
 
 [Upgrade notes and verified publication](docs/releases/0.13.0.md). Published
