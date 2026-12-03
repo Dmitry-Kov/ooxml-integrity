@@ -382,6 +382,13 @@ def main():
             rpc(3, "tools/call", {"name": "check",
                                   "arguments": {"path": "https://example.com/contract.docx"}}),
             rpc(4, "tools/call", {"name": "doctor", "arguments": {}}),
+            rpc(5, "tools/call", {
+                "name": "fix",
+                "arguments": {
+                    "path": str(root / "evidence/review-history-benchmark/captures/codex-2/K5-S1-comment.docx"),
+                    "output": str(work / "mcp-fixed.docx"),
+                },
+            }),
         ]) + "\n"
         served = subprocess.run([str(console), "mcp", "--no-config"], input=session,
                                 capture_output=True, text=True, cwd=root, timeout=300)
@@ -403,6 +410,10 @@ def main():
         assert mcp_doc["isError"] is False
         assert mcp_doc["structuredContent"]["exit_code"] == 0
         assert mcp_doc["structuredContent"]["report"]["version"] == args.version
+        mcp_fix = replies[5]["result"]
+        assert mcp_fix["isError"] is False
+        assert mcp_fix["structuredContent"]["exit_code"] == 0
+        cli("check", work / "mcp-fixed.docx", "--no-config", "--fail-on", "info")
 
         # 0.7.0: PKG010 reports the content type Word refuses on a Codex
         # output, and fix writes a re-checked copy with it and the unanchored
@@ -833,6 +844,93 @@ def main():
         assert data["version"] == "2.1.0"
         assert data["runs"][0]["tool"]["driver"]["version"] == args.version
         assert {"CMT005", "FID001"} <= {r["ruleId"] for r in data["runs"][0]["results"]}
+        for rule_desc in data["runs"][0]["tool"]["driver"]["rules"]:
+            assert rule_desc["shortDescription"]["text"]
+            assert rule_desc["helpUri"].endswith("/docs/rules.md")
+            assert rule_desc["defaultConfiguration"]["level"] in {"error", "warning", "note"}
+
+        # 0.13.0: FID017 on swapped comment selections, FTN003 on an ambiguous
+        # footnotes relationship (kept under --introduced), SpreadsheetML
+        # diagnostic and .xlsx report-overwrite refusal.
+        swap_src = variant("swap-src.docx", {
+            **base,
+            "word/document.xml": (
+                b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                b"<w:body>"
+                b'<w:p><w:commentRangeStart w:id="1"/><w:r><w:t>Alpha clause</w:t></w:r>'
+                b'<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r></w:p>'
+                b'<w:p><w:commentRangeStart w:id="2"/><w:r><w:t>Beta clause</w:t></w:r>'
+                b'<w:commentRangeEnd w:id="2"/><w:r><w:commentReference w:id="2"/></w:r></w:p>'
+                b"</w:body></w:document>"
+            ),
+            "word/comments.xml": (
+                b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                b'<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                b'<w:comment w:id="1" w:author="A"><w:p><w:r><w:t>Check alpha.</w:t></w:r></w:p></w:comment>'
+                b'<w:comment w:id="2" w:author="B"><w:p><w:r><w:t>Check beta.</w:t></w:r></w:p></w:comment>'
+                b"</w:comments>"
+            ),
+        })
+        swap_dst = variant("swap-dst.docx", {
+            **base,
+            "word/document.xml": (
+                b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                b"<w:body>"
+                b'<w:p><w:commentRangeStart w:id="2"/><w:r><w:t>Alpha clause</w:t></w:r>'
+                b'<w:commentRangeEnd w:id="2"/><w:r><w:commentReference w:id="2"/></w:r></w:p>'
+                b'<w:p><w:commentRangeStart w:id="1"/><w:r><w:t>Beta clause</w:t></w:r>'
+                b'<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r></w:p>'
+                b"</w:body></w:document>"
+            ),
+            "word/comments.xml": (
+                b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                b'<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                b'<w:comment w:id="1" w:author="A"><w:p><w:r><w:t>Check alpha.</w:t></w:r></w:p></w:comment>'
+                b'<w:comment w:id="2" w:author="B"><w:p><w:r><w:t>Check beta.</w:t></w:r></w:p></w:comment>'
+                b"</w:comments>"
+            ),
+        })
+        swapped = json.loads(cli("check", swap_dst, "--against", swap_src, "--no-config",
+                                 "--json", code=1).stdout)["files"][0]["findings"]
+        assert "FID017" in {f["code"] for f in swapped}
+
+        fn_rel = (b'<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/'
+                  b'officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/></Relationships>')
+        ambig_fn = variant("ambig-fn.docx", {
+            **base,
+            "word/_rels/document.xml.rels": base["word/_rels/document.xml.rels"].replace(
+                b"</Relationships>", fn_rel
+            ),
+        })
+        assert ("FTN003", "error") in found(ambig_fn, code=1)
+        intro_fn = json.loads(cli("check", ambig_fn, "--against", ambig_fn, "--introduced",
+                                  "--no-config", "--json", code=1).stdout)["files"][0]["findings"]
+        assert "FTN003" in {f["code"] for f in intro_fn}
+
+        xlsx = work / "sheet.xlsx"
+        with ZipFile(xlsx, "w") as zf:
+            zf.writestr("[Content_Types].xml",
+                        '<?xml version="1.0" encoding="UTF-8"?>'
+                        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                        '</Types>')
+            zf.writestr("_rels/.rels",
+                        '<?xml version="1.0" encoding="UTF-8"?>'
+                        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+                        '</Relationships>')
+            zf.writestr("xl/workbook.xml",
+                        '<?xml version="1.0" encoding="UTF-8"?>'
+                        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheets/></workbook>')
+        xlsx_bytes = xlsx.read_bytes()
+        xlsx_report = json.loads(cli("check", xlsx, "--no-config", "--json", code=1).stdout)
+        assert any(f["code"] == "PKG006" and "SpreadsheetML" in f["message"]
+                   for f in xlsx_report["files"][0]["findings"])
+        cli("check", source, "--no-config", "--sarif", xlsx, code=2)
+        assert xlsx.read_bytes() == xlsx_bytes
 
         # Exercise installed TOML parsing and policy, including the new archive key.
         config = work / "policy.toml"

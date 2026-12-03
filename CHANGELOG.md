@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.13.0 — release candidate
+
+[Upgrade notes and validation](docs/releases/0.13.0.md). Publication follows the
+release workflow; the version/tag are not published by this preparation change.
 
 - The browser demo can check a DOCX or compare two DOCX files as soon as
   Python is ready. The first PPTX check or Doctor request downloads the
