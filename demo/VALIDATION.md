@@ -1,5 +1,22 @@
 # Browser validation
 
+## Published 0.13.0 pin — 2026-12-03 (Asia/Tashkent)
+
+Version 0.13.0 was published before this pin update. The [publication receipt](../evidence/releases/0.13.0/publication.json)
+records green source CI on `24a12d5b77182ca96185990f37bcf22b03a4cfac`, all release jobs,
+matching GitHub/PyPI hashes and the fresh no-cache public installation smoke.
+The public wheel SHA-256 is `9342bee2cafae8c2aa599e7f1711c9cf0f1e598013e1e827054774eb19a5cca3`.
+
+Both local browser modes passed all 7 scenarios with zero skips or retries:
+public PyPI installation and a newly built checkout wheel in an isolated preview,
+exercising lazy presentation font downloads (`.docx` checks run with zero font
+requests; bundled OFL faces load on the first `.pptx` check or `doctor` request
+and can be retried after an HTTP error without blocking `.docx` checks). The
+observed footer was **ooxml-integrity 0.13.0 · Pyodide 314.0.6**. Chromium
+153.0.8010.12, Playwright 1.63.0 and Node v24.22.1 were used.
+[Browser receipt](../evidence/releases/0.13.0/demo-pin.json) records scenario
+timings, Doctor capabilities and page-file hashes for both modes.
+
 ## Published 0.12.0 pin — 2026-12-02 (Asia/Tashkent)
 
 Version 0.12.0 was published before this pin update. The [publication receipt](../evidence/releases/0.12.0/publication.json)
