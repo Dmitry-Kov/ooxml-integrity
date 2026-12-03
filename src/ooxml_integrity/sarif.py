@@ -15,7 +15,9 @@ anywhere.
 
 **`level` follows the severity after policy, not before.** If a project lowered
 a rule to a note, the review should show a note. The original severity is kept
-in the result's properties so nothing is lost.
+in the result's properties so nothing is lost, and `tool.driver.rules` always
+records each rule's canonical description, `helpUri` and default level rather
+than latching whichever finding instance happened to appear first.
 """
 from __future__ import annotations
 
@@ -23,20 +25,117 @@ import os
 from typing import Any
 
 from . import __version__
-from .finding import Finding, Severity
+from .finding import ERROR, INFO, WARN, Finding, Severity
 
 SARIF_VERSION = "2.1.0"
 SCHEMA = ("https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/"
           "Schemata/sarif-schema-2.1.0.json")
+INFO_URI = "https://github.com/Dmitry-Kov/ooxml-integrity"
+RULES_HELP_URI = f"{INFO_URI}/blob/main/docs/rules.md"
 
 #: SARIF has error / warning / note / none.
 LEVELS = {Severity.ERROR: "error", Severity.WARN: "warning",
           Severity.INFO: "note"}
 
+#: Canonical short description and default severity for every rule code.
+#: Rules whose instances vary in severity (e.g. STY001 error for paragraph/table
+#: styles vs warning for character styles) list their primary gate severity here
+#: while each SARIF result carries its own instance `level`.
+RULE_METADATA: dict[str, tuple[Severity, str]] = {
+    "PKG000": (ERROR, "Input file not found or unreadable."),
+    "PKG001": (ERROR, "Corrupt ZIP archive entry."),
+    "PKG002": (ERROR, "Unreadable or unsupported ZIP archive structure."),
+    "PKG003": (ERROR, "Missing [Content_Types].xml package manifest."),
+    "PKG004": (ERROR, "[Content_Types].xml Override points to a missing part."),
+    "PKG005": (ERROR, "Archive member has no declared content type in [Content_Types].xml."),
+    "PKG006": (ERROR, "Main document part is missing, unparseable, or not WordprocessingML."),
+    "PKG007": (ERROR, "Archive exceeds a configured resource or decompression budget."),
+    "PKG008": (ERROR, "Unsafe, non-canonical, or duplicate archive part name."),
+    "PKG009": (ERROR, "Strict Open XML namespace is unsupported; semantic checks did not run."),
+    "PKG010": (ERROR, "Related part is declared with a content type incompatible with its relationship."),
+    "PKG011": (ERROR, "Duplicate Default extension or Override part name in [Content_Types].xml."),
+    "PKG012": (ERROR, "Invalid or unreserved percent-encoding in an Override PartName."),
+    "XML001": (ERROR, "XML part is not well-formed or exceeded safe parser limits."),
+    "REL001": (ERROR, "Missing, invalid, or ambiguous package officeDocument entry point."),
+    "REL002": (ERROR, "Relationship reference cannot be resolved or points to a missing part."),
+    "REL003": (INFO, "Internal relationship is declared but unreferenced in its source part."),
+    "REL004": (ERROR, "Duplicate relationship Id within the same .rels part."),
+    "STY001": (ERROR, "Document references an undefined paragraph, table, or character style."),
+    "STY002": (WARN, "Style definition references an undefined basedOn, next, or linked style."),
+    "NUM001": (ERROR, "Numbered paragraph references numId when numbering.xml is missing."),
+    "NUM002": (ERROR, "Paragraph numId has no matching w:num definition in numbering.xml."),
+    "NUM003": (ERROR, "Numbering w:num references a missing w:abstractNum definition."),
+    "NUM004": (WARN, "Paragraph numbering level ilvl is not defined on its abstractNum."),
+    "FTN001": (ERROR, "Footnote reference has no matching definition in the related footnotes part."),
+    "FTN002": (ERROR, "Ordinary footnote is defined in the related footnotes part but never referenced."),
+    "FTN003": (ERROR, "Related footnotes part or relationship could not be resolved or parsed."),
+    "CMT001": (WARN, "commentRangeStart has no matching commentRangeEnd in the same story."),
+    "CMT002": (WARN, "commentRangeEnd has no matching commentRangeStart in the same story."),
+    "CMT003": (ERROR, "Comment range has no matching commentReference in the same story."),
+    "CMT004": (ERROR, "Comment marker in a story has no definition in the related comments part."),
+    "CMT005": (ERROR, "Comment is defined in comments.xml but anchored nowhere in any story."),
+    "CMT006": (ERROR, "Related comments part or relationship could not be resolved or parsed."),
+    "CMT007": (ERROR, "Duplicate commentRangeStart, commentRangeEnd, or commentReference for one id in a story."),
+    "REV001": (ERROR, "Duplicate revision w:id outside the verified paragraph-mark/content pair."),
+    "REV002": (ERROR, "w:t text element appears directly inside a w:del deletion wrapper."),
+    "REV003": (ERROR, "w:delText element appears outside a w:del deletion wrapper."),
+    "TBL001": (ERROR, "Table is missing a required w:tblGrid column definition."),
+    "TBL002": (WARN, "Table row effective cell span does not match w:tblGrid column count."),
+    "SDT001": (ERROR, "Structured document tag (content control) has no w:sdtPr properties."),
+    "SDT002": (ERROR, "Structured document tag (content control) has no w:sdtContent payload."),
+    "TXT001": (WARN, "Text run has leading or trailing XML whitespace without xml:space=\"preserve\"."),
+    "TXT002": (WARN, "Decoded text contains literal numeric character entity spellings (possible double escaping)."),
+    "FID000": (ERROR, "Requested --against source fidelity comparison could not be performed."),
+    "FID001": (ERROR, "Construct count decreased relative to the source document."),
+    "FID002": (INFO, "Construct count increased relative to the source document."),
+    "FID003": (ERROR, "Main-document visible and tracked-deleted text volume dropped below 95% of source."),
+    "FID004": (ERROR, "Source comment body text is missing or altered untracked in the edited document."),
+    "FID005": (ERROR, "Source footnote body text is missing or altered untracked in the edited document."),
+    "FID006": (ERROR, "Source endnote body text is missing or altered untracked in the edited document."),
+    "FID007": (ERROR, "Source header or footer story is missing or altered untracked in its section slot."),
+    "FID008": (ERROR, "Tracked construct count decreased in an effective header or footer slot."),
+    "FID009": (ERROR, "Literal pending insertion or deletion text was lost despite equal wrapper counts."),
+    "FID010": (ERROR, "Fewer footnote or endnote bodies retain pending revision markup than in the source."),
+    "FID011": (WARN, "New characters were added inside an existing author's pending insertion wrapper."),
+    "FID012": (INFO, "New tracked revision contexts added by the edit, grouped by story, kind, and author."),
+    "FID013": (WARN, "Tracked replacement deletes and re-inserts more unchanged words than changed words."),
+    "FID014": (INFO, "Paragraph text changed relative to the source document."),
+    "FID015": (ERROR, "Bookmark present in the source document was lost."),
+    "FID016": (ERROR, "Fields present in the source document were lost."),
+    "FID017": (ERROR, "Two review comments exchanged the passages they annotate."),
+    "PPT000": (ERROR, "Presentation text measurement could not run (missing fonttools or fonts)."),
+    "PPT001": (ERROR, "Presentation text overflows the height of its shape beyond tolerance."),
+    "PPT002": (WARN, "Presentation text borderline overflows its shape height (up to 5%)."),
+    "PPT003": (ERROR, "Presentation line exceeds usable shape width without wrapping."),
+    "PPT004": (ERROR, "Presentation shape extends past or sits outside the slide canvas."),
+    "PPT005": (WARN, "Presentation shape requests shrink-to-fit without a stored fontScale."),
+    "PPT006": (WARN, "Two text-bearing presentation shapes overlap."),
+    "PPT007": (WARN, "Presentation font is unavailable locally; text metrics use a substitute or fallback."),
+    "INT001": (ERROR, "An internal check raised an unexpected exception and did not complete."),
+    "EXP001": (ERROR, "A required declared expectation matched no finding."),
+}
+
 
 def _uri(path: str) -> str:
     p = str(path).replace(os.sep, "/")
     return p[2:] if p.startswith("./") else p
+
+
+def _rule_descriptor(f: Finding) -> dict[str, Any]:
+    meta = RULE_METADATA.get(f.code)
+    if meta is None:
+        return {
+            "id": f.code,
+            "shortDescription": {"text": f.code},
+            "defaultConfiguration": {"level": LEVELS[f.severity]},
+        }
+    default_severity, summary = meta
+    return {
+        "id": f.code,
+        "shortDescription": {"text": summary},
+        "helpUri": RULES_HELP_URI,
+        "defaultConfiguration": {"level": LEVELS[default_severity]},
+    }
 
 
 def _result(file: str, f: Finding, suppressed_why: str = "") -> dict[str, Any]:
@@ -76,11 +175,8 @@ def build(results: dict[str, list[Finding]],
     out_results: list[dict[str, Any]] = []
 
     def note_rule(f: Finding) -> None:
-        rules.setdefault(f.code, {
-            "id": f.code,
-            "shortDescription": {"text": f.code},
-            "defaultConfiguration": {"level": LEVELS[f.severity]},
-        })
+        if f.code not in rules:
+            rules[f.code] = _rule_descriptor(f)
 
     for file, findings in results.items():
         for f in findings:
@@ -98,7 +194,7 @@ def build(results: dict[str, list[Finding]],
             "tool": {"driver": {
                 "name": "ooxml-integrity",
                 "version": __version__,
-                "informationUri": "https://github.com/Dmitry-Kov/ooxml-integrity",
+                "informationUri": INFO_URI,
                 "rules": [rules[k] for k in sorted(rules)],
             }},
             "results": out_results,

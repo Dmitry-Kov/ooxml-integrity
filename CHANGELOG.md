@@ -1,5 +1,65 @@
 # Changelog
 
+## Unreleased
+
+- The browser demo can check a DOCX or compare two DOCX files as soon as
+  Python is ready. The first PPTX check or Doctor request downloads the
+  presentation fonts. A failed font download can be retried in the same
+  tab, and DOCX checks still work. Verified in Chromium on the bundled
+  examples with their usual findings and exit codes.
+- **Match overlapping tracked edits to separate comment bodies.** When a
+  revised comment ends up with another comment's original text, comparison
+  can now account for both. If the resulting `FID004` was the only error,
+  the default check now exits with `0`. Remove any expectation that required
+  the former loss. Footnotes and endnotes use the same matching rule.
+  The overlapping comment edits were verified on synthetic documents.
+- **Keep tracked header and footer edits in their own slots.** A footer
+  could previously conceal the loss of a header with matching revision
+  history. Comparison now checks each kind and variant separately, so such
+  a document can report `FID007` and exit with `1` at the default threshold.
+  Restore the affected header or footer, or declare its intentional change
+  with a scoped expectation. This case was verified on synthetic documents.
+- **Detect two review comments that exchanged their selections.** With
+  `--against`, an exchange in unchanged main-document paragraphs now gives
+  one `FID017` ERROR. If this is the only defect, the default check changes
+  from exit `0` to `1`. Restore the comments to their intended passages or
+  record the intentional exchange in a baseline. The swap was verified on
+  synthetic DOCX pairs, including a contract opened in LibreOffice.
+- **Check footnote references in the primary branch of AlternateContent.**
+  If a footnote's last reference survives only in the fallback, `check`
+  now reports `FTN002` ERROR and exits `1` at the default threshold.
+  Restore the reference in the primary branch. A stale ID confined to
+  the fallback no longer triggers `FTN001`, and coverage counts only
+  primary references. Verified only on synthetic documents.
+- **Follow the main document's footnotes relationship.** Losing this
+  relationship now gives `FTN001` for each active reference, even if
+  `word/footnotes.xml` still exists. A previously clean document now exits
+  `1` at the default threshold. Restore the relationship to the intended
+  part. A correctly linked, renamed part now passes if unresolved references
+  were its only errors. An ambiguous or unreadable relationship or target
+  gives `FTN003` ERROR and skipped footnote coverage. Repair the target or
+  relationship before rerunning, including with `--introduced`. Verified
+  on synthetic DOCX files.
+- **SARIF rule descriptions and deterministic default levels.** Each rule in
+  `runs[].tool.driver.rules` now carries a human-readable `shortDescription`,
+  `helpUri` pointing to `docs/rules.md`, and a canonical `defaultConfiguration`
+  level that no longer depends on which finding instance appeared first.
+  Individual `results[].level` entries continue to reflect post-policy severity.
+- **Explicit SpreadsheetML diagnostic and broader Office report-overwrite guard.**
+  Checking an `.xlsx`/`.xlsm` workbook now states directly in `PKG006` (and in
+  skipped `--coverage` and `FID000` messages) that SpreadsheetML is not
+  supported and only `.docx` and `.pptx` are checked. Report-writing flags
+  (`--sarif`, `--json-out`, `--write-baseline`) also refuse to overwrite
+  existing `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.docm`, `.dotx`, `.dotm`,
+  `.pptm`, `.potm` and `.ppsm` files.
+- **PyPI classifier.** `pyproject.toml` lists `Development Status :: 4 - Beta`.
+- **`fix` and `doctor` tools in `ooxml-integrity mcp`, plus `[pptx]` guidance.**
+  Agents connected over MCP can now call `fix` to write a verified repaired
+  copy of a `.docx` (`CMT005` orphaned replies, `REV001` duplicate revision
+  ids, `PKG010` related Override content types — never in place) and `doctor`
+  to inspect runtime capabilities and `.pptx` font availability, with explicit
+  `ooxml-integrity[pptx]` / `uvx` guidance when `fonttools` is absent.
+
 ## 0.12.0 — 2026-12-02
 
 [Upgrade notes and verified publication](docs/releases/0.12.0.md). Published

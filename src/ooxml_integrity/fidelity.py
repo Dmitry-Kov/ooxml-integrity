@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import collections
 import functools
+import itertools
 import posixpath
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from . import comment_anchors
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
     ArchiveLimits,
@@ -426,37 +429,74 @@ def _unmatched(source: list[_Text], edited: list[_Text]) -> collections.Counter:
     """
     by_current: dict = collections.defaultdict(list)
     by_original: dict = collections.defaultdict(list)
-    for index, (current, original, _) in enumerate(edited):
+    revised = []
+    for index, (current, original, record) in enumerate(edited):
         by_current[current].append(index)
         by_original[original].append(index)
-    used: set[int] = set()
+        if record is not None:
+            revised.append(index)
 
-    def take(index: dict, key, prefer=None) -> bool:
-        candidates = [i for i in index.get(key, ()) if i not in used]
-        if not candidates:
-            return False
-        chosen = next((i for i in candidates if prefer is not None and prefer(i)), candidates[0])
-        used.add(chosen)
-        return True
+    owner: dict[int, int] = {}  # edited index -> source index
 
-    pending = [
-        (current, original, record) for current, original, record in source
-        if not take(by_current, current, lambda i, o=original: edited[i][1] == o)
-    ]
-    lost: collections.Counter = collections.Counter()
-    for current, original, record in pending:
-        if record is None:
-            if not take(by_original, current):
-                lost[current] += 1
-            continue
-        known = {w for _, state in record for w in state}
-        match = next((i for i, (_, _, other) in enumerate(edited) if i not in used
-                      and other is not None and _without_new_revisions(other, known) == record),
-                     None)
-        if match is None:
-            lost[current] += 1
+    def tracked_matches(i: int, *, free_only: bool = False) -> Iterator[int]:
+        current, _, record = source[i]
+        known = {w for _, state in record for w in state} if record is not None else set()
+        candidates = by_original.get(current, ()) if record is None else revised
+        for j in candidates:
+            if free_only and j in owner:
+                continue
+            other = edited[j][2]
+            if record is None or (other is not None and _without_new_revisions(other, known) == record):
+                yield j
+
+    # Keep existing current-text assignments first, including their tie-break.
+    pending = []
+    for i, (current, original, _) in enumerate(source):
+        available = [j for j in by_current.get(current, ()) if j not in owner]
+        if available:
+            j = next((j for j in available if edited[j][1] == original), available[0])
+            owner[j] = i
         else:
-            used.add(match)
+            pending.append(i)
+
+    remaining = []
+    for i in pending:
+        match = next(tracked_matches(i, free_only=True), None)
+        if match is None:
+            remaining.append(i)
+        else:
+            owner[match] = i
+
+    exhausted: set[int] = set()
+
+    def reassign(start: int) -> bool:
+        # Follow occupied matches until we find a free edited item. Only then
+        # move the assignments back along that path, keeping every earlier match.
+        queue = collections.deque([start])
+        previous: dict[int, tuple[int, int]] = {}
+        while queue:
+            src = queue.popleft()
+            candidates = itertools.chain(by_current.get(source[src][0], ()), tracked_matches(src))
+            for dst in candidates:
+                holder = owner.get(dst)
+                if holder is None:
+                    owner[dst] = src
+                    while src != start:
+                        src, dst = previous[src]
+                        owner[dst] = src
+                    return True
+                if holder not in previous and holder not in exhausted:
+                    previous[holder] = (src, dst)
+                    queue.append(holder)
+        # No free edited item is reachable from any of these owners. A later
+        # successful path cannot go through them either.
+        exhausted.update(previous)
+        return False
+
+    lost: collections.Counter = collections.Counter()
+    for i in remaining:
+        if len(owner) == len(edited) or not reassign(i):
+            lost[source[i][0]] += 1
     return lost
 
 
@@ -812,11 +852,13 @@ class _Snapshot:
     paragraphs: dict[str, list[ParagraphText]]
     #: bookmarks, fields and internal links of every story
     references: References
+    anchors: dict[comment_anchors.Comment, comment_anchors.Anchor]
 
 
 def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Snapshot:
     """Read one bounded package, retain only the fidelity facts, then release it."""
     pkg: LoadedPackage | None = None
+    comments_root = None
     if isinstance(path, LoadedPackage):
         # LoadedPackage.open() already streams-verifies binary media without
         # retaining its bytes in memory, so reusing it here keeps large media
@@ -850,9 +892,10 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
                 parse_xml(parts[comments])
             cm_tree = pkg.trees.get(comments)
             if cm_tree is None:
-                comment_tree(parts, comments)
+                comments_root = comment_tree(parts, comments)
             else:
                 check_comment_root(cm_tree, comments)
+                comments_root, _ = pkg.split_tree(comments)
     else:
         # The main part and header/footer part names are relationship targets and
         # cannot be known before the relationship parts are parsed. Inspect
@@ -883,7 +926,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         if story_parts:
             parts.update(read_package(path, limits, members=story_parts))
         if comments is not None:
-            comment_tree(parts, comments)
+            comments_root = comment_tree(parts, comments)
 
     cached_trees = pkg.trees if pkg is not None else None
     bodies: dict[str, list[_Text]] = {}
@@ -946,6 +989,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         replacements,
         paragraphs,
         references,
+        comment_anchors.inventory(doc, comments_root, paragraphs["document"]),
     )
 
 
@@ -998,7 +1042,12 @@ def _paragraph_changes(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
 
 def _story_losses(source: _StoryView, edited: _StoryView) -> list[Finding]:
     out: list[Finding] = []
-    unmatched = _unmatched(source.texts, edited.texts)
+    # A revision record contains characters and their revisions. Only a story
+    # of the same kind and variant can witness that those characters survived.
+    unmatched: collections.Counter = collections.Counter()
+    for slot in {identity[:2] for identity, _, _ in source.texts}:
+        unmatched.update(_unmatched([s for s in source.texts if s[0][:2] == slot],
+                                    [e for e in edited.texts if e[0][:2] == slot]))
     in_source = collections.Counter(
         identity for identity, _, _ in source.texts)
     for (kind, variant, body), n in in_source.items():
@@ -1108,6 +1157,8 @@ def compare(source: PackageSource | LoadedPackage,
     out.extend(_revision_additions(source_snapshot, edited_snapshot))
     out.extend(_wide_replacements(source_snapshot, edited_snapshot))
     out.extend(_paragraph_changes(source_snapshot, edited_snapshot))
+    out.extend(comment_anchors.assess(source_snapshot.anchors, edited_snapshot.anchors,
+                                     edited_snapshot.main))
 
     for part, tag, code, label in BODY_PARTS:
         # A source item whose current text is empty has nothing to lose here.

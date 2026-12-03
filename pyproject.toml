@@ -14,7 +14,7 @@ keywords = ["docx", "pptx", "ooxml", "office-open-xml", "validation",
             "linter", "document-integrity", "tracked-changes",
             "text-metrics", "overflow-detection", "ai-agents"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",

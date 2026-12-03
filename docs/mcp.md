@@ -1,12 +1,12 @@
 # Checking from an agent: `ooxml-integrity mcp`
 
-An agent that edits a `.docx` or `.pptx` can check its own output before it
-returns the file. `ooxml-integrity mcp` is a
-[Model Context Protocol](https://modelcontextprotocol.io/) server with two
-tools, `check` and `compare`, which run the same checks as the
-[CLI](../README.md#two-questions). The server runs on your machine as a
+An agent that edits a `.docx` or `.pptx` can check and repair its own output
+before it returns the file. `ooxml-integrity mcp` is a
+[Model Context Protocol](https://modelcontextprotocol.io/) server with four
+tools — `check`, `compare`, `fix` and `doctor` — which run the same commands as
+the [CLI](../README.md#two-questions). The server runs on your machine as a
 subprocess of the agent's client. It talks over stdin and stdout, opens no
-socket and reads only the files a call names. It adds no dependency.
+socket and acts only on the local files a call names. It adds no dependency.
 
 The server is new. Until [compatibility and upgrades](compatibility.md) lists
 it among the machine-readable contracts, its tool names and result shape may
@@ -146,12 +146,24 @@ still a local process that opens no socket.
 |---|---|---|
 | `check` | `path` | `ooxml-integrity check PATH --json --coverage` |
 | `compare` | `source`, `edited`, optional `expect`, optional `introduced` | `ooxml-integrity check EDITED --against SOURCE --json --coverage`, plus `--introduced` when `introduced` is true |
+| `fix` | `path`, `output`, optional `against`, optional `force` | `ooxml-integrity fix PATH -o OUTPUT --json`, plus `--against` / `--force` |
+| `doctor` | none | `ooxml-integrity doctor --json` |
 
 `check` inspects one file on its own. Without the original it cannot see
 what an edit removed, such as a deleted comment or an accepted revision, so an
 agent with the original should call `compare`. For a `.pptx`, `compare` runs
 the layout checks and reports the comparison as not performed (`FID000`), as
 the CLI does.
+
+`fix` writes a verified repaired copy of a `.docx` to `output` (never in place)
+for the three deterministic repairs documented in [fix](fix.md): anchoring
+orphaned replies (`CMT005`), renumbering duplicate revision ids (`REV001`), and
+fixing mismatched related Override content types (`PKG010`). Nothing is written
+unless `exit_code` is `0` (`repaired`).
+
+`doctor` reports runtime capabilities and whether optional `fonttools`
+(`ooxml-integrity[pptx]`) and metric-compatible fonts are available for `.pptx`
+text measurement.
 
 An agent often edits a document it did not write, and the original can
 already be broken. With `"introduced": true` (0.10.0), `compare` fails only
@@ -164,13 +176,15 @@ What counts as the same finding is described under
 ### Paths
 
 A path is absolute, or relative to the server's working directory, which the
-client chooses; absolute paths avoid the question. `~` is expanded. The path
-must name a regular file. A URL (`https://...`, `file:...`, any `scheme:`) or
+client chooses; absolute paths avoid the question. `~` is expanded. Input paths
+must name regular files. A URL (`https://...`, `file:...`, any `scheme:`) or
 a network path (`//host/share/...`, `\\host\share\...`) is rejected without
-any attempt to read it, and so is a directory or a missing file. The server
-never downloads, writes or deletes anything. A path is not confined to the
-project: like the agent's own file tools, the server can read any file the
-user who runs it can read.
+any attempt to read or write it, and so is a directory or a missing input file.
+`check`, `compare` and `doctor` are strictly read-only; `fix` writes only to
+the new `output` path when its re-check passes, never overwriting `path` or
+`against` (and replacing an existing `output` only when `"force": true`). A
+path is not confined to the project: like the agent's own file tools, the
+server can access any file the user who runs it can access.
 
 ## Results
 
