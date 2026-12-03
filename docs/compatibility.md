@@ -3,7 +3,7 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.12.0 release notes](releases/0.12.0.md) before changing a version pin.
+[0.13.0 release notes](releases/0.13.0.md) before changing a version pin.
 
 ## What a release can change
 
@@ -32,6 +32,22 @@ no baseline regeneration is required. An obsolete baseline entry may remain
 unused. This does not authorize accepting revisions or certify a clean document.
 
 ## Rule codes, severity and exit status
+
+0.13.0 adds `FID017` (ERROR when `compare()` sees two unchanged comments
+exchange their selected passages in unchanged main-document paragraphs) and
+`FTN003` (ERROR when the main document's footnotes relationship or target is
+unreadable or ambiguous, never set aside by `--introduced`). Footnotes are now
+resolved through the main document's footnotes relationship rather than a hard-coded
+`word/footnotes.xml` path, and footnote references are read from the primary
+branch of `mc:AlternateContent` (`FTN001`/`FTN002`). `FID004`–`FID006` match
+overlapping tracked edits one-to-one across comment and note bodies (which can
+turn a false `FID004` exit `1` into `0`), and `FID007` matches headers and
+footers within their own kind and variant slots (which can report a lost header
+a matching footer previously masked, turning exit `0` into `1`). SARIF rule
+descriptors now include `shortDescription`, `helpUri`, and deterministic
+`defaultConfiguration.level` values; report-writing flags also refuse existing
+`.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.docm`, `.dotx`, `.dotm`, `.pptm`, `.potm`
+and `.ppsm` paths (exit `2`).
 
 0.12.0 moves `fonttools` into the optional `[pptx]`
 extra (`pip install "ooxml-integrity[pptx]"`). This is an incompatible install
@@ -430,12 +446,12 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.12.0 | Meaning |
+| Output | Version in 0.13.0 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.12.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.13.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
 | `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.12.0"` | Capability schema and checker package, respectively. |
+| `doctor --json` | `schema_version: 1` and `version: "0.13.0"` | Capability schema and checker package, respectively. |
 | Baseline file | `version: 2` | Counted finding identity format, not the package version. |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 

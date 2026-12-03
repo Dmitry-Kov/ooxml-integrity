@@ -5,7 +5,7 @@ where one can be identified. Losses that hide content or its audit trail are
 errors. Losses that affect only appearance are warnings.
 Undefined paragraph and table styles remain errors because they can carry
 numbering and structure; undefined character styles are warnings.
-These tables describe [0.12.0](releases/0.12.0.md). Version `0.4.0` treated undefined character styles
+These tables describe [0.13.0](releases/0.13.0.md). Version `0.4.0` treated undefined character styles
 as errors; use `--fail-on warn` to keep them failing after upgrading.
 
 The [README](../README.md) shows the two questions and how to run the checker;
@@ -27,7 +27,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `STY002` | undefined `basedOn` / `next` / `link` style references: warning; 0.4.5: `next` / `link` are info |
 | `NUM001-004` | `numId` → `w:num` → `abstractNumId` → `w:abstractNum`; `ilvl` defined |
 | `FTN001-002` | `FTN001` reports each main-document footnote reference with no definition in the related footnotes part, including when the relationship is absent. `FTN002` reports an ordinary footnote defined there with no reference. |
-| `FTN003` | Unreleased, ERROR. Footnote coverage is skipped when the relationships cannot be read, the declared footnotes relationship is ambiguous or invalid, or its target cannot be read as a footnotes part. The finding stays active under `--introduced` even when the source has the same failure. |
+| `FTN003` | 0.13.0, ERROR. Footnote coverage is skipped when the relationships cannot be read, the declared footnotes relationship is ambiguous or invalid, or its target cannot be read as a footnotes part. The finding stays active under `--introduced` even when the source has the same failure. |
 | `CMT001-006` | Comment ranges/references ↔ the related comments part; unresolved or unreadable comments parts |
 | `CMT007` | 0.10.0, ERROR: a second `commentRangeStart`, `commentRangeEnd` or `commentReference` for one comment id in a story, as the closed python-docx [PR #1605](https://github.com/python-openxml/python-docx/pull/1605) wrote when setting the text of the first paragraph of a comment over two; a text box's copy in `mc:Fallback` does not count |
 | `REV001-003` | revision-ID collisions outside the verified paragraph-mark/content pair; `w:del` carries `w:delText`, respecting legal `w:ins > w:del` nesting |
@@ -47,7 +47,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `FID014` | 0.8.0, INFO: a paragraph whose text the edit changed, with its text before and after, tracked changes accepted and rejected, so an [expectation](configuration.md#changes-the-edit-was-asked-to-make) can require the text the edit was asked to produce |
 | `FID015` | 0.10.0: a bookmark of the source is gone. ERROR when a `REF`, `PAGEREF` or `NOTEREF` field of the edited file still points at it, so Word prints "Error! Reference source not found." or "Error! Bookmark not defined." when fields update; WARN when only an internal link does, or nothing does; a hidden bookmark nothing points at (`_GoBack`, `_Hlk…`) is not reported; [scope and corpus run](../evidence/docx-references/README.md) |
 | `FID016` | 0.10.0: fields of the source are gone, per story and kind (`REF`, `TOC`, `PAGE`, …). ERROR for a lost `REF`, `PAGEREF` or `NOTEREF` and when none of a kind is left, else WARN. A field is its kind and the bookmark it points at; switches, the simple or complex form, and fields inside another field's result (the entries of a table of contents) are not compared; [scope and corpus run](../evidence/docx-references/README.md) |
-| `FID017` | Unreleased, ERROR. With `check --against`, two unchanged comments have exchanged the passages they annotate in the main document. One finding identifies both comments and their selections before and after the edit. A document whose only defect is this swap now exits `1` at the default threshold. |
+| `FID017` | 0.13.0, ERROR. With `check --against`, two unchanged comments have exchanged the passages they annotate in the main document. One finding identifies both comments and their selections before and after the edit. A document whose only defect is this swap now exits `1` at the default threshold. |
 | `INT001` | a check raised and did not complete: error; other checks still run, and coverage reports that check's surface as `skipped` |
 | `EXP001` | 0.4.8: a declared expectation (`--expect` or `[[expect]]`) matched no finding, so the requested change did not happen; [expected changes](configuration.md#changes-the-edit-was-asked-to-make) |
 
