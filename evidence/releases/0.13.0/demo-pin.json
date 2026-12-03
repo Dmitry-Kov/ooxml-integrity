@@ -1,0 +1,189 @@
+{
+ "scope": "Post-publication demo pin; synthetic public inputs only; local browser results precede pin PR merge and Pages deployment.",
+ "base_commit": "24a12d5b77182ca96185990f37bcf22b03a4cfac",
+ "published_version": "0.13.0",
+ "published_wheel_sha256": "9342bee2cafae8c2aa599e7f1711c9cf0f1e598013e1e827054774eb19a5cca3",
+ "node": "v24.22.1",
+ "playwright": "1.63.0",
+ "public_pypi": {
+  "stats": {
+   "startTime": "2026-12-03T05:04:57.351Z",
+   "duration": 127485.03700000001,
+   "expected": 7,
+   "skipped": 0,
+   "unexpected": 0,
+   "flaky": 0
+  },
+  "scenarios": [
+   {
+    "title": "real package: examples, JSON, coverage, Doctor and narrow layout",
+    "status": "passed",
+    "duration_ms": 15786,
+    "retry": 0
+   },
+   {
+    "title": "uploads: same names, remove/reselect, corrupt input and recovery",
+    "status": "passed",
+    "duration_ms": 9689,
+    "retry": 0
+   },
+   {
+    "title": "unavailable runtime: visible startup error, disabled checks, reload recovery",
+    "status": "passed",
+    "duration_ms": 5617,
+    "retry": 0
+   },
+   {
+    "title": "unavailable font: DOCX works and font-dependent checks can retry",
+    "status": "passed",
+    "duration_ms": 6325,
+    "retry": 0
+   },
+   {
+    "title": "feedback is voluntary and sends no selected document or report data",
+    "status": "passed",
+    "duration_ms": 8890,
+    "retry": 0
+   },
+   {
+    "title": "delayed runtime download: progress remains visible and then a real check succeeds",
+    "status": "passed",
+    "duration_ms": 10129,
+    "retry": 0
+   },
+   {
+    "title": "60-second deadline terminates a busy Python worker; reload restores checks",
+    "status": "passed",
+    "duration_ms": 70353,
+    "retry": 0
+   }
+  ],
+  "metadata": {
+   "commit": "24a12d5b77182ca96185990f37bcf22b03a4cfac",
+   "changedTrackedFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "SECURITY.md",
+    "demo/README.md",
+    "demo/index.html",
+    "demo/worker.js",
+    "docs/compatibility.md",
+    "docs/configuration.md",
+    "docs/pilot.md",
+    "docs/releases/0.13.0.md",
+    "tests/test_browser_demo.py"
+   ],
+   "mode": "release",
+   "checkerVersion": "0.13.0",
+   "pyodideVersion": "314.0.6",
+   "preview": null,
+   "pageSha256": {
+    "index.html": "fee27c59af7f11ad809a20cddd908487204d71ef9b54fead156fc1aaa253d88d",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "1f9c5301c2379cfeb64f12f1aa115da2f0d53fe939bb398e644d6cbe2f50dbd9",
+    "worker.js": "f8907be875cefb25a5af8b9fac9d7328c1278e439c51858bb0f26582a06d86dd",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+   },
+   "actualWorkers": 1
+  },
+  "environment": null,
+  "browser": "153.0.8010.12",
+  "footer": "ooxml-integrity 0.13.0 \u00b7 Pyodide 314.0.6",
+  "doctor": null,
+  "package_downloads": null
+ },
+ "checkout_wheel": {
+  "stats": {
+   "startTime": "2026-12-03T05:08:17.961Z",
+   "duration": 114616.54400000001,
+   "expected": 7,
+   "skipped": 0,
+   "unexpected": 0,
+   "flaky": 0
+  },
+  "scenarios": [
+   {
+    "title": "real package: examples, JSON, coverage, Doctor and narrow layout",
+    "status": "passed",
+    "duration_ms": 14595,
+    "retry": 0
+   },
+   {
+    "title": "uploads: same names, remove/reselect, corrupt input and recovery",
+    "status": "passed",
+    "duration_ms": 6218,
+    "retry": 0
+   },
+   {
+    "title": "unavailable runtime: visible startup error, disabled checks, reload recovery",
+    "status": "passed",
+    "duration_ms": 4671,
+    "retry": 0
+   },
+   {
+    "title": "unavailable font: DOCX works and font-dependent checks can retry",
+    "status": "passed",
+    "duration_ms": 5841,
+    "retry": 0
+   },
+   {
+    "title": "feedback is voluntary and sends no selected document or report data",
+    "status": "passed",
+    "duration_ms": 4853,
+    "retry": 0
+   },
+   {
+    "title": "delayed runtime download: progress remains visible and then a real check succeeds",
+    "status": "passed",
+    "duration_ms": 9094,
+    "retry": 0
+   },
+   {
+    "title": "60-second deadline terminates a busy Python worker; reload restores checks",
+    "status": "passed",
+    "duration_ms": 68849,
+    "retry": 0
+   }
+  ],
+  "metadata": {
+   "commit": "24a12d5b77182ca96185990f37bcf22b03a4cfac",
+   "changedTrackedFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "SECURITY.md",
+    "demo/README.md",
+    "demo/index.html",
+    "demo/worker.js",
+    "docs/compatibility.md",
+    "docs/configuration.md",
+    "docs/pilot.md",
+    "docs/releases/0.13.0.md",
+    "tests/test_browser_demo.py"
+   ],
+   "mode": "wheel",
+   "checkerVersion": "0.13.0",
+   "pyodideVersion": "314.0.6",
+   "preview": {
+    "kind": "local-wheel-preview",
+    "version": "0.13.0",
+    "wheel": "ooxml_integrity-0.13.0-py3-none-any.whl",
+    "sha256": "c5728b28cc2d9aea2796b6e045bad266c2a3d118c79ffff0e77d0552c626cf32"
+   },
+   "pageSha256": {
+    "index.html": "fee27c59af7f11ad809a20cddd908487204d71ef9b54fead156fc1aaa253d88d",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "1f9c5301c2379cfeb64f12f1aa115da2f0d53fe939bb398e644d6cbe2f50dbd9",
+    "worker.js": "7123495429e77ad2197b2849a1f692beb346963e2d427dd01b25e2912fff8ce3",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+   },
+   "actualWorkers": 1
+  },
+  "environment": null,
+  "browser": "153.0.8010.12",
+  "footer": "ooxml-integrity 0.13.0 \u00b7 Pyodide 314.0.6",
+  "doctor": null,
+  "package_downloads": null
+ }
+}
