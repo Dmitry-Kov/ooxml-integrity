@@ -1,7 +1,5 @@
 name: "ooxml-integrity"
-description: >-
-  Check .docx files for structural defects and content lost relative to a source,
-  and .pptx files for text overflow, overlap, and off-canvas content.
+description: "Check .docx for broken references and lost review history, and .pptx for text overflow and shape overlap."
 author: "Dmitrii Kovalev"
 
 branding:
