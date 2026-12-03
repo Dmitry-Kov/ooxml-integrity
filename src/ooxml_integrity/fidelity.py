@@ -29,9 +29,12 @@ from .archive import (
 from .finding import ERROR, INFO, WARN, Finding, Severity
 from .comments import (
     check_comment_root,
+    check_footnote_root,
     check_main_document_root,
     comment_part,
     comment_tree,
+    footnote_part,
+    footnote_part_tree,
     main_document,
     main_part,
     relationships_part,
@@ -505,6 +508,7 @@ class _NoteRevisionView:
     notes: collections.Counter = field(default_factory=collections.Counter)
     revised: collections.Counter = field(default_factory=collections.Counter)
     empty_records: int = 0
+    locations: dict[str, str] = field(default_factory=dict)
 
     def read(self, part: str, note) -> None:
         kinds = {node.tag[len(W):] for node in note.iter(*_REVISION_TAGS)}
@@ -522,8 +526,12 @@ class NoteRevisions(_NoteRevisionView):
     fallback: _NoteRevisionView = field(default_factory=_NoteRevisionView)
 
 
-def note_revision_inventory(parts: dict[str, bytes], *,
-                            trees: dict[str, Any] | None = None) -> NoteRevisions:
+def note_revision_inventory(
+    parts: dict[str, bytes],
+    *,
+    trees: dict[str, Any] | None = None,
+    footnotes: str | None = "word/footnotes.xml",
+) -> NoteRevisions:
     """Note/kind presence grouped by text, never by note or revision IDs.
 
     Include deleted words in the key so unwrapping a deletion can be compared
@@ -532,21 +540,26 @@ def note_revision_inventory(parts: dict[str, bytes], *,
     regardless of fragment count.
     """
     result = NoteRevisions()
-    for part, kind in (('word/footnotes.xml','footnote'), ('word/endnotes.xml','endnote')):
-        if part not in parts:
+    for key, actual, kind in (
+        ("word/footnotes.xml", footnotes, "footnote"),
+        ("word/endnotes.xml", "word/endnotes.xml", "endnote"),
+    ):
+        if actual is None or actual not in parts:
             continue
-        root = trees.get(part) if trees is not None else None
+        result.locations[key] = actual
+        result.fallback.locations[key] = actual
+        root = trees.get(actual) if trees is not None else None
         if root is None:
-            root = parse_xml(parts[part])
+            root = parse_xml(parts[actual])
         if root.tag != W + kind + 's':
-            raise ValueError(f'{part} has unexpected note-part root {root.tag!r}')
+            raise ValueError(f'{actual} has unexpected note-part root {root.tag!r}')
         for note in root.findall(W + kind):
             if note.get(W + 'type') in _BOILERPLATE:
                 continue
             primary_note, backup = split_fallback(note)
-            result.read(part, primary_note)
+            result.read(key, primary_note)
             if backup is not None:
-                result.fallback.read(part, backup)
+                result.fallback.read(key, backup)
     return result
 
 
@@ -576,8 +589,9 @@ def _assess_note_view(source: _NoteRevisionView, edited: _NoteRevisionView) -> N
         result.skipped.append(f'{source.empty_records} source note/kind record(s) have empty text')
     unmatched: collections.Counter = collections.Counter()
     for (part, body, tag), count in source.revised.items():
+        location = source.locations.get(part, part)
         if source.notes[(part, body)] != edited.notes[(part, body)]:
-            unmatched[part] += count
+            unmatched[location] += count
             continue
         result.compared += count
         lost = count - edited.revised[(part, body, tag)]
@@ -589,7 +603,7 @@ def _assess_note_view(source: _NoteRevisionView, edited: _NoteRevisionView) -> N
             'FID010', ERROR,
             f'tracked {label} presence lost in {lost} of {count} source note(s) '
             f'with matching normalized text and note multiplicity: {snippet!r}',
-            part=part, extra={'tag':tag, 'body':body, 'lost':lost, 'in_source':count},
+            part=location, extra={'tag':tag, 'body':body, 'lost':lost, 'in_source':count},
         ))
     result.skipped.extend(f'{part}: {count} source note/kind record(s) have changed '
                           'text or note multiplicity' for part, count in unmatched.items())
@@ -884,6 +898,9 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         comments = comment_part(parts, names=names, main=main)
         if comments is None and next(doc.iter(W + "commentReference"), None) is not None:
             raise ValueError("document has comment references but no comments relationship")
+        footnotes = footnote_part(parts, names=names, main=main)
+        if footnotes is None and next(doc.iter(W + "footnoteReference"), None) is not None:
+            raise ValueError("document has footnote references but no footnotes relationship")
         story_references = _effective_story_references(
             parts, doc, main=main, names=names,
         )
@@ -896,6 +913,14 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             else:
                 check_comment_root(cm_tree, comments)
                 comments_root, _ = pkg.split_tree(comments)
+        if footnotes is not None:
+            if footnotes in pkg.xml_errors:
+                parse_xml(parts[footnotes])
+            fn_tree = pkg.trees.get(footnotes)
+            if fn_tree is None:
+                footnote_part_tree(parts, footnotes)
+            else:
+                check_footnote_root(fn_tree, footnotes)
     else:
         # The main part and header/footer part names are relationship targets and
         # cannot be known before the relationship parts are parsed. Inspect
@@ -910,32 +935,40 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         wanted = {
             main,
             relationships_part(main),
-            *(part for part, _, _, _ in BODY_PARTS),
+            "word/endnotes.xml",
         }
         parts.update(read_package(path, limits, members=wanted))
         doc, fallback = split_fallback(main_document(parts, main))
         comments = comment_part(parts, names=names, main=main)
         if comments is None and next(doc.iter(W + "commentReference"), None) is not None:
             raise ValueError("document has comment references but no comments relationship")
+        footnotes = footnote_part(parts, names=names, main=main)
+        if footnotes is None and next(doc.iter(W + "footnoteReference"), None) is not None:
+            raise ValueError("document has footnote references but no footnotes relationship")
         story_references = _effective_story_references(
             parts, doc, main=main, names=names,
         )
         story_parts = {part for _, _, part in story_references}
         if comments is not None:
             story_parts.add(comments)
+        if footnotes is not None:
+            story_parts.add(footnotes)
         if story_parts:
             parts.update(read_package(path, limits, members=story_parts))
         if comments is not None:
             comments_root = comment_tree(parts, comments)
+        if footnotes is not None:
+            footnote_part_tree(parts, footnotes)
 
     cached_trees = pkg.trees if pkg is not None else None
     bodies: dict[str, list[_Text]] = {}
     fallback_bodies: dict[str, list[_Text]] = {}
     authors: dict[tuple[str, str], str] = {}
     locations: dict[str, str] = {}
+    resolved_body_parts = {"comment": comments, "footnote": footnotes}
     for part, tag, _, _ in BODY_PARTS:
         fallback_bodies[part] = []
-        actual = comments if tag == "comment" else part
+        actual = resolved_body_parts.get(tag, part)
         cached = (
             pkg.trees.get(actual)
             if pkg is not None and actual is not None and actual not in pkg.xml_errors
@@ -967,12 +1000,12 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             else parse_xml(parts[part])
         )
         references.read(f"{kind}/{variant}", story_tree)
-    for part, story in (("word/footnotes.xml", "footnotes"), ("word/endnotes.xml", "endnotes")):
-        if part in parts:
-            if pkg is not None and part in pkg.trees:
-                notes, _ = pkg.split_tree(part)
+    for note_part, story in ((footnotes, "footnotes"), ("word/endnotes.xml", "endnotes")):
+        if note_part is not None and note_part in parts:
+            if pkg is not None and note_part in pkg.trees:
+                notes, _ = pkg.split_tree(note_part)
             else:
-                notes, _ = split_fallback(parse_xml(parts[part]))
+                notes, _ = split_fallback(parse_xml(parts[note_part]))
             revisions[story] = _revision_contexts(notes)
             replacements[story] = replacement_inventory(notes)
             paragraphs[story] = paragraph_views(notes)
@@ -983,7 +1016,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         locations,
         revision_text_views(doc, fallback),
         pending_inventory(doc),
-        note_revision_inventory(parts, trees=cached_trees),
+        note_revision_inventory(parts, trees=cached_trees, footnotes=footnotes),
         main,
         revisions,
         replacements,

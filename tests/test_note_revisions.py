@@ -136,10 +136,24 @@ def test_unmatched_or_empty_note_groups_are_skipped(base_docx, tmp_path, change)
         root[-1].set(W+'id','99')
     output = tmp_path/'output.docx'
     if change == 'part':
+        REL = '{http://schemas.openxmlformats.org/package/2006/relationships}'
         with ZipFile(source) as src, ZipFile(output,'w',ZIP_DEFLATED) as dst:
             for name in src.namelist():
-                if name != 'word/footnotes.xml':
-                    dst.writestr(name,src.read(name))
+                if name == 'word/footnotes.xml':
+                    continue
+                blob = src.read(name)
+                if name == 'word/_rels/document.xml.rels':
+                    rels = E.fromstring(blob)
+                    for rel in list(rels.findall(REL+'Relationship')):
+                        if (rel.get('Type') or '').endswith('/footnotes'):
+                            rels.remove(rel)
+                    blob = E.tostring(rels)
+                elif name == 'word/document.xml':
+                    doc = E.fromstring(blob)
+                    for ref in list(doc.iter(W+'footnoteReference')):
+                        ref.getparent().remove(ref)
+                    blob = E.tostring(doc)
+                dst.writestr(name,blob)
     else:
         repack(source, output, {'word/footnotes.xml':E.tostring(root)})
     assert findings(source, output) == []

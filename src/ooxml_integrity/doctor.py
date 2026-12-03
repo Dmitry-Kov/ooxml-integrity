@@ -9,7 +9,7 @@ from typing import Any
 from lxml import etree
 
 from . import __version__
-from .archive import DEFAULT_ARCHIVE_LIMITS
+from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits
 from .fonts import fonttools_available, load_metrics
 
 
@@ -75,7 +75,7 @@ def _version(distribution: str) -> str:
         return "unavailable"
 
 
-def build_report() -> dict[str, Any]:
+def build_report(*, limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> dict[str, Any]:
     """Return a stable, JSON-ready capability report."""
     runtime = {
         "python": platform.python_version(),
@@ -85,7 +85,6 @@ def build_report() -> dict[str, Any]:
         "libxml2": ".".join(str(part) for part in etree.LIBXML_VERSION),
         "fonttools": _version("fonttools"),
     }
-    limits = DEFAULT_ARCHIVE_LIMITS
     capabilities: list[dict[str, object]] = [
         {
             "id": "xml.safe-parser",

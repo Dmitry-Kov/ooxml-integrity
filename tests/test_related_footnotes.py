@@ -146,6 +146,179 @@ def test_introduced_keeps_unreadable_footnotes_shared_with_the_source(base_docx,
     relationship.set("TargetMode", "External")
     source = repack(base_docx, tmp_path / "source.docx", {RELS: etree.tostring(rels)})
     edited = repack(source, tmp_path / "edited.docx", {})
-    [finding], surface = _check(edited, 1, "--against", str(source), "--introduced")
-    assert (finding["code"], finding["severity"]) == ("FTN003", "error")
+    findings, surface = _check(edited, 1, "--against", str(source), "--introduced")
+    assert [(f["code"], f["severity"]) for f in findings] == [
+        ("FTN003", "error"),
+        ("FID000", "error"),
+    ]
     assert surface["status"] == "skipped"
+
+
+def _renamed_footnotes(base_docx, dst, part_name="word/annotations.xml", target="annotations.xml", *, decoy=False):
+    rels, relationship = _relationship(base_docx)
+    relationship.set("Target", target)
+    types = _root(base_docx, TYPES)
+    override = types.find(f"*[@PartName='/{NOTES}']")
+    if decoy:
+        copied = deepcopy(override)
+        copied.set("PartName", "/" + part_name)
+        types.append(copied)
+    else:
+        override.set("PartName", "/" + part_name)
+    notes_bytes = etree.tostring(_root(base_docx, NOTES))
+    from zipfile import ZIP_DEFLATED, ZipFile
+    with ZipFile(base_docx) as src, ZipFile(dst, "w", ZIP_DEFLATED) as out:
+        for name in src.namelist():
+            if name == NOTES and not decoy:
+                continue
+            if name == RELS:
+                out.writestr(name, etree.tostring(rels))
+            elif name == TYPES:
+                out.writestr(name, etree.tostring(types))
+            elif name == NOTES and decoy:
+                out.writestr(name, etree.tostring(etree.Element(W + "footnotes")))
+            else:
+                out.writestr(name, src.read(name))
+        out.writestr(part_name, notes_bytes)
+    return dst
+
+
+@pytest.mark.parametrize("part_name,target,decoy", [
+    ("word/annotations.xml", "annotations.xml", False),
+    ("word/annotations.xml", "annotations.xml", True),
+    ("notes/annotations.xml", "../notes/annotations.xml", True),
+    ("word/foot notes.xml", "foot%20notes.xml", False),
+])
+def test_renamed_footnotes_pair_preserves_clean_copy_and_catches_wiped_text(
+    base_docx, tmp_path, part_name, target, decoy,
+):
+    source = _renamed_footnotes(base_docx, tmp_path / "source.docx", part_name, target, decoy=decoy)
+    preserved = _renamed_footnotes(base_docx, tmp_path / "preserved.docx", part_name, target, decoy=decoy)
+
+    # Control: preserved footnote text in renamed part exits 0 with checked coverage.
+    clean_res = run_cli(
+        "check", str(preserved), "--against", str(source), "--no-config", "--coverage", "--json",
+    )
+    assert clean_res.returncode == 0, clean_res.stdout + clean_res.stderr
+    [clean_entry] = json.loads(clean_res.stdout)["files"]
+    assert clean_entry["findings"] == []
+    cov = {item["id"]: item for item in clean_entry["coverage"]["items"]}
+    assert cov["docx.footnotes"]["status"] == "checked"
+    assert cov["docx.fidelity.note-bodies"]["status"] == "checked"
+
+    # Renaming the footnotes part relative to conventional base_docx is not a loss either.
+    from ooxml_integrity import compare
+    assert compare(base_docx, preserved) == []
+    assert compare(preserved, base_docx) == []
+
+    # Wiping one footnote's text in the renamed part fails CI with FID005 (exit 1).
+    notes = _root(preserved, part_name)
+    note1 = notes.find(f"{W}footnote[@{W}id='1']")
+    for text_el in note1.iter(W + "t"):
+        text_el.text = ""
+    wiped = repack(preserved, tmp_path / "wiped.docx", {part_name: etree.tostring(notes)})
+
+    lost_res = run_cli(
+        "check", str(wiped), "--against", str(source), "--no-config", "--coverage", "--json",
+    )
+    assert lost_res.returncode == 1, lost_res.stdout + lost_res.stderr
+    [lost_entry] = json.loads(lost_res.stdout)["files"]
+    fid005 = [f for f in lost_entry["findings"] if f["code"] == "FID005"]
+    assert len(fid005) == 1
+    assert fid005[0]["severity"] == "error"
+    assert fid005[0]["part"] == part_name
+
+
+def test_renamed_footnotes_without_comments_report_checked_note_bodies_and_fid010(base_docx, tmp_path):
+    source = _renamed_footnotes(base_docx, tmp_path / "source.docx")
+    # Strip comments completely so footnotes in word/annotations.xml are the sole note-body part.
+    from zipfile import ZIP_DEFLATED, ZipFile
+    def _strip_comments_and_add_note_ins(src_path, dst_path, *, keep_ins):
+        with ZipFile(src_path) as src, ZipFile(dst_path, "w", ZIP_DEFLATED) as out:
+            for name in src.namelist():
+                if name == "word/comments.xml":
+                    continue
+                blob = src.read(name)
+                if name == RELS:
+                    rels = fromstring(blob)
+                    for r in list(rels.findall(f"{REL}Relationship")):
+                        if (r.get("Type") or "").endswith("/comments"):
+                            rels.remove(r)
+                    blob = etree.tostring(rels)
+                elif name == TYPES:
+                    types = fromstring(blob)
+                    for ov in list(types.findall("*[@PartName='/word/comments.xml']")):
+                        types.remove(ov)
+                    blob = etree.tostring(types)
+                elif name == DOC:
+                    doc = fromstring(blob)
+                    for tag in ("commentRangeStart", "commentRangeEnd", "commentReference"):
+                        for el in list(doc.iter(W + tag)):
+                            el.getparent().remove(el)
+                    blob = etree.tostring(doc)
+                elif name == "word/annotations.xml":
+                    fn = fromstring(blob)
+                    note1 = fn.find(f"{W}footnote[@{W}id='1']")
+                    p = note1.find(W + "p")
+                    if keep_ins:
+                        ins = etree.SubElement(p, W + "ins", {W + "id": "501", W + "author": "Reviewer"})
+                        r = etree.SubElement(ins, W + "r")
+                        etree.SubElement(r, W + "t").text = " added"
+                    else:
+                        r = etree.SubElement(p, W + "r")
+                        etree.SubElement(r, W + "t").text = " added"
+                    blob = etree.tostring(fn)
+                out.writestr(name, blob)
+        return dst_path
+
+    src_ins = _strip_comments_and_add_note_ins(source, tmp_path / "src_ins.docx", keep_ins=True)
+    preserved = _strip_comments_and_add_note_ins(source, tmp_path / "preserved_ins.docx", keep_ins=True)
+    unwrapped = _strip_comments_and_add_note_ins(source, tmp_path / "unwrapped_ins.docx", keep_ins=False)
+
+    clean = run_cli("check", str(preserved), "--against", str(src_ins), "--no-config", "--coverage", "--json")
+    assert clean.returncode == 0, clean.stdout + clean.stderr
+    cov = {i["id"]: i for i in json.loads(clean.stdout)["files"][0]["coverage"]["items"]}
+    assert (cov["docx.fidelity.note-bodies"]["status"], cov["docx.fidelity.note-bodies"]["count"]) == ("checked", 1)
+    assert (cov["docx.fidelity.note-revisions"]["status"], cov["docx.fidelity.note-revisions"]["count"]) == ("checked", 1)
+
+    lost = run_cli("check", str(unwrapped), "--against", str(src_ins), "--no-config", "--coverage", "--json")
+    assert lost.returncode == 1, lost.stdout + lost.stderr
+    fid010 = [f for f in json.loads(lost.stdout)["files"][0]["findings"] if f["code"] == "FID010"]
+    assert len(fid010) == 1
+    assert fid010[0]["part"] == "word/annotations.xml"
+
+
+@pytest.mark.parametrize("def_id,ref_id", [
+    ("01", "1"),
+    ("1", "01"),
+    ("+1", "1"),
+    ("002", "02"),
+])
+def test_canonical_decimal_footnote_ids_match_across_definitions_and_references(
+    base_docx, tmp_path, def_id, ref_id,
+):
+    target_num = str(int(def_id, 10))
+    notes = _root(base_docx, NOTES)
+    notes.find(f"{W}footnote[@{W}id='{target_num}']").set(W + "id", def_id)
+    doc = _root(base_docx, DOC)
+    for ref in doc.iter(W + "footnoteReference"):
+        if ref.get(W + "id") == target_num:
+            ref.set(W + "id", ref_id)
+    edited = repack(base_docx, tmp_path / "padded.docx", {
+        NOTES: etree.tostring(notes),
+        DOC: etree.tostring(doc),
+    })
+    findings, surface = _check(edited, 0)
+    assert findings == []
+    assert surface["status"] == "checked"
+
+
+def test_colliding_decimal_footnote_definitions_do_not_silently_pass(base_docx, tmp_path):
+    notes = _root(base_docx, NOTES)
+    dup = deepcopy(notes.find(f"{W}footnote[@{W}id='1']"))
+    dup.set(W + "id", "01")
+    notes.append(dup)
+    edited = repack(base_docx, tmp_path / "colliding.docx", {NOTES: etree.tostring(notes)})
+    [finding], _ = _check(edited, 1)
+    assert (finding["code"], finding["severity"], finding["part"]) == ("FTN002", "error", NOTES)
+    assert "id=01" in finding["message"].split()

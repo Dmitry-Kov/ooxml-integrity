@@ -26,6 +26,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import __version__
+from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits
 from .coverage import CoverageReport, coverage_for
 from .doctor import build_report as build_doctor_report
 from .expect import Expectation
@@ -85,8 +86,16 @@ def _expand(patterns: list[str]) -> tuple[list[Path], list[str]]:
     return found, empty
 
 
-def _run_doctor(*, json_output: bool) -> int:
-    report = build_doctor_report()
+def _run_doctor(
+    *,
+    json_output: bool,
+    limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
+) -> int:
+    report = (
+        build_doctor_report()
+        if limits == DEFAULT_ARCHIVE_LIMITS
+        else build_doctor_report(limits=limits)
+    )
     capabilities = report["capabilities"]
     unavailable = any(
         item["status"] == "unavailable" for item in capabilities
@@ -178,6 +187,10 @@ def build_parser() -> argparse.ArgumentParser:
                         "surfaces (implies --coverage)")
 
     d = sub.add_parser("doctor", help="report parser, runtime and font capability")
+    d.add_argument("--config", metavar="PATH", default=None,
+                   help="config file; by default found as for check")
+    d.add_argument("--no-config", action="store_true",
+                   help="ignore any config file that would otherwise be found")
     d.add_argument("--json", action="store_true",
                    help="machine-readable capability report on stdout")
 
@@ -354,8 +367,6 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors="backslashreplace")
     args = build_parser().parse_args(argv)
 
-    if args.command == "doctor":
-        return _run_doctor(json_output=args.json)
     if args.command == "anonymize":
         return _run_anonymize(args)
     if args.command == "mcp":
@@ -368,6 +379,9 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as e:
         print(f"ooxml-integrity: {e}", file=sys.stderr)
         return EXIT_USAGE
+
+    if args.command == "doctor":
+        return _run_doctor(json_output=args.json, limits=policy.archive)
 
     # An explicit --fail-on beats the config file; the config sets the default
     # so a project does not have to repeat itself in every CI invocation.
