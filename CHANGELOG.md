@@ -2,9 +2,9 @@
 
 ## 0.13.1 — 2026-12-04
 
-[Upgrade notes and verified publication](docs/releases/0.13.1.md). Candidate
-validation complete; public consumer/demo pins stay on `0.13.0` until `0.13.1`
-is published and passes its PyPI smoke check.
+[Upgrade notes and verified publication](docs/releases/0.13.1.md). Published
+package, GitHub Release archives and checksums agree; public consumer/demo pins
+are updated after the publication smoke test.
 
 - **Resolve footnotes through the main document's relationship in `compare()` and
   `coverage_for()`.** Note-body fidelity (`FID005`), note-revision presence

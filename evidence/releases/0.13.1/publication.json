@@ -1,0 +1,139 @@
+{
+ "verified_utc": "2026-12-04T04:21:26.689293+00:00",
+ "version": "0.13.1",
+ "tag_object": "03f78e68ae4f5f4949877173e44f0587b4f8f45c",
+ "tag_commit": "732c8809f649f17a78262cd4e28505156de79e3e",
+ "release": {
+  "assets": [
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/830424805",
+    "contentType": "application/octet-stream",
+    "createdAt": "2026-12-04T04:20:18Z",
+    "digest": "sha256:7fd7c2c5a1661319da3cf5404cd6f3553ac060e17a4f69f442004451b8d0de29",
+    "downloadCount": 0,
+    "id": "RA_kwDOUKGohs4xf0bl",
+    "label": "",
+    "name": "ooxml_integrity-0.13.1-py3-none-any.whl",
+    "size": 208872,
+    "state": "uploaded",
+    "updatedAt": "2026-12-04T04:20:18Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.13.1/ooxml_integrity-0.13.1-py3-none-any.whl"
+   },
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/830424802",
+    "contentType": "application/x-gtar",
+    "createdAt": "2026-12-04T04:20:18Z",
+    "digest": "sha256:c41db65859f20494375720f0b1751e61839a038310a903d7deaf936804c0e69e",
+    "downloadCount": 0,
+    "id": "RA_kwDOUKGohs4xf0bi",
+    "label": "",
+    "name": "ooxml_integrity-0.13.1.tar.gz",
+    "size": 1851701,
+    "state": "uploaded",
+    "updatedAt": "2026-12-04T04:20:19Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.13.1/ooxml_integrity-0.13.1.tar.gz"
+   },
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/830424804",
+    "contentType": "application/octet-stream",
+    "createdAt": "2026-12-04T04:20:18Z",
+    "digest": "sha256:cfd41945a5c4ab56ef0733226ce24e813bec555b7cd79e40f7d2d6b86de453a6",
+    "downloadCount": 0,
+    "id": "RA_kwDOUKGohs4xf0bk",
+    "label": "",
+    "name": "SHA256SUMS",
+    "size": 212,
+    "state": "uploaded",
+    "updatedAt": "2026-12-04T04:20:18Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.13.1/SHA256SUMS"
+   }
+  ],
+  "isDraft": false,
+  "isPrerelease": false,
+  "publishedAt": "2026-12-04T04:20:19Z",
+  "tagName": "v0.13.1",
+  "targetCommitish": "main",
+  "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.13.1"
+ },
+ "sha256": {
+  "ooxml_integrity-0.13.1-py3-none-any.whl": "7fd7c2c5a1661319da3cf5404cd6f3553ac060e17a4f69f442004451b8d0de29",
+  "ooxml_integrity-0.13.1.tar.gz": "c41db65859f20494375720f0b1751e61839a038310a903d7deaf936804c0e69e"
+ },
+ "pypi_urls": [
+  {
+   "comment_text": null,
+   "core-metadata": {
+    "sha256": "c7458f772199965bfb1e562737a29cbecc0e0d0452a65c1303b641f845f82fe9"
+   },
+   "digests": {
+    "blake2b_256": "4027b8aa891b955f7b25ad0f2f9184d7e1c6ff5e919baae8266fbfbe98ea85c6",
+    "md5": "b07e8360133de672dea9b0b04d9bcbf5",
+    "sha256": "7fd7c2c5a1661319da3cf5404cd6f3553ac060e17a4f69f442004451b8d0de29"
+   },
+   "downloads": -1,
+   "filename": "ooxml_integrity-0.13.1-py3-none-any.whl",
+   "has_sig": false,
+   "md5_digest": "b07e8360133de672dea9b0b04d9bcbf5",
+   "packagetype": "bdist_wheel",
+   "python_version": "py3",
+   "requires_python": ">=3.9",
+   "size": 208872,
+   "upload_time": "2026-12-04T04:20:05",
+   "upload_time_iso_8601": "2026-12-04T04:20:05.135702Z",
+   "url": "https://files.pythonhosted.org/packages/40/27/b8aa891b955f7b25ad0f2f9184d7e1c6ff5e919baae8266fbfbe98ea85c6/ooxml_integrity-0.13.1-py3-none-any.whl",
+   "yanked": false,
+   "yanked_reason": null
+  },
+  {
+   "comment_text": null,
+   "core-metadata": false,
+   "digests": {
+    "blake2b_256": "33e86f5a6ed3a918e30657c4e984db0533189d3dc14024bdb96f61b13557a315",
+    "md5": "c93096c7932035033d4f1c17d1410f3c",
+    "sha256": "c41db65859f20494375720f0b1751e61839a038310a903d7deaf936804c0e69e"
+   },
+   "downloads": -1,
+   "filename": "ooxml_integrity-0.13.1.tar.gz",
+   "has_sig": false,
+   "md5_digest": "c93096c7932035033d4f1c17d1410f3c",
+   "packagetype": "sdist",
+   "python_version": "source",
+   "requires_python": ">=3.9",
+   "size": 1851701,
+   "upload_time": "2026-12-04T04:20:06",
+   "upload_time_iso_8601": "2026-12-04T04:20:06.716521Z",
+   "url": "https://files.pythonhosted.org/packages/33/e8/6f5a6ed3a918e30657c4e984db0533189d3dc14024bdb96f61b13557a315/ooxml_integrity-0.13.1.tar.gz",
+   "yanked": false,
+   "yanked_reason": null
+  }
+ ],
+ "hash_agreement": "GitHub Release assets = SHA256SUMS = PyPI metadata",
+ "local_candidate_matches": {
+  "ooxml_integrity-0.13.1-py3-none-any.whl": true
+ },
+ "source_ci": {
+  "conclusion": "success",
+  "databaseId": 47264016175,
+  "event": "push",
+  "headSha": "732c8809f649f17a78262cd4e28505156de79e3e"
+ },
+ "release_workflow": {
+  "conclusion": "success",
+  "databaseId": 47265297096,
+  "headBranch": "v0.13.1"
+ },
+ "public_pypi_smoke": {
+  "installed_spec": "ooxml-integrity==0.13.1",
+  "no_cache": true,
+  "dependencies_installed": [
+   "lxml==6.2.1",
+   "ooxml-integrity==0.13.1"
+  ],
+  "release_smoke_exit_code": 0
+ },
+ "mcp_registry_validate": {
+  "command": "mcp-publisher validate",
+  "exit_code": 0,
+  "result": "server.json is valid"
+ }
+}

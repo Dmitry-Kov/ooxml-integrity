@@ -1,5 +1,19 @@
 # Browser validation
 
+## Published 0.13.1 pin — 2026-12-04 (Asia/Tashkent)
+
+Version 0.13.1 was published before this pin update. The [publication receipt](../evidence/releases/0.13.1/publication.json)
+records green source CI on `732c8809f649f17a78262cd4e28505156de79e3e`, all release jobs,
+matching GitHub/PyPI hashes and the fresh no-cache public installation smoke.
+The public wheel SHA-256 is `7fd7c2c5a1661319da3cf5404cd6f3553ac060e17a4f69f442004451b8d0de29`.
+
+Both browser modes (`Chromium / release` installing `ooxml-integrity==0.13.1`
+from public PyPI and `Chromium / wheel` against an isolated checkout wheel
+preview) enforce all 7 scenarios in the pin pull request and again in the
+GitHub Pages deployment workflow, including the 30-second presentation font
+download `AbortController` timeout and retry without terminating the Pyodide
+worker.
+
 ## Published 0.13.0 pin — 2026-12-03 (Asia/Tashkent)
 
 Version 0.13.0 was published before this pin update. The [publication receipt](../evidence/releases/0.13.0/publication.json)
