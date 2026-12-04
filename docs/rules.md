@@ -5,7 +5,7 @@ where one can be identified. Losses that hide content or its audit trail are
 errors. Losses that affect only appearance are warnings.
 Undefined paragraph and table styles remain errors because they can carry
 numbering and structure; undefined character styles are warnings.
-These tables describe [0.13.0](releases/0.13.0.md). Version `0.4.0` treated undefined character styles
+These tables describe [0.13.1](releases/0.13.1.md). Version `0.4.0` treated undefined character styles
 as errors; use `--fail-on warn` to keep them failing after upgrading.
 
 The [README](../README.md) shows the two questions and how to run the checker;
@@ -26,7 +26,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `STY001` | undefined paragraph/table styles: error; undefined character styles: warning |
 | `STY002` | undefined `basedOn` / `next` / `link` style references: warning; 0.4.5: `next` / `link` are info |
 | `NUM001-004` | `numId` → `w:num` → `abstractNumId` → `w:abstractNum`; `ilvl` defined |
-| `FTN001-002` | `FTN001` reports each main-document footnote reference with no definition in the related footnotes part, including when the relationship is absent. `FTN002` reports an ordinary footnote defined there with no reference. |
+| `FTN001-002` | `FTN001` reports each main-document footnote reference with no definition in the related footnotes part, including when the relationship is absent. `FTN002` reports an ordinary footnote defined there with no reference (`0.13.1`: `ST_DecimalNumber` `w:id` values are compared canonically, while distinct colliding spellings such as `"1"` and `"01"` still report the unreachable duplicate). |
 | `FTN003` | 0.13.0, ERROR. Footnote coverage is skipped when the relationships cannot be read, the declared footnotes relationship is ambiguous or invalid, or its target cannot be read as a footnotes part. The finding stays active under `--introduced` even when the source has the same failure. |
 | `CMT001-006` | Comment ranges/references ↔ the related comments part; unresolved or unreadable comments parts |
 | `CMT007` | 0.10.0, ERROR: a second `commentRangeStart`, `commentRangeEnd` or `commentReference` for one comment id in a story, as the closed python-docx [PR #1605](https://github.com/python-openxml/python-docx/pull/1605) wrote when setting the text of the first paragraph of a comment over two; a text box's copy in `mc:Fallback` does not count |
@@ -37,7 +37,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `TXT002` | WARN: literal numeric punctuation/symbol spellings after XML decoding, suggesting double escaping; [scope and intent ambiguity](review-edit-warnings.md) |
 | `FID000` | requested source comparison could not run |
 | `FID001-003` | losses and additions relative to the source, by construct count (0.10.0: endnote references and section breaks too); drop in text volume |
-| `FID004-006` | comment, footnote or endnote text missing from the edited file, allowing for changed ids; 0.4.6: a tracked edit is not a loss |
+| `FID004-006` | comment (`0.4.8`: via relationship), footnote (`0.13.1`: via relationship) or endnote text missing from the edited file, allowing for changed ids; 0.4.6: a tracked edit is not a loss |
 | `FID007-008` | header/footer story missing or changed untracked (0.4.6); tracked constructs lost from headers/footers |
 | `FID009` | 0.4.2: missing literal insertion/deletion text with equal wrapper counts in the supported main-document profile; [limits](../evidence/docx-revision-text/README.md) |
 | `FID010` | 0.4.2: fewer notes retain insertion/deletion markup in equally populated footnote/endnote text groups; [limits](../evidence/docx-note-revisions/README.md) |
