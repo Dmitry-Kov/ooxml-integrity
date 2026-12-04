@@ -946,8 +946,57 @@ def main():
         config.write_text('[archive]\nmax-directory-bytes = 1\n', encoding="utf-8")
         limited = json.loads(cli("check", source, "--config", config, "--json", code=1).stdout)
         assert [f["code"] for f in limited["files"][0]["findings"]] == ["PKG007"]
+        doc_cfg = json.loads(cli("doctor", "--config", config, "--json").stdout)
+        limits_cap = next(c for c in doc_cfg["capabilities"] if c["id"] == "archive.resource-limits")
+        assert "1 central directory bytes" in limits_cap["detail"]
         config.write_text('unknown-option = true\n', encoding="utf-8")
         cli("check", source, "--config", config, code=2)
+
+        # 0.13.1 controls: related footnotes in compare(), canonical decimal footnote IDs,
+        # MCP fix destructiveHint + doctor archive limits, and SARIF rule default levels.
+        renamed_fn_rels = base["word/_rels/document.xml.rels"].replace(
+            b'Target="footnotes.xml"', b'Target="annotations.xml"'
+        )
+        renamed_fn_types = base["[Content_Types].xml"].replace(
+            b'PartName="/word/footnotes.xml"', b'PartName="/word/annotations.xml"'
+        )
+        renamed_base = {k: v for k, v in base.items() if k != "word/footnotes.xml"}
+        renamed_base["word/_rels/document.xml.rels"] = renamed_fn_rels
+        renamed_base["[Content_Types].xml"] = renamed_fn_types
+        renamed_base["word/annotations.xml"] = base["word/footnotes.xml"]
+        rn_src = variant("rn-src.docx", renamed_base)
+        rn_keep = variant("rn-keep.docx", renamed_base)
+        cli("check", rn_keep, "--against", rn_src, "--no-config")
+        wiped_xml = base["word/footnotes.xml"].replace(
+            b"Measured across the reference corpus, Q2 2026.", b""
+        )
+        assert wiped_xml != base["word/footnotes.xml"]
+        rn_wiped = variant("rn-wiped.docx", {**renamed_base, "word/annotations.xml": wiped_xml})
+        rn_lost = json.loads(cli("check", rn_wiped, "--against", rn_src, "--no-config",
+                                 "--json", code=1).stdout)["files"][0]["findings"]
+        assert any(f["code"] == "FID005" and f["part"] == "word/annotations.xml" for f in rn_lost)
+
+        padded_fn = variant("padded-fn.docx", {
+            **base,
+            "word/footnotes.xml": base["word/footnotes.xml"].replace(
+                b'<w:footnote w:id="1">', b'<w:footnote w:id="01">'
+            ),
+        })
+        assert found(padded_fn) == []
+
+        from ooxml_integrity.mcp_server import TOOLS, Server
+        from ooxml_integrity.sarif import RULE_METADATA
+        fix_tool = next(t for t in TOOLS if t["name"] == "fix")
+        assert fix_tool["annotations"]["destructiveHint"] is True
+        cfg_archive = work / "archive-doctor.toml"
+        cfg_archive.write_text("[archive]\nmax-entries = 321\n", encoding="utf-8")
+        mcp_doc = Server(config=str(cfg_archive)).run_doctor()["report"]
+        assert any(c["id"] == "archive.resource-limits" and "321 entries;" in c["detail"]
+                   for c in mcp_doc["capabilities"])
+        assert RULE_METADATA["CMT001"][0].value == "error"
+        assert RULE_METADATA["CMT002"][0].value == "error"
+        assert RULE_METADATA["PPT004"][0].value == "warn"
+        assert RULE_METADATA["PPT007"][0].value == "info"
     print(f"Installed {args.version}: source-byte parity, REV001 mark/content and third-occurrence controls, "
           "renamed main part, unreferenced malformed part, Strict and comment-story controls, "
           "STY002 next/basedOn, XML001 depth limit, FID003 tracked-deletion controls, "

@@ -1,0 +1,49 @@
+{
+ "scope": "check() on .docx and check_pptx() on decks, for every file of the public corpora at the commits research/realworld_scan.py pins, with ooxml-integrity 0.13.0 and with the 0.13.1 candidate. Each finding is compared by all the fields Finding.as_dict() gives.",
+ "corpora_commits": {
+  "apache-poi": "3b299acbf0195299f4cca3ba4207dd36b66d3210",
+  "docx4j": "49e66dd85bad4d2292b42222bf4867adea637a3a",
+  "libreoffice": "382bad999f5d43448458ce2a3170a24c1781c867",
+  "open-xml-sdk": "431ab05cf160248cc3885a4a766026d4f8243792",
+  "python-docx": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+  "python-pptx": "278b47b1dedd5b46ee84c286e77cdfb0bf4594be"
+ },
+ "checkers": {
+  "0.13.0": "public PyPI wheel in a fresh Python 3.12.15 environment, with lxml 6.2.1 and fonttools 4.69.1",
+  "0.13.1": "the candidate wheel recorded in validation.json, installed with its [pptx] extra in a fresh Python 3.12.15 environment, with lxml 6.2.1 and fonttools 4.69.1"
+ },
+ "files": {
+  "total": 2497,
+  "docx": 1887,
+  "decks": 610
+ },
+ "crashes": {
+  "0.13.0": 0,
+  "0.13.1": 0
+ },
+ "findings": {
+  "0.13.0": 2150,
+  "0.13.1": 2150
+ },
+ "files_with_findings": {
+  "0.13.0": 443,
+  "0.13.1": 443
+ },
+ "files_with_changed_findings": {
+  "total": 0,
+  "docx": 0,
+  "decks": 0
+ },
+ "changed": [],
+ "per_file_results_sha256": {
+  "0.13.0": "bb791746653fc77f69cad3a104ad040a1209a190252aa65e041c8db129c4db2b",
+  "0.13.1": "bb791746653fc77f69cad3a104ad040a1209a190252aa65e041c8db129c4db2b"
+ },
+ "in_memory_inputs": {
+  "scope": "The same 2,497 files with the 0.13.1 candidate, each passed to check() or check_pptx() as bytes instead of a path.",
+  "same_findings_as_from_the_path": 2497,
+  "different": 0,
+  "crashed": 0
+ },
+ "not_established": "Nothing was opened in Word or PowerPoint. compare() against a source was not part of this scan."
+}

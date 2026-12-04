@@ -33,6 +33,21 @@ unused. This does not authorize accepting revisions or certify a clean document.
 
 ## Rule codes, severity and exit status
 
+0.13.1 resolves footnotes through the main document's typed `footnotes`
+relationship in `compare()` and `coverage_for()` as well as `check()`: a pair
+with a renamed footnotes part (for example `word/annotations.xml`) whose
+footnote text was wiped now reports `FID005` ERROR (and `FID010` ERROR when a
+pending revision wrapper in that part is unwrapped) and changes from exit `0`
+to `1`, while broken or unlinked footnote relationships fail closed in
+comparison (`FID000` ERROR in CLI). `FTN001` and `FTN002` compare decimal
+`w:id` values canonically (`"01"` matches `"1"`), so a valid document with
+zero-padded decimal footnote IDs changes from false exit `1` to `0`, while
+colliding ordinary definitions (`"1"` and `"01"` in one part) still report
+`FTN002`. SARIF `runs[].tool.driver.rules` default levels align with emitted
+severities for `CMT001` (`error`), `CMT002` (`error`), `PPT004` (`warning`) and
+`PPT007` (`note`); `doctor` reports active `policy.archive` limits in both CLI
+and MCP; and the MCP `fix` tool marks `destructiveHint: true`.
+
 0.13.0 adds `FID017` (ERROR when `compare()` sees two unchanged comments
 exchange their selected passages in unchanged main-document paragraphs) and
 `FTN003` (ERROR when the main document's footnotes relationship or target is

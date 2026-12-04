@@ -1,7 +1,39 @@
 # Changelog
 
-## Unreleased
+## 0.13.1 — 2026-12-04
 
+[Upgrade notes and verified publication](docs/releases/0.13.1.md). Candidate
+validation complete; public consumer/demo pins stay on `0.13.0` until `0.13.1`
+is published and passes its PyPI smoke check.
+
+- **Resolve footnotes through the main document's relationship in `compare()` and
+  `coverage_for()`.** Note-body fidelity (`FID005`), note-revision presence
+  (`FID010`), story revision/paragraph/reference inventories (`FID012`–`FID016`)
+  and `docx.fidelity.note-bodies` / `docx.fidelity.note-revisions` coverage now
+  follow the main document's typed `footnotes` relationship instead of reading
+  `word/footnotes.xml` by filename. A pair with a renamed footnotes part (such
+  as `word/annotations.xml`) and preserved text exits `0`; wiping a footnote's
+  text now reports `FID005` ERROR naming the source part and exits `1`. Broken
+  or missing footnote relationships fail closed (`FID000` ERROR in CLI). Verified
+  on synthetic DOCX pairs.
+- **Canonical decimal footnote `w:id` comparison (`FTN001`, `FTN002`).**
+  `ST_DecimalNumber` values on `<w:footnote>` and `<w:footnoteReference>` are
+  compared canonically (`"01"` and `"+1"` match `"1"`), preventing false
+  `FTN001` + `FTN002` pairs on zero-padded decimal IDs while still reporting
+  colliding ordinary footnote definitions (`"1"` and `"01"` in one part) under
+  `FTN002`. Verified on synthetic DOCX files.
+- **MCP `fix`/`doctor` metadata and SARIF default rule levels.** The MCP `fix`
+  tool now sets `destructiveHint: true` (since `force=True` replaces an existing
+  `output` file). `doctor` reports active `policy.archive` limits in both
+  `ooxml-integrity mcp` and `ooxml-integrity doctor` (`--config` /
+  `--no-config`). SARIF `RULE_METADATA` aligns `defaultConfiguration.level` with
+  emitted severities for `CMT001` (`error`), `CMT002` (`error`), `PPT004`
+  (`warning`) and `PPT007` (`note`).
+- **Bound presentation font downloads in the browser demo.** Presentation font
+  downloads in `demo/worker.js` abort after 30 seconds via `AbortController`
+  without terminating the Pyodide worker, so a never-completing TTF response
+  unlocks `.docx` checks and allows `Doctor` and `.pptx` checks to retry in the
+  same tab. Verified in Chromium.
 - **GitHub Marketplace Action description length.** Shorten the top-level
   `description` in `action.yml` below GitHub Marketplace's 125-character limit
   and enforce that limit in `tests/test_action_contract.py`.
