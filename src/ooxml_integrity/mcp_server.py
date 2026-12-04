@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from . import __version__
+from .archive import DEFAULT_ARCHIVE_LIMITS
 from .doctor import build_report as build_doctor_report
 from .expect import Expectation
 from .finding import Severity
@@ -226,7 +227,7 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["path", "output"],
             "additionalProperties": False,
         },
-        "annotations": {"readOnlyHint": False, "destructiveHint": False,
+        "annotations": {"readOnlyHint": False, "destructiveHint": True,
                         "idempotentHint": False, "openWorldHint": False},
     },
     {
@@ -374,7 +375,12 @@ class Server:
         }
 
     def run_doctor(self) -> dict[str, Any]:
-        report = build_doctor_report()
+        policy = self._require_policy()
+        report = (
+            build_doctor_report()
+            if policy.archive == DEFAULT_ARCHIVE_LIMITS
+            else build_doctor_report(limits=policy.archive)
+        )
         unavailable = any(
             item["status"] == "unavailable" for item in report["capabilities"]
         )

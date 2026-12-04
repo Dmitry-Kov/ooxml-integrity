@@ -185,7 +185,14 @@ try {
     if (data.type === "progress") {
       const line = document.createElement("li"); line.textContent = data.message;
       $("progress").append(line);
-      if (active && data.id === active.id) $("result-status").textContent = data.message;
+      if (active && data.id === active.id) {
+        $("result-status").textContent = data.message;
+        if (data.loadingFonts) {
+          clearTimeout(active.timer);
+          const id = active.id;
+          active.timer = setTimeout(() => worker.postMessage({ type: "abort-fonts", id }), 30000);
+        }
+      }
     } else if (data.type === "ready") {
       ready = true;
       const message = `Ready in ${data.seconds.toFixed(1)} s · Python runs locally`;
@@ -198,6 +205,7 @@ try {
       fatal(data.error);
     } else if (active && data.id === active.id) {
       if (data.type === "checking") {
+        clearTimeout(active.timer);
         active.timer = active.startDeadline();
         $("result-status").textContent = "Checking locally…";
         return;

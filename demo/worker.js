@@ -4,6 +4,7 @@ const CHECKER_VERSION = "0.13.0";
 const CHECKER_SPEC = `ooxml-integrity==${CHECKER_VERSION}`;
 const CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const MAX_BYTES = 25 * 1024 * 1024;
+const FONT_TIMEOUT_MS = 30_000;
 const families = ["Carlito", "Caladea", "LiberationSans", "LiberationSerif", "LiberationMono"];
 const styles = ["Regular", "Bold", "Italic", "BoldItalic"];
 const progress = (message) => postMessage({ type: "progress", message });
@@ -14,16 +15,27 @@ async function getAsset(path, binary = false, signal) {
   return binary ? new Uint8Array(await response.arrayBuffer()) : response.text();
 }
 
-async function downloadFonts() {
+let fontAbort = null;
+
+async function downloadFonts(id) {
   const controller = new AbortController();
+  const timeout = () => new Error("Timed out waiting for presentation fonts.");
+  const timer = setTimeout(() => controller.abort(timeout()), FONT_TIMEOUT_MS);
+  fontAbort = { id, controller, timeout };
   try {
     return await Promise.all(families.flatMap(family => styles.map(async style => {
       const name = `${family}-${style}.ttf`;
       return [name, await getAsset(`fonts/${name}`, true, controller.signal)];
     })));
   } catch (error) {
+    const reason = controller.signal.aborted && controller.signal.reason
+      ? controller.signal.reason
+      : error;
     controller.abort();
-    throw new Error(`Could not load presentation fonts. Check your connection and retry.\n${error.message || error}`);
+    throw new Error(`Could not load presentation fonts. Check your connection and retry.\n${reason.message || reason}`);
+  } finally {
+    clearTimeout(timer);
+    if (fontAbort?.controller === controller) fontAbort = null;
   }
 }
 
@@ -69,6 +81,12 @@ ready.catch(error => postMessage({ type: "fatal",
 let busy = false;
 let fontsReady = false;
 self.onmessage = async ({ data }) => {
+  if (data.type === "abort-fonts") {
+    if (fontAbort && fontAbort.id === data.id) {
+      fontAbort.controller.abort(fontAbort.timeout());
+    }
+    return;
+  }
   const { id, action, file, source, coverage } = data;
   if (busy) { postMessage({ type: "error", id, error: "A check is already running." }); return; }
   busy = true;
@@ -84,8 +102,8 @@ self.onmessage = async ({ data }) => {
     }
     let fonts;
     if (!fontsReady && (action === "doctor" || /\.pptx$/i.test(request.path || ""))) {
-      postMessage({ type: "progress", id, message: "Loading presentation fonts…" });
-      fonts = await downloadFonts();
+      postMessage({ type: "progress", id, loadingFonts: true, message: "Loading presentation fonts…" });
+      fonts = await downloadFonts(id);
     }
     // The check deadline starts after its assets arrive, before running Python.
     postMessage({ type: "checking", id });

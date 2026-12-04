@@ -839,6 +839,21 @@ def test_sarif_rules_carry_static_descriptions_help_uri_and_order_independent_de
     assert rule_a["defaultConfiguration"] == {"level": "error"}
     assert [r["level"] for r in warn_first["runs"][0]["results"]] == ["warning", "error"]
 
+    sample = build_sarif({
+        "a.docx": [F("CMT001", ERROR, "start"), F("CMT002", ERROR, "end")],
+        "b.pptx": [F("PPT004", INFO, "outside"), F("PPT007", INFO, "font")],
+    })
+    levels = {
+        r["id"]: r["defaultConfiguration"]["level"]
+        for r in sample["runs"][0]["tool"]["driver"]["rules"]
+    }
+    assert levels == {
+        "CMT001": "error",
+        "CMT002": "error",
+        "PPT004": "warning",
+        "PPT007": "note",
+    }
+
 
 # ---------------------------------------------------------------- end to end
 def test_cli_config_lowers_a_rule_and_the_run_passes(tmp_path, base_docx, tmp_docx):

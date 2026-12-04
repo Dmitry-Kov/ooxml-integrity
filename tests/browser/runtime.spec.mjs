@@ -171,26 +171,38 @@ test('unavailable font: DOCX works and font-dependent checks can retry', async (
   const firstResponse = Promise.withResolvers();
   await context.route(pattern, async route => {
     intercepted++;
-    if (intercepted === 1) await firstResponse.promise;
+    if (intercepted === 1) {
+      await firstResponse.promise;
+      return route.abort('timedout').catch(() => {});
+    }
     return route.fulfill({status:503, body:'Unavailable'});
   });
   await open(page);
   expect(intercepted).toBe(0);
   await page.clock.install();
-  for (const action of ['Doctor', 'A deck with text that does not fit']) {
-    await page.getByRole('button', {name:action, exact:true}).click();
-    if (action === 'Doctor') {
-      try {
+  try {
+    for (const action of ['Doctor', 'A deck with text that does not fit']) {
+      await page.getByRole('button', {name:action, exact:true}).click();
+      if (action === 'Doctor') {
         await expect.poll(() => intercepted).toBe(1);
-        // Waiting for a font must not spend the document check's deadline.
-        await page.clock.fastForward(61_000);
+        // Before the 30s font timeout, font loading stays pending; once 30s
+        // elapses it aborts cleanly without spending or triggering the 60s
+        // Python worker check deadline.
+        await page.clock.fastForward(25_000);
         await expect(page.locator('#result-status')).toHaveText('Loading presentation fonts…');
-      } finally { firstResponse.resolve(); }
+        await page.clock.fastForward(36_000);
+        await expect(page.locator('#result-status')).toHaveText('Could not complete');
+        await expect(page.locator('#runtime-status')).toContainText('Python runs locally');
+        expect((await json(page)).error).toContain('Timed out waiting for presentation fonts');
+      } else {
+        await expect(page.locator('#result-status')).toHaveText('Could not complete');
+        expect((await json(page)).error).toContain('Carlito-Regular.ttf');
+      }
+      await expect(page.getByRole('link', {name:'Share feedback on GitHub'})).toBeVisible();
+      expect((await run(page, 'A clean document', 0)).files[0].findings).toEqual([]);
     }
-    await expect(page.locator('#result-status')).toHaveText('Could not complete');
-    expect((await json(page)).error).toContain('Carlito-Regular.ttf');
-    await expect(page.getByRole('link', {name:'Share feedback on GitHub'})).toBeVisible();
-    expect((await run(page, 'A clean document', 0)).files[0].findings).toEqual([]);
+  } finally {
+    firstResponse.resolve();
   }
   expect(intercepted).toBe(2);
   await context.unroute(pattern);

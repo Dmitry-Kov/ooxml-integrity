@@ -100,7 +100,7 @@ def test_tools_list_describes_all_tools():
         assert tools[name]["annotations"]["readOnlyHint"] is True
         assert tools[name]["annotations"]["openWorldHint"] is False
     assert tools["fix"]["annotations"]["readOnlyHint"] is False
-    assert tools["fix"]["annotations"]["destructiveHint"] is False
+    assert tools["fix"]["annotations"]["destructiveHint"] is True
     assert tools["fix"]["annotations"]["openWorldHint"] is False
 
 
@@ -370,15 +370,34 @@ def test_compare_checks_both_paths(base_docx):
     assert extra["isError"] and "against" in extra["content"][0]["text"]
 
 
-def test_doctor_matches_cli_doctor_json():
+def test_doctor_matches_cli_doctor_json(tmp_path):
     result = tool("doctor", {})
-    cli_res = run_cli("doctor", "--json")
+    cli_res = run_cli("doctor", "--no-config", "--json")
     expected = json.loads(cli_res.stdout)
     structured = result["structuredContent"]
     assert result["isError"] is False
     assert structured["exit_code"] == cli_res.returncode
     assert structured["report"] == expected
     assert f"ooxml-integrity {__version__} doctor:" in structured["verdict"]
+
+    # Active archive limits from config are reflected in both MCP and CLI doctor.
+    cfg = tmp_path / ".ooxml-integrity.toml"
+    cfg.write_text("[archive]\nmax-entries = 123\nmax-archive-bytes = 4567890\n", encoding="utf-8")
+    configured = tool("doctor", {}, args=("--config", str(cfg)))
+    cli_cfg = run_cli("doctor", "--config", str(cfg), "--json")
+    assert configured["isError"] is False
+    cfg_report = configured["structuredContent"]["report"]
+    assert cfg_report == json.loads(cli_cfg.stdout)
+    limits_cap = next(c for c in cfg_report["capabilities"] if c["id"] == "archive.resource-limits")
+    assert "123 entries; 4567890 archive bytes;" in limits_cap["detail"]
+
+    # An unreadable or missing explicit config fails closed on doctor too.
+    assert run_cli("doctor", "--config", str(tmp_path / "missing.toml")).returncode == cli.EXIT_USAGE
+    bad_server = Server(config=str(tmp_path / "missing.toml"))
+    bad_server.protocol = "2025-06-18"
+    bad_cfg = bad_server.call({"name": "doctor", "arguments": {}})
+    assert bad_cfg["isError"] is True
+    assert "config:" in bad_cfg["content"][0]["text"]
 
 
 def test_doctor_hints_pptx_extra_when_fonttools_missing(monkeypatch):

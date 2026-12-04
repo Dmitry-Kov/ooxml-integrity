@@ -57,6 +57,18 @@ NS = {
     "ct": "http://schemas.openxmlformats.org/package/2006/content-types",
 }
 
+_DECIMAL_ID = re.compile(r"\A[+-]?[0-9]+\Z")
+
+
+def _decimal_id(value: str | None) -> str | None:
+    """Canonical decimal spelling for an OOXML ST_DecimalNumber attribute."""
+    if value is None:
+        return None
+    stripped = value.strip()
+    if _DECIMAL_ID.match(stripped):
+        return str(int(stripped, 10))
+    return value
+
 
 def _w(tag: str) -> str:
     return f"{{{NS['w']}}}{tag}"
@@ -810,27 +822,45 @@ class Inspector:
                       part=part or relationships_part(self.main))
             return
         notes = fn.findall(_w("footnote")) if fn is not None else []
-        defined = {f.get(_w("id")) for f in notes}
+        defined = {_decimal_id(f.get(_w("id"))) for f in notes}
         # Separator notes are identified by w:type, not by id: Word 2010+
         # writes -1/0, while Word 2007 and LibreOffice write 0/1.
-        special = {f.get(_w("id")) for f in notes
-                   if f.get(_w("type")) not in (None, "normal")}
+        ordinary = [
+            (_decimal_id(f.get(_w("id"))), f.get(_w("id")))
+            for f in notes
+            if f.get(_w("type")) in (None, "normal")
+        ]
         label = "footnotes.xml" if part == "word/footnotes.xml" else part
         missing = f"has no entry in {label}" if label else "has no related footnotes part"
         used = set()
         for ref in doc.iter(_w("footnoteReference")):
             if alternative_branch(ref):
                 continue
-            i = ref.get(_w("id"))
+            raw = ref.get(_w("id"))
+            i = _decimal_id(raw)
             used.add(i)
             if i not in defined:
-                self._add("FTN001", ERROR, f"footnote reference id={i} {missing}", self._xpath(ref))
-        for i in sorted(defined - used - special, key=lambda x: (x is None, x)):
-            if i != "-1":
-                self._add("FTN002", ERROR,
-                          f"footnote id={i} is defined but never referenced - "
-                          "the footnote no longer appears",
-                          part=part or "")
+                self._add("FTN001", ERROR, f"footnote reference id={raw} {missing}", self._xpath(ref))
+        seen_ordinary: dict[str | None, str | None] = {}
+        unreferenced: list[tuple[str | None, str | None]] = []
+        for i, raw in ordinary:
+            if i == "-1":
+                continue
+            if i not in used:
+                if i not in seen_ordinary:
+                    seen_ordinary[i] = raw
+                    unreferenced.append((i, raw))
+            elif i not in seen_ordinary:
+                seen_ordinary[i] = raw
+            elif raw != seen_ordinary[i]:
+                # Distinct lexical spellings for one numeric id (e.g. "1" and "01")
+                # leave the second ordinary note unreachable.
+                unreferenced.append((i, raw))
+        for _, raw in sorted(unreferenced, key=lambda pair: (pair[0] is None, pair[0], pair[1] or "")):
+            self._add("FTN002", ERROR,
+                      f"footnote id={raw} is defined but never referenced - "
+                      "the footnote no longer appears",
+                      part=part or "")
 
     def check_comments(self) -> None:
         doc = self._document()

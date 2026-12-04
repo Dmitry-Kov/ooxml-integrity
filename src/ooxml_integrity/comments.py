@@ -193,6 +193,23 @@ def comment_part(parts: dict[str, bytes], *, names: set[str] | None = None,
     return related_part(parts, COMMENTS_TYPE, names=names, main=main)
 
 
+def footnote_part(parts: dict[str, bytes], *, names: set[str] | None = None,
+                  main: str | None = None) -> str | None:
+    """The related footnotes part, None when absent, or an error for a broken relationship."""
+    return related_part(parts, FOOTNOTES_TYPE, names=names, main=main)
+
+
+def check_footnote_root(root: etree._Element, part: str) -> etree._Element:
+    """Validate an already-parsed footnotes XML root element."""
+    if root.tag != W + 'footnotes':
+        raise ValueError(f'{part} is related as footnotes but has root {root.tag!r}')
+    return root
+
+
+def footnote_part_tree(parts: dict[str, bytes], part: str) -> etree._Element:
+    return check_footnote_root(parse_xml(parts[part]), part)
+
+
 def footnote_tree(trees: dict[str, etree._Element], part: str | None) -> etree._Element | None:
     """Fetch a related footnotes part from the story trees parsed during package loading."""
     if part is None:
@@ -200,9 +217,7 @@ def footnote_tree(trees: dict[str, etree._Element], part: str | None) -> etree._
     root = trees.get(part)
     if root is None:
         raise ValueError(f'{part} could not be safely parsed')
-    if root.tag != W + 'footnotes':
-        raise ValueError(f'{part} is related as footnotes but has root {root.tag!r}')
-    return root
+    return check_footnote_root(root, part)
 
 
 def check_comment_root(root: etree._Element, part: str) -> etree._Element:

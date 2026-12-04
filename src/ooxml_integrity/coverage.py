@@ -24,9 +24,12 @@ from .comments import (
     STRICT,
     STRICT_DOCUMENT,
     check_comment_root,
+    check_footnote_root,
     check_main_document_root,
     comment_part,
     comment_tree,
+    footnote_part,
+    footnote_part_tree,
     footnote_tree,
     main_document,
     main_part,
@@ -47,7 +50,7 @@ from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-BODY_PARTS = {"word/footnotes.xml", "word/endnotes.xml"}
+ENDNOTE_PARTS = {"word/endnotes.xml"}
 
 
 class CoverageStatus(str, Enum):
@@ -558,12 +561,34 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         try:
             if not source_parts:
                 raise ValueError('source package unavailable for note revision coverage')
+            if doc_split_error is not None:
+                raise doc_split_error
+            src_main = (
+                source_pkg.main
+                if source_pkg is not None
+                else main_part(source_parts, names=source_names)
+            )
+            src_footnotes = footnote_part(source_parts, names=source_names, main=src_main)
+            if (
+                src_footnotes is None
+                and source_primary is not None
+                and next(source_primary.iter(W + 'footnoteReference'), None) is not None
+            ):
+                raise ValueError('document has footnote references but no footnotes relationship')
+            ed_footnotes = footnote_part(parts, names=name_set, main=main)
+            if (
+                ed_footnotes is None
+                and edited_primary is not None
+                and next(edited_primary.iter(W + 'footnoteReference'), None) is not None
+            ):
+                raise ValueError('document has footnote references but no footnotes relationship')
             note_result = assess_note_revisions(
                 note_revision_inventory(
                     source_parts,
                     trees=source_pkg.trees if source_pkg is not None else None,
+                    footnotes=src_footnotes,
                 ),
-                note_revision_inventory(parts, trees=trees),
+                note_revision_inventory(parts, trees=trees, footnotes=ed_footnotes),
             )
             if not note_result.source_count:
                 note_status = CoverageStatus.NOT_PRESENT
@@ -580,22 +605,41 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                                'partial removal, identity and metadata are not checked')
             note_surface = _item('docx.fidelity.note-revisions', note_status,
                                  note_reason, note_result.compared)
-        except (ValueError, etree.XMLSyntaxError) as e:
+        except (KeyError, ValueError, etree.XMLSyntaxError) as e:
             note_surface = _item('docx.fidelity.note-revisions', CoverageStatus.SKIPPED,
                                  f'note revision comparison unavailable: {e}')
     else:
         note_surface = _item('docx.fidelity.note-revisions', fidelity_status, fidelity_reason)
     items.append(note_surface)
     if fidelity_status is CoverageStatus.CHECKED:
-        note_parts = BODY_PARTS.intersection(parts).union(
-            BODY_PARTS.intersection(source_parts)
+        note_parts = ENDNOTE_PARTS.intersection(parts).union(
+            ENDNOTE_PARTS.intersection(source_parts)
         )
         try:
-            for package, pkg_names, pkg_trees in (
-                (parts, name_set, trees),
-                (source_parts, source_names, source_pkg.trees if source_pkg is not None else None),
+            if doc_split_error is not None:
+                raise doc_split_error
+            src_main = (
+                source_pkg.main
+                if source_pkg is not None
+                else main_part(source_parts, names=source_names)
+            )
+            for package, pkg_names, pkg_trees, pkg_main, pkg_primary in (
+                (parts, name_set, trees, main, edited_primary),
+                (
+                    source_parts,
+                    source_names,
+                    source_pkg.trees if source_pkg is not None else None,
+                    src_main,
+                    source_primary,
+                ),
             ):
-                comments = comment_part(package, names=pkg_names)
+                comments = comment_part(package, names=pkg_names, main=pkg_main)
+                if (
+                    comments is None
+                    and pkg_primary is not None
+                    and next(pkg_primary.iter(W + "commentReference"), None) is not None
+                ):
+                    raise ValueError("document has comment references but no comments relationship")
                 if comments is not None:
                     cm_cached = pkg_trees.get(comments) if pkg_trees is not None else None
                     if cm_cached is not None:
@@ -603,6 +647,20 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                     else:
                         comment_tree(package, comments)
                     note_parts.add(comments)
+                footnotes = footnote_part(package, names=pkg_names, main=pkg_main)
+                if (
+                    footnotes is None
+                    and pkg_primary is not None
+                    and next(pkg_primary.iter(W + "footnoteReference"), None) is not None
+                ):
+                    raise ValueError("document has footnote references but no footnotes relationship")
+                if footnotes is not None:
+                    fn_cached = pkg_trees.get(footnotes) if pkg_trees is not None else None
+                    if fn_cached is not None:
+                        check_footnote_root(fn_cached, footnotes)
+                    else:
+                        footnote_part_tree(package, footnotes)
+                    note_parts.add(footnotes)
             items.append(_item(
                 "docx.fidelity.note-bodies",
                 CoverageStatus.CHECKED if note_parts else CoverageStatus.NOT_PRESENT,
@@ -610,9 +668,9 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                  if note_parts else "neither file contained note-body parts"),
                 len(note_parts),
             ))
-        except (ValueError, etree.XMLSyntaxError) as e:
+        except (KeyError, ValueError, etree.XMLSyntaxError) as e:
             items.append(_item("docx.fidelity.note-bodies", CoverageStatus.SKIPPED,
-                               f"comments could not be resolved or parsed: {e}"))
+                               f"note bodies could not be resolved or parsed: {e}"))
         try:
             story_count = (
                 story_reference_count(parts, pkg=pkg)
