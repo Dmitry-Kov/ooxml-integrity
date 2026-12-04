@@ -3,7 +3,7 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.13.0 release notes](releases/0.13.0.md) before changing a version pin.
+[0.13.1 release notes](releases/0.13.1.md) before changing a version pin.
 
 ## What a release can change
 
@@ -588,7 +588,7 @@ automatically just to make an upgrade pass.
    the CI run to finish before adopting the upgrade.
 
 For a published package, pin explicitly, for example
-`python -m pip install "ooxml-integrity==0.13.0"`. With the GitHub Action, pin
+`python -m pip install "ooxml-integrity==0.13.1"`. With the GitHub Action, pin
 the Action ref and, when using PyPI, set the `version` input explicitly as in
 the [pilot guide](pilot.md#try-it-after-generation-in-ci). The optional `source`
 input takes precedence over `version`; with neither override the Action
