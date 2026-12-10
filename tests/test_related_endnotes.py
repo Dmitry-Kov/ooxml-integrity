@@ -395,6 +395,7 @@ def test_renamed_endnotes_without_other_notes_report_checked_note_bodies_and_fid
     ("1", "01"),
     ("+1", "1"),
     ("002", "02"),
+    ("1", " 1 "),
 ])
 def test_canonical_decimal_endnote_ids_match_across_definitions_and_references(
     endnotes_docx, tmp_path, def_id, ref_id,
@@ -415,6 +416,19 @@ def test_canonical_decimal_endnote_ids_match_across_definitions_and_references(
     assert surface["status"] == "checked"
 
 
+@pytest.mark.parametrize("ref_id", ["\u00a01", "1\u2003"], ids=["leading-nbsp", "trailing-em-space"])
+def test_non_xml_whitespace_in_endnote_reference(endnotes_docx, tmp_path, ref_id):
+    doc = _root(endnotes_docx, DOC)
+    ref = doc.find(f".//{W}endnoteReference[@{W}id='1']")
+    ref.set(W + "id", ref_id)
+    edited = repack(endnotes_docx, tmp_path / "non-xml-space.docx", {DOC: etree.tostring(doc)})
+
+    findings, _ = _check(edited, 1)
+    assert [(f["code"], f["severity"]) for f in findings] == [("END001", "error"), ("END002", "error")]
+    assert repr(ref_id) in findings[0]["message"]
+    assert "id=1" in findings[1]["message"].split()
+
+
 def test_colliding_decimal_endnote_definitions_do_not_silently_pass(endnotes_docx, tmp_path):
     notes = _root(endnotes_docx, NOTES)
     dup = deepcopy(notes.find(f"{W}endnote[@{W}id='1']"))
@@ -424,6 +438,81 @@ def test_colliding_decimal_endnote_definitions_do_not_silently_pass(endnotes_doc
     [finding], _ = _check(edited, 1)
     assert (finding["code"], finding["severity"], finding["part"]) == ("END002", "error", NOTES)
     assert "id=01" in finding["message"].split()
+
+
+def test_same_spelling_with_a_reference_keeps_existing_endnote_behavior(endnotes_docx, tmp_path):
+    notes = _root(endnotes_docx, NOTES)
+    notes.append(deepcopy(notes.find(f"{W}endnote[@{W}id='1']")))
+    edited = repack(endnotes_docx, tmp_path / "referenced-duplicates.docx", {NOTES: etree.tostring(notes)})
+    findings, surface = _check(edited, 0)
+    assert findings == []
+    assert (surface["status"], surface["count"]) == ("checked", 7)
+
+
+@pytest.mark.parametrize("second_id", ["01", "1"])
+def test_each_unreferenced_endnote_is_reported_and_counted_as_introduced(
+    endnotes_docx, tmp_path, second_id,
+):
+    doc = _root(endnotes_docx, DOC)
+    ref = doc.find(f".//{W}endnoteReference[@{W}id='1']")
+    ref.getparent().remove(ref)
+    source = repack(endnotes_docx, tmp_path / "one-orphan.docx", {DOC: etree.tostring(doc)})
+    against = ("--against", str(source), "--introduced")
+    findings, surface = _check(source, 0, *against)
+    assert findings == []
+    assert (surface["status"], surface["count"]) == ("checked", 5)
+
+    notes = _root(source, NOTES)
+    duplicate = deepcopy(notes.find(f"{W}endnote[@{W}id='1']"))
+    duplicate.set(W + "id", second_id)
+    duplicate.set(W + "type", "normal")
+    notes.append(duplicate)
+    edited = repack(source, tmp_path / "two-orphans.docx", {NOTES: etree.tostring(notes)})
+    findings, surface = _check(edited, 1)
+    assert [(f["code"], f["severity"], f["part"]) for f in findings] == [
+        ("END002", "error", NOTES),
+    ] * 2
+    assert sorted(f["message"].split()[1] for f in findings) == sorted(["id=1", f"id={second_id}"])
+    assert (surface["status"], surface["count"]) == ("checked", 6)
+
+    findings, _ = _check(edited, 1, *against)
+    [new_error] = [f for f in findings if f["severity"] == "error"]
+    assert new_error["code"] == "END002"
+    assert f"id={second_id}" in new_error["message"].split()
+
+
+@pytest.mark.parametrize("raw", [None, "x", "  x  ", ""])
+def test_invalid_endnote_ids_never_match(endnotes_docx, tmp_path, raw):
+    doc = _root(endnotes_docx, DOC)
+    notes = _root(endnotes_docx, NOTES)
+    separator = notes.find(f"{W}endnote[@{W}type='separator']")
+    ordinary = notes.find(f"{W}endnote[@{W}id='1']")
+    ref = doc.find(f".//{W}endnoteReference[@{W}id='1']")
+
+    def set_id(element):
+        if raw is None:
+            del element.attrib[W + "id"]
+        else:
+            element.set(W + "id", raw)
+
+    set_id(separator)
+    control = repack(endnotes_docx, tmp_path / "separator.docx", {NOTES: etree.tostring(notes)})
+    findings, surface = _check(control, 0)
+    assert findings == []
+    assert (surface["status"], surface["count"]) == ("checked", 6)
+
+    set_id(ordinary)
+    set_id(ref)
+    edited = repack(control, tmp_path / "invalid-ids.docx", {
+        DOC: etree.tostring(doc), NOTES: etree.tostring(notes),
+    })
+    findings, surface = _check(edited, 1)
+    detail = "missing w:id (value=None)" if raw is None else f"non-decimal w:id (value={raw!r})"
+    assert [(f["code"], f["severity"], f["message"]) for f in findings] == [
+        ("END001", "error", f"endnote reference has {detail}"),
+        ("END002", "error", f"endnote definition has {detail}"),
+    ]
+    assert (surface["status"], surface["count"]) == ("checked", 6)
 
 
 @pytest.mark.parametrize("choice_id,fallback_id,expected", [

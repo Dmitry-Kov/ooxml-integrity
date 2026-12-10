@@ -63,13 +63,22 @@ _DECIMAL_ID = re.compile(r"\A[+-]?[0-9]+\Z")
 
 
 def _decimal_id(value: str | None) -> str | None:
-    """Canonical decimal spelling for an OOXML ST_DecimalNumber attribute."""
+    """Canonical decimal spelling, or None for a missing or invalid w:id."""
     if value is None:
         return None
-    stripped = value.strip()
-    if _DECIMAL_ID.match(stripped):
-        return str(int(stripped, 10))
-    return value
+    stripped = value.strip(" \t\r\n")
+    if not _DECIMAL_ID.fullmatch(stripped):
+        return None
+    digits = stripped.lstrip("+-").lstrip("0")
+    if not digits:
+        return "0"
+    return "-" + digits if stripped.startswith("-") else digits
+
+
+def _invalid_note_id(raw: str | None) -> str:
+    if raw is None:
+        return "missing w:id (value=None)"
+    return f"non-decimal w:id (value={raw!r})"
 
 
 def _w(tag: str) -> str:
@@ -836,46 +845,48 @@ class Inspector:
                       part=part or relationships_part(self.main))
             return
         notes = root.findall(_w(kind)) if root is not None else []
-        defined = {_decimal_id(f.get(_w("id"))) for f in notes}
-        # Separator notes are identified by w:type, not by id: Word 2010+
-        # writes -1/0, while Word 2007 and LibreOffice write 0/1.
-        ordinary = [
-            (_decimal_id(f.get(_w("id"))), f.get(_w("id")))
-            for f in notes
-            if f.get(_w("type")) in (None, "normal")
-        ]
+        defined: set[str] = set()
+        ordinary: list[tuple[str | None, str | None]] = []
+        for note in notes:
+            raw = note.get(_w("id"))
+            note_id = _decimal_id(raw)
+            if note_id is not None:
+                defined.add(note_id)
+            if note.get(_w("type")) in (None, "normal"):
+                ordinary.append((note_id, raw))
         filename = f"{kind}s.xml"
         label = filename if part == f"word/{filename}" else part
         missing = f"has no entry in {label}" if label else f"has no related {kind}s part"
-        used = set()
+        used: set[str] = set()
         for ref in doc.iter(_w(f"{kind}Reference")):
             if alternative_branch(ref):
                 continue
             raw = ref.get(_w("id"))
-            i = _decimal_id(raw)
-            used.add(i)
-            if i not in defined:
-                self._add(missing_ref, ERROR, f"{kind} reference id={raw} {missing}", self._xpath(ref))
-        seen_ordinary: dict[str | None, str | None] = {}
-        unreferenced: list[tuple[str | None, str | None]] = []
-        for i, raw in ordinary:
-            if kind == "footnote" and i == "-1":
+            note_id = _decimal_id(raw)
+            if note_id is None:
+                self._add(missing_ref, ERROR, f"{kind} reference has {_invalid_note_id(raw)}",
+                          self._xpath(ref))
                 continue
-            if i not in used:
-                if i not in seen_ordinary:
-                    seen_ordinary[i] = raw
-                    unreferenced.append((i, raw))
-            elif i not in seen_ordinary:
-                seen_ordinary[i] = raw
-            elif raw != seen_ordinary[i]:
-                # Distinct lexical spellings for one numeric id (e.g. "1" and "01")
-                # leave the second ordinary note unreachable.
-                unreferenced.append((i, raw))
-        for _, raw in sorted(unreferenced, key=lambda pair: (pair[0] is None, pair[0], pair[1] or "")):
-            self._add(orphan, ERROR,
-                      f"{kind} id={raw} is defined but never referenced - "
-                      f"the {kind} no longer appears",
-                      part=part or "")
+            used.add(note_id)
+            if note_id not in defined:
+                self._add(missing_ref, ERROR, f"{kind} reference id={raw} {missing}", self._xpath(ref))
+        first_spelling: dict[str, str | None] = {}
+        unreferenced: list[tuple[str | None, str | None]] = []
+        for note_id, raw in ordinary:
+            if kind == "footnote" and note_id == "-1":
+                continue
+            if note_id is None or note_id not in used:
+                unreferenced.append((note_id, raw))
+            elif first_spelling.setdefault(note_id, raw) != raw:
+                # A reference reaches the first spelling of its decimal ID.
+                unreferenced.append((note_id, raw))
+        for note_id, raw in sorted(unreferenced, key=lambda pair: (pair[0] is None, pair[0], pair[1] or "")):
+            if note_id is None:
+                message = f"{kind} definition has {_invalid_note_id(raw)}"
+            else:
+                message = (f"{kind} id={raw} is defined but never referenced - "
+                           f"the {kind} no longer appears")
+            self._add(orphan, ERROR, message, part=part or "")
 
     def check_comments(self) -> None:
         doc = self._document()
