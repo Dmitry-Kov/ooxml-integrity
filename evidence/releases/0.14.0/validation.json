@@ -1,0 +1,50 @@
+{
+ "scope": "Local checks of the 0.14.0 candidate, built from the working tree on the base commit. SHA-256 hashes identify the archives built from the final tree; two builds of that tree gave the same bytes. twine and both fresh installations were run on these archives.",
+ "version": "0.14.0",
+ "prepared_on": "2026-12-10",
+ "base_head": "c02737758c922d7344d1952d3d988fbbba22606a",
+ "merged_changes": [
+  "#159",
+  "#161",
+  "#163",
+  "#164"
+ ],
+ "python": "3.12.16",
+ "platform": "macOS-27.2.1-arm64-arm-64bit",
+ "tools": {
+  "build_backend": "hatchling 1.27.0 via uv 0.13.13 (offline, wheel built from sdist)",
+  "lxml": "6.2.1",
+  "pytest": "9.2.0",
+  "fonttools": "4.69.1",
+  "ruff": "0.16.10",
+  "mypy": "2.4.1",
+  "packaging": "26.4",
+  "twine": "7.0.0"
+ },
+ "local_archive_sha256": {
+  "ooxml_integrity-0.14.0-py3-none-any.whl": "005f2179bed99a471787873f30273b8d3613069a8b1f9df18807ea506bbe2f36",
+  "ooxml_integrity-0.14.0.tar.gz": "b22d6b09bc763053e393290735c2dbb09761b3a4faac269efd2847e535c2fb4c"
+ },
+ "checks": {
+  "pytest": "3720 passed, 7 skipped in 132.32s on the editable 0.14.0 installation",
+  "sdist_pytest": "1662 passed, 319 skipped in 57.94s from the unpacked sdist with its own src/",
+  "ruff": "All checks passed!",
+  "mypy": "Success: no issues found in 34 source files",
+  "producer_corpus": "50 sources, 220 pairs, 0 label mismatches. ERROR level: 111 TP, 0 FP, 0 FN.",
+  "revisions_and_saved_outputs": "30 revision pairs and 168 stored output pairs passed the current expectation declaration.",
+  "note_references": "28 pairs, 52 TP, 0 FP, 0 FN, 0 label mismatches.",
+  "comment_stories": "4 pairs, 3 TP, 0 FP, 0 FN, 0 label mismatches.",
+  "frozen_checker": "16 passed, 122 deselected",
+  "reference_deck": "Exactly 11 expected findings.",
+  "archive_metadata": "Wheel METADATA and sdist PKG-INFO matched byte-for-byte and passed packaging.metadata.Metadata.from_email(validate=True). Both contained the repository README as text/markdown.",
+  "wheel_smoke": "Passed in a fresh Python 3.12.16 environment with lxml 6.2.1 and ooxml-integrity 0.14.0.",
+  "sdist_smoke": "Passed in a separate fresh Python 3.12.16 environment with lxml 6.2.1 and ooxml-integrity 0.14.0.",
+  "twine_strict": "PASSED on wheel and sdist (twine 7.0.0)"
+ },
+ "not_run": {
+  "browser_preview": "not verified locally. The preview contained the candidate wheel. The suite could not bind its loopback port and the Pyodide CDN hostname did not resolve.",
+  "public_corpora": "The pinned upstream corpus checkouts were unavailable locally. They were not rechecked for 0.14.0.",
+  "other_platforms_and_pythons": "The local suite ran on macOS arm64 with Python 3.12.16. The release procedure assigns the other platforms and runtimes to CI.",
+  "office": "The release preparation replayed stored fixtures. The earlier Word for Mac observations are in evidence/docx-note-references/word-check/."
+ }
+}

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.14.0 — 2026-12-10
+
+[Upgrade notes and candidate validation](docs/releases/0.14.0.md). The public
+Action examples and browser demo will move to `0.14.0` after publication and
+the PyPI smoke check.
 
 - [Footnote and endnote evidence](evidence/docx-note-references/README.md) measures 28 labelled pairs, reviews six confirmed orphaned footnotes in 986 stored tool outputs, and records what Word for Mac 16.115.3 does with the 29 files of the pairs.
 
@@ -27,11 +31,16 @@
   `"01"` still report a duplicate) report `END002` ERROR; ambiguous, invalid or
   unreadable endnotes relationships or targets report `END003` ERROR, skip
   endnote coverage, and remain active under `--introduced`. Renamed endnotes
-  parts are supported. When a source or edited document contains primary
+  parts are supported. Coverage reports gain the item `docx.endnotes`; the
+  coverage schema stays at version `1`. When a source or edited document contains primary
   `<w:endnoteReference>` elements without an `endnotes` relationship,
   `compare()` raises `ValueError` while `verify(..., against=...)` and CLI
   `--against` fail closed with `FID000` ERROR (matching footnotes) rather than
   continuing and counting those references only under `FID001`.
+  Comparison and coverage also follow the related endnotes part for note
+  bodies, tracked revisions, paragraphs and references. Wiping text in a
+  renamed endnotes part can now produce `FID006` ERROR, and removing a
+  tracked revision wrapper there can produce `FID010` ERROR.
 
 ### Breaking change: baseline v3
 

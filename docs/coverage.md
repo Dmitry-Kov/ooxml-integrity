@@ -80,7 +80,8 @@ DOCX reports:
   content type each requires. A template or macro-enabled main part is
   `unsupported`; a Strict or unreadable one, or unreadable content types or
   relationships, is `skipped`;
-- `docx.styles`, `docx.numbering`, `docx.footnotes`, `docx.comments`,
+- `docx.styles`, `docx.numbering`, `docx.footnotes`, `docx.endnotes` (0.14.0),
+  `docx.comments`,
   `docx.revisions`, `docx.tables`, `docx.content-controls`, and
   `docx.text-whitespace`;
 - `docx.literal-entities` for the scoped numeric punctuation/symbol spelling

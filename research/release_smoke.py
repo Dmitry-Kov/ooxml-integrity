@@ -1,7 +1,7 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.12.0
+    python research/release_smoke.py --version 0.14.0
 No Office, network, or font files are needed for these DOCX/CLI contracts.
 """
 from __future__ import annotations
@@ -998,6 +998,57 @@ def main():
         assert RULE_METADATA["CMT002"][0].value == "error"
         assert RULE_METADATA["PPT004"][0].value == "warn"
         assert RULE_METADATA["PPT007"][0].value == "info"
+
+        # Exercise the labelled note fixtures through the installed CLI.
+        note_outputs = root / "evidence/docx-note-references/outputs"
+        endnote_control = note_outputs / "endnote-control.docx"
+        assert against(note_outputs / "endnote-renamed-part-control.docx", endnote_control) == []
+        assert found(note_outputs / "endnote-lost-definition.docx", code=1) == [("END001", "error")]
+        assert found(note_outputs / "endnote-relationship-duplicate.docx", code=1) == [("END003", "error")]
+        assert against(note_outputs / "endnote-relationship-removed.docx", endnote_control, code=1) == [
+            ("END001", "error"), ("FID000", "error")]
+        for kind, ref, orphan in (("footnote", "FTN001", "FTN002"), ("endnote", "END001", "END002")):
+            assert found(note_outputs / f"{kind}-padded-id-control.docx") == []
+            assert sorted(found(note_outputs / f"{kind}-nbsp-id.docx", code=1)) == [
+                (ref, "error"), (orphan, "error")]
+            assert found(note_outputs / f"{kind}-duplicate-unreferenced.docx", code=1) == [
+                (orphan, "error"), (orphan, "error")]
+
+        # The same non-decimal ID on both sides cannot make the note reachable.
+        invalid_pair = variant("invalid-note-id.docx", {
+            **base,
+            "word/document.xml": body.replace(note_ref, b'<w:footnoteReference w:id="x"/>'),
+            "word/footnotes.xml": base["word/footnotes.xml"].replace(
+                b'<w:footnote w:id="1">', b'<w:footnote w:id="x">'),
+        })
+        invalid = json.loads(cli("check", invalid_pair, "--no-config", "--json", code=1).stdout)
+        assert sorted((f["code"], f["severity"], f["message"]) for f in invalid["files"][0]["findings"]) == [
+            ("FTN001", "error", "footnote reference has non-decimal w:id (value='x')"),
+            ("FTN002", "error", "footnote definition has non-decimal w:id (value='x')"),
+        ]
+
+        # Same path, part and code. Restore the reference to note 1 and remove
+        # the one to note 2. A baseline accepting note 1 must expose note 2.
+        def drop_reference(note_id):
+            reference = f'<w:footnoteReference w:id="{note_id}"/>'.encode()
+            assert body.count(reference) == 1
+            return variant("note-item.docx", {**base, "word/document.xml": body.replace(reference, b"")})
+
+        note_doc = drop_reference(1)
+        note_baseline = work / "note-baseline.json"
+        cli("check", note_doc, "--no-config", "--write-baseline", note_baseline)
+        note_args = ("check", note_doc, "--no-config", "--json", "--baseline", note_baseline)
+        control = json.loads(cli(*note_args).stdout)["files"][0]
+        assert control["findings"] == []
+        hidden, = control["suppressed"]
+        assert (hidden["code"], hidden["suppressed_because"]) == ("FTN002", "in baseline")
+        assert "id=1" in hidden["message"].split()
+        drop_reference(2)
+        changed = json.loads(cli(*note_args, code=1).stdout)["files"][0]
+        assert changed["suppressed"] == []
+        fresh, = changed["findings"]
+        assert (fresh["code"], fresh["severity"], fresh["part"]) == ("FTN002", "error", hidden["part"])
+        assert "id=2" in fresh["message"].split()
     print(f"Installed {args.version}: source-byte parity, REV001 mark/content and third-occurrence controls, "
           "renamed main part, unreferenced malformed part, Strict and comment-story controls, "
           "STY002 next/basedOn, XML001 depth limit, FID003 tracked-deletion controls, "
@@ -1034,7 +1085,9 @@ def main():
           "baseline, an unrelated .docx and a hard link, FID000 not baselined, "
           "FID009/FID010 and their coverage, "
           "both entry points, clean/findings/usage exits, JSON, coverage, "
-          "baseline v3, v1 and v2 rejection, new-file regression, SARIF, config and archive policy passed")
+          "END001-END003 and FID000 for a missing endnotes relationship, invalid note IDs and "
+          "duplicate orphan definitions, baseline v3 item identity, v1 and v2 rejection, "
+          "new-file regression, SARIF, config and archive policy passed")
 
 
 if __name__ == "__main__":

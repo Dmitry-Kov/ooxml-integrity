@@ -3,7 +3,7 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.13.1 release notes](releases/0.13.1.md) before changing a version pin.
+[0.14.0 upgrade notes](releases/0.14.0.md) before trying the candidate.
 
 ## What a release can change
 
@@ -32,6 +32,18 @@ no baseline regeneration is required. An obsolete baseline entry may remain
 unused. This does not authorize accepting revisions or certify a clean document.
 
 ## Rule codes, severity and exit status
+
+0.14.0 adds `END001`–`END003` ERROR for dangling endnote references,
+unreferenced ordinary definitions and unusable endnotes relationships.
+Comparison now follows the typed relationship in both documents. Missing
+endnote text or tracked markup in a renamed part can fail the gate, and a
+primary endnote reference without a relationship prevents the comparison
+(`FID000` ERROR). A missing or non-decimal ID cannot match for either note
+kind. Each unreferenced ordinary definition counts separately, so adding
+another can turn a passing `--introduced` check into exit `1`. A baseline
+that accepted one item now leaves findings about a different item visible.
+The previous baseline formats, v1 and v2, produce exit `2` until the
+baseline is regenerated. [Exit changes and baseline migration](releases/0.14.0.md).
 
 0.13.1 resolves footnotes through the main document's typed `footnotes`
 relationship in `compare()` and `coverage_for()` as well as `check()`: a pair
@@ -461,16 +473,14 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.13.0 | Meaning |
+| Output | Version in 0.14.0 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.13.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.14.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
 | `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.13.0"` | Capability schema and checker package, respectively. |
-| Baseline file | `version: 2` | Counted finding identity format, not the package version. |
+| `doctor --json` | `schema_version: 1` and `version: "0.14.0"` | Capability schema and checker package, respectively. |
+| Baseline file | `version: 3` | Counted finding identities. [Migration from v1 or v2](releases/0.14.0.md#breaking-change-baseline-v3). |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
-
-The baseline format has since advanced to [v3](#configuration-and-baselines).
 
 `anonymize --json`, new in 0.5.0, has no schema version yet; its fields can change
 until a release documents them. Its replacement words are random in every run,
@@ -557,7 +567,7 @@ beyond its recorded count remains visible.
 Reading a v1 or v2 baseline exits with code `2`. A v2 key can suppress a
 different item with the same code in the same part. Review and regenerate the
 baseline with the same check command before re-enabling it in CI.
-[Baseline v3 migration](../CHANGELOG.md#breaking-change-baseline-v3).
+[Baseline v3 migration](releases/0.14.0.md#breaking-change-baseline-v3).
 
 A baseline is applied only when requested with `--baseline`; creating the
 default-named file alone does not activate it. It is written before policy
