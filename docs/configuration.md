@@ -74,6 +74,19 @@ still new. Fingerprints exclude the message text because messages contain
 measurements such as `needs 118pt in a 48pt box`. A small change in those
 measurements should not invalidate the baseline entry.
 
+Each fingerprint includes the input path and the rule code. Baseline v3 uses
+both the package part (`part`) and the reported location (`where`) when both
+are available, or whichever is present. This distinguishes the same XPath in
+different parts.
+
+For rules that can flag different items at the same location, v3 also uses an
+internal item identifier. The baseline stores only the `item-sha256=` digest
+of that identifier's canonical JSON. For example, a recorded `CMT005` for one
+comment cannot suppress an orphaned comment with a different ID in the same
+part. For a dangling relationship reference (`REL001`), the identifier includes
+the relationship ID and the attribute that uses it, such as `r:embed` or
+`r:link`. Fidelity rules with their own discriminators keep using those keys.
+
 A check that raised (`INT001`) is never recorded or absorbed: a baseline keeps
 a known defect visible to every later run, but a recorded crash would mean the
 check silently stops running on that file. To accept one, add an `ignore` with
@@ -84,9 +97,12 @@ Likewise, `FID000` means the requested source comparison could not run.
 baseline. On a subsequent check, `FID000` fails the default gate even if
 the baseline contains a matching entry from an older version.
 
-The baseline format is versioned. If a newer checker refuses an older baseline,
-regenerate it with the same check command and `--write-baseline`; legacy formats
-are not accepted when their fingerprints could hide a different new finding.
+The checker writes and reads baseline v3. Supplying v2 exits with code `2`
+because a v2 key can hide a new finding for a different item in the same
+part. Follow the [baseline v3 migration steps](../CHANGELOG.md#breaking-change-baseline-v3)
+to review the findings and regenerate the baseline. V1 files also require
+regeneration.
+
 Version 0.4.0 rejects baseline v1 and writes v2. Review current findings before
 regenerating: [0.4.0 migration instructions](releases/0.4.0.md#breaking-change-baseline-v2).
 

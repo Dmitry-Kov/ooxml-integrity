@@ -55,6 +55,7 @@ class Finding:
     message  human-readable, says what breaks rather than what rule fired
     where    XPath to the offending node, or a part name, when known
     part     the package part the finding belongs to, when known
+    extra    rule-specific data. The optional "item" key is internal to baselines.
     """
 
     code: str
@@ -67,6 +68,7 @@ class Finding:
     def as_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["severity"] = self.severity.value
+        d["extra"].pop("item", None)
         if not d["extra"]:
             d.pop("extra")
         return {k: v for k, v in d.items() if v != ""}

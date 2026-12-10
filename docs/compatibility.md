@@ -470,6 +470,8 @@ These versions identify different things:
 | Baseline file | `version: 2` | Counted finding identity format, not the package version. |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 
+The baseline format has since advanced to [v3](#configuration-and-baselines).
+
 `anonymize --json`, new in 0.5.0, has no schema version yet; its fields can change
 until a release documents them. Its replacement words are random in every run,
 so two runs on the same files write different copies; its exit codes are those
@@ -503,6 +505,7 @@ and counts the retained findings; `worst` is null when there are none.
 Suppressed findings are separate and include `suppressed_because`, even without
 `--show-suppressed`. A finding has `code`, `severity`, and `message`; empty
 `where`, `part`, and `extra` are omitted. New optional fields may be added.
+Baseline v3 uses the item identifier internally and preserves the report fields.
 
 Request `--coverage` (or `--coverage-details`) to add each file's `coverage`.
 Otherwise that field is absent. Coverage is computed from the raw check and
@@ -540,19 +543,29 @@ section by searching upward from the working directory. Use an explicit
 archive budgets and baseline use. Unknown top-level or archive config keys are
 errors; check a config change against the checker version that will read it.
 
-Baseline v2 counts occurrences of identities based on the input path, rule
-code, location (`where`, falling back to `part`), and selected fidelity
-discriminators. It excludes message text and severity. Fidelity identities may
-include construct tags, story roles and a digest of a lost body; a baseline
-does not contain a complete report. Moving a file or changing a reported
-location can make a finding new even with the same baseline format. An extra
-occurrence beyond its recorded count remains visible.
+Baseline v3 counts occurrences by input path, rule code and location. The
+location uses both `part` and `where` when supplied, or whichever is present.
+For rules that can identify several items at one location, the baseline
+records only the SHA-256 digest of the internal item identifier. For a
+dangling relationship reference (`REL001`), that identifier includes the
+relationship ID and the attribute that contains it. The fingerprint excludes
+message text and severity. Fidelity rules retain their existing discriminators,
+such as the construct tag, story role or digest of a lost body. Moving a file
+or changing a reported location can make a finding new. An extra occurrence
+beyond its recorded count remains visible.
+
+Reading a v1 or v2 baseline exits with code `2`. A v2 key can suppress a
+different item with the same code in the same part. Review and regenerate the
+baseline with the same check command before re-enabling it in CI.
+[Baseline v3 migration](../CHANGELOG.md#breaking-change-baseline-v3).
 
 A baseline is applied only when requested with `--baseline`; creating the
 default-named file alone does not activate it. It is written before policy
 filtering but applied to findings retained by policy. A matching baseline can
 therefore continue suppressing a finding whose severity has changed. Compare
 an upgrade without suppressions as well as with the project's normal policy.
+
+### Baseline v2 history
 
 Since 0.4.7 a baseline never records or absorbs `INT001`: a
 baselined defect is still checked on every run, but a baselined crash would
@@ -565,11 +578,8 @@ the requested source comparison. If an older v2 baseline contains its key,
 `check --baseline` ignores that entry and exits `1` under the default policy
 when the comparison fails again. The existing v2 file needs no migration.
 
-Current releases read/write v2 and reject v1 rather than applying its weaker
-fidelity identities. Review the raw findings first, then follow the
-[v1-to-v2 migration](releases/0.4.0.md#breaking-change-baseline-v2). Regenerating
-a baseline accepts the current findings; it does not fix them. Do not regenerate
-automatically just to make an upgrade pass.
+The [v1-to-v2 migration](releases/0.4.0.md#breaking-change-baseline-v2)
+describes the earlier change to fidelity identities.
 
 ## Upgrade a CI integration
 

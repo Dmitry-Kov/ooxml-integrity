@@ -58,10 +58,8 @@ CONFIG_NAMES = (".ooxml-integrity.toml", ".docx-integrity.toml", "pyproject.toml
 #: Where a baseline is written by default.
 DEFAULT_BASELINE = ".ooxml-integrity-baseline.json"
 
-#: Baseline fingerprints changed in v2 so distinct fidelity losses cannot
-#: consume one another's allowance. Old baselines must be regenerated rather
-#: than silently interpreted with the old, collision-prone identity.
-BASELINE_VERSION = 2
+#: Version 3 distinguishes individual items reported in the same package part.
+BASELINE_VERSION = 3
 
 #: Tables read out of pyproject.toml, in order. Same reasoning as above.
 PYPROJECT_TABLES = (("tool", "ooxml-integrity"), ("tool", "docx-integrity"))
@@ -345,19 +343,27 @@ class Policy:
 
 
 # ---------------------------------------------------------------- baseline
+def _fingerprint_field(value: str) -> str:
+    """Escape the :: separator and boundary colons, keeping ordinary XPaths readable."""
+    value = value.replace("%", "%25")
+    if "::" in value or value.startswith(":") or value.endswith(":"):
+        return value.replace(":", "%3A")
+    return value
+
+
 def fingerprint(file: str, f: Finding) -> str:
     """Identity of a finding across runs.
 
     Deliberately excludes the message. Messages carry measurements - "text needs
     118pt in a 48pt box" - and a baseline keyed on those would go stale the
     moment anything moved by a point, which is the opposite of what a baseline
-    is for. Path, code and location are the general identity. Fidelity findings
-    also need stable discriminators: their construct and story roles, or a
-    digest of the lost body. The digest distinguishes bodies without writing
+    is for. Path, code and location are the general identity. Checks that
+    report several items at one location supply a stable item identifier.
+    Fidelity findings use construct and story roles, or a digest of the
+    lost body. The digest distinguishes bodies without writing
     document content into a baseline that is normally committed to source
     control.
     """
-    where = f.where or f.part
     stable = ""
     if f.code in ("FID001", "FID002"):
         tag = f.extra.get("tag")
@@ -435,9 +441,18 @@ def fingerprint(file: str, f: Finding) -> str:
         digest = hashlib.sha256(json.dumps(moves, ensure_ascii=True, sort_keys=True,
                                           separators=(",", ":")).encode("utf-8")).hexdigest()
         stable = f"swapped-comment-anchors-sha256={digest}"
+    elif "item" in f.extra:
+        encoded = json.dumps(f.extra["item"], ensure_ascii=True, sort_keys=True,
+                             separators=(",", ":")).encode("utf-8")
+        stable = f"item-sha256={hashlib.sha256(encoded).hexdigest()}"
 
-    key = f"{str(file).replace(os.sep, '/')}::{f.code}::{where}"
-    return f"{key}::{stable}" if stable else key
+    fields = [str(file).replace(os.sep, "/"), f.code, f.part or f.where]
+    if f.part and f.where:
+        # Label the XPath to distinguish it from a discriminator after a single location.
+        fields.append(f"where={f.where}")
+    if stable:
+        fields.append(stable)
+    return "::".join(_fingerprint_field(value) for value in fields)
 
 
 #: Codes a baseline never records or absorbs. INT001 and FID000 mean a check
@@ -487,6 +502,12 @@ def read_baseline(path: str | os.PathLike) -> dict[str, int]:
             f"{p} uses baseline version 1, whose fidelity fingerprints can hide "
             "a different new loss. Regenerate it with the same check command "
             f"and --write-baseline {p}"
+        )
+    if type(version) is int and version == 2:
+        raise ConfigError(
+            f"{p} uses baseline version 2, whose fingerprints can hide a new "
+            "finding for a different item in the same part. Regenerate it with "
+            f"the same check command and --write-baseline {p}"
         )
     if type(version) is not int or version != BASELINE_VERSION:
         raise ConfigError(

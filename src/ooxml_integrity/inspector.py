@@ -219,8 +219,10 @@ class Inspector:
         self.readable = True
 
     # ------------------------------------------------------------------ util
-    def _add(self, code: str, sev, msg: str, where: str = "", part: str = "") -> None:
-        self.findings.append(Finding(code, sev, msg, where, part))
+    def _add(self, code: str, sev, msg: str, where: str = "", part: str = "", *,
+             item: dict[str, str | None] | None = None) -> None:
+        extra = {"item": item} if item is not None else {}
+        self.findings.append(Finding(code, sev, msg, where, part, extra))
 
     def _tree(self, name: str):
         return self.trees.get(name)
@@ -508,7 +510,7 @@ class Inspector:
         decoded = unquote(resolved)
         return ((resolved, decoded) if decoded != resolved else (resolved,))
 
-    def _repeated_relationship_ids(self, relsname: str, tree) -> None:
+    def _repeated_relationship_ids(self, relsname: str, tree) -> set[str]:
         """REL004: an Id used by more than one relationship of the same part.
 
         A reference by that Id is ambiguous, and Word for Mac refuses the
@@ -518,9 +520,11 @@ class Inspector:
         for rel in tree.findall(f"{{{NS['rel']}}}Relationship"):
             if rel.get("Id"):
                 groups.setdefault(rel.get("Id"), []).append(rel)
+        repeated: set[str] = set()
         for rid, rels in groups.items():
             if len(rels) < 2:
                 continue
+            repeated.add(rid)
             targets = {(r.get("Type") or "", r.get("Target") or "", r.get("TargetMode") or "")
                        for r in rels}
             differ = " for different targets or types" if len(targets) > 1 else ""
@@ -531,6 +535,7 @@ class Inspector:
                 self._xpath(rels[1]), relsname,
                 extra={"id": rid, "targets": [r.get("Target") or "" for r in rels]},
             ))
+        return repeated
 
     def _check_main_part(self, tree, strict: bool) -> None:
         """PKG006 and PKG009: the main part is Transitional WordprocessingML."""
@@ -628,7 +633,7 @@ class Inspector:
                             "REL001", ERROR,
                             f"relationship {rid} not found in {relsname} - "
                             f"{self.SAYS['dangling']}",
-                            self._xpath(el), source,
+                            self._xpath(el), source, item={"id": rid, "attribute": attr},
                         )
             used_by_source[source] = used
 
@@ -641,7 +646,7 @@ class Inspector:
         for relsname, tree in self.trees.items():
             if not relsname.endswith(".rels"):
                 continue
-            self._repeated_relationship_ids(relsname, tree)
+            repeated_ids = self._repeated_relationship_ids(relsname, tree)
             owner = self._source_for_rels(relsname)
             if owner is None:
                 continue
@@ -654,11 +659,14 @@ class Inspector:
                 declared[rid] = (target, mode, rtype)
                 if mode == "External":
                     continue
+                item = {"id": rid}
+                if not rid or rid in repeated_ids:
+                    item["target"] = target
                 if not target:
                     self._add(
                         "REL002", ERROR,
                         f"{rid} has no internal target",
-                        part=relsname,
+                        part=relsname, item=item,
                     )
                     continue
                 candidates = self._target_candidates(owner, target)
@@ -670,7 +678,7 @@ class Inspector:
                         "REL002", WARN if optional else ERROR,
                         f"{rid} points at a missing part: {target}"
                         + (f" - {self.SAYS['optional']}" if optional else ""),
-                        part=relsname,
+                        part=relsname, item=item,
                     )
 
             # Strict relationship attributes are not recognised, so every
@@ -687,7 +695,7 @@ class Inspector:
                 self._add(
                     "REL003", INFO,
                     f"{rid} declared but never referenced",
-                    part=relsname,
+                    part=relsname, item={"id": rid},
                 )
 
     def check_styles(self) -> None:
@@ -731,6 +739,7 @@ class Inspector:
                         f'"{el.get(_w("val"))}" is undefined; ISO/IEC 29500 '
                         f"ignores it, so {consequence}",
                         part="word/styles.xml",
+                        item={"styleId": s.get(_w("styleId")), "attribute": tag},
                     )
 
     def check_numbering(self) -> None:
@@ -883,10 +892,15 @@ class Inspector:
         for note_id, raw in sorted(unreferenced, key=lambda pair: (pair[0] is None, pair[0], pair[1] or "")):
             if note_id is None:
                 message = f"{kind} definition has {_invalid_note_id(raw)}"
+                item = {"id": raw}
             else:
                 message = (f"{kind} id={raw} is defined but never referenced - "
                            f"the {kind} no longer appears")
-            self._add(orphan, ERROR, message, part=part or "")
+                item = {"id": note_id}
+                if note_id in used:
+                    # A referenced definition is reported only for a colliding spelling.
+                    item["spelling"] = raw
+            self._add(orphan, ERROR, message, part=part or "", item=item)
 
     def check_comments(self) -> None:
         doc = self._document()
@@ -938,19 +952,19 @@ class Inspector:
             for i in srt(starts - ends):
                 self._add("CMT001", ERROR,
                           f"commentRangeStart id={i} with no commentRangeEnd - "
-                          "malformed range", part=part)
+                          "malformed range", part=part, item={"id": i})
             for i in srt(ends - starts):
                 self._add("CMT002", ERROR,
                           f"commentRangeEnd id={i} with no commentRangeStart",
-                          part=part)
+                          part=part, item={"id": i})
             for i in srt(starts - refs):
                 self._add("CMT003", ERROR,
                           f"comment range id={i} has no commentReference - the "
-                          "comment will not render", part=part)
+                          "comment will not render", part=part, item={"id": i})
             for i in srt(refs - defined):
                 self._add("CMT004", ERROR,
                           f"commentReference id={i} not found in {cm_label}",
-                          part=part)
+                          part=part, item={"id": i})
             # One comment has one range and one reference. An edit that writes
             # the markers again without removing the old ones leaves a second
             # start, end or reference for the id; it pairs with the first, so
@@ -963,14 +977,14 @@ class Inspector:
                               f"comment id={i} is marked more than once: "
                               f"{', '.join(repeated)} - a comment has one range "
                               "and one reference, so its anchor is ambiguous",
-                              part=part)
+                              part=part, item={"id": i})
         if unread:
             return
         for i in srt(defined - referenced):
             self._add("CMT005", ERROR,
                       f"comment id={i} is orphaned - present in {cm_label} but "
                       "anchored to nothing - the reviewer's note is invisible in Word",
-                      part=cm_part or "")
+                      part=cm_part or "", item={"id": i})
 
     def check_revisions(self) -> None:
         doc = self._document()
@@ -989,7 +1003,7 @@ class Inspector:
                 self._add("REV001", ERROR,
                           f"revision id {i} used {n} times - outside the verified "
                           "paragraph-mark/content pair; review for an ID collision",
-                          part=self.main)
+                          part=self.main, item={"id": i})
 
         # w:del must carry w:delText, not w:t.
         # w:ins > w:del nesting (and the reverse) is legal and means "inserted by

@@ -18,7 +18,7 @@ from conftest import names_in, one_name, read_part, repack, run_cli
 
 from ooxml_integrity import ERROR, INFO, WARN, Finding, Severity
 from ooxml_integrity.policy import (
-    ConfigError, Ignore, Policy, apply_baseline, fingerprint, make_baseline,
+    BASELINE_VERSION, ConfigError, Ignore, Policy, apply_baseline, fingerprint, make_baseline,
     read_baseline,
 )
 from ooxml_integrity.sarif import build as build_sarif
@@ -253,11 +253,9 @@ def test_a_pyproject_section_that_is_not_a_table_is_refused(tmp_path):
 
 
 @pytest.mark.parametrize("body", [
-    '{"version": 2, "findings": {"x": ',
-    '{"version": 2, "findings": []}',
-    '{"version": 2, "findings": {"x": "1"}}',
-    '{"version": 2, "findings": {"x": -1}}',
-    '{"version": 2, "findings": {"x": true}}',
+    '{"findings": {"x": ',
+    *(json.dumps({"version": BASELINE_VERSION, "findings": invalid})
+      for invalid in ([], {"x": "1"}, {"x": -1}, {"x": True})),
 ])
 def test_a_baseline_that_cannot_be_read_is_refused(tmp_path, body):
     p = tmp_path / "b.json"
@@ -273,7 +271,7 @@ def test_a_directory_named_as_baseline_is_refused(tmp_path):
 
 def test_a_baseline_count_is_kept_as_written(tmp_path):
     p = tmp_path / "b.json"
-    p.write_text('{"version": 2, "findings": {"a": 0, "b": 3}}', encoding="utf-8")
+    p.write_text(json.dumps({"version": BASELINE_VERSION, "findings": {"a": 0, "b": 3}}), encoding="utf-8")
     assert read_baseline(p) == {"a": 0, "b": 3}
 
 
@@ -281,7 +279,7 @@ def test_a_baseline_count_is_kept_as_written(tmp_path):
     ("--config", lambda d: (d / "c.toml").write_text("fail-on = [\n") and d / "c.toml"),
     ("--config", lambda d: d),
     ("--baseline", lambda d: (d / "b.json").write_text("{") and d / "b.json"),
-    ("--baseline", lambda d: (d / "b.json").write_text('{"version": 2, "findings": []}')
+    ("--baseline", lambda d: (d / "b.json").write_text(json.dumps({"version": BASELINE_VERSION, "findings": []}))
      and d / "b.json"),
     ("--write-baseline", lambda d: d / "missing" / "b.json"),
     ("--sarif", lambda d: d / "missing" / "r.sarif"),
