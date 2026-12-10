@@ -13,6 +13,7 @@ from conftest import read_part, repack, run_cli
 from ooxml_integrity import check
 from ooxml_integrity.archive import DEFAULT_ARCHIVE_LIMITS
 from ooxml_integrity.coverage import docx_coverage
+from ooxml_integrity.policy import BASELINE_VERSION
 from ooxml_integrity.runner import EXIT_FINDINGS, EXIT_OK, run_checks
 
 
@@ -192,7 +193,7 @@ def test_missing_styles_suppression_remains_scoped_and_auditable(
         recorded = run_cli(*args, "--no-config", "--write-baseline", str(baseline))
         assert recorded.returncode == EXIT_OK, recorded.stdout + recorded.stderr
         saved = json.loads(baseline.read_text(encoding="utf-8"))
-        assert saved["version"] == 2
+        assert saved["version"] == BASELINE_VERSION
         assert sum(saved["findings"].values()) == 17
         policy_args = ["--no-config", "--baseline", str(baseline)]
 
@@ -232,12 +233,12 @@ def test_existing_style_baseline_does_not_hide_new_losses(
     })
     findings = check(target)
     assert len(findings) == 1 and findings[0].code == "STY001"
-    baseline = tmp_path / "existing-v2.json"
+    baseline = tmp_path / "existing-baseline.json"
     args = ["check", str(target), "--against", str(base_docx), "--no-config"]
     recorded = run_cli(*args, "--write-baseline", str(baseline))
     assert recorded.returncode == EXIT_OK, recorded.stdout + recorded.stderr
     saved = json.loads(baseline.read_text(encoding="utf-8"))
-    assert saved["version"] == 2 and sum(saved["findings"].values()) == 1
+    assert saved["version"] == BASELINE_VERSION and sum(saved["findings"].values()) == 1
 
     target.write_bytes(missing_styles.read_bytes())
     result = run_cli(*args, "--baseline", str(baseline), "--json")

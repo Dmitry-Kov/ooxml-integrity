@@ -51,7 +51,8 @@ class Expectation:
         object.__setattr__(self, "match", {str(k): v for k, v in dict(self.match).items()})
 
     def matches(self, finding: Finding) -> bool:
-        if finding.code != self.code:
+        # The baseline's internal item identifier is not a report field.
+        if finding.code != self.code or "item" in self.match:
             return False
         for key, value in self.match.items():
             actual = getattr(finding, key) if key in ATTRIBUTES else finding.extra.get(key)

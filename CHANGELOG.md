@@ -31,6 +31,32 @@
   `--against` fail closed with `FID000` ERROR (matching footnotes) rather than
   continuing and counting those references only under `FID001`.
 
+### Breaking change: baseline v3
+
+A v2 baseline could accept an orphaned footnote and then suppress a different
+orphaned footnote in the same part after the first was fixed. Baseline v3
+distinguishes these findings using an internal item identifier. The baseline
+stores only its SHA-256 digest, and finding reports keep their existing fields.
+The fingerprint uses both the package part and the location within it when
+both are available, or whichever is present. For dangling relationship
+references (`REL001`), it also distinguishes the relationship ID and the XML
+attribute that contains it. For findings at the same slide location, `PPT006`
+distinguishes the overlapping shape by name and `PPT007` uses the missing
+font family.
+
+The checker rejects v1 and v2 baselines with exit code `2`. Changing the version
+field by hand cannot recover the item identities from an old baseline.
+
+1. Keep the previous baseline in version control or make a backup.
+2. Run the same check from the same working directory, with the same input
+   paths and source comparison. Omit `--baseline` and use `--json` to review
+   the findings, including any hidden by policy. Repair any defects you do
+   not intend to accept.
+3. Repeat that command with `--write-baseline PATH` to record the reviewed
+   findings in v3 format.
+4. Review the new baseline and run the check with `--baseline PATH`. Commit
+   the reviewed baseline and restore the CI gate.
+
 ## 0.13.1 — 2026-12-04
 
 [Upgrade notes and verified publication](docs/releases/0.13.1.md). Published

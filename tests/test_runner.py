@@ -294,7 +294,7 @@ def test_verify_leaves_its_arguments_as_they_were(
         expectations=[Expectation("FID002", {"tag": "pStyle"}, reason="restyled")],
     )
     expect = [Expectation("FID001", {"tag": "commentReference"}), "FID001:before=2,after=1"]
-    baseline = {"edited.docx::CMT005::word/comments.xml": 1}
+    baseline = make_baseline({"edited.docx": check(edited)})["findings"]
     before = copy.deepcopy((bytes(edited), policy, expect, baseline))
 
     def run() -> VerificationReport:

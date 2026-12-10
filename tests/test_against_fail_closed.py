@@ -6,6 +6,7 @@ import json
 from conftest import run_cli
 
 from ooxml_integrity.cli import EXIT_FINDINGS, EXIT_OK
+from ooxml_integrity.policy import BASELINE_VERSION
 
 
 def _fid000(payload: dict) -> dict:
@@ -54,14 +55,14 @@ def test_new_baseline_suppresses_the_document_defect_but_not_a_failed_comparison
     assert coverage["docx.fidelity.main-story"] == "skipped"
 
 
-def test_existing_v2_baseline_cannot_accept_a_failed_comparison(tmp_path, tmp_docx):
+def test_baseline_with_an_explicit_fid000_allowance_cannot_accept_a_failed_comparison(tmp_path, tmp_docx):
     source = tmp_path / "original.docx"
     source.write_bytes(b"incomplete download")
-    baseline = tmp_path / "old-baseline.json"
-    # Use the fingerprint an earlier CLI actually wrote for this path.
-    # Calling the current writer would no longer exercise the old allowance.
+    baseline = tmp_path / "baseline.json"
+    # Hand-author the allowance: the writer excludes FID000, and the reader
+    # must also refuse to suppress it even if the current-format file lists it.
     key = f"{tmp_docx.as_posix()}::FID000::"
-    baseline.write_text(json.dumps({"version": 2, "findings": {key: 1}}), encoding="utf-8")
+    baseline.write_text(json.dumps({"version": BASELINE_VERSION, "findings": {key: 1}}), encoding="utf-8")
     args = ("check", str(tmp_docx), "--against", str(source), "--introduced",
             "--baseline", str(baseline), "--no-config", "--json", "--coverage")
 

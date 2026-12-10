@@ -234,7 +234,7 @@ def check_overlap(deck: Deck) -> list[Finding]:
                     f"overlaps {b.name!r} over {pct:.0f}% of the smaller shape "
                     f"({ox / EMU_PER_POINT:.0f}x{oy / EMU_PER_POINT:.0f}pt) - "
                     "both carry text, so one will obscure the other",
-                    f"slide{slide}/{a.name}"))
+                    f"slide{slide}/{a.name}", extra={"item": {"other_shape": b.name}}))
     return out
 
 
@@ -263,7 +263,8 @@ def check_font_availability(deck: Deck) -> list[Finding]:
             "PPT007", INFO,
             f"{face.note}. {len(shapes)} shape(s) affected; overflow verdicts "
             f"for them are estimates",
-            shapes[0] if len(shapes) == 1 else f"{len(shapes)} shapes"))
+            shapes[0] if len(shapes) == 1 else f"{len(shapes)} shapes",
+            extra={"item": {"font": family}}))
     return out
 
 
