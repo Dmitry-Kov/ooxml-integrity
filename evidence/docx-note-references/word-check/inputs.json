@@ -1,0 +1,234 @@
+[
+ {
+  "n": 0,
+  "label": "00-source",
+  "pair": null,
+  "path": "sources/review-a.docx",
+  "sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375",
+  "file": "00-source.docx"
+ },
+ {
+  "n": 1,
+  "label": "01-footnote-control",
+  "pair": "footnote-control",
+  "path": "outputs/footnote-control.docx",
+  "sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375",
+  "file": "01-footnote-control.docx"
+ },
+ {
+  "n": 2,
+  "label": "02-footnote-renamed-part-control",
+  "pair": "footnote-renamed-part-control",
+  "path": "outputs/footnote-renamed-part-control.docx",
+  "sha256": "42e518f108c3133a9fa42be71c0dc9bae16041140f384d20d20fddc8fd813ac2",
+  "file": "02-footnote-renamed-part-control.docx"
+ },
+ {
+  "n": 3,
+  "label": "03-footnote-padded-id-control",
+  "pair": "footnote-padded-id-control",
+  "path": "outputs/footnote-padded-id-control.docx",
+  "sha256": "75a26668995adf99071924d3467f557840e119c7dfc23fd8f5be4c742138658c",
+  "file": "03-footnote-padded-id-control.docx"
+ },
+ {
+  "n": 4,
+  "label": "04-footnote-lost-reference",
+  "pair": "footnote-lost-reference",
+  "path": "outputs/footnote-lost-reference.docx",
+  "sha256": "148cc8c10f9b045979a18059555dcb17967c8724c758a7639de4a767578cbf3b",
+  "file": "04-footnote-lost-reference.docx"
+ },
+ {
+  "n": 5,
+  "label": "05-footnote-lost-definition",
+  "pair": "footnote-lost-definition",
+  "path": "outputs/footnote-lost-definition.docx",
+  "sha256": "7903ebef1257e44f95cda7f3982f18341de0682077442a49d9d51a8ca5b76834",
+  "file": "05-footnote-lost-definition.docx"
+ },
+ {
+  "n": 6,
+  "label": "06-footnote-duplicate-unreferenced",
+  "pair": "footnote-duplicate-unreferenced",
+  "path": "outputs/footnote-duplicate-unreferenced.docx",
+  "sha256": "bb69dfda1836c5f564a41de4ef042ac70d4f4e089fcc8d7a000cd16cca010b3a",
+  "file": "06-footnote-duplicate-unreferenced.docx"
+ },
+ {
+  "n": 7,
+  "label": "07-footnote-missing-id",
+  "pair": "footnote-missing-id",
+  "path": "outputs/footnote-missing-id.docx",
+  "sha256": "69b2370a7b15a0a5a3d486ae3ce6eea166fcf6ba2e3e02b6e6313d0550878d54",
+  "file": "07-footnote-missing-id.docx"
+ },
+ {
+  "n": 8,
+  "label": "08-footnote-non-decimal-id",
+  "pair": "footnote-non-decimal-id",
+  "path": "outputs/footnote-non-decimal-id.docx",
+  "sha256": "6ad52ddfb81265407feab5e3ef6bb603babcf5559547698e528053a0a76ba567",
+  "file": "08-footnote-non-decimal-id.docx"
+ },
+ {
+  "n": 9,
+  "label": "09-footnote-nbsp-id",
+  "pair": "footnote-nbsp-id",
+  "path": "outputs/footnote-nbsp-id.docx",
+  "sha256": "6d9127403d4454d3ed1553f0f61468d4c0e5bb5ae325d8aaaf684b30d76141fd",
+  "file": "09-footnote-nbsp-id.docx"
+ },
+ {
+  "n": 10,
+  "label": "10-footnote-relationship-duplicate",
+  "pair": "footnote-relationship-duplicate",
+  "path": "outputs/footnote-relationship-duplicate.docx",
+  "sha256": "80c81d7193b82cc6f819a567c8155f9c835488023dbda3015a895d26dbc48ac4",
+  "file": "10-footnote-relationship-duplicate.docx"
+ },
+ {
+  "n": 11,
+  "label": "11-footnote-relationship-external",
+  "pair": "footnote-relationship-external",
+  "path": "outputs/footnote-relationship-external.docx",
+  "sha256": "154a2d3606b4e374ec62d9f8191ba12273ca354c847925ab4a7f75ad47a4113f",
+  "file": "11-footnote-relationship-external.docx"
+ },
+ {
+  "n": 12,
+  "label": "12-footnote-relationship-missing-target",
+  "pair": "footnote-relationship-missing-target",
+  "path": "outputs/footnote-relationship-missing-target.docx",
+  "sha256": "35f6dd67cee23f28b0eb5831519b7f1a3b0acf8876905510f6f888a0084e4d12",
+  "file": "12-footnote-relationship-missing-target.docx"
+ },
+ {
+  "n": 13,
+  "label": "13-footnote-wrong-root",
+  "pair": "footnote-wrong-root",
+  "path": "outputs/footnote-wrong-root.docx",
+  "sha256": "0bfa3495b4fff4398b746223689ad2d8347571488e697fe841da021c92ac996e",
+  "file": "13-footnote-wrong-root.docx"
+ },
+ {
+  "n": 14,
+  "label": "14-footnote-relationship-removed",
+  "pair": "footnote-relationship-removed",
+  "path": "outputs/footnote-relationship-removed.docx",
+  "sha256": "21a156f822310f09910639a228a5e1c119d45ab6f249422c053adc7ccfe175bc",
+  "file": "14-footnote-relationship-removed.docx"
+ },
+ {
+  "n": 15,
+  "label": "15-endnote-control",
+  "pair": "endnote-control",
+  "path": "outputs/endnote-control.docx",
+  "sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375",
+  "file": "15-endnote-control.docx"
+ },
+ {
+  "n": 16,
+  "label": "16-endnote-renamed-part-control",
+  "pair": "endnote-renamed-part-control",
+  "path": "outputs/endnote-renamed-part-control.docx",
+  "sha256": "3a4d4ce2c8bdddf26d22f59de35dc0f44dce5fec87e41c0fd32dc3567e972e9b",
+  "file": "16-endnote-renamed-part-control.docx"
+ },
+ {
+  "n": 17,
+  "label": "17-endnote-padded-id-control",
+  "pair": "endnote-padded-id-control",
+  "path": "outputs/endnote-padded-id-control.docx",
+  "sha256": "404684bbb2c0b9748c1db7c9d4db524edbd0c22fcd2c3d6a4e2c4a62ba16f76b",
+  "file": "17-endnote-padded-id-control.docx"
+ },
+ {
+  "n": 18,
+  "label": "18-endnote-lost-reference",
+  "pair": "endnote-lost-reference",
+  "path": "outputs/endnote-lost-reference.docx",
+  "sha256": "35ab11faa0c99a2c8bc9a75101f368c27e568823ec52cfcdacf35f8dc68d807e",
+  "file": "18-endnote-lost-reference.docx"
+ },
+ {
+  "n": 19,
+  "label": "19-endnote-lost-definition",
+  "pair": "endnote-lost-definition",
+  "path": "outputs/endnote-lost-definition.docx",
+  "sha256": "d52b7697d8c54e4c9992e489de19a76308decb82e6ada791a57369ae561857a5",
+  "file": "19-endnote-lost-definition.docx"
+ },
+ {
+  "n": 20,
+  "label": "20-endnote-duplicate-unreferenced",
+  "pair": "endnote-duplicate-unreferenced",
+  "path": "outputs/endnote-duplicate-unreferenced.docx",
+  "sha256": "79782c0b977bd4b7500a7f4bd99dec8e4ee2158097bd37a4525228edc0a4876f",
+  "file": "20-endnote-duplicate-unreferenced.docx"
+ },
+ {
+  "n": 21,
+  "label": "21-endnote-missing-id",
+  "pair": "endnote-missing-id",
+  "path": "outputs/endnote-missing-id.docx",
+  "sha256": "80551e08be55c7bb75fb0ecd8b0603209a6ee5718970b654183f7d21768ecfd7",
+  "file": "21-endnote-missing-id.docx"
+ },
+ {
+  "n": 22,
+  "label": "22-endnote-non-decimal-id",
+  "pair": "endnote-non-decimal-id",
+  "path": "outputs/endnote-non-decimal-id.docx",
+  "sha256": "71dd0478e5bbd7a0157e92f34a9f8499b58481b3ac1ca7bf005c317eaccfddbd",
+  "file": "22-endnote-non-decimal-id.docx"
+ },
+ {
+  "n": 23,
+  "label": "23-endnote-nbsp-id",
+  "pair": "endnote-nbsp-id",
+  "path": "outputs/endnote-nbsp-id.docx",
+  "sha256": "e72998da4ba01b86732910806d85370854b73a7456ffe574c472a48c2aac485a",
+  "file": "23-endnote-nbsp-id.docx"
+ },
+ {
+  "n": 24,
+  "label": "24-endnote-relationship-duplicate",
+  "pair": "endnote-relationship-duplicate",
+  "path": "outputs/endnote-relationship-duplicate.docx",
+  "sha256": "2d50691acac3da4f174ca4b6b80418796c5ab9d7d347958ddd964da4ffa73e5f",
+  "file": "24-endnote-relationship-duplicate.docx"
+ },
+ {
+  "n": 25,
+  "label": "25-endnote-relationship-external",
+  "pair": "endnote-relationship-external",
+  "path": "outputs/endnote-relationship-external.docx",
+  "sha256": "8c5938c5f06a04bf433c7bfe5ef562082ce82824bdf935f31ebe2ce8902b0b7b",
+  "file": "25-endnote-relationship-external.docx"
+ },
+ {
+  "n": 26,
+  "label": "26-endnote-relationship-missing-target",
+  "pair": "endnote-relationship-missing-target",
+  "path": "outputs/endnote-relationship-missing-target.docx",
+  "sha256": "2bc79c40666ca909207c836c0a18de190c4ff69b6becae371fe088b3a9257f59",
+  "file": "26-endnote-relationship-missing-target.docx"
+ },
+ {
+  "n": 27,
+  "label": "27-endnote-wrong-root",
+  "pair": "endnote-wrong-root",
+  "path": "outputs/endnote-wrong-root.docx",
+  "sha256": "9dd2c0570ec622da828858b15643c66817cdbe1774d00880cbcadf0f654134f0",
+  "file": "27-endnote-wrong-root.docx"
+ },
+ {
+  "n": 28,
+  "label": "28-endnote-relationship-removed",
+  "pair": "endnote-relationship-removed",
+  "path": "outputs/endnote-relationship-removed.docx",
+  "sha256": "e5bb018ad6f74285498193c363497b96435653927da861fed0245bd6d1528a53",
+  "file": "28-endnote-relationship-removed.docx"
+ }
+]

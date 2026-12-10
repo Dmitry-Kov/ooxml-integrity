@@ -1,0 +1,44 @@
+[
+ {
+  "label": "05-footnote-lost-definition",
+  "file": "05-footnote-lost-definition.docx",
+  "prompts": [
+   {
+    "text": "Microsoft Word Word found unreadable content in 05-footnote-lost-definition.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes. [Yes] [No]",
+    "choice": "No"
+   },
+   {
+    "text": "Microsoft Word Word experienced an error trying to open the file.\nTry these suggestions.\n* Check the file permissions for the document or drive.\n* Make sure there is sufficient free memory and disk space.\n* Open the file with the Text Recovery converter.\n(05-footnote-lost-definition.docx) [OK]",
+    "choice": "OK"
+   }
+  ],
+  "vba_dismissed": 0,
+  "opened_at": "2026-12-10T14:59:05+0500",
+  "opened": false,
+  "documents_left_open": [],
+  "sha256": "7903ebef1257e44f95cda7f3982f18341de0682077442a49d9d51a8ca5b76834",
+  "pair": "footnote-lost-definition",
+  "reason": "the open-error dialog of 05-footnote-lost-definition.docx appeared after its run had ended and was dismissed during the run of 06-footnote-duplicate-unreferenced.docx"
+ },
+ {
+  "label": "06-footnote-duplicate-unreferenced",
+  "file": "06-footnote-duplicate-unreferenced.docx",
+  "prompts": [],
+  "vba_dismissed": 0,
+  "opened_at": "2026-12-10T14:59:40+0500",
+  "opened": true,
+  "footnotes": [],
+  "endnotes": [
+   "Company details are taken from the public register on 1 September 2026."
+  ],
+  "active_document": "06-footnote-duplicate-unreferenced.docx",
+  "footnote_count": 0,
+  "endnote_count": 1,
+  "vba_dismissed_on_close": 0,
+  "closed": true,
+  "documents_left_open": [],
+  "sha256": "bb69dfda1836c5f564a41de4ef042ac70d4f4e089fcc8d7a000cd16cca010b3a",
+  "pair": "footnote-duplicate-unreferenced",
+  "reason": "the open-error dialog of 05-footnote-lost-definition.docx appeared after its run had ended and was dismissed during the run of 06-footnote-duplicate-unreferenced.docx"
+ }
+]

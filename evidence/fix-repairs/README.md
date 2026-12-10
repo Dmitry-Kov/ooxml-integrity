@@ -10,11 +10,12 @@ re-check found.
 ## Construction
 
 `python research/fix_evidence.py evaluate --output evidence/fix-repairs/results.json`
-checks every `.docx` under `corpus/`, `runs/`, `demo/` and `evidence/`: 1,611
-paths, 974 distinct files by content. The 56 distinct files (63 paths) that have
+checks every `.docx` under `corpus/`, `runs/`, `demo/` and `evidence/`: 1,640
+paths, 1,000 distinct files by content. The 56 distinct files (63 paths) that have
 `CMT005`, `REV001` or `PKG010` go to `fix()`; five of the six with `PKG010` also
-have `CMT005`. Each runs against its source when the repository records one, which
-all but the two Word-check variants of a Codex capture have:
+have `CMT005`. Of those 56 files, 53 have a recorded source for comparison.
+The three exceptions are the two Word-check variants of a Codex capture and
+the case-override variant. The sources come from:
 
 - the review-history benchmark's tasks, for its frozen captures and for the
   [post-release recheck](../review-history-recheck/README.md);
@@ -36,11 +37,14 @@ benchmark's oracle evaluates the input and the copy.
 - the output hash, the determinism result and, for benchmark captures, the
   oracle's verdicts.
 
-The record was last regenerated with checker 0.11.0, Python 3.12.8, lxml 6.1.3
-and zlib 1.2.12, when the docx-cli 0.29.0 captures of the
-[recheck](../review-history-recheck/README.md) were added: they add files to
-the scan and no entry, and every entry, output hashes included, is the same.
-The 0.28.0 captures, with checker 0.8.4, did the same. The
+The latest run used checker 0.13.1, Python 3.12.16, lxml 6.2.1 and zlib 1.2.12.
+The [note-reference dataset](../docx-note-references/README.md) added 29 paths
+and 26 distinct files to the scan. All 56 repair and refusal records matched
+the previous run, including the output hashes.
+
+The docx-cli 0.29.0 [recheck](../review-history-recheck/README.md) captures
+also added files to the scan with identical repair and refusal records under
+checker 0.11.0. The 0.28.0 captures, with checker 0.8.4, did the same. The
 [case-override](../docx-case-overrides/README.md) variants added one entry
 before them, and the [escaped-name](../docx-escaped-part-names/README.md) and
 [namespace-name](../xml-namespace-names/README.md) variants files to the scan
@@ -93,7 +97,8 @@ regenerated; its test re-derives each entry with the current code.
     and their anchor position is lost.
   - python-docx-setter's `K1-S2` reply (both repeats are one file) "replies to
     comment 2, which is not anchored".
-- **Deterministic:** a second run wrote the same bytes for all 55 files.
+- **Deterministic:** both runs returned the same status for all 56 files and
+  wrote identical bytes for all 34 repaired documents.
 - **Oracle:** for all 21 repaired review-history captures, the verdict is the
   same before and after:
   - Codex (with its content type corrected), OpenCode, adeu 3.0.6 and 3.0.7:
