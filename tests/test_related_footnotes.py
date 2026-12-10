@@ -293,6 +293,7 @@ def test_renamed_footnotes_without_comments_report_checked_note_bodies_and_fid01
     ("1", "01"),
     ("+1", "1"),
     ("002", "02"),
+    ("1", " 1 "),
 ])
 def test_canonical_decimal_footnote_ids_match_across_definitions_and_references(
     base_docx, tmp_path, def_id, ref_id,
@@ -313,6 +314,19 @@ def test_canonical_decimal_footnote_ids_match_across_definitions_and_references(
     assert surface["status"] == "checked"
 
 
+@pytest.mark.parametrize("ref_id", ["\u00a01", "1\u2003"], ids=["leading-nbsp", "trailing-em-space"])
+def test_non_xml_whitespace_in_footnote_reference(base_docx, tmp_path, ref_id):
+    doc = _root(base_docx, DOC)
+    ref = doc.find(f".//{W}footnoteReference[@{W}id='1']")
+    ref.set(W + "id", ref_id)
+    edited = repack(base_docx, tmp_path / "non-xml-space.docx", {DOC: etree.tostring(doc)})
+
+    findings, _ = _check(edited, 1)
+    assert [(f["code"], f["severity"]) for f in findings] == [("FTN001", "error"), ("FTN002", "error")]
+    assert repr(ref_id) in findings[0]["message"]
+    assert "id=1" in findings[1]["message"].split()
+
+
 def test_colliding_decimal_footnote_definitions_do_not_silently_pass(base_docx, tmp_path):
     notes = _root(base_docx, NOTES)
     dup = deepcopy(notes.find(f"{W}footnote[@{W}id='1']"))
@@ -322,3 +336,70 @@ def test_colliding_decimal_footnote_definitions_do_not_silently_pass(base_docx, 
     [finding], _ = _check(edited, 1)
     assert (finding["code"], finding["severity"], finding["part"]) == ("FTN002", "error", NOTES)
     assert "id=01" in finding["message"].split()
+
+
+@pytest.mark.parametrize("second_id", ["1", "01"])
+def test_each_unreferenced_footnote_is_reported_and_counted_under_introduced(
+    base_docx, tmp_path, second_id,
+):
+    doc = _root(base_docx, DOC)
+    ref = doc.find(f".//{W}footnoteReference[@{W}id='1']")
+    ref.getparent().remove(ref)
+    source = repack(base_docx, tmp_path / "one-orphan.docx", {DOC: etree.tostring(doc)})
+    findings, surface = _check(source, 0, "--against", str(source), "--introduced")
+    assert findings == []
+    assert surface["count"] == 5  # One remaining reference and four definitions.
+
+    notes = _root(source, NOTES)
+    duplicate = deepcopy(notes.find(f"{W}footnote[@{W}id='1']"))
+    duplicate.set(W + "id", second_id)
+    notes.append(duplicate)
+    edited = repack(source, tmp_path / "two-orphans.docx", {NOTES: etree.tostring(notes)})
+    findings, surface = _check(edited, 1)
+    assert [(f["code"], f["severity"], f["part"]) for f in findings] == [
+        ("FTN002", "error", NOTES), ("FTN002", "error", NOTES),
+    ]
+    assert sorted(f["message"].split()[1] for f in findings) == sorted(["id=1", f"id={second_id}"])
+    assert (surface["status"], surface["count"]) == ("checked", 6)
+
+    findings, _ = _check(edited, 1, "--against", str(source), "--introduced")
+    [new_error] = [f for f in findings if f["severity"] == "error"]
+    assert new_error["code"] == "FTN002"
+    assert f"id={second_id}" in new_error["message"].split()
+
+
+@pytest.mark.parametrize("raw", [None, "x", " x ", "", "  "])
+def test_equal_invalid_footnote_ids_report_both_elements(base_docx, tmp_path, raw):
+    notes = _root(base_docx, NOTES)
+    doc = _root(base_docx, DOC)
+    ref = doc.find(f".//{W}footnoteReference[@{W}id='1']")
+    definition = notes.find(f"{W}footnote[@{W}id='1']")
+    for element in (ref, definition):
+        if raw is None:
+            del element.attrib[W + "id"]
+        else:
+            element.set(W + "id", raw)
+    edited = repack(base_docx, tmp_path / "invalid-id.docx", {
+        DOC: etree.tostring(doc), NOTES: etree.tostring(notes),
+    })
+    findings, surface = _check(edited, 1)
+    detail = "missing w:id (value=None)" if raw is None else f"non-decimal w:id (value={raw!r})"
+    assert [(f["code"], f["severity"], f["message"]) for f in findings] == [
+        ("FTN001", "error", f"footnote reference has {detail}"),
+        ("FTN002", "error", f"footnote definition has {detail}"),
+    ]
+    assert (surface["status"], surface["count"]) == ("checked", 6)
+
+
+def test_invalid_separator_ids_and_unreferenced_minus_one_footnote_remain_clean(base_docx, tmp_path):
+    notes = _root(base_docx, NOTES)
+    separator = notes.find(f"{W}footnote[@{W}type='separator']")
+    del separator.attrib[W + "id"]
+    notes.find(f"{W}footnote[@{W}type='continuationSeparator']").set(W + "id", "x")
+    ordinary = deepcopy(notes.find(f"{W}footnote[@{W}id='1']"))
+    ordinary.set(W + "id", "-1")
+    notes.append(ordinary)
+    edited = repack(base_docx, tmp_path / "separators.docx", {NOTES: etree.tostring(notes)})
+    findings, surface = _check(edited, 0)
+    assert findings == []
+    assert (surface["status"], surface["count"]) == ("checked", 7)

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Fix footnote and endnote ID matching.** Two ordinary
+  definitions with the same unreferenced decimal ID now produce two `FTN002`
+  or `END002` findings, even if their spellings are identical. With
+  `--introduced`, adding the second definition now fails the default check.
+  A reference and an ordinary definition with a missing or non-decimal `w:id`
+  each produce an error, even when their raw values match. The messages identify
+  the missing attribute or quote the invalid value. Only XML whitespace (space,
+  tab, CR and LF) is trimmed from a `w:id`: one padded with another space
+  character, such as a no-break space, matched its number in `0.13.1` and is now
+  invalid. The existing `FTN002` exemption for footnote ID `-1` still applies.
+
 - **Check endnotes through the main document's relationship (`END001`–`END003`).**
   Primary main-document `<w:endnoteReference>` elements (from the first branch
   of `mc:AlternateContent`) are now checked against direct `<w:endnote>`

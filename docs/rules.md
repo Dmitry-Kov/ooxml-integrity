@@ -26,9 +26,9 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `STY001` | undefined paragraph/table styles: error; undefined character styles: warning |
 | `STY002` | undefined `basedOn` / `next` / `link` style references: warning; 0.4.5: `next` / `link` are info |
 | `NUM001-004` | `numId` → `w:num` → `abstractNumId` → `w:abstractNum`; `ilvl` defined |
-| `FTN001-002` | `FTN001` reports each main-document footnote reference with no definition in the related footnotes part, including when the relationship is absent. `FTN002` reports an ordinary footnote defined there with no reference (`0.13.1`: `ST_DecimalNumber` `w:id` values are compared canonically, while distinct colliding spellings such as `"1"` and `"01"` still report the unreachable duplicate). |
+| `FTN001-002` | ERROR. `FTN001` reports each primary main-document footnote reference with a missing or non-decimal `w:id` or no matching definition in the related part, including when the relationship is absent. `FTN002` reports each unreferenced ordinary definition, including each with an invalid ID. It exempts footnote ID `-1`. |
 | `FTN003` | 0.13.0, ERROR. Footnote coverage is skipped when the relationships cannot be read, the declared footnotes relationship is ambiguous or invalid, or its target cannot be read as a footnotes part. The finding stays active under `--introduced` even when the source has the same failure. |
-| `END001-002` | ERROR. `END001` reports each primary main-document endnote reference with no definition in the related endnotes part, including when the relationship is absent. `END002` reports an ordinary endnote (`w:type` absent or `"normal"`) defined there with no reference (`ST_DecimalNumber` `w:id` values are compared canonically, while distinct colliding spellings such as `"1"` and `"01"` still report the unreachable duplicate). |
+| `END001-002` | ERROR. `END001` reports each primary main-document endnote reference with a missing or non-decimal `w:id` or no matching definition in the related part, including when the relationship is absent. `END002` reports each unreferenced ordinary definition, including each with an invalid ID. |
 | `END003` | ERROR. Endnote coverage is skipped when the relationships cannot be read, the declared endnotes relationship is ambiguous or invalid, or its target cannot be read as an endnotes part. The finding stays active under `--introduced` even when the source has the same failure. |
 | `CMT001-006` | Comment ranges/references ↔ the related comments part; unresolved or unreadable comments parts |
 | `CMT007` | 0.10.0, ERROR: a second `commentRangeStart`, `commentRangeEnd` or `commentReference` for one comment id in a story, as the closed python-docx [PR #1605](https://github.com/python-openxml/python-docx/pull/1605) wrote when setting the text of the first paragraph of a comment over two; a text box's copy in `mc:Fallback` does not count |
@@ -52,6 +52,15 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `FID017` | 0.13.0, ERROR. With `check --against`, two unchanged comments have exchanged the passages they annotate in the main document. One finding identifies both comments and their selections before and after the edit. A document whose only defect is this swap now exits `1` at the default threshold. |
 | `INT001` | a check raised and did not complete: error; other checks still run, and coverage reports that check's surface as `skipped` |
 | `EXP001` | 0.4.8: a declared expectation (`--expect` or `[[expect]]`) matched no finding, so the requested change did not happen; [expected changes](configuration.md#changes-the-edit-was-asked-to-make) |
+
+For both note kinds, a reference matches by decimal value after trimming leading
+and trailing XML whitespace (space, tab, CR and LF). If the referenced
+ID has several ordinary definitions, each later spelling that differs from
+the first gives `FTN002` or `END002`. For an unreferenced ID, every ordinary
+definition gives a finding, even when the spellings are identical.
+A repeat of the first spelling of a referenced ID produces no finding, the
+footnote exemption applies to the canonical value `-1` (including `-01`), and
+an invalid reference ID is reported as such even when the relationship is absent.
 
 ## `.pptx`
 
