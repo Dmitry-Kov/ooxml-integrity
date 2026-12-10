@@ -1,0 +1,927 @@
+{
+  "by_rule": {
+    "END001": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 5
+    },
+    "END002": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 6
+    },
+    "END003": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 4
+    },
+    "FID000": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 10
+    },
+    "FID001": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 8
+    },
+    "FID005": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 1
+    },
+    "FID006": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 1
+    },
+    "FTN001": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 5
+    },
+    "FTN002": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 6
+    },
+    "FTN003": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 4
+    },
+    "REL002": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 2
+    }
+  },
+  "cases": [
+    {
+      "actual": [],
+      "expected": [],
+      "id": "footnote-control",
+      "matches_label": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "id": "footnote-renamed-part-control",
+      "matches_label": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "id": "footnote-padded-id-control",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN002",
+          "message": "footnote id=1 is defined but never referenced - the footnote no longer appears",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 0,
+            "before": 1,
+            "tag": "footnoteReference"
+          },
+          "message": "footnote references: 1 -> 0 (all lost)",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 4,
+            "before": 5,
+            "tag": "rStyle"
+          },
+          "message": "character style references: 5 -> 4 (1 lost)",
+          "severity": "warn"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-lost-reference",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN001",
+          "message": "footnote reference id=1 has no entry in footnotes.xml",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[12]/w:r[2]/w:footnoteReference"
+        },
+        {
+          "code": "FID005",
+          "extra": {
+            "author": "",
+            "body": "Business days exclude public holidays in England and Wales.",
+            "in_source": 1,
+            "lost": 1
+          },
+          "message": "a footnote present in the source is gone from the edited file - its text is not there under any id, so nothing downstream will report it. Footnote: \"Business days exclude public holidays in England and Wales.\"",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID005",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-lost-definition",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN002",
+          "message": "footnote id=1 is defined but never referenced - the footnote no longer appears",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "message": "footnote id=1 is defined but never referenced - the footnote no longer appears",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 0,
+            "before": 1,
+            "tag": "footnoteReference"
+          },
+          "message": "footnote references: 1 -> 0 (all lost)",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 4,
+            "before": 5,
+            "tag": "rStyle"
+          },
+          "message": "character style references: 5 -> 4 (1 lost)",
+          "severity": "warn"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        },
+        {
+          "code": "FTN002",
+          "count": 2,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-duplicate-unreferenced",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN001",
+          "message": "footnote reference has missing w:id (value=None)",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[12]/w:r[2]/w:footnoteReference"
+        },
+        {
+          "code": "FTN002",
+          "message": "footnote id=1 is defined but never referenced - the footnote no longer appears",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-missing-id",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN001",
+          "message": "footnote reference has non-decimal w:id (value='x')",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[12]/w:r[2]/w:footnoteReference"
+        },
+        {
+          "code": "FTN002",
+          "message": "footnote id=1 is defined but never referenced - the footnote no longer appears",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-non-decimal-id",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN001",
+          "message": "footnote reference has non-decimal w:id (value='\\xa01')",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[12]/w:r[2]/w:footnoteReference"
+        },
+        {
+          "code": "FTN002",
+          "message": "footnote id=1 is defined but never referenced - the footnote no longer appears",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-nbsp-id",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN003",
+          "message": "footnotes could not be resolved or parsed: multiple main-document footnotes relationships",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: multiple main-document footnotes relationships; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-duplicate",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN003",
+          "message": "footnotes could not be resolved or parsed: footnotes relationship must be internal",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: footnotes relationship must be internal; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-external",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "REL002",
+          "message": "rId5 points at a missing part: ../notes/missing-footnote.xml",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "message": "footnotes could not be resolved or parsed: footnotes relationship target is missing: '../notes/missing-footnote.xml'",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: footnotes relationship target is missing: '../notes/missing-footnote.xml'; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "REL002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-missing-target",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN003",
+          "message": "footnotes could not be resolved or parsed: word/footnotes.xml is related as footnotes but has root '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}endnotes'",
+          "part": "word/footnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: word/footnotes.xml is related as footnotes but has root '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}endnotes'; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-wrong-root",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "FTN001",
+          "message": "footnote reference id=1 has no related footnotes part",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[12]/w:r[2]/w:footnoteReference"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: document has footnote references but no footnotes relationship; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-removed",
+      "matches_label": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "id": "endnote-control",
+      "matches_label": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "id": "endnote-renamed-part-control",
+      "matches_label": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "id": "endnote-padded-id-control",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END002",
+          "message": "endnote id=1 is defined but never referenced - the endnote no longer appears",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 0,
+            "before": 1,
+            "tag": "endnoteReference"
+          },
+          "message": "endnote references: 1 -> 0 (all lost)",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 4,
+            "before": 5,
+            "tag": "rStyle"
+          },
+          "message": "character style references: 5 -> 4 (1 lost)",
+          "severity": "warn"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        }
+      ],
+      "id": "endnote-lost-reference",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END001",
+          "message": "endnote reference id=1 has no entry in endnotes.xml",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[2]/w:r[2]/w:endnoteReference"
+        },
+        {
+          "code": "FID006",
+          "extra": {
+            "author": "",
+            "body": "Company details are taken from the public register on 1 September 2026.",
+            "in_source": 1,
+            "lost": 1
+          },
+          "message": "a endnote present in the source is gone from the edited file - its text is not there under any id, so nothing downstream will report it. Endnote: \"Company details are taken from the public register on 1 S...\"",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID006",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-lost-definition",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END002",
+          "message": "endnote id=1 is defined but never referenced - the endnote no longer appears",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "message": "endnote id=1 is defined but never referenced - the endnote no longer appears",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 0,
+            "before": 1,
+            "tag": "endnoteReference"
+          },
+          "message": "endnote references: 1 -> 0 (all lost)",
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "extra": {
+            "after": 4,
+            "before": 5,
+            "tag": "rStyle"
+          },
+          "message": "character style references: 5 -> 4 (1 lost)",
+          "severity": "warn"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END002",
+          "count": 2,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        }
+      ],
+      "id": "endnote-duplicate-unreferenced",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END001",
+          "message": "endnote reference has missing w:id (value=None)",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[2]/w:r[2]/w:endnoteReference"
+        },
+        {
+          "code": "END002",
+          "message": "endnote id=1 is defined but never referenced - the endnote no longer appears",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-missing-id",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END001",
+          "message": "endnote reference has non-decimal w:id (value='x')",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[2]/w:r[2]/w:endnoteReference"
+        },
+        {
+          "code": "END002",
+          "message": "endnote id=1 is defined but never referenced - the endnote no longer appears",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-non-decimal-id",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END001",
+          "message": "endnote reference has non-decimal w:id (value='\\xa01')",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[2]/w:r[2]/w:endnoteReference"
+        },
+        {
+          "code": "END002",
+          "message": "endnote id=1 is defined but never referenced - the endnote no longer appears",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-nbsp-id",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END003",
+          "message": "endnotes could not be resolved or parsed: multiple main-document endnotes relationships",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: multiple main-document endnotes relationships; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-duplicate",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END003",
+          "message": "endnotes could not be resolved or parsed: endnotes relationship must be internal",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: endnotes relationship must be internal; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-external",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "REL002",
+          "message": "rId6 points at a missing part: ../notes/missing-endnote.xml",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "END003",
+          "message": "endnotes could not be resolved or parsed: endnotes relationship target is missing: '../notes/missing-endnote.xml'",
+          "part": "word/_rels/document.xml.rels",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: endnotes relationship target is missing: '../notes/missing-endnote.xml'; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "REL002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-missing-target",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END003",
+          "message": "endnotes could not be resolved or parsed: word/endnotes.xml is related as endnotes but has root '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}footnotes'",
+          "part": "word/endnotes.xml",
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: word/endnotes.xml is related as endnotes but has root '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}footnotes'; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-wrong-root",
+      "matches_label": true
+    },
+    {
+      "actual": [
+        {
+          "code": "END001",
+          "message": "endnote reference id=1 has no related endnotes part",
+          "severity": "error",
+          "where": "/w:document/w:body/w:p[2]/w:r[2]/w:endnoteReference"
+        },
+        {
+          "code": "FID000",
+          "message": "source comparison was requested but could not run: document has endnote references but no endnotes relationship; comparison was NOT performed",
+          "severity": "error"
+        }
+      ],
+      "expected": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-removed",
+      "matches_label": true
+    }
+  ],
+  "checker_commit": "cb05eed7ede446e549775ff260a4761904fbfda0",
+  "checker_files_sha256": {
+    "__init__.py": "31e42e7d006246937c30513434662a46db80959e1e43900381ce930567b8bd19",
+    "__main__.py": "d12bc1927c08e7e0319693d5aae64c074acfbff078964d22caf875cf33ed8d30",
+    "anonymize.py": "451378f7e4760bf7b294cadd7c89c6b5ebdb8432a787a6392a724f5a214e0e3c",
+    "archive.py": "0ed15eacf91dd6a2c085f85f2a94c3166a5e7c96d07bcb7f1d4084d68dfb0d40",
+    "cli.py": "834430e04f93353615fd1a69cb43a98a3adff055ecbe73e5868e3368eec87382",
+    "comment_anchors.py": "620d5f33b98943a642199c49a3d29b078dd4041acc9f7a54ad3ccafd2ba1632a",
+    "comments.py": "0a99244896e3bbebd67b291781d95143261a97f9d11e45665d2f4330346cd7c0",
+    "content_types.py": "62959329ca9f4e42486670e1c7038faf5a2d69878791b9e2015463fcf81c6449",
+    "coverage.py": "1790850870d2667fc591ee9bbf4e603a669296646946efc8fe32538c4d3a5179",
+    "doctor.py": "033b8c3dc6ab89353268b923e407e9e80d5d1289b68b490a96db41cc4afd9810",
+    "expect.py": "47fc9caead75a8334b3e0158d412d2cc45051d92b66cf8fd5c55248a22920db0",
+    "fidelity.py": "b5099c5fd018b403f9cd68689d085931861b9a4d6b7999c4353494c8e26a675c",
+    "finding.py": "db9f1d241bd9241f97e88977bbc35751dfa01c5858c971bde92b825b8e311dab",
+    "fix.py": "d83aa0653a059b55cdc94e4d65630726fbe8550cfba471722c80ff15ce7457ae",
+    "fonts.py": "775ba82af501239efda2b8f66168714b0815d72b8c8145ce209de145dbed99df",
+    "inspector.py": "f8e1c6f28ab1815f03fd78e2cd28812844806527f1c603317593028dd7206cb0",
+    "introduced.py": "1062d8221f88cb289609defadbfdb4fb2d8050c5e607fd0f9e861caa8faf8e15",
+    "literal_entities.py": "272c3602c1a6afbe638adf8cfe97d35d11a1527cc628c6effe856daa58357686",
+    "mcp_server.py": "de99c7f240cfa6ab7dfa690655777b0b95a493ca345616687cea10691193a49d",
+    "package.py": "4e49c428acaad33bb74ded2c7873a8414bea9754126256b54c9468413f667f66",
+    "paragraphs.py": "c17a06e5c26c7444cb00c9ebad37f5d58e276fc556414f43f9488bad85b7df77",
+    "paths.py": "9b36cd0d5e7f0b5764f7a98c4b6a647d247c9ea1a128f3d7c1fa0ee5f226c6b3",
+    "policy.py": "438b23c43f51e9cef2ff001eb8ec5a34464a2cb33641a92516866220714a5cd9",
+    "pptx_checks.py": "84a37bc47c3634d86fb97bde8649b1acb182a088a361c22bde4c9ee2d6804e81",
+    "pptx_layout.py": "22b7c52b297083740109522065d01619ba5cf5c67361cb26e96d9e6214f77dc7",
+    "references.py": "10b9c40b499822b7f6510c21f25d9d7023278bb4902c2869ba655b8e59eb98d1",
+    "repack.py": "eae2bd61423927bc51395209289e4e63c9083140db066a022d33ecb7055773fd",
+    "replacements.py": "370e29193dd09d5c832b6420819624cf51dd7702669583c642f73060300abfbc",
+    "revision_growth.py": "9eaf37e714a803279f6e6ee0974fda762874eed53386bafb9da1be535caeecf9",
+    "revision_text.py": "4bb0ff2d1cc3ef92d78601a1ae643fee54b3e4d816a2aab978dfd8da6d1802a1",
+    "runner.py": "c1b4d723cd2b41057ab2ee6d4256536272c09100c7d97b03461007e036af687c",
+    "runtext.py": "b85aa1c20199aa0f5d965cd21967eed20e308cb5e68fcf0fdbfae32a2b057291",
+    "sarif.py": "4921a2a2b825c7adef15a76a2881ad2fb016e50db499bb7b44270d6948ae5f1d",
+    "xmlutil.py": "6b6bb6f7f2091874fdbde6007a86b774853cd8549debb9a47db6ce65695b9c23"
+  },
+  "checker_ref": "cb05eed7ede446e549775ff260a4761904fbfda0",
+  "checker_source_sha256": "1440ce9c8314d8f506437beb5c47e229225ac3706cdfeec3225159ea42fd269d",
+  "checker_version": "0.13.1",
+  "lxml": [
+    6,
+    2,
+    1,
+    0
+  ],
+  "manifest_sha256": "4b5cd304834f044b70ec6be291b1efde81a0052f55818e8273a07d5634cd12ed",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "scope": "Synthetic footnote and endnote reference pairs",
+  "script_sha256": "31edc54eb57b7bb0c4af81f48015a9859b1347f4340d2c66a0ef90bab60ef565",
+  "totals": {
+    "fn": 0,
+    "fp": 0,
+    "label_mismatches": 0,
+    "pairs": 28,
+    "tp": 52
+  }
+}

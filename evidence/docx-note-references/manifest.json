@@ -1,0 +1,570 @@
+{
+  "construction": {
+    "base": "evidence/review-history-benchmark/sources/review-a.docx",
+    "base_sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375",
+    "script": "research/note_reference_evidence.py"
+  },
+  "pairs": [
+    {
+      "expected_findings": [],
+      "id": "footnote-control",
+      "kind": "footnote",
+      "label_rationale": "The sole reference reaches definition 1 and the source bytes are unchanged.",
+      "mutation": "Byte-identical copy of the source.",
+      "output_path": "outputs/footnote-control.docx",
+      "output_sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [],
+      "id": "footnote-renamed-part-control",
+      "kind": "footnote",
+      "label_rationale": "The internal relationship resolves to the same note XML under its new name. Reference, definition and body are preserved.",
+      "mutation": "Move the part to notes/footnote-annotations.xml and update its relationship target and content type override.",
+      "output_path": "outputs/footnote-renamed-part-control.docx",
+      "output_sha256": "42e518f108c3133a9fa42be71c0dc9bae16041140f384d20d20fddc8fd813ac2",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [],
+      "id": "footnote-padded-id-control",
+      "kind": "footnote",
+      "label_rationale": "Decimal +01 denotes definition 1. The reference count and note text are preserved.",
+      "mutation": "Set the reference ID to +01.",
+      "output_path": "outputs/footnote-padded-id-control.docx",
+      "output_sha256": "75a26668995adf99071924d3467f557840e119c7dfc23fd8f5be4c742138658c",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-lost-reference",
+      "kind": "footnote",
+      "label_rationale": "Ordinary definition 1 remains without its reference (FTN002). The only reference of this kind is gone (FID001 error). Its run also carried one of the five main-document character style references (FID001 warn).",
+      "mutation": "Remove the reference run.",
+      "output_path": "outputs/footnote-lost-reference.docx",
+      "output_sha256": "148cc8c10f9b045979a18059555dcb17967c8724c758a7639de4a767578cbf3b",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID005",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-lost-definition",
+      "kind": "footnote",
+      "label_rationale": "The reference has no definition (FTN001). The sole nonempty source footnote body has disappeared (FID005).",
+      "mutation": "Remove ordinary definition 1.",
+      "output_path": "outputs/footnote-lost-definition.docx",
+      "output_sha256": "7903ebef1257e44f95cda7f3982f18341de0682077442a49d9d51a8ca5b76834",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        },
+        {
+          "code": "FTN002",
+          "count": 2,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-duplicate-unreferenced",
+      "kind": "footnote",
+      "label_rationale": "Each of the two ordinary definitions with ID 1 lacks a reference (FTN002 twice). The source body is retained. The only reference of this kind is gone (FID001 error). Its run also carried one of the five main-document character style references (FID001 warn).",
+      "mutation": "Remove the reference run and copy ordinary definition 1.",
+      "output_path": "outputs/footnote-duplicate-unreferenced.docx",
+      "output_sha256": "bb69dfda1836c5f564a41de4ef042ac70d4f4e089fcc8d7a000cd16cca010b3a",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-missing-id",
+      "kind": "footnote",
+      "label_rationale": "The reference has no matching decimal ID (FTN001), leaving ordinary definition 1 unreferenced (FTN002). The reference element and the note body both remain.",
+      "mutation": "Remove w:id from the reference.",
+      "output_path": "outputs/footnote-missing-id.docx",
+      "output_sha256": "69b2370a7b15a0a5a3d486ae3ce6eea166fcf6ba2e3e02b6e6313d0550878d54",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-non-decimal-id",
+      "kind": "footnote",
+      "label_rationale": "The reference has no matching decimal ID (FTN001), leaving ordinary definition 1 unreferenced (FTN002). The reference element and the note body both remain.",
+      "mutation": "Set the reference ID to \"x\".",
+      "output_path": "outputs/footnote-non-decimal-id.docx",
+      "output_sha256": "6ad52ddfb81265407feab5e3ef6bb603babcf5559547698e528053a0a76ba567",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-nbsp-id",
+      "kind": "footnote",
+      "label_rationale": "U+00A0 is outside the XML decimal whitespace set. The reference has no matching decimal ID (FTN001), leaving ordinary definition 1 unreferenced (FTN002). The reference element and the note body both remain.",
+      "mutation": "Prefix the reference ID 1 with U+00A0.",
+      "output_path": "outputs/footnote-nbsp-id.docx",
+      "output_sha256": "6d9127403d4454d3ed1553f0f61468d4c0e5bb5ae325d8aaaf684b30d76141fd",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-duplicate",
+      "kind": "footnote",
+      "label_rationale": "Two distinct internal targets are declared. The related footnote part cannot be resolved as required (FTN003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Add a second relationship of the same type with a fresh Id, a copied target and its own content type override.",
+      "output_path": "outputs/footnote-relationship-duplicate.docx",
+      "output_sha256": "80c81d7193b82cc6f819a567c8155f9c835488023dbda3015a895d26dbc48ac4",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-external",
+      "kind": "footnote",
+      "label_rationale": "A note relationship requires an internal target. The related footnote part cannot be resolved as required (FTN003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Set TargetMode=\"External\" on the note relationship.",
+      "output_path": "outputs/footnote-relationship-external.docx",
+      "output_sha256": "154a2d3606b4e374ec62d9f8191ba12273ca354c847925ab4a7f75ad47a4113f",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "REL002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-missing-target",
+      "kind": "footnote",
+      "label_rationale": "The declared internal target is absent (REL002). The related footnote part cannot be resolved as required (FTN003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Retarget the internal relationship to an absent part.",
+      "output_path": "outputs/footnote-relationship-missing-target.docx",
+      "output_sha256": "35f6dd67cee23f28b0eb5831519b7f1a3b0acf8876905510f6f888a0084e4d12",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN003",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-wrong-root",
+      "kind": "footnote",
+      "label_rationale": "The target exists and its root has the wrong name. The related footnote part cannot be resolved as required (FTN003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Replace the note part root tag with the other note kind's root.",
+      "output_path": "outputs/footnote-wrong-root.docx",
+      "output_sha256": "0bfa3495b4fff4398b746223689ad2d8347571488e697fe841da021c92ac996e",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FTN001",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "footnote-relationship-removed",
+      "kind": "footnote",
+      "label_rationale": "The reference has no linked definition (FTN001). Its presence without any relationship of the required type prevents comparison (FID000).",
+      "mutation": "Remove the relationship, keeping the XML part and the reference.",
+      "output_path": "outputs/footnote-relationship-removed.docx",
+      "output_sha256": "21a156f822310f09910639a228a5e1c119d45ab6f249422c053adc7ccfe175bc",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [],
+      "id": "endnote-control",
+      "kind": "endnote",
+      "label_rationale": "The sole reference reaches definition 1 and the source bytes are unchanged.",
+      "mutation": "Byte-identical copy of the source.",
+      "output_path": "outputs/endnote-control.docx",
+      "output_sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [],
+      "id": "endnote-renamed-part-control",
+      "kind": "endnote",
+      "label_rationale": "The internal relationship resolves to the same note XML under its new name. Reference, definition and body are preserved.",
+      "mutation": "Move the part to notes/endnote-annotations.xml and update its relationship target and content type override.",
+      "output_path": "outputs/endnote-renamed-part-control.docx",
+      "output_sha256": "3a4d4ce2c8bdddf26d22f59de35dc0f44dce5fec87e41c0fd32dc3567e972e9b",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [],
+      "id": "endnote-padded-id-control",
+      "kind": "endnote",
+      "label_rationale": "Decimal +01 denotes definition 1. The reference count and note text are preserved.",
+      "mutation": "Set the reference ID to +01.",
+      "output_path": "outputs/endnote-padded-id-control.docx",
+      "output_sha256": "404684bbb2c0b9748c1db7c9d4db524edbd0c22fcd2c3d6a4e2c4a62ba16f76b",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        }
+      ],
+      "id": "endnote-lost-reference",
+      "kind": "endnote",
+      "label_rationale": "Ordinary definition 1 remains without its reference (END002). The only reference of this kind is gone (FID001 error). Its run also carried one of the five main-document character style references (FID001 warn).",
+      "mutation": "Remove the reference run.",
+      "output_path": "outputs/endnote-lost-reference.docx",
+      "output_sha256": "35ab11faa0c99a2c8bc9a75101f368c27e568823ec52cfcdacf35f8dc68d807e",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID006",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-lost-definition",
+      "kind": "endnote",
+      "label_rationale": "The reference has no definition (END001). The sole nonempty source endnote body has disappeared (FID006).",
+      "mutation": "Remove ordinary definition 1.",
+      "output_path": "outputs/endnote-lost-definition.docx",
+      "output_sha256": "d52b7697d8c54e4c9992e489de19a76308decb82e6ada791a57369ae561857a5",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END002",
+          "count": 2,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID001",
+          "count": 1,
+          "severity": "warn"
+        }
+      ],
+      "id": "endnote-duplicate-unreferenced",
+      "kind": "endnote",
+      "label_rationale": "Each of the two ordinary definitions with ID 1 lacks a reference (END002 twice). The source body is retained. The only reference of this kind is gone (FID001 error). Its run also carried one of the five main-document character style references (FID001 warn).",
+      "mutation": "Remove the reference run and copy ordinary definition 1.",
+      "output_path": "outputs/endnote-duplicate-unreferenced.docx",
+      "output_sha256": "79782c0b977bd4b7500a7f4bd99dec8e4ee2158097bd37a4525228edc0a4876f",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-missing-id",
+      "kind": "endnote",
+      "label_rationale": "The reference has no matching decimal ID (END001), leaving ordinary definition 1 unreferenced (END002). The reference element and the note body both remain.",
+      "mutation": "Remove w:id from the reference.",
+      "output_path": "outputs/endnote-missing-id.docx",
+      "output_sha256": "80551e08be55c7bb75fb0ecd8b0603209a6ee5718970b654183f7d21768ecfd7",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-non-decimal-id",
+      "kind": "endnote",
+      "label_rationale": "The reference has no matching decimal ID (END001), leaving ordinary definition 1 unreferenced (END002). The reference element and the note body both remain.",
+      "mutation": "Set the reference ID to \"x\".",
+      "output_path": "outputs/endnote-non-decimal-id.docx",
+      "output_sha256": "71dd0478e5bbd7a0157e92f34a9f8499b58481b3ac1ca7bf005c317eaccfddbd",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "END002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-nbsp-id",
+      "kind": "endnote",
+      "label_rationale": "U+00A0 is outside the XML decimal whitespace set. The reference has no matching decimal ID (END001), leaving ordinary definition 1 unreferenced (END002). The reference element and the note body both remain.",
+      "mutation": "Prefix the reference ID 1 with U+00A0.",
+      "output_path": "outputs/endnote-nbsp-id.docx",
+      "output_sha256": "e72998da4ba01b86732910806d85370854b73a7456ffe574c472a48c2aac485a",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-duplicate",
+      "kind": "endnote",
+      "label_rationale": "Two distinct internal targets are declared. The related endnote part cannot be resolved as required (END003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Add a second relationship of the same type with a fresh Id, a copied target and its own content type override.",
+      "output_path": "outputs/endnote-relationship-duplicate.docx",
+      "output_sha256": "2d50691acac3da4f174ca4b6b80418796c5ab9d7d347958ddd964da4ffa73e5f",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-external",
+      "kind": "endnote",
+      "label_rationale": "A note relationship requires an internal target. The related endnote part cannot be resolved as required (END003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Set TargetMode=\"External\" on the note relationship.",
+      "output_path": "outputs/endnote-relationship-external.docx",
+      "output_sha256": "8c5938c5f06a04bf433c7bfe5ef562082ce82824bdf935f31ebe2ce8902b0b7b",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "REL002",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-missing-target",
+      "kind": "endnote",
+      "label_rationale": "The declared internal target is absent (REL002). The related endnote part cannot be resolved as required (END003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Retarget the internal relationship to an absent part.",
+      "output_path": "outputs/endnote-relationship-missing-target.docx",
+      "output_sha256": "2bc79c40666ca909207c836c0a18de190c4ff69b6becae371fe088b3a9257f59",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END003",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-wrong-root",
+      "kind": "endnote",
+      "label_rationale": "The target exists and its root has the wrong name. The related endnote part cannot be resolved as required (END003). Source comparison cannot read the requested note story (FID000).",
+      "mutation": "Replace the note part root tag with the other note kind's root.",
+      "output_path": "outputs/endnote-wrong-root.docx",
+      "output_sha256": "9dd2c0570ec622da828858b15643c66817cdbe1774d00880cbcadf0f654134f0",
+      "source": "review-a"
+    },
+    {
+      "expected_findings": [
+        {
+          "code": "END001",
+          "count": 1,
+          "severity": "error"
+        },
+        {
+          "code": "FID000",
+          "count": 1,
+          "severity": "error"
+        }
+      ],
+      "id": "endnote-relationship-removed",
+      "kind": "endnote",
+      "label_rationale": "The reference has no linked definition (END001). Its presence without any relationship of the required type prevents comparison (FID000).",
+      "mutation": "Remove the relationship, keeping the XML part and the reference.",
+      "output_path": "outputs/endnote-relationship-removed.docx",
+      "output_sha256": "e5bb018ad6f74285498193c363497b96435653927da861fed0245bd6d1528a53",
+      "source": "review-a"
+    }
+  ],
+  "schema_version": 1,
+  "scoring": "Exact actionable (rule, severity, count) multiset of check() on the output plus compare() against its source, recording a failed comparison as FID000.",
+  "sources": [
+    {
+      "id": "review-a",
+      "path": "sources/review-a.docx",
+      "sha256": "42ff516d05e90088804af8c6d043e5fc441877ce3f10ebdbe21739edc064f375"
+    }
+  ]
+}

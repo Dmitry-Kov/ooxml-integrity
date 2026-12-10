@@ -1,0 +1,23 @@
+{
+ "application": "Microsoft Word for Mac 16.115.3 (16.115.26112915)",
+ "word": {
+  "version": "16.115.3",
+  "build": "26112915"
+ },
+ "macos": {
+  "version": "27.2.1",
+  "build": "26B131"
+ },
+ "checked_on": "2026-12-10",
+ "first_open": "2026-12-10T14:45:35+0500",
+ "last_open": "2026-12-10T14:57:35+0500",
+ "protocol": "word-check/PROTOCOL.md (written before the first file was opened)",
+ "protocol_sha256_before_first_open": "aa45eb6f421c869421ab9fbc8d00665e87bbc32abd158aa61116bf32f3550d0d",
+ "operator": "Claude Code session driving Word through AppleScript and System Events on the maintainer's Mac, with the maintainer's permission; not blind to the expectations",
+ "route": "open -a \"Microsoft Word\" FILE; no repair mode chosen in advance; no preference changed; nothing saved; close active document saving no; Word was not running before the check and was quit after it",
+ "prompts_policy": "unreadable-content prompt answered No; the error that follows dismissed with OK",
+ "environment_dialogs": "none appeared (no Visual Basic error in this check)",
+ "object_model": "AppleScript: footnotes and endnotes of the active document (count, content of text object)",
+ "screenshots": "none taken",
+ "reruns": "two files opened a second time after the 29; see reruns.json"
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Footnote and endnote evidence](evidence/docx-note-references/README.md) measures 28 labelled pairs, reviews six confirmed orphaned footnotes in 986 stored tool outputs, and records what Word for Mac 16.115.3 does with the 29 files of the pairs.
+
 - **Fix footnote and endnote ID matching.** Two ordinary
   definitions with the same unreferenced decimal ID now produce two `FTN002`
   or `END002` findings, even if their spellings are identical. With

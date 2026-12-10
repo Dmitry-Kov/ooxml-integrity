@@ -1,0 +1,265 @@
+[
+ {
+  "label": "00-source",
+  "pair": null,
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "01-footnote-control",
+  "pair": "footnote-control",
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "02-footnote-renamed-part-control",
+  "pair": "footnote-renamed-part-control",
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "03-footnote-padded-id-control",
+  "pair": "footnote-padded-id-control",
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "04-footnote-lost-reference",
+  "pair": "footnote-lost-reference",
+  "labelled_defect": true,
+  "expectation": "opens without a prompt; no note of the mutated kind; the other kind unchanged",
+  "expectation_met": true,
+  "observed": "opened without a prompt; no footnote; one endnote with the source's text",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "05-footnote-lost-definition",
+  "pair": "footnote-lost-definition",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No. The open error that follows appeared after this run had ended and is recorded under the next file; the rerun records both prompts",
+  "defect_visible_in_word": true,
+  "note": "see reruns.json"
+ },
+ {
+  "label": "06-footnote-duplicate-unreferenced",
+  "pair": "footnote-duplicate-unreferenced",
+  "labelled_defect": true,
+  "expectation": "no note of the mutated kind; the other kind unchanged; prompt recorded as observed",
+  "expectation_met": true,
+  "observed": "opened; no footnote; one endnote with the source's text. The one prompt recorded in this run names 05-footnote-lost-definition.docx and belongs to that file; the rerun has no prompt",
+  "defect_visible_in_word": true,
+  "note": "see reruns.json"
+ },
+ {
+  "label": "07-footnote-missing-id",
+  "pair": "footnote-missing-id",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "08-footnote-non-decimal-id",
+  "pair": "footnote-non-decimal-id",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "09-footnote-nbsp-id",
+  "pair": "footnote-nbsp-id",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "10-footnote-relationship-duplicate",
+  "pair": "footnote-relationship-duplicate",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "11-footnote-relationship-external",
+  "pair": "footnote-relationship-external",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "12-footnote-relationship-missing-target",
+  "pair": "footnote-relationship-missing-target",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "13-footnote-wrong-root",
+  "pair": "footnote-wrong-root",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "14-footnote-relationship-removed",
+  "pair": "footnote-relationship-removed",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "15-endnote-control",
+  "pair": "endnote-control",
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "16-endnote-renamed-part-control",
+  "pair": "endnote-renamed-part-control",
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "17-endnote-padded-id-control",
+  "pair": "endnote-padded-id-control",
+  "labelled_defect": false,
+  "expectation": "opens without a prompt; one note of each kind with the source's text",
+  "expectation_met": true,
+  "observed": "opened without a prompt; one footnote and one endnote with the source's text",
+  "defect_visible_in_word": null
+ },
+ {
+  "label": "18-endnote-lost-reference",
+  "pair": "endnote-lost-reference",
+  "labelled_defect": true,
+  "expectation": "opens without a prompt; no note of the mutated kind; the other kind unchanged",
+  "expectation_met": true,
+  "observed": "opened without a prompt; no endnote; one footnote with the source's text",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "19-endnote-lost-definition",
+  "pair": "endnote-lost-definition",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "20-endnote-duplicate-unreferenced",
+  "pair": "endnote-duplicate-unreferenced",
+  "labelled_defect": true,
+  "expectation": "no note of the mutated kind; the other kind unchanged; prompt recorded as observed",
+  "expectation_met": true,
+  "observed": "opened without a prompt; no endnote; one footnote with the source's text",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "21-endnote-missing-id",
+  "pair": "endnote-missing-id",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "22-endnote-non-decimal-id",
+  "pair": "endnote-non-decimal-id",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "23-endnote-nbsp-id",
+  "pair": "endnote-nbsp-id",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "24-endnote-relationship-duplicate",
+  "pair": "endnote-relationship-duplicate",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "25-endnote-relationship-external",
+  "pair": "endnote-relationship-external",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "26-endnote-relationship-missing-target",
+  "pair": "endnote-relationship-missing-target",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "27-endnote-wrong-root",
+  "pair": "endnote-wrong-root",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ },
+ {
+  "label": "28-endnote-relationship-removed",
+  "pair": "endnote-relationship-removed",
+  "labelled_defect": true,
+  "expectation": null,
+  "expectation_met": null,
+  "observed": "not opened: unreadable-content prompt answered No, then an open error dismissed with OK",
+  "defect_visible_in_word": true
+ }
+]
