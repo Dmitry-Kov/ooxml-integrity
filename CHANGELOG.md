@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- **Check endnotes through the main document's relationship (`END001`–`END003`).**
+  Primary main-document `<w:endnoteReference>` elements (from the first branch
+  of `mc:AlternateContent`) are now checked against direct `<w:endnote>`
+  definitions in the part named by the main document's typed `endnotes`
+  relationship, matching footnote checking. Missing definitions — including when
+  the relationship is absent even if an unlinked `word/endnotes.xml` exists —
+  report `END001` ERROR; unreferenced ordinary endnotes (`w:type` absent or
+  `"normal"`, with separators recognised by `w:type` and `ST_DecimalNumber`
+  `w:id` values compared canonically while colliding spellings such as `"1"` and
+  `"01"` still report a duplicate) report `END002` ERROR; ambiguous, invalid or
+  unreadable endnotes relationships or targets report `END003` ERROR, skip
+  endnote coverage, and remain active under `--introduced`. Renamed endnotes
+  parts are supported. When a source or edited document contains primary
+  `<w:endnoteReference>` elements without an `endnotes` relationship,
+  `compare()` raises `ValueError` while `verify(..., against=...)` and CLI
+  `--against` fail closed with `FID000` ERROR (matching footnotes) rather than
+  continuing and counting those references only under `FID001`.
+
 ## 0.13.1 — 2026-12-04
 
 [Upgrade notes and verified publication](docs/releases/0.13.1.md). Published

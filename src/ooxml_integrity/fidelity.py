@@ -29,10 +29,13 @@ from .archive import (
 from .finding import ERROR, INFO, WARN, Finding, Severity
 from .comments import (
     check_comment_root,
+    check_endnote_root,
     check_footnote_root,
     check_main_document_root,
     comment_part,
     comment_tree,
+    endnote_part,
+    endnote_part_tree,
     footnote_part,
     footnote_part_tree,
     main_document,
@@ -526,11 +529,24 @@ class NoteRevisions(_NoteRevisionView):
     fallback: _NoteRevisionView = field(default_factory=_NoteRevisionView)
 
 
+def note_parts_for_comparison(parts: dict[str, bytes], document, *,
+                              names: set[str] | None, main: str) -> tuple[str | None, str | None]:
+    """Resolve both note parts and require a relationship for each referenced kind."""
+    footnotes = footnote_part(parts, names=names, main=main)
+    endnotes = endnote_part(parts, names=names, main=main)
+    for kind, part in (("footnote", footnotes), ("endnote", endnotes)):
+        if (part is None and document is not None
+                and next(document.iter(W + kind + "Reference"), None) is not None):
+            raise ValueError(f"document has {kind} references but no {kind}s relationship")
+    return footnotes, endnotes
+
+
 def note_revision_inventory(
     parts: dict[str, bytes],
     *,
     trees: dict[str, Any] | None = None,
     footnotes: str | None = "word/footnotes.xml",
+    endnotes: str | None = "word/endnotes.xml",
 ) -> NoteRevisions:
     """Note/kind presence grouped by text, never by note or revision IDs.
 
@@ -542,7 +558,7 @@ def note_revision_inventory(
     result = NoteRevisions()
     for key, actual, kind in (
         ("word/footnotes.xml", footnotes, "footnote"),
-        ("word/endnotes.xml", "word/endnotes.xml", "endnote"),
+        ("word/endnotes.xml", endnotes, "endnote"),
     ):
         if actual is None or actual not in parts:
             continue
@@ -895,32 +911,6 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
                 doc, fallback = split_fallback(main_document(parts, main))
             else:
                 doc = doc_opt
-        comments = comment_part(parts, names=names, main=main)
-        if comments is None and next(doc.iter(W + "commentReference"), None) is not None:
-            raise ValueError("document has comment references but no comments relationship")
-        footnotes = footnote_part(parts, names=names, main=main)
-        if footnotes is None and next(doc.iter(W + "footnoteReference"), None) is not None:
-            raise ValueError("document has footnote references but no footnotes relationship")
-        story_references = _effective_story_references(
-            parts, doc, main=main, names=names,
-        )
-        if comments is not None:
-            if comments in pkg.xml_errors:
-                parse_xml(parts[comments])
-            cm_tree = pkg.trees.get(comments)
-            if cm_tree is None:
-                comments_root = comment_tree(parts, comments)
-            else:
-                check_comment_root(cm_tree, comments)
-                comments_root, _ = pkg.split_tree(comments)
-        if footnotes is not None:
-            if footnotes in pkg.xml_errors:
-                parse_xml(parts[footnotes])
-            fn_tree = pkg.trees.get(footnotes)
-            if fn_tree is None:
-                footnote_part_tree(parts, footnotes)
-            else:
-                check_footnote_root(fn_tree, footnotes)
     else:
         # The main part and header/footer part names are relationship targets and
         # cannot be known before the relationship parts are parsed. Inspect
@@ -932,43 +922,45 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         main = main_part(parts, names=names)
         if main not in names:
             raise ValueError(f"main document part {main} is missing")
-        wanted = {
-            main,
-            relationships_part(main),
-            "word/endnotes.xml",
-        }
+        wanted = {main, relationships_part(main)}
         parts.update(read_package(path, limits, members=wanted))
         doc, fallback = split_fallback(main_document(parts, main))
-        comments = comment_part(parts, names=names, main=main)
-        if comments is None and next(doc.iter(W + "commentReference"), None) is not None:
-            raise ValueError("document has comment references but no comments relationship")
-        footnotes = footnote_part(parts, names=names, main=main)
-        if footnotes is None and next(doc.iter(W + "footnoteReference"), None) is not None:
-            raise ValueError("document has footnote references but no footnotes relationship")
-        story_references = _effective_story_references(
-            parts, doc, main=main, names=names,
-        )
+    comments = comment_part(parts, names=names, main=main)
+    if comments is None and next(doc.iter(W + "commentReference"), None) is not None:
+        raise ValueError("document has comment references but no comments relationship")
+    footnotes, endnotes = note_parts_for_comparison(parts, doc, names=names, main=main)
+    story_references = _effective_story_references(parts, doc, main=main, names=names)
+    if not isinstance(path, LoadedPackage):
         story_parts = {part for _, _, part in story_references}
-        if comments is not None:
-            story_parts.add(comments)
-        if footnotes is not None:
-            story_parts.add(footnotes)
+        story_parts.update(part for part in (comments, footnotes, endnotes) if part is not None)
         if story_parts:
             parts.update(read_package(path, limits, members=story_parts))
-        if comments is not None:
+    if comments is not None:
+        if pkg is not None and comments in pkg.trees:
+            check_comment_root(pkg.trees[comments], comments)
+            comments_root, _ = pkg.split_tree(comments)
+        else:
             comments_root = comment_tree(parts, comments)
-        if footnotes is not None:
-            footnote_part_tree(parts, footnotes)
+    for note, check_root, read_root in (
+        (footnotes, check_footnote_root, footnote_part_tree),
+        (endnotes, check_endnote_root, endnote_part_tree),
+    ):
+        if note is None:
+            continue
+        if pkg is not None and note in pkg.trees:
+            check_root(pkg.trees[note], note)
+        else:
+            read_root(parts, note)
 
     cached_trees = pkg.trees if pkg is not None else None
     bodies: dict[str, list[_Text]] = {}
     fallback_bodies: dict[str, list[_Text]] = {}
     authors: dict[tuple[str, str], str] = {}
     locations: dict[str, str] = {}
-    resolved_body_parts = {"comment": comments, "footnote": footnotes}
+    resolved_body_parts = {"comment": comments, "footnote": footnotes, "endnote": endnotes}
     for part, tag, _, _ in BODY_PARTS:
         fallback_bodies[part] = []
-        actual = resolved_body_parts.get(tag, part)
+        actual = resolved_body_parts[tag]
         cached = (
             pkg.trees.get(actual)
             if pkg is not None and actual is not None and actual not in pkg.xml_errors
@@ -1000,7 +992,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             else parse_xml(parts[part])
         )
         references.read(f"{kind}/{variant}", story_tree)
-    for note_part, story in ((footnotes, "footnotes"), ("word/endnotes.xml", "endnotes")):
+    for note_part, story in ((footnotes, "footnotes"), (endnotes, "endnotes")):
         if note_part is not None and note_part in parts:
             if pkg is not None and note_part in pkg.trees:
                 notes, _ = pkg.split_tree(note_part)
@@ -1016,7 +1008,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         locations,
         revision_text_views(doc, fallback),
         pending_inventory(doc),
-        note_revision_inventory(parts, trees=cached_trees, footnotes=footnotes),
+        note_revision_inventory(parts, trees=cached_trees, footnotes=footnotes, endnotes=endnotes),
         main,
         revisions,
         replacements,

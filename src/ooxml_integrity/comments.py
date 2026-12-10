@@ -13,6 +13,7 @@ REL = '{http://schemas.openxmlformats.org/package/2006/relationships}'
 _OFFICE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 COMMENTS_TYPE = _OFFICE_REL + 'comments'
 FOOTNOTES_TYPE = _OFFICE_REL + 'footnotes'
+ENDNOTES_TYPE = _OFFICE_REL + 'endnotes'
 ASCII_LOWER = str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')
 MAIN_DOCUMENT = 'word/document.xml'
 DOCUMENT = W + 'document'
@@ -44,8 +45,11 @@ def _existing(candidates, names: set[str]) -> str | None:
 
 
 def _resolve(target: str, base: str) -> str | None:
-    """A relationship target as a part name, or None when it leaves the package."""
-    path = urlsplit(target).path
+    """A relationship target as a part name, or None if it cannot name a member."""
+    try:
+        path = urlsplit(target).path
+    except ValueError:
+        return None
     if not path:
         return None
     resolved = posixpath.normpath(
@@ -199,25 +203,50 @@ def footnote_part(parts: dict[str, bytes], *, names: set[str] | None = None,
     return related_part(parts, FOOTNOTES_TYPE, names=names, main=main)
 
 
-def check_footnote_root(root: etree._Element, part: str) -> etree._Element:
-    """Validate an already-parsed footnotes XML root element."""
-    if root.tag != W + 'footnotes':
-        raise ValueError(f'{part} is related as footnotes but has root {root.tag!r}')
+def endnote_part(parts: dict[str, bytes], *, names: set[str] | None = None,
+                 main: str | None = None) -> str | None:
+    """The related endnotes part, None when absent, or an error for a broken relationship."""
+    return related_part(parts, ENDNOTES_TYPE, names=names, main=main)
+
+
+def _check_note_root(root: etree._Element, part: str, kind: str) -> etree._Element:
+    if root.tag != W + kind:
+        raise ValueError(f'{part} is related as {kind} but has root {root.tag!r}')
     return root
+
+
+def check_footnote_root(root: etree._Element, part: str) -> etree._Element:
+    return _check_note_root(root, part, 'footnotes')
+
+
+def check_endnote_root(root: etree._Element, part: str) -> etree._Element:
+    return _check_note_root(root, part, 'endnotes')
 
 
 def footnote_part_tree(parts: dict[str, bytes], part: str) -> etree._Element:
     return check_footnote_root(parse_xml(parts[part]), part)
 
 
-def footnote_tree(trees: dict[str, etree._Element], part: str | None) -> etree._Element | None:
-    """Fetch a related footnotes part from the story trees parsed during package loading."""
+def endnote_part_tree(parts: dict[str, bytes], part: str) -> etree._Element:
+    return check_endnote_root(parse_xml(parts[part]), part)
+
+
+def _note_tree(trees: dict[str, etree._Element], part: str | None, kind: str) -> etree._Element | None:
+    """Fetch a related note part from the story trees parsed during package loading."""
     if part is None:
         return None
     root = trees.get(part)
     if root is None:
         raise ValueError(f'{part} could not be safely parsed')
-    return check_footnote_root(root, part)
+    return _check_note_root(root, part, kind)
+
+
+def footnote_tree(trees: dict[str, etree._Element], part: str | None) -> etree._Element | None:
+    return _note_tree(trees, part, 'footnotes')
+
+
+def endnote_tree(trees: dict[str, etree._Element], part: str | None) -> etree._Element | None:
+    return _note_tree(trees, part, 'endnotes')
 
 
 def check_comment_root(root: etree._Element, part: str) -> etree._Element:

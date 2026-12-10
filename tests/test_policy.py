@@ -820,7 +820,7 @@ def test_sarif_rules_carry_static_descriptions_help_uri_and_order_independent_de
         code
         for py in src_dir.glob("*.py")
         for code in re.findall(
-            r"\b(?:PKG|XML|REL|STY|NUM|FTN|CMT|REV|TBL|SDT|TXT|FID|PPT|INT|EXP)\d{3}\b",
+            r"\b(?:PKG|XML|REL|STY|NUM|FTN|END|CMT|REV|TBL|SDT|TXT|FID|PPT|INT|EXP)\d{3}\b",
             py.read_text(encoding="utf-8"),
         )
     }
