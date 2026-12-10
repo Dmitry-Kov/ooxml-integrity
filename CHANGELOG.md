@@ -2,9 +2,9 @@
 
 ## 0.14.0 — 2026-12-10
 
-[Upgrade notes and candidate validation](docs/releases/0.14.0.md). The public
-Action examples and browser demo will move to `0.14.0` after publication and
-the PyPI smoke check.
+The published wheel and sdist match the candidate archives. A fresh install
+from public PyPI passed the release smoke checks. The public Action examples
+and browser worker now pin `0.14.0`. [Upgrade notes and verified publication](docs/releases/0.14.0.md).
 
 - [Footnote and endnote evidence](evidence/docx-note-references/README.md) measures 28 labelled pairs, reviews six confirmed orphaned footnotes in 986 stored tool outputs, and records what Word for Mac 16.115.3 does with the 29 files of the pairs.
 
