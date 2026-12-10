@@ -829,12 +829,13 @@ def main():
         baseline = work / "baseline.json"
         cli("check", edited, "--against", source, "--no-config", "--write-baseline", baseline)
         data = json.loads(baseline.read_text())
-        assert data["version"] == 2 and data["findings"]
+        assert data["version"] == 3 and data["findings"]
         cli("check", edited, "--against", source, "--no-config", "--baseline", baseline)
-        legacy = work / "v1.json"
-        legacy.write_text(json.dumps({"version": 1, "findings": {}}), encoding="utf-8")
-        rejection = cli("check", edited, "--against", source, "--no-config", "--baseline", legacy, code=2)
-        assert "version 1" in rejection.stderr and "--write-baseline" in rejection.stderr
+        for version in (1, 2):
+            legacy = work / f"v{version}.json"
+            legacy.write_text(json.dumps({"version": version, "findings": {}}), encoding="utf-8")
+            rejection = cli("check", edited, "--against", source, "--no-config", "--baseline", legacy, code=2)
+            assert f"version {version}" in rejection.stderr and "--write-baseline" in rejection.stderr
         other = work / "another.docx"
         shutil.copyfile(edited, other)
         cli("check", other, "--against", source, "--no-config", "--baseline", baseline, code=1)
@@ -1033,7 +1034,7 @@ def main():
           "baseline, an unrelated .docx and a hard link, FID000 not baselined, "
           "FID009/FID010 and their coverage, "
           "both entry points, clean/findings/usage exits, JSON, coverage, "
-          "baseline v2, v1 rejection, new-file regression, SARIF, config and archive policy passed")
+          "baseline v3, v1 and v2 rejection, new-file regression, SARIF, config and archive policy passed")
 
 
 if __name__ == "__main__":
