@@ -23,6 +23,7 @@ DOCX_COVERAGE_IDS = (
     "docx.styles",
     "docx.numbering",
     "docx.footnotes",
+    "docx.endnotes",
     "docx.comments",
     "docx.revisions",
     "docx.tables",

@@ -356,8 +356,33 @@ def test_the_record_of_a_tracked_section_change_is_not_a_section_break(
 
 
 def test_a_lost_endnote_reference_is_an_error(base_docx, tmp_path):
-    noted = _body_with(base_docx, tmp_path / "noted.docx",
-                       '<w:r><w:t>Text</w:t></w:r><w:r><w:endnoteReference w:id="5"/></w:r>')
+    with_ref = _body_with(base_docx, tmp_path / "noted-body.docx",
+                          '<w:r><w:t>Text</w:t></w:r><w:r><w:endnoteReference w:id="5"/></w:r>')
+    rels_name = "word/_rels/document.xml.rels"
+    rels = etree.fromstring(read_part(with_ref, rels_name).encode("utf-8"))
+    etree.SubElement(
+        rels, f"{{{PKG_REL}}}Relationship",
+        Id="rIdEndnotes",
+        Type=f"{R}/endnotes",
+        Target="endnotes.xml",
+    )
+    types = read_part(with_ref, "[Content_Types].xml").replace(
+        "</Types>",
+        '<Override PartName="/word/endnotes.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml"/>'
+        "</Types>",
+    )
+    endnotes = (
+        f'<w:endnotes xmlns:w="{NS}">'
+        '<w:endnote w:id="5"><w:p><w:r><w:endnoteRef/></w:r>'
+        '<w:r><w:t>Note 5.</w:t></w:r></w:p></w:endnote>'
+        "</w:endnotes>"
+    ).encode("utf-8")
+    noted = repack(with_ref, tmp_path / "noted.docx", {
+        rels_name: etree.tostring(rels),
+        "[Content_Types].xml": types.encode("utf-8"),
+        "word/endnotes.xml": endnotes,
+    })
     [f] = [f for f in compare(noted, base_docx)
            if f.code == "FID001" and f.extra["tag"] == "endnoteReference"]
     assert f.severity == ERROR

@@ -7,9 +7,10 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from lxml import etree as E
 import pytest
 
-from conftest import needs_evidence, repack, run_cli
+from conftest import needs_evidence, read_part, repack, run_cli
 from ooxml_integrity import compare
 from ooxml_integrity.coverage import docx_coverage
+from ooxml_integrity.xmlutil import fromstring
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 BASE = Path(__file__).resolve().parents[1]/'evidence/docx-revisions'
@@ -27,7 +28,28 @@ def package(base, path, notes, kind='footnote'):
                                              W+'author':'Reviewer'}) if tag else p)
             E.SubElement(E.SubElement(parent, W+'r'),
                          W+('delText' if tag == 'del' else 't')).text = text
-    return repack(base, path, {'word/'+kind+'s.xml':E.tostring(root)}), root
+    edits = {'word/'+kind+'s.xml': E.tostring(root)}
+    if kind == 'endnote':
+        rel_ns = '{http://schemas.openxmlformats.org/package/2006/relationships}'
+        endnotes_type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes'
+        content_type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml'
+        rels = fromstring(read_part(base, 'word/_rels/document.xml.rels').encode())
+        if rels.find(f"{rel_ns}Relationship[@Type='{endnotes_type}']") is None:
+            E.SubElement(rels, rel_ns + 'Relationship', {
+                'Id': 'rIdEndnotes',
+                'Type': endnotes_type,
+                'Target': 'endnotes.xml',
+            })
+            edits['word/_rels/document.xml.rels'] = E.tostring(rels)
+        types = fromstring(read_part(base, '[Content_Types].xml').encode())
+        if types.find("*[@PartName='/word/endnotes.xml']") is None:
+            ct_ns = types.tag.rpartition('}')[0] + '}'
+            E.SubElement(types, ct_ns + 'Override', {
+                'PartName': '/word/endnotes.xml',
+                'ContentType': content_type,
+            })
+            edits['[Content_Types].xml'] = E.tostring(types)
+    return repack(base, path, edits), root
 
 
 def unwrap(node):

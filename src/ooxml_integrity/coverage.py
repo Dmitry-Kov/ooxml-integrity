@@ -19,29 +19,31 @@ from .finding import Finding
 from .package import LoadedPackage
 from .comments import (
     DOCUMENT,
-    FOOTNOTES_TYPE,
     SPREADSHEET_DOCUMENTS,
     STRICT,
     STRICT_DOCUMENT,
     check_comment_root,
+    check_endnote_root,
     check_footnote_root,
     check_main_document_root,
     comment_part,
     comment_tree,
+    endnote_part,
+    endnote_part_tree,
+    endnote_tree,
     footnote_part,
     footnote_part_tree,
     footnote_tree,
     main_document,
     main_part,
-    related_part,
     story_parts,
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
 from .literal_entities import surfaces as entity_surfaces
 from .fidelity import (
-    assess_note_revisions, assess_revision_text_views, note_revision_inventory,
-    revision_text_views, story_reference_count,
+    assess_note_revisions, assess_revision_text_views, note_parts_for_comparison,
+    note_revision_inventory, revision_text_views, story_reference_count,
 )
 from .fonts import resolve_face
 from .paths import DECK_SUFFIXES
@@ -50,7 +52,6 @@ from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-ENDNOTE_PARTS = {"word/endnotes.xml"}
 
 
 class CoverageStatus(str, Enum):
@@ -110,6 +111,7 @@ CHECK_SURFACES: dict[str, tuple[str, ...]] = {
     "check_styles": ("docx.styles",),
     "check_numbering": ("docx.numbering",),
     "check_footnotes": ("docx.footnotes",),
+    "check_endnotes": ("docx.endnotes",),
     "check_comments": ("docx.comments",),
     "check_revisions": ("docx.revisions",),
     "check_tables": ("docx.tables",),
@@ -351,26 +353,27 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             f"comments could not be resolved or parsed: {e}",
         )
 
-    if document is None:
-        footnotes_surface = _item("docx.footnotes", CoverageStatus.SKIPPED, gap)
-    else:
+    items.append(_element_surface(document, "numPr", "docx.numbering",
+                                  "numbered-list property", "numbered-list properties",
+                                  gap=gap))
+    for kind, resolve_part, read_tree in (
+        ("footnote", footnote_part, footnote_tree),
+        ("endnote", endnote_part, endnote_tree),
+    ):
+        identifier = f"docx.{kind}s"
+        if document is None:
+            items.append(_item(identifier, CoverageStatus.SKIPPED, gap))
+            continue
         try:
-            footnotes = related_part(parts, FOOTNOTES_TYPE, names=name_set, main=main)
-            footnotes_surface = _combined_surface(
-                [document], footnote_tree(trees, footnotes), "footnoteReference",
-                "footnote", "docx.footnotes", "footnote", gap=gap,
-            )
+            note_part = resolve_part(parts, names=name_set, main=main)
+            items.append(_combined_surface(
+                [document], read_tree(trees, note_part), kind + "Reference", kind,
+                identifier, kind, gap=gap,
+            ))
         except (ValueError, etree.XMLSyntaxError) as e:
-            footnotes_surface = _item("docx.footnotes", CoverageStatus.SKIPPED,
-                                      f"footnotes could not be resolved or parsed: {e}")
-
-    items.extend((
-        _element_surface(document, "numPr", "docx.numbering",
-                         "numbered-list property", "numbered-list properties",
-                         gap=gap),
-        footnotes_surface,
-        comments_surface,
-    ))
+            items.append(_item(identifier, CoverageStatus.SKIPPED,
+                               f"{kind}s could not be resolved or parsed: {e}"))
+    items.append(comments_surface)
 
     if document is None:
         revisions = _item("docx.revisions", CoverageStatus.SKIPPED, gap)
@@ -568,27 +571,22 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                 if source_pkg is not None
                 else main_part(source_parts, names=source_names)
             )
-            src_footnotes = footnote_part(source_parts, names=source_names, main=src_main)
-            if (
-                src_footnotes is None
-                and source_primary is not None
-                and next(source_primary.iter(W + 'footnoteReference'), None) is not None
-            ):
-                raise ValueError('document has footnote references but no footnotes relationship')
-            ed_footnotes = footnote_part(parts, names=name_set, main=main)
-            if (
-                ed_footnotes is None
-                and edited_primary is not None
-                and next(edited_primary.iter(W + 'footnoteReference'), None) is not None
-            ):
-                raise ValueError('document has footnote references but no footnotes relationship')
+            src_footnotes, src_endnotes = note_parts_for_comparison(
+                source_parts, source_primary, names=source_names, main=src_main,
+            )
+            ed_footnotes, ed_endnotes = note_parts_for_comparison(
+                parts, edited_primary, names=name_set, main=main,
+            )
             note_result = assess_note_revisions(
                 note_revision_inventory(
                     source_parts,
                     trees=source_pkg.trees if source_pkg is not None else None,
                     footnotes=src_footnotes,
+                    endnotes=src_endnotes,
                 ),
-                note_revision_inventory(parts, trees=trees, footnotes=ed_footnotes),
+                note_revision_inventory(
+                    parts, trees=trees, footnotes=ed_footnotes, endnotes=ed_endnotes,
+                ),
             )
             if not note_result.source_count:
                 note_status = CoverageStatus.NOT_PRESENT
@@ -612,9 +610,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         note_surface = _item('docx.fidelity.note-revisions', fidelity_status, fidelity_reason)
     items.append(note_surface)
     if fidelity_status is CoverageStatus.CHECKED:
-        note_parts = ENDNOTE_PARTS.intersection(parts).union(
-            ENDNOTE_PARTS.intersection(source_parts)
-        )
+        note_parts: set[str] = set()
         try:
             if doc_split_error is not None:
                 raise doc_split_error
@@ -640,27 +636,22 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                     and next(pkg_primary.iter(W + "commentReference"), None) is not None
                 ):
                     raise ValueError("document has comment references but no comments relationship")
-                if comments is not None:
-                    cm_cached = pkg_trees.get(comments) if pkg_trees is not None else None
-                    if cm_cached is not None:
-                        check_comment_root(cm_cached, comments)
-                    else:
-                        comment_tree(package, comments)
-                    note_parts.add(comments)
-                footnotes = footnote_part(package, names=pkg_names, main=pkg_main)
-                if (
-                    footnotes is None
-                    and pkg_primary is not None
-                    and next(pkg_primary.iter(W + "footnoteReference"), None) is not None
+                footnotes, endnotes = note_parts_for_comparison(
+                    package, pkg_primary, names=pkg_names, main=pkg_main,
+                )
+                for body_part, validate_root, parse_part in (
+                    (comments, check_comment_root, comment_tree),
+                    (footnotes, check_footnote_root, footnote_part_tree),
+                    (endnotes, check_endnote_root, endnote_part_tree),
                 ):
-                    raise ValueError("document has footnote references but no footnotes relationship")
-                if footnotes is not None:
-                    fn_cached = pkg_trees.get(footnotes) if pkg_trees is not None else None
-                    if fn_cached is not None:
-                        check_footnote_root(fn_cached, footnotes)
+                    if body_part is None:
+                        continue
+                    cached_root = pkg_trees.get(body_part) if pkg_trees is not None else None
+                    if cached_root is not None:
+                        validate_root(cached_root, body_part)
                     else:
-                        footnote_part_tree(package, footnotes)
-                    note_parts.add(footnotes)
+                        parse_part(package, body_part)
+                    note_parts.add(body_part)
             items.append(_item(
                 "docx.fidelity.note-bodies",
                 CoverageStatus.CHECKED if note_parts else CoverageStatus.NOT_PRESENT,
