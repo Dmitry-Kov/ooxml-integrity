@@ -3,7 +3,7 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.14.0 release notes](releases/0.14.0.md) before changing a version pin.
+[0.14.1 upgrade notes](releases/0.14.1.md) before trying the candidate.
 
 ## What a release can change
 
@@ -33,7 +33,7 @@ unused. This does not authorize accepting revisions or certify a clean document.
 
 ## Rule codes, severity and exit status
 
-The unreleased checker reports `PKG006` ERROR for a readable file with a
+0.14.1 reports `PKG006` ERROR for a readable file with a
 `.pptm`, `.potm` or `.ppsm` extension or an effective macro-enabled PowerPoint
 content type on its main part. Paths with a macro extension previously went
 through Word checks and could report unused relationships. Macro-enabled
@@ -42,7 +42,8 @@ received layout findings and could exit `0`. It now exits `1` at the default
 threshold, including under `--introduced`. A requested comparison with such
 an input as either source or edited file reports `FID000` ERROR. An ordinary
 presentation or Word document renamed to a macro extension is refused by
-path. Its bytes still receive the checks for its content.
+path. Its bytes still receive the checks for its content. Users of baseline
+v3 can keep their existing baseline when upgrading from 0.14.0.
 
 0.14.0 adds `END001`–`END003` ERROR for dangling endnote references,
 unreferenced ordinary definitions and unusable endnotes relationships.
@@ -484,12 +485,12 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.14.0 | Meaning |
+| Output | Version in 0.14.1 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.14.0"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.14.1"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
 | `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.14.0"` | Capability schema and checker package, respectively. |
+| `doctor --json` | `schema_version: 1` and `version: "0.14.1"` | Capability schema and checker package, respectively. |
 | Baseline file | `version: 3` | Counted finding identities. [Migration from v1 or v2](releases/0.14.0.md#breaking-change-baseline-v3). |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 

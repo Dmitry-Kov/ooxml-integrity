@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.14.1 — 2026-12-11
 
-- Updating the pre-commit hook's `rev` to this revision adds checks for staged `.potx` templates and `.ppsx` slide shows.
+This patch corrects how the checker handles macro-enabled PowerPoint files.
+The public Action and browser demo will move to `0.14.1` after publication
+and verification. [Upgrade notes and candidate validation](docs/releases/0.14.1.md).
+
+- Updating the pre-commit hook's `rev` to `v0.14.1` adds checks for staged `.potx` templates and `.ppsx` slide shows. The Action input descriptions now list these formats and explain which existing Office files JSON and SARIF reports protect from overwrite.
 
 - Checks now report `PKG006` ERROR for a readable file with a `.pptm`, `.potm` or
   `.ppsm` path or a macro-enabled PowerPoint main content type, including byte
@@ -11,6 +15,8 @@
   Using such an input on either side of `--against` reports `FID000`.
 
 - On 14 synthetic `.potx` and `.ppsx` variants, findings, coverage and CLI exit codes matched their source presentations, and on the 14 templates and shows PowerPoint for Mac 16.115.3 saved from the same decks the findings equal those on the presentation it saved from each. [Deck-kind evidence](evidence/pptx-deck-kinds/README.md).
+
+- A recheck of the published `0.14.0` and `0.13.1` packages found identical findings on all 2,497 files in the pinned public corpora. [0.14.0 corpus receipt](evidence/releases/0.14.0/public-corpora.json).
 
 ## 0.14.0 — 2026-12-10
 

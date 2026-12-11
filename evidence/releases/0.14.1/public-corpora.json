@@ -1,0 +1,114 @@
+{
+ "scope": "check() on .docx and check_pptx() on decks, for every file of the public corpora at the commits research/realworld_scan.py pins, with ooxml-integrity 0.14.0 from public PyPI and with the 0.14.1 candidate wheel. Each finding is compared by all the fields Finding.as_dict() gives, in order. Run on 2026-12-11.",
+ "corpora_commits": {
+  "apache-poi": "3b299acbf0195299f4cca3ba4207dd36b66d3210",
+  "docx4j": "49e66dd85bad4d2292b42222bf4867adea637a3a",
+  "libreoffice": "382bad999f5d43448458ce2a3170a24c1781c867",
+  "open-xml-sdk": "431ab05cf160248cc3885a4a766026d4f8243792",
+  "python-docx": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+  "python-pptx": "278b47b1dedd5b46ee84c286e77cdfb0bf4594be"
+ },
+ "checkers": {
+  "0.14.0": "public PyPI wheel ooxml-integrity[pptx]==0.14.0 in a fresh Python 3.12.16 environment, installed without a cache, with lxml 6.2.1 and fonttools 4.69.1",
+  "0.14.1": "the candidate wheel (SHA-256 07d51a46a505d719225889702a065dbed55d7391f504b85d7ff0e5a915ea7bad), built from the sdist of the candidate tree, installed with its [pptx] extra in a fresh Python 3.12.16 environment, with lxml 6.2.1 and fonttools 4.69.1"
+ },
+ "platform": "macOS 27.2.1 arm64",
+ "command": "python research/realworld_scan.py scan CORPORA --json OUT, once with each environment",
+ "files": {
+  "total": 2497,
+  "docx": 1887,
+  "decks": 610
+ },
+ "crashes": {
+  "0.14.0": 0,
+  "0.14.1": 0
+ },
+ "findings": {
+  "0.14.0": 2150,
+  "0.14.1": 2140
+ },
+ "files_with_findings": {
+  "0.14.0": 443,
+  "0.14.1": 443
+ },
+ "files_with_changed_findings": {
+  "total": 1,
+  "docx": 0,
+  "decks": 1
+ },
+ "changed": [
+  {
+   "path": "apache-poi/test-data/slideshow/keyframes.pptx",
+   "0.14.0": {
+    "PPT006 error": 1,
+    "PPT006 warn": 7,
+    "PPT007 info": 3
+   },
+   "0.14.1": {
+    "PKG006 error": 1
+   },
+   "why": "a deck with a VBA project and the macro-enabled presentation content type under a .pptx name"
+  }
+ ],
+ "per_file_results_sha256": {
+  "0.14.0": "20b99713e8be2d35f8c6a1d4f15a8e7003d5d29c8ec806750c796fe08500914e",
+  "0.14.1": "c89b62b6f716f50a4018e22436ef8eb7b34c6d83461141de41b2ef44cd5bfd84"
+ },
+ "per_file_results_sha256_of": "the scan rows with paths relative to the corpora root, as JSON with sorted keys and compact separators",
+ "macro_suffix_files": {
+  "scope": "The scan above selects .docx, .pptx, .potx and .ppsx. The corpora also hold five files with a .pptm or .ppsm suffix; each was given to verify() by path with both versions.",
+  "files": [
+   {
+    "path": "apache-poi/test-data/slideshow/PPTWithAttachments.pptm",
+    "0.14.0": {
+     "PKG006 error": 1,
+     "REL003 info": 23
+    },
+    "0.14.1": {
+     "PKG006 error": 1
+    }
+   },
+   {
+    "path": "apache-poi/test-data/slideshow/SimpleMacro.pptm",
+    "0.14.0": {
+     "PKG006 error": 1,
+     "REL003 info": 16
+    },
+    "0.14.1": {
+     "PKG006 error": 1
+    }
+   },
+   {
+    "path": "apache-poi/test-data/slideshow/testPPT.ppsm",
+    "0.14.0": {
+     "PKG006 error": 1,
+     "REL003 info": 17
+    },
+    "0.14.1": {
+     "PKG006 error": 1
+    }
+   },
+   {
+    "path": "apache-poi/test-data/slideshow/testPPT.pptm",
+    "0.14.0": {
+     "PKG006 error": 1,
+     "REL003 info": 17
+    },
+    "0.14.1": {
+     "PKG006 error": 1
+    }
+   },
+   {
+    "path": "python-pptx/features/steps/test_files/act-props.pptm",
+    "0.14.0": {
+     "PKG006 error": 1,
+     "REL003 info": 11
+    },
+    "0.14.1": {
+     "PKG006 error": 1
+    }
+   }
+  ]
+ },
+ "not_established": "Nothing was opened in Word or PowerPoint. compare() against a source was not part of this scan. In-memory inputs were not rescanned for this release."
+}
