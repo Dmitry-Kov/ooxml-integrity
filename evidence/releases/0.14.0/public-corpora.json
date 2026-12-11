@@ -1,0 +1,89 @@
+{
+ "scope": "check() on .docx and check_pptx() on decks, for every file of the public corpora at the commits research/realworld_scan.py pins, with ooxml-integrity 0.13.1 and with 0.14.0, both installed from public PyPI. Each finding is compared by all the fields Finding.as_dict() gives, in order. Run on 2026-12-11, after 0.14.0 was published.",
+ "corpora_commits": {
+  "apache-poi": "3b299acbf0195299f4cca3ba4207dd36b66d3210",
+  "docx4j": "49e66dd85bad4d2292b42222bf4867adea637a3a",
+  "libreoffice": "382bad999f5d43448458ce2a3170a24c1781c867",
+  "open-xml-sdk": "431ab05cf160248cc3885a4a766026d4f8243792",
+  "python-docx": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+  "python-pptx": "278b47b1dedd5b46ee84c286e77cdfb0bf4594be"
+ },
+ "checkers": {
+  "0.13.1": "public PyPI wheel ooxml-integrity[pptx]==0.13.1 in a fresh Python 3.12.16 environment, installed without a cache, with lxml 6.2.1 and fonttools 4.69.1",
+  "0.14.0": "public PyPI wheel ooxml-integrity[pptx]==0.14.0 in a fresh Python 3.12.16 environment, installed without a cache, with lxml 6.2.1 and fonttools 4.69.1"
+ },
+ "platform": "macOS 27.2.1 arm64",
+ "command": "python research/realworld_scan.py scan CORPORA --json OUT, once with each environment",
+ "files": {
+  "total": 2497,
+  "docx": 1887,
+  "decks": 610
+ },
+ "crashes": {
+  "0.13.1": 0,
+  "0.14.0": 0
+ },
+ "findings": {
+  "0.13.1": 2150,
+  "0.14.0": 2150
+ },
+ "files_with_findings": {
+  "0.13.1": 443,
+  "0.14.0": 443
+ },
+ "files_with_changed_findings": {
+  "total": 0,
+  "docx": 0,
+  "decks": 0
+ },
+ "changed": [],
+ "per_file_results_sha256": {
+  "0.13.1": "20b99713e8be2d35f8c6a1d4f15a8e7003d5d29c8ec806750c796fe08500914e",
+  "0.14.0": "20b99713e8be2d35f8c6a1d4f15a8e7003d5d29c8ec806750c796fe08500914e"
+ },
+ "per_file_results_sha256_of": "the scan rows with paths relative to the corpora root, as JSON with sorted keys and compact separators",
+ "note_rules": {
+  "findings": {
+   "0.13.1": {
+    "FTN001": 3,
+    "FTN002": 6
+   },
+   "0.14.0": {
+    "FTN001": 3,
+    "FTN002": 6
+   }
+  },
+  "docx_with_footnote_references": 53,
+  "footnote_references": 130,
+  "docx_with_endnote_references": 18,
+  "endnote_references": 32,
+  "docx_with_a_footnotes_part": 583,
+  "docx_with_an_endnotes_part": 578,
+  "counted_as": "references: start tags w:footnoteReference and w:endnoteReference in word/document.xml; parts: a package member whose name ends with footnotes.xml or endnotes.xml. A count of the text, not of what the checker resolves; endnote_check says what the checker evaluated.",
+  "docx_unreadable_as_zip": 19,
+  "docx_zip_without_word_document_xml": 5,
+  "endnote_check": {
+   "scope": "coverage item docx.endnotes of 0.14.0, from coverage_for(), for each of the 1,887 DOCX files",
+   "status": {
+    "checked": 572,
+    "not-present": 1272,
+    "skipped": 23,
+    "no_item_package_not_read": 20
+   },
+   "checked_with_endnote_references": 17,
+   "checked_with_an_END_finding": 0,
+   "with_an_endnotes_part_and_not_checked": {
+    "strict_open_xml_PKG009": 5,
+    "strict_open_xml_PKG009_with_endnote_references": 1,
+    "endnotes_only_in_the_glossary": 1
+   }
+  }
+ },
+ "in_memory_inputs": {
+  "scope": "The same 2,497 files with 0.14.0, each passed to check() or check_pptx() as bytes instead of a path.",
+  "same_findings_as_from_the_path": 2497,
+  "different": 0,
+  "crashed": 0
+ },
+ "not_established": "Nothing was opened in Word or PowerPoint. compare() against a source was not part of this scan. No END finding on the 572 files the endnote check evaluated says it raised no alarm there; it does not measure what it would miss, and it says nothing about the files it did not evaluate."
+}

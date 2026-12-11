@@ -25,3 +25,18 @@ The [Word for Mac check](../../docx-note-references/word-check/README.md)
 belongs to the note-reference dataset. The packaging checks used the stored
 files. The pinned [public corpora](../../../docs/real-world-corpora.md) were
 unavailable locally and were not rechecked for 0.14.0.
+
+## Added after publication
+
+The text above is the record of the candidate and is left as it was written.
+
+On 2026-12-11 the public corpora were fetched at the pinned commits and
+scanned with `0.13.1` and `0.14.0`, both installed from public PyPI:
+2,497 files (1,887 DOCX, 610 decks), no crash, 2,150 findings on 443 files
+with each version, and no file whose findings differ. The endnote check
+evaluated 572 DOCX files (coverage item `docx.endnotes` is `checked`), 17 of
+them with endnote references in the main document; none has an
+`END001`–`END003` finding. Of the 578 files with an endnotes part, five are
+Strict Open XML and were not read (`PKG009`), one of them with endnote
+references, and one has endnotes only in its glossary. Nothing was opened in
+Word and no comparison with a source was run. [Receipt](public-corpora.json).
