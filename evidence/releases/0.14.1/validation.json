@@ -1,0 +1,53 @@
+{
+ "scope": "Local candidate checks on the working tree based on base_head. The hashes identify the archives of the final tree; local_archive_sha256_of says which checks ran on them.",
+ "version": "0.14.1",
+ "prepared_on": "2026-12-11",
+ "base_head": "533197dfa346241f04b3bfa829dacc466378b986",
+ "merged_changes": [
+  "#167",
+  "#168",
+  "#169",
+  "#170"
+ ],
+ "python": "3.12.16",
+ "platform": "macOS-27.2.1-arm64-arm-64bit",
+ "tools": {
+  "build_backend": "hatchling via uv build (wheel built from sdist); the first local checks used hatchling 1.27.0 via uv 0.13.13 offline",
+  "lxml": "6.2.1",
+  "pytest": "9.2.0",
+  "fonttools": "4.69.1",
+  "ruff": "0.16.10",
+  "mypy": "2.4.1",
+  "packaging": "26.4",
+  "twine": "7.0.0"
+ },
+ "local_archive_sha256": {
+  "ooxml_integrity-0.14.1-py3-none-any.whl": "07d51a46a505d719225889702a065dbed55d7391f504b85d7ff0e5a915ea7bad",
+  "ooxml_integrity-0.14.1.tar.gz": "d8df77935a5b6561327d83af2ae98d17806f15349c9418629a005088a8ceb6e3"
+ },
+ "checks": {
+  "pytest": "3858 passed, 7 skipped in 157.86s",
+  "sdist_pytest": "1784 passed, 319 skipped in 80.93s",
+  "ruff": "All checks passed!",
+  "mypy": "Success: no issues found in 34 source files",
+  "producer_corpus": "50 sources, 220 pairs, 0 label mismatches. ERROR level: 111 TP, 0 FP, 0 FN.",
+  "revisions_and_saved_outputs": "30 revision pairs and 168 stored output pairs passed the current expectation declaration.",
+  "note_references": "28 pairs, 52 TP, 0 FP and 0 FN.",
+  "comment_stories": "4 pairs, 3 TP, 0 FP and 0 FN.",
+  "frozen_checker": "16 passed, 122 deselected",
+  "reference_deck": "Exactly 11 expected findings with Calibri available.",
+  "deck_kinds": "Findings, coverage and CLI exit status matched the source presentation on 14 of 14 synthetic templates and slide shows.",
+  "saved_deck_kinds": "All 14 stored PowerPoint-saved templates and slide shows matched their 7 saved presentations in every Finding.as_dict() field and finding order.",
+  "archive_metadata": "Wheel METADATA and sdist PKG-INFO were identical and passed packaging.metadata validation. The Markdown descriptions matched the project README.",
+  "wheel_smoke": "Passed release_smoke.py --version 0.14.1 in its own fresh environment.",
+  "sdist_smoke": "Passed release_smoke.py --version 0.14.1 in a separate fresh environment.",
+  "browser_preview": "Generated an isolated static preview and verified its wheel SHA-256 against the tested wheel.",
+  "twine_strict": "PASSED on wheel and sdist (twine 7.0.0)",
+  "public_corpora": "2,497 files with published 0.14.0 and the candidate wheel: no crash, 1 file with changed findings (a macro-enabled deck named .pptx). See public-corpora.json."
+ },
+ "not_run": {
+  "browser_runtime": "not verified locally. The sandbox denied the Chromium suite's loopback listener on 127.0.0.1:8766.",
+  "other_platforms_and_pythons": "Local checks ran on macOS arm64 with Python 3.12. The other platform and Python combinations run in CI."
+ },
+ "local_archive_sha256_of": "the archives of the final candidate tree, built with uv build (hatchling), the wheel from the sdist. Two builds gave the same bytes for both archives. twine and both fresh installations were run on them, and the public-corpora scan used this wheel. The first local checks used an offline build of an earlier state of the tree in another environment, whose bytes differed."
+}

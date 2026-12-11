@@ -1,8 +1,8 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.14.0
-No Office, network, or font files are needed for these DOCX/CLI contracts.
+    python research/release_smoke.py --version 0.14.1
+These CLI checks run without Office, network access or font files.
 """
 from __future__ import annotations
 
@@ -1049,6 +1049,58 @@ def main():
         fresh, = changed["findings"]
         assert (fresh["code"], fresh["severity"], fresh["part"]) == ("FTN002", "error", hidden["part"])
         assert "id=2" in fresh["message"].split()
+
+        def assert_macro_refusal(report):
+            assert [(f["code"], f["severity"]) for f in report["findings"]] == [("PKG006", "error")]
+            statuses = {item["id"]: item["status"] for item in report["coverage"]["items"]}
+            assert statuses.pop("package.read") == "checked"
+            assert statuses.pop("pptx.package-integrity") == "checked"
+            assert {"pptx.slide-order", "pptx.off-slide-geometry", "pptx.text-overflow"} <= statuses.keys()
+            assert set(statuses.values()) == {"unsupported"}, statuses
+
+        # A macro extension refuses even an ordinary presentation with known geometry findings.
+        macro_path = work / "deck.pptm"
+        shutil.copyfile(deck, macro_path)
+        refused = json.loads(cli("check", macro_path, "--no-config", "--json", "--coverage",
+                                 code=1).stdout)["files"][0]
+        assert_macro_refusal(refused)
+
+        # Change only the main part's content type. Neither the bytes nor the .pptx suffix
+        # supply a macro extension, so refusal here depends on the declaration.
+        with ZipFile(deck) as z:
+            macro_parts = {name: z.read(name) for name in z.namelist()}
+        types = macro_parts["[Content_Types].xml"]
+        ordinary_type = b"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
+        macro_type = b"application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"
+        assert types.count(ordinary_type) == 1
+        macro_parts["[Content_Types].xml"] = types.replace(ordinary_type, macro_type)
+        macro_pptx = variant("macro-content.pptx", macro_parts)
+        byte_report = verify(macro_pptx.read_bytes())
+        assert byte_report.exit_code == 1
+        assert_macro_refusal(byte_report.to_dict())
+        assert found(macro_pptx, code=1) == [("PKG006", "error")]
+
+        compared = json.loads(cli("check", macro_pptx, "--against", deck, "--no-config",
+                                  "--json", code=1).stdout)["files"][0]["findings"]
+        assert sorted((f["code"], f["severity"]) for f in compared) == [
+            ("FID000", "error"), ("PKG006", "error")]
+        # The ordinary .pptx comparison refusal also emits FID000, but says layout ran.
+        comparison_reason = next(f["message"] for f in compared if f["code"] == "FID000")
+        assert "macro-enabled PowerPoint" in comparison_reason, comparison_reason
+
+        # Check both suffix-only copies and fixtures with the template or slide-show main type.
+        deck_kinds = root / "evidence/pptx-deck-kinds/outputs"
+        deck_paths = [deck]
+        for suffix in (".potx", ".ppsx"):
+            copy_path = work / ("copy" + suffix)
+            shutil.copyfile(deck, copy_path)
+            deck_paths.extend((copy_path, deck_kinds / ("deck" + suffix)))
+        controls = json.loads(cli("check", *deck_paths,
+                                  "--no-config", "--fail-on", "warn", "--json", code=1).stdout)
+        assert [file["path"] for file in controls["files"]] == [str(path) for path in deck_paths]
+        presentation, *variants = [file["findings"] for file in controls["files"]]
+        assert {"PPT004", "PPT006"} <= {f["code"] for f in presentation}
+        assert all(findings == presentation for findings in variants)
     print(f"Installed {args.version}: source-byte parity, REV001 mark/content and third-occurrence controls, "
           "renamed main part, unreferenced malformed part, Strict and comment-story controls, "
           "STY002 next/basedOn, XML001 depth limit, FID003 tracked-deletion controls, "
@@ -1087,7 +1139,9 @@ def main():
           "both entry points, clean/findings/usage exits, JSON, coverage, "
           "END001-END003 and FID000 for a missing endnotes relationship, invalid note IDs and "
           "duplicate orphan definitions, baseline v3 item identity, v1 and v2 rejection, "
-          "new-file regression, SARIF, config and archive policy passed")
+          "new-file regression, SARIF, config and archive policy, 0.14.1 PKG006 on a .pptm path "
+          "and macro content in bytes and .pptx paths, unsupported layout, FID000 on macro "
+          "comparison, and matching .pptx, .potx and .ppsx findings passed")
 
 
 if __name__ == "__main__":
