@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 from ooxml_integrity.cli import main
+from ooxml_integrity.paths import DECK_SUFFIXES
 
 ROOT = Path(__file__).resolve().parent.parent
 HOOKS = ROOT / ".pre-commit-hooks.yaml"
@@ -42,9 +43,12 @@ def test_hook_installs_with_pip_and_calls_the_console_script():
 
 def test_hook_selects_documents_and_decks_only():
     files = re.compile(_hook()["files"])
-    for name in ("contract.docx", "out/q3 review.pptx"):
-        assert files.search(name)
-    for name in ("notes.md", "contract.docx.bak", "sheet.xlsx", "docx", "template.dotx"):
+    for suffix in (".docx", *DECK_SUFFIXES):
+        assert files.search(f"out/q3 review{suffix}")
+    for name in (
+        "notes.md", "contract.docx.bak", "docx", "template.dotx", "contract.docm",
+        "deck.pptm", "template.potm", "show.ppsm", "sheet.xlsx",
+    ):
         assert not files.search(name)
 
 

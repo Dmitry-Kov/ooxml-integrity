@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updating the pre-commit hook's `rev` to this revision adds checks for staged `.potx` templates and `.ppsx` slide shows.
+
 - Checks now report `PKG006` ERROR for a readable file with a `.pptm`, `.potm` or
   `.ppsm` path or a macro-enabled PowerPoint main content type, including byte
   inputs. Coverage records the package checks and marks layout unsupported.
