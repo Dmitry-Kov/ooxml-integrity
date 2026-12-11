@@ -185,6 +185,23 @@ def test_check_is_check_with_json_and_coverage(base_docx, path, code):
     assert result["structuredContent"]["exit_code"] == exit_code == code
 
 
+def test_mcp_and_cli_report_only_the_macro_deck_refusal(tmp_path):
+    path = tmp_path / "deck.pptm"
+    path.write_bytes((ROOT / DECK).read_bytes())
+
+    result = tool("check", {"path": str(path)})["structuredContent"]
+    report, exit_code = cli_report(str(path))
+    assert result["exit_code"] == exit_code == cli.EXIT_FINDINGS
+    assert result["report"] == report
+    entry, = report["files"]
+    finding, = entry["findings"]
+    assert (finding["code"], finding["severity"]) == ("PKG006", "error")
+    assert "macro-enabled" in finding["message"]
+    statuses = {item["id"]: item["status"] for item in entry["coverage"]["items"]}
+    assert statuses["pptx.package-integrity"] == "checked"
+    assert statuses["pptx.text-overflow"] == "unsupported"
+
+
 def test_self_check_never_says_clean(base_docx):
     # Without a source the fidelity surfaces are skipped, so a file with no
     # findings is described the way `check --coverage` describes it.

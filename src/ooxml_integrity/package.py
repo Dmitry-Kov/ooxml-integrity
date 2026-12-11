@@ -14,19 +14,23 @@ resource budgets without retaining their raw bytes in memory unless
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Literal
+import zipfile
 
 from lxml import etree
 
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
     ArchiveLimits,
+    PackageIssue,
     PackageSource,
     read_package_for_loaded,
 )
-from .comments import comment_part, main_part, story_parts
-from .paths import DECK_SUFFIXES
+from .comments import comment_part, main_part, office_documents, story_parts
+from .content_types import declared_types, media_type
+from .paths import DECK_SUFFIXES, MACRO_DECK_SUFFIXES
 from .xmlutil import (
     UnsafeXML,
     fromstring as parse_xml,
@@ -38,6 +42,17 @@ _PRESENTATION_ROOTS = frozenset({
     "{http://schemas.openxmlformats.org/presentationml/2006/main}presentation",
     "{http://purl.oclc.org/ooxml/presentationml/main}presentation",
 })
+
+
+MACRO_DECK_REFUSAL = (
+    "macro-enabled PowerPoint presentations (.pptm/.potm/.ppsm) are not supported; "
+    "presentation checks were not run"
+)
+# [MS-OFFMACRO2] 2.3.1.1, compared using MIME type semantics.
+_MACRO_DECK_TYPES = {
+    media_type(f"application/vnd.ms-powerpoint.{kind}.macroEnabled.main+xml")
+    for kind in ("presentation", "template", "slideshow")
+}
 
 
 def _default_label(source: PackageSource) -> str:
@@ -171,11 +186,49 @@ class LoadedPackage:
 
     @property
     def is_deck(self) -> bool:
-        """True if this package is a PowerPoint deck (by suffix or presentation root)."""
-        if self.path is not None and self.path.suffix.lower() in DECK_SUFFIXES:
-            return True
-        main_tree = self.trees.get(self.main)
-        if main_tree is not None and main_tree.tag in _PRESENTATION_ROOTS:
-            return True
-        pres = self.trees.get("ppt/presentation.xml")
-        return pres is not None and pres.tag in _PRESENTATION_ROOTS
+        """Whether the presentation checker handles this input."""
+        return check_route(self) == "deck"
+
+    @cached_property
+    def _macro_main(self) -> bool:
+        types = self.tree("[Content_Types].xml")
+        if types is None or self.main not in self.parts:
+            return False
+        declared = declared_types(types)
+        if not any(media_type(t) in _MACRO_DECK_TYPES for t in declared(self.main)):
+            return False
+        # main_part() also supplies a conventional name for broken packages.
+        # Only a part actually named by the package can select the macro route.
+        return office_documents(self.parts, names=set(self.names)) == [self.main]
+
+
+def check_route(source: PackageSource | LoadedPackage) -> Literal["word", "deck", "macro-deck"]:
+    """Select the checker for an opened package, or by path if opening failed."""
+    pkg = source if isinstance(source, LoadedPackage) else None
+    path = Path(source) if isinstance(source, (str, Path)) else None
+    if pkg is not None:
+        path = pkg.path
+    suffix = path.suffix.lower() if path is not None else ""
+    if suffix in MACRO_DECK_SUFFIXES or (pkg is not None and pkg._macro_main):
+        return "macro-deck"
+    if path is not None:
+        return "deck" if suffix in DECK_SUFFIXES else "word"
+    if pkg is not None:
+        for name in (pkg.main, "ppt/presentation.xml"):
+            root = pkg.tree(name)
+            if root is not None and root.tag in _PRESENTATION_ROOTS:
+                return "deck"
+    return "word"
+
+
+def try_open(
+    source: PackageSource | LoadedPackage,
+    limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
+    *,
+    label: str | None = None,
+) -> LoadedPackage | None:
+    """Open once if readable. Inspectors report archive errors on the original input."""
+    try:
+        return LoadedPackage.open(source, limits=limits, label=label)
+    except (PackageIssue, zipfile.BadZipFile, OSError):
+        return None

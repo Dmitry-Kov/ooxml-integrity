@@ -6,9 +6,10 @@ import stat
 from pathlib import Path
 
 DECK_SUFFIXES = (".pptx", ".potx", ".ppsx")
+MACRO_DECK_SUFFIXES = (".pptm", ".potm", ".ppsm")
 OFFICE_DOCUMENT_SUFFIXES = (
     ".docx", ".docm", ".dotx", ".dotm",
-    *DECK_SUFFIXES, ".pptm", ".potm", ".ppsm",
+    *DECK_SUFFIXES, *MACRO_DECK_SUFFIXES,
     ".xlsx", ".xlsm", ".xltx", ".xltm",
 )
 

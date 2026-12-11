@@ -66,6 +66,7 @@ an invalid reference ID is reported as such even when the relationship is absent
 
 | code | check |
 |---|---|
+| `PKG006` | ERROR. A readable input with a `.pptm`, `.potm` or `.ppsm` path, or a macro-enabled PowerPoint main content type, receives OPC package checks only. This refusal stays active under `--introduced`. A requested comparison also reports `FID000`. |
 | `PPT000` | text could not be measured; reported as an error |
 | `PKG009` | 0.4.4: Strict Open XML is not supported, so the layout checks were not run; reported as an error |
 | `XML001`, `PKG003-005`, `PKG011`, `PKG012`, `REL001`, `REL002`, `REL004` | 0.9.0: the package rules of `.docx`, saying what PowerPoint for Mac does; a missing thumbnail or SmartArt drawing is a `REL002` WARN; [PowerPoint check](../evidence/pptx-package-rules/README.md) |
