@@ -1,0 +1,244 @@
+{
+  "construction": "The filename extension and the main part's content type change. ZIP methods and member order are preserved. Every other ZIP member retains its original local header and stored bytes.",
+  "expectation": {
+    "cli_exit": "CLI check with --no-config returns the source exit code at the default threshold.",
+    "coverage": "The complete coverage_for() report equals the source report.",
+    "findings": "check_pptx() returns the source's complete ordered list of Finding.as_dict() values."
+  },
+  "pairs": [
+    {
+      "id": "deck-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/deck.potx",
+      "output_sha256": "c168c6a4a5dfee774ee03ba435fc48b0faac3023f2da4f9db369b13aa0b0af97",
+      "source": "deck"
+    },
+    {
+      "id": "deck-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/deck.ppsx",
+      "output_sha256": "b80f9cff19e911b49dfdbe3c054a78bd5ca4a4bbbec644a84587e4cbee5bed49",
+      "source": "deck"
+    },
+    {
+      "id": "pptx-empty-lines-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-empty-lines.potx",
+      "output_sha256": "c4abcfc3654b15afc5faad3b3c32613bf72218e495193c15f8a356482547e6a5",
+      "source": "pptx-empty-lines"
+    },
+    {
+      "id": "pptx-empty-lines-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-empty-lines.ppsx",
+      "output_sha256": "5bdcba88c6704badfda453b5ab43da14e53a6ab7e5a06f24cfdeafa7887926a5",
+      "source": "pptx-empty-lines"
+    },
+    {
+      "id": "pptx-font-collections-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-font-collections.potx",
+      "output_sha256": "691f878184a74654563b8646b379ab5a37fb3b01cb501efbe1e662e0dbb5084e",
+      "source": "pptx-font-collections"
+    },
+    {
+      "id": "pptx-font-collections-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-font-collections.ppsx",
+      "output_sha256": "6cb3df0531584f9d6b04c68ae9a1d96a4bf87c4d82438b43ef364ddde8f51f57",
+      "source": "pptx-font-collections"
+    },
+    {
+      "id": "pptx-long-tokens-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-long-tokens.potx",
+      "output_sha256": "aff3c061d13bf066b5dbd4af380745a1c1c2c39582160ebc70ae7285b4d6098a",
+      "source": "pptx-long-tokens"
+    },
+    {
+      "id": "pptx-long-tokens-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-long-tokens.ppsx",
+      "output_sha256": "9b2968f58d685bb0d11905a7745474dbfe172c8e5be68e51ff27901d1dc38ec6",
+      "source": "pptx-long-tokens"
+    },
+    {
+      "id": "pptx-master-themes-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-master-themes.potx",
+      "output_sha256": "1c620df251969217588926eccc87177ecbbf516edf5dd382c2d296082a47afae",
+      "source": "pptx-master-themes"
+    },
+    {
+      "id": "pptx-master-themes-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-master-themes.ppsx",
+      "output_sha256": "68ba466df2e8583258a01a11fd3658599f8a0ce1e7c8332815bfd408389e4006",
+      "source": "pptx-master-themes"
+    },
+    {
+      "id": "pptx-slide-order-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-slide-order.potx",
+      "output_sha256": "56f5cd0dc168dd65eafbd96c1afdbe5e769fe4687111b2521e2a43db9c5155cd",
+      "source": "pptx-slide-order"
+    },
+    {
+      "id": "pptx-slide-order-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-slide-order.ppsx",
+      "output_sha256": "3c6c3aec5cb92a5eb374f602b8ca5f23af6f332ae7e88c9111037bc84974b1b8",
+      "source": "pptx-slide-order"
+    },
+    {
+      "id": "pptx-thin-boxes-potx",
+      "kind": "potx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-thin-boxes.potx",
+      "output_sha256": "abe984223c539457aa1382e4b68fc906b22af9c3b54c69396ff621faeb3b73e7",
+      "source": "pptx-thin-boxes"
+    },
+    {
+      "id": "pptx-thin-boxes-ppsx",
+      "kind": "ppsx",
+      "mutation": {
+        "after": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "attribute": "ContentType",
+        "before": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        "override_part_name": "/ppt/presentation.xml",
+        "part": "[Content_Types].xml"
+      },
+      "output_path": "outputs/pptx-thin-boxes.ppsx",
+      "output_sha256": "62f79da47afd18e79e5d021ff7bf0850a343d073c6a2d14f08b19d31b77347e4",
+      "source": "pptx-thin-boxes"
+    }
+  ],
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "deck",
+      "path": "corpus/deck.pptx",
+      "sha256": "efd70ac63d075f98bcca17d15936d833a397e6210c0acc9246ff74e99c2dd1f7"
+    },
+    {
+      "id": "pptx-empty-lines",
+      "path": "corpus/pptx-empty-lines.pptx",
+      "sha256": "f10f9d6577857fa6898d3aeabdeb0167c24c56db8adfcdd30d652ef5569903f8"
+    },
+    {
+      "id": "pptx-font-collections",
+      "path": "corpus/pptx-font-collections.pptx",
+      "sha256": "ec1c455f3d9b01007dc2a32c21940a1e9e655555046bc785d6780397ee1fb265"
+    },
+    {
+      "id": "pptx-long-tokens",
+      "path": "corpus/pptx-long-tokens.pptx",
+      "sha256": "ada1bc9ae01fb0a7aed97e7f351b6e4f3075a9a5a3b20a1b182f36fcf9ad440c"
+    },
+    {
+      "id": "pptx-master-themes",
+      "path": "corpus/pptx-master-themes.pptx",
+      "sha256": "90f7a5281037910a97bbc4c2fb95cd1a5e44dcb476cd1c020a2619f95751fac5"
+    },
+    {
+      "id": "pptx-slide-order",
+      "path": "corpus/pptx-slide-order.pptx",
+      "sha256": "ec13236a43f1b0f3b8cb7c29dbf759e48be3d711015585ce63365564ab72a04c"
+    },
+    {
+      "id": "pptx-thin-boxes",
+      "path": "corpus/pptx-thin-boxes.pptx",
+      "sha256": "35136c063db5f54658fa7304d78517a098ebb5615a5be3b9e080229f4523754a"
+    }
+  ]
+}

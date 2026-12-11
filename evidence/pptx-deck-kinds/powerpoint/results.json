@@ -1,0 +1,1026 @@
+{
+ "checker": {
+  "version": "0.14.0",
+  "commit": "fb865062282f10832c86c3ecdd06dbb92fe49efa",
+  "python": "3.12.16",
+  "lxml": "6.2.1.0",
+  "fonttools": "4.69.1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit"
+ },
+ "expectation_1": {
+  "statement": "every save completes without a prompt and gives a readable package with the main content type of its kind",
+  "saves": 21,
+  "completed_without_a_prompt": 21,
+  "main_content_type_of_its_kind": 21,
+  "met": true
+ },
+ "expectation_2": {
+  "statement": "for each input, the findings on the saved .potx and .ppsx equal the findings on the saved .pptx",
+  "inputs": 7,
+  "potx_equal": 7,
+  "ppsx_equal": 7,
+  "met": true
+ },
+ "observed_without_expectation": {
+  "statement": "findings on the saved .pptx compared with the input it was saved from",
+  "equal": 7,
+  "inputs": 7
+ },
+ "findings_total": {
+  "presentation": 34,
+  "template": 34,
+  "show": 34
+ },
+ "decks": [
+  {
+   "input": "corpus/deck.pptx",
+   "label": "01-deck",
+   "findings_on_input": 11,
+   "findings_on_saved_pptx": 11,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  },
+  {
+   "input": "corpus/pptx-empty-lines.pptx",
+   "label": "02-pptx-empty-lines",
+   "findings_on_input": 6,
+   "findings_on_saved_pptx": 6,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  },
+  {
+   "input": "corpus/pptx-font-collections.pptx",
+   "label": "03-pptx-font-collections",
+   "findings_on_input": 2,
+   "findings_on_saved_pptx": 2,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  },
+  {
+   "input": "corpus/pptx-long-tokens.pptx",
+   "label": "04-pptx-long-tokens",
+   "findings_on_input": 4,
+   "findings_on_saved_pptx": 4,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  },
+  {
+   "input": "corpus/pptx-master-themes.pptx",
+   "label": "05-pptx-master-themes",
+   "findings_on_input": 3,
+   "findings_on_saved_pptx": 3,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  },
+  {
+   "input": "corpus/pptx-slide-order.pptx",
+   "label": "06-pptx-slide-order",
+   "findings_on_input": 1,
+   "findings_on_saved_pptx": 1,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  },
+  {
+   "input": "corpus/pptx-thin-boxes.pptx",
+   "label": "07-pptx-thin-boxes",
+   "findings_on_input": 7,
+   "findings_on_saved_pptx": 7,
+   "saved_potx_equals_saved_pptx": true,
+   "saved_ppsx_equals_saved_pptx": true,
+   "saved_pptx_equals_input": true
+  }
+ ],
+ "files": [
+  {
+   "file": "saved/01-deck.pptx",
+   "input": "corpus/deck.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "5d3fb573531cecf2afa411ff97a9e8c1eb40a66a0392360e6dc87207faec95e5",
+   "sha256": "89abc9738799e5d0bce3ea70da326e7804fc1ea5046168d7e72013aa17810fff",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 5,
+    "PPT003": 1,
+    "PPT004": 2,
+    "PPT005": 1,
+    "PPT006": 1,
+    "PPT007": 1
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 118pt in a 48pt box - 70pt too tall (145% over), 7 line(s)",
+     "where": "slide1/OVER_paragraph_in_small_box"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 144pt in a 40pt box - 104pt too tall (260% over), 3 line(s)",
+     "where": "slide1/OVER_huge_type_tiny_box"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 302pt in a 182pt box - 119pt runs outside the shape",
+     "where": "slide2/OVER_nowrap_single_line"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 67pt in a 7pt box - 60pt too tall (897% over), 4 line(s)",
+     "where": "slide2/OVER_fat_insets"
+    },
+    {
+     "code": "PPT005",
+     "severity": "warn",
+     "message": "text needs 130pt in a 64pt box - 66pt too tall (104% over), 6 line(s); the shape asks for shrink-to-fit but carries no stored fontScale, so the result depends on the renderer",
+     "where": "slide4/AUTOFIT_shrink_text"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 64pt box - 66pt too tall (104% over), 6 line(s)",
+     "where": "slide4/OVER_no_autofit_same_text"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 96pt in a 64pt box - 32pt too tall (51% over), 5 line(s)",
+     "where": "slide5/OVER_hard_breaks"
+    },
+    {
+     "code": "PPT004",
+     "severity": "warn",
+     "message": "shape extends 142pt past the right edge - content will be cut off",
+     "where": "slide3/OFFCANVAS_right"
+    },
+    {
+     "code": "PPT004",
+     "severity": "warn",
+     "message": "shape extends 43pt past the bottom edge - content will be cut off",
+     "where": "slide3/OFFCANVAS_bottom"
+    },
+    {
+     "code": "PPT006",
+     "severity": "warn",
+     "message": "overlaps 'OVERLAP_upper_right' over 23% of the smaller shape (118x55pt) - both carry text, so one will obscure the other",
+     "where": "slide3/OVERLAP_lower_left"
+    },
+    {
+     "code": "PPT007",
+     "severity": "info",
+     "message": "DocxIntegrity No Such Face is not installed and has no known substitute; measured with Helvetica - widths are a guess. 1 shape(s) affected; overflow verdicts for them are estimates",
+     "where": "slide5/FIT_unknown_font"
+    }
+   ]
+  },
+  {
+   "file": "saved/01-deck.potx",
+   "input": "corpus/deck.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "3307667f31427242da2ca7ea834292a97ec279adfb45245550611f7a298450d1",
+   "sha256": "2f966ee228feabf679f24af58392592a947946e78ebeb15f58f6d9c1720a7c1c",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 5,
+    "PPT003": 1,
+    "PPT004": 2,
+    "PPT005": 1,
+    "PPT006": 1,
+    "PPT007": 1
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 118pt in a 48pt box - 70pt too tall (145% over), 7 line(s)",
+     "where": "slide1/OVER_paragraph_in_small_box"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 144pt in a 40pt box - 104pt too tall (260% over), 3 line(s)",
+     "where": "slide1/OVER_huge_type_tiny_box"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 302pt in a 182pt box - 119pt runs outside the shape",
+     "where": "slide2/OVER_nowrap_single_line"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 67pt in a 7pt box - 60pt too tall (897% over), 4 line(s)",
+     "where": "slide2/OVER_fat_insets"
+    },
+    {
+     "code": "PPT005",
+     "severity": "warn",
+     "message": "text needs 130pt in a 64pt box - 66pt too tall (104% over), 6 line(s); the shape asks for shrink-to-fit but carries no stored fontScale, so the result depends on the renderer",
+     "where": "slide4/AUTOFIT_shrink_text"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 64pt box - 66pt too tall (104% over), 6 line(s)",
+     "where": "slide4/OVER_no_autofit_same_text"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 96pt in a 64pt box - 32pt too tall (51% over), 5 line(s)",
+     "where": "slide5/OVER_hard_breaks"
+    },
+    {
+     "code": "PPT004",
+     "severity": "warn",
+     "message": "shape extends 142pt past the right edge - content will be cut off",
+     "where": "slide3/OFFCANVAS_right"
+    },
+    {
+     "code": "PPT004",
+     "severity": "warn",
+     "message": "shape extends 43pt past the bottom edge - content will be cut off",
+     "where": "slide3/OFFCANVAS_bottom"
+    },
+    {
+     "code": "PPT006",
+     "severity": "warn",
+     "message": "overlaps 'OVERLAP_upper_right' over 23% of the smaller shape (118x55pt) - both carry text, so one will obscure the other",
+     "where": "slide3/OVERLAP_lower_left"
+    },
+    {
+     "code": "PPT007",
+     "severity": "info",
+     "message": "DocxIntegrity No Such Face is not installed and has no known substitute; measured with Helvetica - widths are a guess. 1 shape(s) affected; overflow verdicts for them are estimates",
+     "where": "slide5/FIT_unknown_font"
+    }
+   ]
+  },
+  {
+   "file": "saved/01-deck.ppsx",
+   "input": "corpus/deck.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "4e87e757d217d04e77898bb5522bfd2db2fd882ec1fbcb7691f6221c0bf70f39",
+   "sha256": "222e34f69507c8ab347368354565669aa92db17deeab936bbe26ad71e8375bfc",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 5,
+    "PPT003": 1,
+    "PPT004": 2,
+    "PPT005": 1,
+    "PPT006": 1,
+    "PPT007": 1
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 118pt in a 48pt box - 70pt too tall (145% over), 7 line(s)",
+     "where": "slide1/OVER_paragraph_in_small_box"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 144pt in a 40pt box - 104pt too tall (260% over), 3 line(s)",
+     "where": "slide1/OVER_huge_type_tiny_box"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 302pt in a 182pt box - 119pt runs outside the shape",
+     "where": "slide2/OVER_nowrap_single_line"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 67pt in a 7pt box - 60pt too tall (897% over), 4 line(s)",
+     "where": "slide2/OVER_fat_insets"
+    },
+    {
+     "code": "PPT005",
+     "severity": "warn",
+     "message": "text needs 130pt in a 64pt box - 66pt too tall (104% over), 6 line(s); the shape asks for shrink-to-fit but carries no stored fontScale, so the result depends on the renderer",
+     "where": "slide4/AUTOFIT_shrink_text"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 64pt box - 66pt too tall (104% over), 6 line(s)",
+     "where": "slide4/OVER_no_autofit_same_text"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 96pt in a 64pt box - 32pt too tall (51% over), 5 line(s)",
+     "where": "slide5/OVER_hard_breaks"
+    },
+    {
+     "code": "PPT004",
+     "severity": "warn",
+     "message": "shape extends 142pt past the right edge - content will be cut off",
+     "where": "slide3/OFFCANVAS_right"
+    },
+    {
+     "code": "PPT004",
+     "severity": "warn",
+     "message": "shape extends 43pt past the bottom edge - content will be cut off",
+     "where": "slide3/OFFCANVAS_bottom"
+    },
+    {
+     "code": "PPT006",
+     "severity": "warn",
+     "message": "overlaps 'OVERLAP_upper_right' over 23% of the smaller shape (118x55pt) - both carry text, so one will obscure the other",
+     "where": "slide3/OVERLAP_lower_left"
+    },
+    {
+     "code": "PPT007",
+     "severity": "info",
+     "message": "DocxIntegrity No Such Face is not installed and has no known substitute; measured with Helvetica - widths are a guess. 1 shape(s) affected; overflow verdicts for them are estimates",
+     "where": "slide5/FIT_unknown_font"
+    }
+   ]
+  },
+  {
+   "file": "saved/02-pptx-empty-lines.pptx",
+   "input": "corpus/pptx-empty-lines.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "55b6bf6c248578e98abcc5b09a629c498a6af8fd0d8eb08424596c9b543c0b38",
+   "sha256": "3a0a74367323eff24302688534d7e818a346e13c0cd70bcf32c356a5c198182f",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 6
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide18/t_leading"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide23/ctr_trailing"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide24/ctr_leading"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 86pt in a 60pt box - 26pt too tall (44% over), 3 line(s)",
+     "where": "slide25/ctr_trailing_break"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide29/b_trailing"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 86pt in a 60pt box - 26pt too tall (44% over), 3 line(s)",
+     "where": "slide31/b_trailing_break"
+    }
+   ]
+  },
+  {
+   "file": "saved/02-pptx-empty-lines.potx",
+   "input": "corpus/pptx-empty-lines.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "32f81dbdd1531da7bb92b7d241583a254b5c87bcd3643c6b9592494d369fde65",
+   "sha256": "c16b75a99cb9a952781f196792ef58c12715bb2e5f8f63883e063b3b7677330f",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 6
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide18/t_leading"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide23/ctr_trailing"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide24/ctr_leading"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 86pt in a 60pt box - 26pt too tall (44% over), 3 line(s)",
+     "where": "slide25/ctr_trailing_break"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide29/b_trailing"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 86pt in a 60pt box - 26pt too tall (44% over), 3 line(s)",
+     "where": "slide31/b_trailing_break"
+    }
+   ]
+  },
+  {
+   "file": "saved/02-pptx-empty-lines.ppsx",
+   "input": "corpus/pptx-empty-lines.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "9cd187ec94fb29f5a68ef9e48cf5efb99b138112b3476efd8672fdb1a8693dda",
+   "sha256": "6448f663848771a22aeb26a4a202d8e9313e73a483bd4ca02f95095b01aecbdb",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 6
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide18/t_leading"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide23/ctr_trailing"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide24/ctr_leading"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 86pt in a 60pt box - 26pt too tall (44% over), 3 line(s)",
+     "where": "slide25/ctr_trailing_break"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 130pt in a 100pt box - 30pt too tall (30% over), 4 line(s)",
+     "where": "slide29/b_trailing"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 86pt in a 60pt box - 26pt too tall (44% over), 3 line(s)",
+     "where": "slide31/b_trailing_break"
+    }
+   ]
+  },
+  {
+   "file": "saved/03-pptx-font-collections.pptx",
+   "input": "corpus/pptx-font-collections.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "db12b3e6268378bece6bbf4a0643fd3fca16784d385b871f24fd08ff352bfce8",
+   "sha256": "946508a76a86f4bcf44cd9be813187235f2ecbd15dbc6c28b469b10bd79094cd",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 2
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 213pt in a 180pt box - 33pt runs outside the shape",
+     "where": "slide2/OVER_bold"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 187pt in a 172pt box - 15pt runs outside the shape",
+     "where": "slide5/OVER_bold_italic"
+    }
+   ]
+  },
+  {
+   "file": "saved/03-pptx-font-collections.potx",
+   "input": "corpus/pptx-font-collections.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "cd4c4ab3ed6d8c621191fa1b1a189ac706d0d61812676dbedb26ccfe54552ac5",
+   "sha256": "12d30935740b19989f705ab8a7e78807563d98a634bdf3e4b56848e5582ad0fd",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 2
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 213pt in a 180pt box - 33pt runs outside the shape",
+     "where": "slide2/OVER_bold"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 187pt in a 172pt box - 15pt runs outside the shape",
+     "where": "slide5/OVER_bold_italic"
+    }
+   ]
+  },
+  {
+   "file": "saved/03-pptx-font-collections.ppsx",
+   "input": "corpus/pptx-font-collections.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "0b1b4a75fec9f6242f66bb53f2bd0ce844a0673899c08e76ba6b2fb29c3f84bb",
+   "sha256": "ff97f51d49315b85b7e7ec5a18925ae33a0d7eac49fb3c9820fc4d53f7e32399",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 2
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 213pt in a 180pt box - 33pt runs outside the shape",
+     "where": "slide2/OVER_bold"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 187pt in a 172pt box - 15pt runs outside the shape",
+     "where": "slide5/OVER_bold_italic"
+    }
+   ]
+  },
+  {
+   "file": "saved/04-pptx-long-tokens.pptx",
+   "input": "corpus/pptx-long-tokens.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "b788ca1275ac255c9036c5a76fe14169a85c84e6b4a100d6af4d7f1a15b0d601",
+   "sha256": "2ad61dadf46a3afb1041715097d8d4b3639183eb71abed48591a58b30cead887",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 2,
+    "PPT003": 2
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 115pt in a 40pt box - 75pt too tall (188% over), 4 line(s)",
+     "where": "slide2/OVER_default_short"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 427pt in a 120pt box - 307pt runs outside the shape",
+     "where": "slide6/OVER_nowrap"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is on but the measured line still occupies 21pt in a 9pt box - 12pt runs outside the shape",
+     "where": "slide8/OVER_single_glyph"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 202pt in a 40pt box - 162pt too tall (404% over), 7 line(s)",
+     "where": "slide10/OVER_insets"
+    }
+   ]
+  },
+  {
+   "file": "saved/04-pptx-long-tokens.potx",
+   "input": "corpus/pptx-long-tokens.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "f50b101320e4600de9a38b7794ff553c61d23a243d7662bedf2c07ae3811d5e7",
+   "sha256": "0b337d4605e02ad209659dc5062dd931b9b73be2d9dc8d1e5b437eae1e82126b",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 2,
+    "PPT003": 2
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 115pt in a 40pt box - 75pt too tall (188% over), 4 line(s)",
+     "where": "slide2/OVER_default_short"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 427pt in a 120pt box - 307pt runs outside the shape",
+     "where": "slide6/OVER_nowrap"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is on but the measured line still occupies 21pt in a 9pt box - 12pt runs outside the shape",
+     "where": "slide8/OVER_single_glyph"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 202pt in a 40pt box - 162pt too tall (404% over), 7 line(s)",
+     "where": "slide10/OVER_insets"
+    }
+   ]
+  },
+  {
+   "file": "saved/04-pptx-long-tokens.ppsx",
+   "input": "corpus/pptx-long-tokens.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "2e3853a02ba42b0be389d95cbbb2a36b47bdad4f5e49cb99fc0a6946c6559f5d",
+   "sha256": "8c4a523479f03024431077664e3964f22d8601c242fbcfc4965843654c043943",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 2,
+    "PPT003": 2
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 115pt in a 40pt box - 75pt too tall (188% over), 4 line(s)",
+     "where": "slide2/OVER_default_short"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 427pt in a 120pt box - 307pt runs outside the shape",
+     "where": "slide6/OVER_nowrap"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is on but the measured line still occupies 21pt in a 9pt box - 12pt runs outside the shape",
+     "where": "slide8/OVER_single_glyph"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 202pt in a 40pt box - 162pt too tall (404% over), 7 line(s)",
+     "where": "slide10/OVER_insets"
+    }
+   ]
+  },
+  {
+   "file": "saved/05-pptx-master-themes.pptx",
+   "input": "corpus/pptx-master-themes.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "831c136a1bad05ed2a0f73d9d071827639d799de5112d5111c20de461d3f295a",
+   "sha256": "6d1e6de6b94814b410dabe846422cb431848650ddb3f5b7d1ab5cd16aecb07a5",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 3
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide2/OVER_B_minor"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide5/OVER_A_major"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide8/OVER_B_inherited"
+    }
+   ]
+  },
+  {
+   "file": "saved/05-pptx-master-themes.potx",
+   "input": "corpus/pptx-master-themes.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "0cd4d648df9ccc1a0ed0d28ba7fc84e09e5ab57ad3c2a7e73ce8bdf89a74881f",
+   "sha256": "a759877e7a2e74821a5bf1b4be441df53282c3873239c57611c8aab3b207ca23",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 3
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide2/OVER_B_minor"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide5/OVER_A_major"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide8/OVER_B_inherited"
+    }
+   ]
+  },
+  {
+   "file": "saved/05-pptx-master-themes.ppsx",
+   "input": "corpus/pptx-master-themes.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "96620c3a820862c172e90c4117fbe552a0b71778eb2a8a46539ecff7c707e9fd",
+   "sha256": "162d9f8c6bb0e6a5a3e66135dbc1a4909b29914470ea83245e91054a7a169259",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 3
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide2/OVER_B_minor"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide5/OVER_A_major"
+    },
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 288pt in a 180pt box - 108pt runs outside the shape",
+     "where": "slide8/OVER_B_inherited"
+    }
+   ]
+  },
+  {
+   "file": "saved/06-pptx-slide-order.pptx",
+   "input": "corpus/pptx-slide-order.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "2498972083e4b64d9c05517df7eafcd99cd0a91eeef58a18967705ab3b3d81c2",
+   "sha256": "c0dee9f86eaa6ad9759592f4ad3a0506c1a8c0c753bd641b6dd31d4d32465ed1",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 1
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 427pt in a 120pt box - 307pt runs outside the shape",
+     "where": "slide3/OVER_third"
+    }
+   ]
+  },
+  {
+   "file": "saved/06-pptx-slide-order.potx",
+   "input": "corpus/pptx-slide-order.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "eaaefca78a11ddb49fb1f9020a68ab54f5cf2950d4b64295b29a248cc73c206c",
+   "sha256": "7283c90b090ed7e0c8cddaefde02a34afb1a3a6ab227965d5e17c79f739ca19e",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 1
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 427pt in a 120pt box - 307pt runs outside the shape",
+     "where": "slide3/OVER_third"
+    }
+   ]
+  },
+  {
+   "file": "saved/06-pptx-slide-order.ppsx",
+   "input": "corpus/pptx-slide-order.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "29ea8009103a8171e7e2d9c65b6120812fc13af9aad30b5a408fe21e280411cb",
+   "sha256": "4b3736fcbc94066d57226fb1208c4b27b25b5ec555f857ae570fa4dad6e73dac",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT003": 1
+   },
+   "findings": [
+    {
+     "code": "PPT003",
+     "severity": "error",
+     "message": "word wrap is off and the longest line is 427pt in a 120pt box - 307pt runs outside the shape",
+     "where": "slide3/OVER_third"
+    }
+   ]
+  },
+  {
+   "file": "saved/07-pptx-thin-boxes.pptx",
+   "input": "corpus/pptx-thin-boxes.pptx",
+   "kind": "presentation",
+   "sha256_as_saved_by_powerpoint": "b78c13060f8ae307a86faa2d7bf451722bf2b0a6a1323e0f5f47ac4211fdc73e",
+   "sha256": "682147f08db0223a338f790be4ea00a56e4f708eef8e7720a81fb9caef625f90",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 7
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 0.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide1/t_0"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide2/t_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 7.2pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide3/t_7.2"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a 1pt box - 21pt too tall (2600% over), 1 line(s)",
+     "where": "slide4/t_8"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide5/ctr_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide6/b_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a 4pt box - 18pt too tall (440% over), 1 line(s)",
+     "where": "slide7/t_4_no_insets"
+    }
+   ]
+  },
+  {
+   "file": "saved/07-pptx-thin-boxes.potx",
+   "input": "corpus/pptx-thin-boxes.pptx",
+   "kind": "template",
+   "sha256_as_saved_by_powerpoint": "6a9b6e6fc4fe47e1c593127398cf036d8d09f053d9cd101df8da7bbdeb700b16",
+   "sha256": "17567116abb3636c852c994ff56162972095d5276a2e884925f12ccec121efc7",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 7
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 0.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide1/t_0"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide2/t_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 7.2pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide3/t_7.2"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a 1pt box - 21pt too tall (2600% over), 1 line(s)",
+     "where": "slide4/t_8"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide5/ctr_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide6/b_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a 4pt box - 18pt too tall (440% over), 1 line(s)",
+     "where": "slide7/t_4_no_insets"
+    }
+   ]
+  },
+  {
+   "file": "saved/07-pptx-thin-boxes.ppsx",
+   "input": "corpus/pptx-thin-boxes.pptx",
+   "kind": "show",
+   "sha256_as_saved_by_powerpoint": "e3aee4c1c4459de527c51ca6bfaf8c61c9c1f6a7297672a526160e4a16e3f04a",
+   "sha256": "c3c193945f998eb5d4048fd6d2a33a084b2ff125e27b2fd74170a787774a0b5d",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "prompts": 0,
+   "findings_by_code": {
+    "PPT001": 7
+   },
+   "findings": [
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 0.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide1/t_0"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide2/t_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 7.2pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide3/t_7.2"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a 1pt box - 21pt too tall (2600% over), 1 line(s)",
+     "where": "slide4/t_8"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide5/ctr_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a box with no room for text: it is 4.0pt tall and its top and bottom insets take 7.2pt - 1 line(s)",
+     "where": "slide6/b_4"
+    },
+    {
+     "code": "PPT001",
+     "severity": "error",
+     "message": "text needs 22pt in a 4pt box - 18pt too tall (440% over), 1 line(s)",
+     "where": "slide7/t_4_no_insets"
+    }
+   ]
+  }
+ ],
+ "committed_files": "saved/ holds the files with docProps/core.xml edited: cp:lastModifiedBy and the two dcterms dates replaced, as research/build_docx_evidence.py does for Word sources. No other part differs, and the findings are the same before and after."
+}
