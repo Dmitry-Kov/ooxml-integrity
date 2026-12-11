@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On 14 synthetic `.potx` and `.ppsx` variants, findings, coverage and CLI exit codes matched their source presentations, and on the 14 templates and shows PowerPoint for Mac 16.115.3 saved from the same decks the findings equal those on the presentation it saved from each. [Deck-kind evidence](evidence/pptx-deck-kinds/README.md).
+
 ## 0.14.0 — 2026-12-10
 
 The published wheel and sdist match the candidate archives. A fresh install

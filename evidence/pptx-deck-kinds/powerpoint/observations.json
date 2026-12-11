@@ -1,0 +1,703 @@
+{
+ "saves": [
+  {
+   "input": "01-deck.pptx",
+   "output": "01-deck.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:47:43+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "01-deck.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "5d3fb573531cecf2afa411ff97a9e8c1eb40a66a0392360e6dc87207faec95e5",
+   "size_as_saved_by_powerpoint": 37649
+  },
+  {
+   "input": "01-deck.pptx",
+   "output": "01-deck.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:47:57+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "01-deck.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "3307667f31427242da2ca7ea834292a97ec279adfb45245550611f7a298450d1",
+   "size_as_saved_by_powerpoint": 37835
+  },
+  {
+   "input": "01-deck.pptx",
+   "output": "01-deck.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:48:11+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "01-deck.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "4e87e757d217d04e77898bb5522bfd2db2fd882ec1fbcb7691f6221c0bf70f39",
+   "size_as_saved_by_powerpoint": 37650
+  },
+  {
+   "input": "02-pptx-empty-lines.pptx",
+   "output": "02-pptx-empty-lines.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:48:24+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "02-pptx-empty-lines.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "55b6bf6c248578e98abcc5b09a629c498a6af8fd0d8eb08424596c9b543c0b38",
+   "size_as_saved_by_powerpoint": 64788
+  },
+  {
+   "input": "02-pptx-empty-lines.pptx",
+   "output": "02-pptx-empty-lines.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:48:38+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "02-pptx-empty-lines.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "32f81dbdd1531da7bb92b7d241583a254b5c87bcd3643c6b9592494d369fde65",
+   "size_as_saved_by_powerpoint": 64989
+  },
+  {
+   "input": "02-pptx-empty-lines.pptx",
+   "output": "02-pptx-empty-lines.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:48:51+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "02-pptx-empty-lines.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "9cd187ec94fb29f5a68ef9e48cf5efb99b138112b3476efd8672fdb1a8693dda",
+   "size_as_saved_by_powerpoint": 64790
+  },
+  {
+   "input": "03-pptx-font-collections.pptx",
+   "output": "03-pptx-font-collections.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:49:05+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "03-pptx-font-collections.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "db12b3e6268378bece6bbf4a0643fd3fca16784d385b871f24fd08ff352bfce8",
+   "size_as_saved_by_powerpoint": 25350
+  },
+  {
+   "input": "03-pptx-font-collections.pptx",
+   "output": "03-pptx-font-collections.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:49:18+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "03-pptx-font-collections.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "cd4c4ab3ed6d8c621191fa1b1a189ac706d0d61812676dbedb26ccfe54552ac5",
+   "size_as_saved_by_powerpoint": 25545
+  },
+  {
+   "input": "03-pptx-font-collections.pptx",
+   "output": "03-pptx-font-collections.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:49:32+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "03-pptx-font-collections.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "0b1b4a75fec9f6242f66bb53f2bd0ce844a0673899c08e76ba6b2fb29c3f84bb",
+   "size_as_saved_by_powerpoint": 25352
+  },
+  {
+   "input": "04-pptx-long-tokens.pptx",
+   "output": "04-pptx-long-tokens.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:49:46+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "04-pptx-long-tokens.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "b788ca1275ac255c9036c5a76fe14169a85c84e6b4a100d6af4d7f1a15b0d601",
+   "size_as_saved_by_powerpoint": 40512
+  },
+  {
+   "input": "04-pptx-long-tokens.pptx",
+   "output": "04-pptx-long-tokens.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:49:59+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "04-pptx-long-tokens.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "f50b101320e4600de9a38b7794ff553c61d23a243d7662bedf2c07ae3811d5e7",
+   "size_as_saved_by_powerpoint": 40698
+  },
+  {
+   "input": "04-pptx-long-tokens.pptx",
+   "output": "04-pptx-long-tokens.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:50:12+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "04-pptx-long-tokens.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "2e3853a02ba42b0be389d95cbbb2a36b47bdad4f5e49cb99fc0a6946c6559f5d",
+   "size_as_saved_by_powerpoint": 40512
+  },
+  {
+   "input": "05-pptx-master-themes.pptx",
+   "output": "05-pptx-master-themes.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:50:26+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "05-pptx-master-themes.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "831c136a1bad05ed2a0f73d9d071827639d799de5112d5111c20de461d3f295a",
+   "size_as_saved_by_powerpoint": 33867
+  },
+  {
+   "input": "05-pptx-master-themes.pptx",
+   "output": "05-pptx-master-themes.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:50:39+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "05-pptx-master-themes.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "0cd4d648df9ccc1a0ed0d28ba7fc84e09e5ab57ad3c2a7e73ce8bdf89a74881f",
+   "size_as_saved_by_powerpoint": 34238
+  },
+  {
+   "input": "05-pptx-master-themes.pptx",
+   "output": "05-pptx-master-themes.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:50:53+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "05-pptx-master-themes.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "96620c3a820862c172e90c4117fbe552a0b71778eb2a8a46539ecff7c707e9fd",
+   "size_as_saved_by_powerpoint": 33870
+  },
+  {
+   "input": "06-pptx-slide-order.pptx",
+   "output": "06-pptx-slide-order.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:51:06+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "06-pptx-slide-order.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "2498972083e4b64d9c05517df7eafcd99cd0a91eeef58a18967705ab3b3d81c2",
+   "size_as_saved_by_powerpoint": 18751
+  },
+  {
+   "input": "06-pptx-slide-order.pptx",
+   "output": "06-pptx-slide-order.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:51:20+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "06-pptx-slide-order.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "eaaefca78a11ddb49fb1f9020a68ab54f5cf2950d4b64295b29a248cc73c206c",
+   "size_as_saved_by_powerpoint": 18941
+  },
+  {
+   "input": "06-pptx-slide-order.pptx",
+   "output": "06-pptx-slide-order.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:51:33+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "06-pptx-slide-order.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "29ea8009103a8171e7e2d9c65b6120812fc13af9aad30b5a408fe21e280411cb",
+   "size_as_saved_by_powerpoint": 18754
+  },
+  {
+   "input": "07-pptx-thin-boxes.pptx",
+   "output": "07-pptx-thin-boxes.pptx",
+   "kind": "presentation",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:51:47+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "07-pptx-thin-boxes.pptx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "b78c13060f8ae307a86faa2d7bf451722bf2b0a6a1323e0f5f47ac4211fdc73e",
+   "size_as_saved_by_powerpoint": 39256
+  },
+  {
+   "input": "07-pptx-thin-boxes.pptx",
+   "output": "07-pptx-thin-boxes.potx",
+   "kind": "template",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:52:00+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "07-pptx-thin-boxes.potx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "6a9b6e6fc4fe47e1c593127398cf036d8d09f053d9cd101df8da7bbdeb700b16",
+   "size_as_saved_by_powerpoint": 39454
+  },
+  {
+   "input": "07-pptx-thin-boxes.pptx",
+   "output": "07-pptx-thin-boxes.ppsx",
+   "kind": "show",
+   "prompts": [],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "",
+     "file_written": true,
+     "dialog": ""
+    }
+   ],
+   "started_at": "2026-12-11T11:52:14+0500",
+   "opened": true,
+   "saved": true,
+   "presentations_after_save": [
+    "07-pptx-thin-boxes.ppsx"
+   ],
+   "close_result": "",
+   "main_content_type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+   "presentations_left_open": [],
+   "sha256_as_saved_by_powerpoint": "e3aee4c1c4459de527c51ca6bfaf8c61c9c1f6a7297672a526160e4a16e3f04a",
+   "size_as_saved_by_powerpoint": 39259
+  }
+ ],
+ "before_the_run": [
+  {
+   "input": "01-deck.pptx",
+   "output": "01-deck.pptx",
+   "kind": "presentation",
+   "prompts": [
+    {
+     "text": "PowerPoint [Skip sign in] [missing value] [missing value] [missing value]",
+     "choice": "none (stopped)"
+    }
+   ],
+   "save_attempts": [],
+   "started_at": "2026-12-11T11:42:59+0500",
+   "presentations_left_open": [],
+   "record": "00-launch-dialog.json"
+  },
+  {
+   "input": "01-deck.pptx",
+   "output": "01-deck.pptx",
+   "kind": "presentation",
+   "prompts": [
+    {
+     "text": "Additional permissions are required to access the following files: Microsoft PowerPoint needs access to the folder named \"out\". Select the item to grant access. Grant File Access [Select...] [Cancel] [missing value] [missing value] [missing value]",
+     "choice": "none (stopped)"
+    }
+   ],
+   "save_attempts": [
+    {
+     "in": "\"OUTPUT\"",
+     "result": "",
+     "file_written": false,
+     "dialog": ""
+    },
+    {
+     "in": "(POSIX file \"OUTPUT\")",
+     "result": "ERR: timeout",
+     "file_written": false,
+     "dialog": "Additional permissions are required to access the following files: Microsoft PowerPoint needs access to the folder named \"out\". Select the item to grant access. Grant File Access [Select...] [Cancel] [missing value] [missing value] [missing value]"
+    }
+   ],
+   "started_at": "2026-12-11T11:44:22+0500",
+   "opened": true,
+   "presentations_left_open": [
+    "01-deck.pptx"
+   ],
+   "record": "01-deck-presentation.json"
+  }
+ ]
+}

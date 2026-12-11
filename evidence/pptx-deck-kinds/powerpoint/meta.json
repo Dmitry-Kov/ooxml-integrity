@@ -1,0 +1,25 @@
+{
+ "application": "Microsoft PowerPoint for Mac 16.115.3 (16.115.26112915)",
+ "powerpoint": {
+  "version": "16.115.3",
+  "build": "26112915"
+ },
+ "macos": {
+  "version": "27.2.1",
+  "build": "26B131"
+ },
+ "checked_on": "2026-12-11",
+ "first_save": "2026-12-11T11:47:43+0500",
+ "last_save": "2026-12-11T11:52:14+0500",
+ "protocol": "PROTOCOL.md (written before the first file was opened)",
+ "protocol_sha256_before_first_open": "65d2494dade8b4c817fe05b8ae7b71a18a5f116832fb14f9c6ddd8fa145c9211",
+ "operator": "Claude Code session driving PowerPoint through AppleScript and System Events on the maintainer's Mac, with the maintainer's permission; not blind to the expectations",
+ "route_as_run": "open -a \"Microsoft PowerPoint\" INPUT; save active presentation in (POSIX file \"OUTPUT\") as save as Open XML presentation | template | show; close active presentation saving no. Inputs and outputs in a folder under the project directory, outside the checkout. PowerPoint was not running before the check and was quit after it.",
+ "save_spelling": "With a quoted POSIX path the command returned no error and wrote no file at that path; with (POSIX file \"...\") it wrote the file. Each of the 21 records has both attempts.",
+ "deviations_from_the_protocol": [
+  "At the first launch PowerPoint showed a sign-in window with a 'Skip sign in' button. The harness stopped. Nothing was clicked; the window was gone when the windows were listed again, and the input it had opened was closed without saving.",
+  "The protocol put the files in a folder inside PowerPoint's container. After PowerPoint started, macOS denied the operating process any access to that folder, so the one file saved there could not be read. The working folder was moved to the project directory.",
+  "For that folder PowerPoint showed 'Grant File Access'. The harness stopped; the maintainer granted access to the output folder by hand. The save that was pending then completed. That file was discarded, and all 21 saves were made afterwards in one run, with no prompt."
+ ],
+ "screenshots": "none taken"
+}
