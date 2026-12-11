@@ -1,10 +1,10 @@
 # Hook for https://pre-commit.com. It runs `ooxml-integrity check` on the
-# .docx and .pptx files of a commit: the checks of one file, with no source to
-# compare with. docs/configuration.md says how to use it.
+# staged .docx, .pptx, .potx and .ppsx files. Each file is checked on its own.
+# See docs/configuration.md for setup.
 - id: ooxml-integrity
   name: ooxml-integrity
-  description: Check .docx files for broken internal references and .pptx files for text that does not fit its box.
+  description: Check .docx files for broken references and .pptx, .potx and .ppsx files for text overflow.
   entry: ooxml-integrity check
   language: python
   additional_dependencies: ['fonttools>=4.40']
-  files: '\.(docx|pptx)$'
+  files: '\.(docx|pptx|potx|ppsx)$'

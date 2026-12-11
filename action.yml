@@ -9,7 +9,7 @@ branding:
 inputs:
   files:
     description: >-
-      .docx or .pptx paths/globs to check, whitespace or newline separated.
+      .docx, .pptx, .potx or .ppsx paths/globs to check, whitespace or newline separated.
       Example: "docs/**/*.docx" or "out/report.docx slides/deck.pptx".
     required: true
   against:
@@ -42,7 +42,7 @@ inputs:
       Explicit pip source override: a local path (".") or anything pip accepts,
       e.g. "git+https://github.com/Dmitry-Kov/ooxml-integrity@main". Takes
       precedence over `version`; useful for trying an unreleased fix. When
-      checking `.pptx` decks, include `[pptx]` in the specification (for
+      checking .pptx, .potx or .ppsx files, include `[pptx]` in the specification (for
       example `".[pptx]"` or
       `"ooxml-integrity[pptx] @ git+https://github.com/Dmitry-Kov/ooxml-integrity@main"`).
     required: false
@@ -54,9 +54,12 @@ inputs:
   json-report:
     description: >-
       Path to write a JSON report to, e.g. "ooxml-integrity.json". Empty writes
-      no file. Use separate report paths from each other, the checked
+      no file. JSON and SARIF need distinct destinations. Both protect checked
       documents, the against source, the loaded config and the baseline.
-      Existing .docx, .pptx, .potx and .ppsx destinations are refused.
+      They refuse directories and files with multiple hard links. They also refuse
+      to overwrite existing regular files when the destination or its resolved target
+      ends in .docx, .docm, .dotx, .dotm, .pptx, .potx, .ppsx, .pptm, .potm,
+      .ppsm, .xlsx, .xlsm, .xltx or .xltm (case-insensitive).
     required: false
     default: ""
   config:
@@ -76,9 +79,9 @@ inputs:
     default: ""
   sarif:
     description: >-
-      Path to write a SARIF 2.1.0 report to, e.g. "ooxml-integrity.sarif". Upload
-      it with github/codeql-action/upload-sarif to get findings as annotations
-      in the pull request instead of lines in a log.
+      Path to write a SARIF 2.1.0 report to, e.g. "ooxml-integrity.sarif".
+      The same destination restrictions apply as for json-report. Upload it
+      with github/codeql-action/upload-sarif to annotate the pull request.
     required: false
     default: ""
 

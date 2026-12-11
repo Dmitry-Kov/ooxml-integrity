@@ -318,8 +318,10 @@ their reasons, so reviewers can also inspect the exceptions.
 
 ## Before a commit
 
-The repository is a [pre-commit](https://pre-commit.com) hook. It runs
-`ooxml-integrity check` on the `.docx` and `.pptx` files of a commit:
+The [pre-commit](https://pre-commit.com) hook runs `ooxml-integrity check` on
+staged files. The `v0.14.0` pin below selects `.docx` and `.pptx`. Update
+`rev` to a revision with the expanded hook to also check `.potx` templates
+and `.ppsx` slide shows.
 
 ```yaml
 repos:
