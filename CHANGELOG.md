@@ -2,9 +2,10 @@
 
 ## 0.14.1 — 2026-12-11
 
-This patch corrects how the checker handles macro-enabled PowerPoint files.
-The public Action and browser demo will move to `0.14.1` after publication
-and verification. [Upgrade notes and candidate validation](docs/releases/0.14.1.md).
+The published wheel and sdist match the local candidate byte for byte.
+A fresh installation from public PyPI passed the release smoke checks. The
+public Action examples and browser worker now pin `0.14.1`.
+[Upgrade notes and verified publication](docs/releases/0.14.1.md).
 
 - Updating the pre-commit hook's `rev` to `v0.14.1` adds checks for staged `.potx` templates and `.ppsx` slide shows. The Action input descriptions now list these formats and explain which existing Office files JSON and SARIF reports protect from overwrite.
 

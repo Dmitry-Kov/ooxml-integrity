@@ -297,7 +297,7 @@ error fails the step even if the human-readable check passed. Give
 `json-report` and `sarif` separate, writable file paths.
 
 ```yaml
-- uses: Dmitry-Kov/ooxml-integrity@v0.14.0
+- uses: Dmitry-Kov/ooxml-integrity@v0.14.1
   id: docs
   continue-on-error: true
   with:
@@ -319,14 +319,13 @@ their reasons, so reviewers can also inspect the exceptions.
 ## Before a commit
 
 The [pre-commit](https://pre-commit.com) hook runs `ooxml-integrity check` on
-staged files. The `v0.14.0` pin below selects `.docx` and `.pptx`. Update
-`rev` to a revision with the expanded hook to also check `.potx` templates
-and `.ppsx` slide shows.
+staged `.docx` documents, `.pptx` presentations, `.potx` templates and
+`.ppsx` slide shows.
 
 ```yaml
 repos:
   - repo: https://github.com/Dmitry-Kov/ooxml-integrity
-    rev: v0.14.0   # 0.10.0 and earlier have no hook
+    rev: v0.14.1   # 0.10.0 and earlier have no hook
     hooks:
       - id: ooxml-integrity
 ```

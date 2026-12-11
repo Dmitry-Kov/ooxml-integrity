@@ -1,5 +1,19 @@
 # Browser validation
 
+## Published 0.14.1 pin — 2026-12-11 (UTC)
+
+Source CI passed on the tagged commit `537aa4137885a6375b61acadf3c9a093f389fd45`.
+The published wheel's SHA-256 is `07d51a46a505d719225889702a065dbed55d7391f504b85d7ff0e5a915ea7bad`.
+A fresh environment installed `ooxml-integrity==0.14.1` from public PyPI with
+the cache disabled and passed `release_smoke.py`. [Publication receipt](../evidence/releases/0.14.1/publication.json).
+
+Both browser checks are pending for this pin update. Before merge,
+`Chromium / release` must pass with the published PyPI package and
+`Chromium / wheel` must pass with the checkout wheel in an isolated preview.
+Neither mode was run locally. Pages repeats both on the deployment commit
+before uploading the demo. The CI artifacts record the page revision, checker
+and Pyodide versions, and Chromium build. [Browser suite and receipts](../tests/browser/README.md).
+
 ## Published 0.14.0 pin — 2026-12-10 (Asia/Tashkent)
 
 Source CI passed on the tagged commit `d11e7b0ea99f7ac5e4908e673909c58665f8c66a`.

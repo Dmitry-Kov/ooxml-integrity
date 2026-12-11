@@ -1,0 +1,161 @@
+{
+ "verified_utc": "2026-12-11T11:39:23.937505+00:00",
+ "version": "0.14.1",
+ "tag_object": "facca7c3c88cb035a9366e8e998156577c60800e",
+ "tag_commit": "537aa4137885a6375b61acadf3c9a093f389fd45",
+ "release": {
+  "assets": [
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/865098686",
+    "contentType": "application/octet-stream",
+    "createdAt": "2026-12-11T11:31:07Z",
+    "digest": "sha256:07d51a46a505d719225889702a065dbed55d7391f504b85d7ff0e5a915ea7bad",
+    "id": "RA_kwDOUKGohs4zkFu-",
+    "label": "",
+    "name": "ooxml_integrity-0.14.1-py3-none-any.whl",
+    "size": 210823,
+    "state": "uploaded",
+    "updatedAt": "2026-12-11T11:31:07Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.14.1/ooxml_integrity-0.14.1-py3-none-any.whl"
+   },
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/865098685",
+    "contentType": "application/x-gtar",
+    "createdAt": "2026-12-11T11:31:07Z",
+    "digest": "sha256:d8df77935a5b6561327d83af2ae98d17806f15349c9418629a005088a8ceb6e3",
+    "id": "RA_kwDOUKGohs4zkFu9",
+    "label": "",
+    "name": "ooxml_integrity-0.14.1.tar.gz",
+    "size": 1907484,
+    "state": "uploaded",
+    "updatedAt": "2026-12-11T11:31:08Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.14.1/ooxml_integrity-0.14.1.tar.gz"
+   },
+   {
+    "apiUrl": "https://api.github.com/repos/Dmitry-Kov/ooxml-integrity/releases/assets/865098694",
+    "contentType": "application/octet-stream",
+    "createdAt": "2026-12-11T11:31:07Z",
+    "digest": "sha256:6329b7922f718ad3eac27179cd1fd97e131ad0f5dc51ab0dc3fb2c7fddba00a3",
+    "id": "RA_kwDOUKGohs4zkFvG",
+    "label": "",
+    "name": "SHA256SUMS",
+    "size": 212,
+    "state": "uploaded",
+    "updatedAt": "2026-12-11T11:31:08Z",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.14.1/SHA256SUMS"
+   }
+  ],
+  "isDraft": false,
+  "isPrerelease": false,
+  "publishedAt": "2026-12-11T11:31:08Z",
+  "tagName": "v0.14.1",
+  "targetCommitish": "main",
+  "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.14.1"
+ },
+ "sha256": {
+  "ooxml_integrity-0.14.1-py3-none-any.whl": "07d51a46a505d719225889702a065dbed55d7391f504b85d7ff0e5a915ea7bad",
+  "ooxml_integrity-0.14.1.tar.gz": "d8df77935a5b6561327d83af2ae98d17806f15349c9418629a005088a8ceb6e3"
+ },
+ "pypi_urls": [
+  {
+   "comment_text": null,
+   "core-metadata": {
+    "sha256": "0efb223b5b6c28ff322cb701ac97fd78421b29fdb6812799cc42a9177a4a0e95"
+   },
+   "digests": {
+    "blake2b_256": "0a215c430e47210390528ffae460095023f99a61d996f77f1cad7a19971ff397",
+    "md5": "fddc4d6560501b4c1eee35dbe0de659f",
+    "sha256": "07d51a46a505d719225889702a065dbed55d7391f504b85d7ff0e5a915ea7bad"
+   },
+   "filename": "ooxml_integrity-0.14.1-py3-none-any.whl",
+   "has_sig": false,
+   "md5_digest": "fddc4d6560501b4c1eee35dbe0de659f",
+   "packagetype": "bdist_wheel",
+   "python_version": "py3",
+   "requires_python": ">=3.9",
+   "size": 210823,
+   "upload_time": "2026-12-11T11:30:51",
+   "upload_time_iso_8601": "2026-12-11T11:30:51.345482Z",
+   "url": "https://files.pythonhosted.org/packages/0a/21/5c430e47210390528ffae460095023f99a61d996f77f1cad7a19971ff397/ooxml_integrity-0.14.1-py3-none-any.whl",
+   "yanked": false,
+   "yanked_reason": null
+  },
+  {
+   "comment_text": null,
+   "core-metadata": false,
+   "digests": {
+    "blake2b_256": "0946ea1abb1018d8f5fb0a963fcfddcd96a4ee97f93817bdabcf18c762050858",
+    "md5": "9d4dde84d8dc324e3cd54bf9c7f9dbd3",
+    "sha256": "d8df77935a5b6561327d83af2ae98d17806f15349c9418629a005088a8ceb6e3"
+   },
+   "filename": "ooxml_integrity-0.14.1.tar.gz",
+   "has_sig": false,
+   "md5_digest": "9d4dde84d8dc324e3cd54bf9c7f9dbd3",
+   "packagetype": "sdist",
+   "python_version": "source",
+   "requires_python": ">=3.9",
+   "size": 1907484,
+   "upload_time": "2026-12-11T11:30:53",
+   "upload_time_iso_8601": "2026-12-11T11:30:53.194713Z",
+   "url": "https://files.pythonhosted.org/packages/09/46/ea1abb1018d8f5fb0a963fcfddcd96a4ee97f93817bdabcf18c762050858/ooxml_integrity-0.14.1.tar.gz",
+   "yanked": false,
+   "yanked_reason": null
+  }
+ ],
+ "hash_agreement": "GitHub Release assets = SHA256SUMS = downloaded release files = PyPI metadata",
+ "local_candidate_matches": {
+  "ooxml_integrity-0.14.1-py3-none-any.whl": true,
+  "ooxml_integrity-0.14.1.tar.gz": true
+ },
+ "source_ci": {
+  "conclusion": "success",
+  "databaseId": 48768833337,
+  "event": "push",
+  "headSha": "537aa4137885a6375b61acadf3c9a093f389fd45"
+ },
+ "release_workflow": {
+  "attempt": 3,
+  "conclusion": "success",
+  "databaseId": 48770777354,
+  "headBranch": "v0.14.1",
+  "attempts": [
+   {
+    "attempt": 1,
+    "publish_to_pypi": "failure",
+    "started_at": "2026-12-11T11:15:22Z",
+    "completed_at": "2026-12-11T11:15:37Z",
+    "create_github_release": "skipped"
+   },
+   {
+    "attempt": 2,
+    "publish_to_pypi": "failure",
+    "started_at": "2026-12-11T11:19:21Z",
+    "completed_at": "2026-12-11T11:19:39Z",
+    "create_github_release": "skipped"
+   },
+   {
+    "attempt": 3,
+    "publish_to_pypi": "success",
+    "started_at": "2026-12-11T11:30:35Z",
+    "completed_at": "2026-12-11T11:30:56Z",
+    "create_github_release": "success"
+   }
+  ],
+  "failed_attempts": "Attempts 1 and 2 failed in 'Publish verified distributions with attestations' while signing: rekor.sigstore.dev answered HTTP 500 to the transparency-log entry, for the wheel in attempt 1 and for the sdist in attempt 2. Both failed before any upload: PyPI answered 404 for 0.14.1 after each. Only the failed job was rerun; all three attempts used the archives the build job of this run produced, checked against SHA256SUMS."
+ },
+ "public_pypi_smoke": {
+  "installed_spec": "ooxml-integrity==0.14.1",
+  "no_cache": true,
+  "dependencies_installed": [
+   "lxml==6.2.1",
+   "ooxml-integrity==0.14.1"
+  ],
+  "release_smoke_exit_code": 0,
+  "note": "The first install, about two minutes after the upload, found no 0.14.1: the JSON API listed it before the simple index did. The install was repeated once the index listed it."
+ },
+ "mcp_registry_validate": {
+  "command": "mcp-publisher validate",
+  "result": "not run: mcp-publisher is not installed on the machine that verified the publication"
+ },
+ "omitted_fields": "downloadCount of the release assets and downloads of the PyPI files, which change after publication"
+}
