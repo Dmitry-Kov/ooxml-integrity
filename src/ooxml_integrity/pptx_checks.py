@@ -18,13 +18,11 @@ reported as borderline rather than as overflow, and the caller is told why.
 """
 from __future__ import annotations
 
-import zipfile
-
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, PackageSource
 from .finding import ERROR, INFO, WARN, Finding, check_failed
 from .fonts import EMU_PER_POINT, measurement_available
-from .inspector import PresentationInspector
-from .package import LoadedPackage
+from .inspector import PresentationInspector, refuse_macro_deck
+from .package import LoadedPackage, check_route, try_open
 from .pptx_layout import Deck, Shape, layout_shape, read_deck
 
 #: Within this fraction of the box, a verdict is not resolvable from advance
@@ -275,12 +273,10 @@ CHECKS = (check_measurable, check_text_overflow, check_offcanvas,
 def check_pptx(path: PackageSource | LoadedPackage, *,
                limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> list[Finding]:
     """Inspect one .pptx: its package, then its layout. Returns every finding."""
-    source: PackageSource | LoadedPackage = path
-    if not isinstance(path, LoadedPackage):
-        try:
-            source = LoadedPackage.open(path, limits=limits)
-        except (FileNotFoundError, PackageIssue, zipfile.BadZipFile, OSError):
-            source = path
+    pkg = try_open(path, limits)
+    if pkg is not None and check_route(pkg) == "macro-deck":
+        return refuse_macro_deck(pkg)
+    source = pkg if pkg is not None else path
     package = PresentationInspector(source, limits)
     out = package.run()
     if not package.readable:  # read_deck says why, as before

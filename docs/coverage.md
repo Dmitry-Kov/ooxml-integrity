@@ -170,6 +170,12 @@ PPTX reports:
   `pptx.master-layout-objects`;
 - `pptx.fidelity.source`.
 
+For an input refused by `PKG006` because of a macro-enabled PowerPoint
+extension or main content type, coverage reports `package.read` and
+`pptx.package-integrity` for the OPC checks that ran. All other `pptx.*`
+items are `unsupported`, with the reason for the refusal. An unreadable archive
+has only the `package.read` item, marked `skipped`.
+
 `pptx.autofit-grow-shape` is `skipped` when parsed, ungrouped text shapes request
 `spAutoFit`, with their number in `count`. Their overflow is **not checked**;
 the setting does not establish that the text fits or that a viewer will resize

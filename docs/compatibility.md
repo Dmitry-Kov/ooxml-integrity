@@ -33,6 +33,17 @@ unused. This does not authorize accepting revisions or certify a clean document.
 
 ## Rule codes, severity and exit status
 
+The unreleased checker reports `PKG006` ERROR for a readable file with a
+`.pptm`, `.potm` or `.ppsm` extension or an effective macro-enabled PowerPoint
+content type on its main part. Paths with a macro extension previously went
+through Word checks and could report unused relationships. Macro-enabled
+content passed as bytes or under a supported presentation extension previously
+received layout findings and could exit `0`. It now exits `1` at the default
+threshold, including under `--introduced`. A requested comparison with such
+an input as either source or edited file reports `FID000` ERROR. An ordinary
+presentation or Word document renamed to a macro extension is refused by
+path. Its bytes still receive the checks for its content.
+
 0.14.0 adds `END001`–`END003` ERROR for dangling endnote references,
 unreferenced ordinary definitions and unusable endnotes relationships.
 Comparison now follows the typed relationship in both documents. Missing

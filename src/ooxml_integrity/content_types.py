@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import posixpath
 from dataclasses import dataclass
+from typing import Callable
 from urllib.parse import unquote
+
+from lxml import etree
 
 from .comments import (
     ASCII_LOWER,
@@ -106,6 +109,25 @@ class Related:
     unsupported: str = ""
 
 
+def declared_types(types: etree._Element) -> Callable[[str], tuple[str, ...]]:
+    """Index the package's Override and Default declarations for part lookups."""
+    defaults = {d.get("Extension", "").lower(): d.get("ContentType") or ""
+                for d in types.findall(CT + "Default")}
+    named = {covered(o.get("PartName")) for o in types.findall(CT + "Override")}
+    overrides: dict[str, list[str]] = {}
+    for o in types.findall(CT + "Override"):
+        overrides.setdefault(part_key(o.get("PartName")), []).append(
+            o.get("ContentType") or "")
+
+    def declared(name: str) -> tuple[str, ...]:
+        ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+        if covered("/" + name) not in named and ext not in defaults:
+            return ()
+        return tuple(overrides.get(part_key(name)) or [defaults[ext]])
+
+    return declared
+
+
 def related(parts: dict[str, bytes], trees: dict, main: str, *,
             names: set[str] | None = None) -> Related:
     """Relationships from the main document whose type has one content type.
@@ -125,20 +147,7 @@ def related(parts: dict[str, bytes], trees: dict, main: str, *,
     if document is None or document.tag != DOCUMENT:
         return Related(skipped=f"{main} was missing, unreadable or not a "
                                "WordprocessingML document")
-    defaults = {d.get("Extension", "").lower(): d.get("ContentType") or ""
-                for d in types.findall(CT + "Default")}
-    named = {covered(o.get("PartName")) for o in types.findall(CT + "Override")}
-    overrides: dict[str, list[str]] = {}
-    for o in types.findall(CT + "Override"):
-        overrides.setdefault(part_key(o.get("PartName")), []).append(
-            o.get("ContentType") or "")
-
-    def declared(name: str) -> tuple[str, ...]:
-        ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-        if covered("/" + name) not in named and ext not in defaults:
-            return ()
-        return tuple(overrides.get(part_key(name)) or [defaults[ext]])
-
+    declared = declared_types(types)
     main_types = declared(main)
     if [media_type(t) for t in main_types] != [media_type(WORD_MAIN)]:
         return Related(unsupported=(

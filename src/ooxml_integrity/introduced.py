@@ -33,15 +33,12 @@ absorbs nothing, and the edited copy's findings are all reported.
 from __future__ import annotations
 
 from collections import Counter
-from pathlib import Path
 from typing import Iterable, Sequence
-import zipfile
 
-from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, PackageSource
+from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageSource
 from .finding import Finding
 from .inspector import check
-from .package import LoadedPackage
-from .paths import DECK_SUFFIXES
+from .package import LoadedPackage, check_route, try_open
 from .pptx_checks import check_pptx
 
 #: Findings that say part of a file was not checked.
@@ -69,22 +66,10 @@ def source_findings(source: PackageSource | LoadedPackage, *,
     """What the self-check reports on the source, with the checker its type
     takes. A source that cannot be read returns only findings that absorb
     nothing."""
-    if isinstance(source, LoadedPackage):
-        if source.is_deck:
-            return check_pptx(source, limits=limits)
-        return check(source, limits=limits)
-    if isinstance(source, (str, Path)):
-        path = Path(source)
-        if path.suffix.lower() in DECK_SUFFIXES:
-            return check_pptx(path, limits=limits)
-        return check(path, limits=limits)
-    try:
-        pkg = LoadedPackage.open(source, limits=limits)
-    except (FileNotFoundError, PackageIssue, zipfile.BadZipFile, OSError):
-        return check(source, limits=limits)
-    if pkg.is_deck:
-        return check_pptx(pkg, limits=limits)
-    return check(pkg, limits=limits)
+    source = try_open(source, limits) or source
+    if check_route(source) == "deck":
+        return check_pptx(source, limits=limits)
+    return check(source, limits=limits)
 
 
 def split(findings: Iterable[Finding], source: Sequence[Finding]

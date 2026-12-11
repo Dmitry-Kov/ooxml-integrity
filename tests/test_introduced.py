@@ -182,6 +182,29 @@ def test_a_deck_still_fails_closed_on_the_comparison(root):
     assert "PPT001" in [f["code"] for f in entry["suppressed"]]
 
 
+def test_introduced_refuses_macro_deck_and_keeps_layout_findings_for_ordinary_target(tmp_path):
+    deck = ROOT / "corpus" / "deck.pptx"
+    macro = tmp_path / "original.pptm"
+    macro.write_bytes(deck.read_bytes())
+
+    report, code = _json(macro, "--against", macro, "--introduced")
+    entry, = report["files"]
+    assert code == EXIT_FINDINGS
+    assert sorted((f["code"], f["severity"]) for f in entry["findings"]) == [
+        ("FID000", "error"), ("PKG006", "error"),
+    ]
+    assert entry["suppressed"] == []
+
+    # The source never ran presentation checks, so it cannot absorb any PPT
+    # finding, even when the ordinary target has the same package bytes.
+    report, code = _json(deck, "--against", macro, "--introduced")
+    entry, = report["files"]
+    assert code == EXIT_FINDINGS
+    assert [f["code"] for f in entry["findings"]].count("FID000") == 1
+    assert any(f["code"].startswith("PPT") for f in entry["findings"])
+    assert not any(f["code"].startswith("PPT") for f in entry["suppressed"])
+
+
 def test_introduced_needs_a_source(unrelated_edit):
     result = run_cli("check", str(unrelated_edit), "--introduced", "--no-config")
     assert result.returncode == EXIT_USAGE

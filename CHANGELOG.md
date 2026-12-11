@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Checks now report `PKG006` ERROR for a readable file with a `.pptm`, `.potm` or
+  `.ppsm` path or a macro-enabled PowerPoint main content type, including byte
+  inputs. Coverage records the package checks and marks layout unsupported.
+  A macro-enabled deck that previously passed layout checks now exits `1`.
+  Using such an input on either side of `--against` reports `FID000`.
+
 - On 14 synthetic `.potx` and `.ppsx` variants, findings, coverage and CLI exit codes matched their source presentations, and on the 14 templates and shows PowerPoint for Mac 16.115.3 saved from the same decks the findings equal those on the presentation it saved from each. [Deck-kind evidence](evidence/pptx-deck-kinds/README.md).
 
 ## 0.14.0 — 2026-12-10

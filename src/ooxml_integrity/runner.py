@@ -9,21 +9,19 @@ from __future__ import annotations
 
 import json
 import os
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
 from . import __version__
-from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, PackageSource
+from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageSource
 from .coverage import CoverageReport, CoverageStatus, coverage_for
 from .expect import Expectation, expect as apply_expectations
 from .fidelity import compare
 from .finding import Finding, Severity, summarize, worst
 from .inspector import check
 from .introduced import REASON as INHERITED, source_findings, split as split_inherited
-from .package import LoadedPackage
-from .paths import DECK_SUFFIXES
+from .package import LoadedPackage, check_route, try_open as try_open
 from .policy import Policy, apply_baseline
 from .pptx_checks import check_pptx
 from .sarif import build as build_sarif
@@ -56,17 +54,12 @@ def _source_label(source: PackageSource | LoadedPackage) -> str:
     return str(name) if isinstance(name, (str, Path)) and str(name) else "<stream>"
 
 
-def try_open(
-    source: PackageSource | LoadedPackage,
-    limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
-    *,
-    label: str | None = None,
-) -> LoadedPackage | None:
-    """Open a readable package once; unreadable inputs fall back to normal checks."""
-    try:
-        return LoadedPackage.open(source, limits=limits, label=label)
-    except (FileNotFoundError, PackageIssue, zipfile.BadZipFile, OSError):
-        return None
+def _macro_comparison_refusal(role: str) -> Finding:
+    return Finding(
+        "FID000", Severity.ERROR,
+        "comparison was NOT performed: the " + role + " has a macro-enabled "
+        "PowerPoint extension or main content type",
+    )
 
 
 def run_checks(
@@ -75,20 +68,12 @@ def run_checks(
     limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
 ) -> list[Finding]:
     """Run structural (or PPTX layout) checks plus optional fidelity comparison."""
-    file_path: Path | None
-    if isinstance(target, LoadedPackage):
-        file_path = target.path
-    elif isinstance(target, (str, Path)):
-        file_path = Path(target)
-    else:
-        file_path = None
-
-    is_deck = (
-        file_path.suffix.lower() in DECK_SUFFIXES
-        if file_path is not None
-        else isinstance(target, LoadedPackage) and target.is_deck
-    )
-    if is_deck:
+    target = try_open(target, limits) or target
+    route = check_route(target)
+    if route == "deck":
+        file_path = target.path if isinstance(target, LoadedPackage) else (
+            Path(target) if isinstance(target, (str, Path)) else None
+        )
         suffix = file_path.suffix.lower() if file_path is not None else ".pptx"
         if source is not None:
             return check_pptx(target, limits=limits) + [
@@ -107,6 +92,11 @@ def run_checks(
         for f in findings
     )
     if source is not None and not unreadable:
+        if route == "macro-deck":
+            return findings + [_macro_comparison_refusal("edited file")]
+        source = try_open(source, limits) or source
+        if isinstance(source, LoadedPackage) and check_route(source) == "macro-deck":
+            return findings + [_macro_comparison_refusal("source file")]
         source_label = _source_label(source)
         try:
             findings = findings + compare(source, target, limits=limits)

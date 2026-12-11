@@ -24,7 +24,7 @@ from .archive import (
     PackageIssue,
     PackageSource,
 )
-from .package import LoadedPackage
+from .package import MACRO_DECK_REFUSAL, LoadedPackage, check_route
 from .finding import ERROR, INFO, WARN, Finding, check_failed
 from .comments import (
     ASCII_LOWER,
@@ -240,28 +240,30 @@ class Inspector:
             return ""
 
     # ------------------------------------------------------------------ load
-    def load(self) -> bool:
+    def _open(self) -> LoadedPackage | None:
         try:
-            pkg = LoadedPackage.open(self._source, limits=self.limits)
+            return LoadedPackage.open(self._source, limits=self.limits)
         except FileNotFoundError:
             self._add("PKG000", ERROR, f"file not found: {self.path}")
-            self.readable = False
-            return False
         except PackageIssue as e:
             self._add(e.code, ERROR, str(e), part=e.part)
-            self.readable = False
-            return False
         except zipfile.BadZipFile as e:
             self._add("PKG002", ERROR, f"not a valid OPC package: {e}")
-            self.readable = False
-            return False
         except OSError as e:
             # A directory, an unreadable file, and an I/O failure are all bad
             # inputs, not reasons for the CLI to escape with a traceback.
             self._add("PKG002", ERROR, f"could not read OPC package: {e}")
-            self.readable = False
-            return False
+        self.readable = False
+        return None
 
+    def load(self) -> bool:
+        pkg = self._open()
+        if pkg is None:
+            return False
+        self._load_parts(pkg)
+        return True
+
+    def _load_parts(self, pkg: LoadedPackage) -> None:
         self.names = pkg.names
         self.parts = pkg.parts
         self.main = pkg.main
@@ -277,7 +279,6 @@ class Inspector:
                           f"{self.SAYS['unreached']}", part=name)
             else:
                 self._add("XML001", ERROR, message, part=name)
-        return True
 
     def _reachable(self) -> set[str] | None:
         """Parts reached from the package through internal relationships.
@@ -1136,8 +1137,16 @@ class Inspector:
 
     # ------------------------------------------------------------------- run
     def run(self) -> list[Finding]:
-        if not self.load():
+        pkg = self._open()
+        if pkg is None:
             return self.findings
+        if check_route(pkg) == "macro-deck":
+            self.findings.extend(refuse_macro_deck(pkg))
+            return self.findings
+        return self._inspect(pkg)
+
+    def _inspect(self, pkg: LoadedPackage) -> list[Finding]:
+        self._load_parts(pkg)
         for c in self.CHECKS:
             try:
                 c(self)
@@ -1172,6 +1181,13 @@ class PresentationInspector(Inspector):
     WORDPROCESSING = False
     OPTIONAL_TARGETS = ("/metadata/thumbnail", "/diagramDrawing")
     CHECKS = (Inspector.check_content_types, Inspector.check_relationships)
+
+
+def refuse_macro_deck(pkg: LoadedPackage) -> list[Finding]:
+    """Check the OPC package and report why presentation checks were skipped."""
+    inspector = PresentationInspector(pkg, pkg.limits)
+    inspector._add("PKG006", ERROR, MACRO_DECK_REFUSAL, part=pkg.main)
+    return inspector._inspect(pkg)
 
 
 def check(path: PackageSource | LoadedPackage, *,

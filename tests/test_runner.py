@@ -10,10 +10,12 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
+from pptx import Presentation
 
 from ooxml_integrity import (
     SCHEMA_VERSION,
     VERIFICATION_REPORT_SCHEMA,
+    CoverageStatus,
     Expectation,
     LoadedPackage,
     Policy,
@@ -21,11 +23,15 @@ from ooxml_integrity import (
     VerificationReport,
     __version__,
     check,
+    check_pptx,
     cli,
+    coverage_for,
     runner,
     verify,
 )
 from ooxml_integrity import archive as archive_mod
+from ooxml_integrity.inspector import PresentationInspector
+from ooxml_integrity.introduced import source_findings
 from ooxml_integrity.policy import make_baseline
 from tests.conftest import ROOT, read_part, repack
 
@@ -230,6 +236,199 @@ def test_verify_matches_cli_findings_on_same_files(
         assert report.exit_code == cli_rc
         assert [f.as_dict() for f in report.findings] == cli_json["files"][0]["findings"]
         assert report.to_cli_report() == cli_json
+
+
+DECK = ROOT / "corpus" / "deck.pptx"
+MAIN_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
+MACRO_MESSAGE = (
+    "macro-enabled PowerPoint presentations (.pptm/.potm/.ppsm) are not supported; "
+    "presentation checks were not run"
+)
+
+
+def _assert_macro_refusal(findings, main="ppt/presentation.xml"):
+    assert [(f.code, f.severity, f.message, f.part) for f in findings] == [
+        ("PKG006", Severity.ERROR, MACRO_MESSAGE, main),
+    ]
+
+
+def _assert_macro_coverage(coverage):
+    items = {item.id: item for item in coverage.items}
+    assert items["package.read"].status == CoverageStatus.CHECKED
+    assert items["pptx.package-integrity"].status == CoverageStatus.CHECKED
+    assert not any(identifier.startswith("docx.") for identifier in items)
+    assert "pptx.slide-order" in items
+    for item in coverage.items:
+        if item.id.startswith("pptx.") and item.id != "pptx.package-integrity":
+            assert item.status == CoverageStatus.UNSUPPORTED
+            assert "macro" in item.reason.lower()
+
+
+def _assert_macro_routing(source):
+    for checker in (check, check_pptx, runner.run_checks, source_findings):
+        _assert_macro_refusal(checker(source))
+    report = verify(source)
+    assert report.exit_code == 1
+    _assert_macro_refusal(report.findings)
+    _assert_macro_coverage(report.coverage)
+    assert coverage_for(source, list(report.findings)) == report.coverage
+
+
+@pytest.mark.parametrize("extension", [".pptm", ".POTM", ".ppsm"])
+def test_macro_extension_refuses_an_ordinary_deck_only_by_path(tmp_path, extension):
+    path = tmp_path / ("deck" + extension)
+    raw = DECK.read_bytes()
+    path.write_bytes(raw)
+
+    for source in (path, LoadedPackage.open(path)):
+        _assert_macro_routing(source)
+
+    # A reporting label cannot give pathless, non-macro content a macro suffix.
+    report = verify(raw, label=path.name)
+    assert any(f.code.startswith("PPT") for f in report.findings)
+    assert all(f.code != "PKG006" for f in report.findings)
+
+
+@pytest.mark.parametrize("kind,suffix", [
+    ("presentation", ".pptx"), ("template", ".docx"), ("slideshow", ".unknown"),
+])
+def test_macro_content_type_refuses_the_package_even_without_its_extension(
+    tmp_path, kind, suffix,
+):
+    types = read_part(DECK, "[Content_Types].xml")
+    assert MAIN_TYPE in types
+    macro_type = f"application/vnd.ms-powerpoint.{kind}.macroEnabled.main+xml"
+    path = repack(DECK, tmp_path / ("deck" + suffix), {
+        "[Content_Types].xml": types.replace(MAIN_TYPE, macro_type).encode(),
+    })
+    for source in (path, path.read_bytes(), LoadedPackage.open(path.read_bytes())):
+        _assert_macro_routing(source)
+
+
+def test_macro_type_follows_office_document_relationship_and_extension_default(tmp_path, monkeypatch):
+    # Leave the ordinary ppt/presentation.xml as a decoy. The actual main part
+    # is in the same directory, with an extension whose Default declares the type.
+    main = "ppt/show.deck"
+    macro_type = "application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml"
+    types = read_part(DECK, "[Content_Types].xml")
+    decl = f'<Default Extension="deck" ContentType="{macro_type}"/>'
+    rels = read_part(DECK, "_rels/.rels")
+    path = repack(DECK, tmp_path / "ordinary.pptx", {
+        "[Content_Types].xml": types.replace("</Types>", decl + "</Types>").encode(),
+        "_rels/.rels": rels.replace("ppt/presentation.xml", main).encode(),
+        main: read_part(DECK, "ppt/presentation.xml").encode(),
+        "ppt/_rels/show.deck.rels": read_part(DECK, "ppt/_rels/presentation.xml.rels").encode(),
+    })
+    # Refusal applies before either findings or coverage tries to read layouts.
+    def unexpected_layout(*args, **kwargs):
+        pytest.fail("macro-enabled input reached the layout reader")
+
+    monkeypatch.setattr("ooxml_integrity.pptx_checks.read_deck", unexpected_layout)
+    monkeypatch.setattr("ooxml_integrity.coverage.read_deck", unexpected_layout)
+    _assert_macro_refusal(verify(path).findings, main=main)
+
+
+@pytest.mark.parametrize("kind,extension", [
+    ("presentation", ".pptx"), ("template", ".potx"), ("slideshow", ".ppsx"),
+])
+def test_supported_main_type_takes_precedence_over_unrelated_macro_declaration(
+    tmp_path, kind, extension, monkeypatch,
+):
+    # A single blank slide needs no font metrics. Keep the machine capability
+    # probe independent of the installed fonts for this clean routing control.
+    monkeypatch.setattr("ooxml_integrity.pptx_checks.measurement_available", lambda: (True, ""))
+    blank = tmp_path / "blank.pptx"
+    pres = Presentation()
+    pres.slides.add_slide(pres.slide_layouts[6])
+    pres.save(blank)
+    types = etree.fromstring(read_part(blank, "[Content_Types].xml").encode())
+    override, = types.findall('{*}Override[@PartName="/ppt/presentation.xml"]')
+    override.set("ContentType", MAIN_TYPE.replace(".presentation.main", f".{kind}.main"))
+    # The macro Default is overridden for the presentation's main part.
+    default, = types.findall('{*}Default[@Extension="xml"]')
+    default.set("ContentType", "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml")
+    path = repack(blank, tmp_path / ("deck" + extension), {
+        "[Content_Types].xml": etree.tostring(types),
+    })
+    for source in (path, path.read_bytes()):
+        findings = runner.run_checks(source)
+        assert findings == source_findings(source) == []
+        items = {item.id: item for item in coverage_for(source, findings).items}
+        assert items["pptx.slide-order"].status == CoverageStatus.CHECKED
+
+
+def test_ordinary_deck_with_non_deck_path_uses_word_checks_and_coverage(tmp_path):
+    path = tmp_path / "deck.docx"
+    path.write_bytes(DECK.read_bytes())
+    for source in (path, LoadedPackage.open(path)):
+        findings = runner.run_checks(source)
+        assert any(f.code == "PKG006" and "macro" not in f.message for f in findings)
+        assert not any(f.code.startswith("PPT") for f in findings)
+        assert source_findings(source) == findings
+        coverage = coverage_for(source, findings)
+        assert not any(item.id.startswith("pptx.") and
+                       item.status in (CoverageStatus.CHECKED, CoverageStatus.ESTIMATED)
+                       for item in coverage.items)
+
+
+def test_macro_refusal_preserves_package_errors(tmp_path):
+    malformed_part = "ppt/slides/slide1.xml"
+    invalid_xml = repack(DECK, tmp_path / "broken.pptm", {malformed_part: b"<broken"})
+    findings = verify(invalid_xml).findings
+    assert {(f.code, f.part) for f in findings} == {
+        ("XML001", malformed_part), ("PKG006", "ppt/presentation.xml"),
+    }
+    unreadable = tmp_path / "unreadable.potm"
+    unreadable.write_bytes(b"not a zip")
+    assert [f.code for f in verify(unreadable).findings] == ["PKG002"]
+
+
+def test_unfinished_macro_package_check_has_skipped_coverage(tmp_path, monkeypatch):
+    path = tmp_path / "deck.pptm"
+    path.write_bytes(DECK.read_bytes())
+
+    def check_relationships(inspector):
+        raise RuntimeError("forced package check failure")
+
+    monkeypatch.setattr(PresentationInspector, "CHECKS", tuple(
+        check_relationships if c.__name__ == "check_relationships" else c
+        for c in PresentationInspector.CHECKS
+    ))
+    report = verify(path)
+    assert {f.code for f in report.findings} == {"PKG006", "INT001"}
+    items = {item.id: item for item in report.coverage.items}
+    assert items["package.read"].status == CoverageStatus.CHECKED
+    assert items["pptx.package-integrity"].status == CoverageStatus.SKIPPED
+    assert "INT001" in items["pptx.package-integrity"].reason
+    assert items["pptx.slide-order"].status == CoverageStatus.UNSUPPORTED
+
+
+def test_macro_suffix_on_word_document_refuses_only_the_named_input(base_docx, tmp_path):
+    path = tmp_path / "word.pptm"
+    raw = base_docx.read_bytes()
+    path.write_bytes(raw)
+    _assert_macro_refusal(verify(path).findings, main="word/document.xml")
+    assert verify(raw).passed
+
+    # A Word-to-Word comparison would succeed. The unsupported source suffix
+    # prevents it, including when --introduced also self-checks the source.
+    report = verify(base_docx, against=path, introduced=True)
+    assert [(f.code, f.severity) for f in report.findings] == [("FID000", Severity.ERROR)]
+    assert report.exit_code == 1
+    assert report.suppressed == ()
+    assert verify(base_docx, against=raw, introduced=True).passed
+
+
+def test_strict_macro_deck_receives_the_macro_refusal_before_strict_checks(tmp_path):
+    from tests.test_strict_ooxml import _strict
+
+    strict = _strict(DECK, tmp_path / "strict.pptx")
+    assert [f.code for f in verify(strict).findings] == ["PKG009"]
+    macro_type = "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"
+    types = read_part(strict, "[Content_Types].xml").replace(MAIN_TYPE, macro_type)
+    macro = repack(strict, tmp_path / "strict-macro.pptx", {"[Content_Types].xml": types.encode()})
+    _assert_macro_refusal(verify(macro.read_bytes()).findings)
+    _assert_macro_refusal(check_pptx(macro))
 
 
 def test_verify_single_pass_zip_reads(

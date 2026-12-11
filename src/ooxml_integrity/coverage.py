@@ -5,7 +5,6 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
 
 from lxml import etree
 
@@ -16,7 +15,7 @@ from .archive import (
     read_package,
 )
 from .finding import Finding
-from .package import LoadedPackage
+from .package import MACRO_DECK_REFUSAL, LoadedPackage, check_route
 from .comments import (
     DOCUMENT,
     SPREADSHEET_DOCUMENTS,
@@ -36,7 +35,6 @@ from .comments import (
     footnote_tree,
     main_document,
     main_part,
-    story_parts,
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
@@ -46,7 +44,6 @@ from .fidelity import (
     note_revision_inventory, revision_text_views, story_reference_count,
 )
 from .fonts import resolve_face
-from .paths import DECK_SUFFIXES
 from .pptx_layout import Deck, layout_shape, read_deck
 from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
@@ -192,38 +189,22 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                   limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
                   ) -> CoverageReport:
     """Inventory the DOCX surfaces reached by the current implementation."""
-    pkg: LoadedPackage | None = None
-    if isinstance(path, LoadedPackage):
-        pkg = path
-        names = list(pkg.names)
-        name_set = set(names)
-        parts = pkg.parts
-        trees = pkg.trees
-        failed_xml = list(pkg.xml_errors)
-        main = pkg.main
-        stories = list(pkg.stories)
-        story_set = set(stories)
-        xml_names = [name for name in parts
-                     if name.endswith((".xml", ".rels")) or name in story_set]
-    else:
-        try:
-            parts = read_package(path, limits)
-        except Exception as e:
-            return _unreadable(str(e))
-
-        names = list(parts)
-        name_set = set(names)
-        trees = {}
-        failed_xml = []
-        main = main_part(parts)
-        stories = story_parts(parts, main)
-        xml_names = [name for name in parts
-                     if name.endswith((".xml", ".rels")) or name in stories]
-        for name in xml_names:
-            try:
-                trees[name] = parse_xml(parts[name])
-            except Exception:
-                failed_xml.append(name)
+    try:
+        pkg = LoadedPackage.open(path, limits=limits)
+    except Exception as e:
+        return _unreadable(str(e))
+    if check_route(pkg) == "macro-deck":
+        return _macro_deck_coverage(pkg, findings)
+    names = pkg.names
+    name_set = set(names)
+    parts = pkg.parts
+    trees = pkg.trees
+    failed_xml = pkg.xml_errors
+    main = pkg.main
+    stories = pkg.stories
+    story_set = set(stories)
+    xml_names = [name for name in parts
+                 if name.endswith((".xml", ".rels")) or name in story_set]
 
     items: list[CoverageItem] = [
         _item(
@@ -481,10 +462,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         try:
             if document is None:
                 raise ValueError('edited main document could not be parsed')
-            if pkg is not None:
-                edited_primary, edited_fallback = pkg.split_tree(main)
-            else:
-                edited_primary, edited_fallback = split_fallback(document)
+            edited_primary, edited_fallback = pkg.split_tree(main)
             if source_pkg is not None:
                 smain = source_pkg.main
                 if smain in source_pkg.xml_errors:
@@ -745,31 +723,49 @@ def _feature(deck: Deck, key: str, identifier: str, label: str) -> CoverageItem:
     )
 
 
-def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], *,
-                  source: PackageSource | LoadedPackage | None = None,
-                  limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
-                  ) -> CoverageReport:
-    """Inventory supported and recognised-unsupported PPTX surfaces."""
-    try:
-        deck = read_deck(path, limits=limits)
-    except Exception as e:
-        return _unreadable(str(e))
-
-    features = deck.features
-    items: list[CoverageItem] = [
+def _pptx_package_items(entries: int) -> list[CoverageItem]:
+    return [
         _item(
             "package.read", CoverageStatus.CHECKED,
-            f"archive budgets passed and {features.get('entries', 0)} members were loaded",
-            features.get("entries", 0),
+            f"archive budgets passed and {entries} members were loaded",
+            entries,
         ),
         _item(
             "pptx.package-integrity", CoverageStatus.CHECKED,
             "XML well-formedness, content types and relationships of every member "
             "were checked; relationship-type content types (PKG010) and unused "
             "relationships (REL003) are Word rules and were not",
-            features.get("entries", 0),
+            entries,
         ),
     ]
+
+def _macro_deck_coverage(pkg: LoadedPackage, findings: list[Finding]) -> CoverageReport:
+    items = _pptx_package_items(len(pkg.names))
+    for identifier in (
+        "pptx.slide-order", "pptx.font-metrics", "pptx.text-overflow", "pptx.autofit-grow-shape",
+        "pptx.off-slide-geometry", "pptx.text-shape-overlap", "pptx.grouped-shapes", "pptx.tables",
+        "pptx.smartart", "pptx.charts", "pptx.fields", "pptx.rotated-bounds", "pptx.vertical-text",
+        "pptx.master-layout-objects", "pptx.fidelity.source",
+    ):
+        items.append(_item(identifier, CoverageStatus.UNSUPPORTED, MACRO_DECK_REFUSAL))
+    return _report(items, findings)
+
+
+def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], *,
+                  source: PackageSource | LoadedPackage | None = None,
+                  limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
+                  ) -> CoverageReport:
+    """Inventory supported and recognised-unsupported PPTX surfaces."""
+    try:
+        pkg = LoadedPackage.open(path, limits=limits)
+        if check_route(pkg) == "macro-deck":
+            return _macro_deck_coverage(pkg, findings)
+        deck = read_deck(pkg, limits=limits)
+    except Exception as e:
+        return _unreadable(str(e))
+
+    features = deck.features
+    items = _pptx_package_items(features.get("entries", 0))
 
     order_count = features.get("presentation_order_entries", 0)
     items.append(_item(
@@ -896,19 +892,10 @@ def coverage_for(path: PackageSource | LoadedPackage, findings: list[Finding], *
                  source: PackageSource | LoadedPackage | None = None,
                  limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
                  ) -> CoverageReport:
-    if isinstance(path, LoadedPackage):
-        if path.is_deck:
-            return pptx_coverage(path, findings, source=source, limits=limits)
-        return docx_coverage(path, findings, source=source, limits=limits)
-    if isinstance(path, (str, Path)):
-        suffix = Path(path).suffix.lower()
-        if suffix in DECK_SUFFIXES:
-            return pptx_coverage(path, findings, source=source, limits=limits)
-        return docx_coverage(path, findings, source=source, limits=limits)
     try:
         pkg = LoadedPackage.open(path, limits=limits)
     except Exception as e:
         return _unreadable(str(e))
-    if pkg.is_deck:
+    if check_route(pkg) in ("deck", "macro-deck"):
         return pptx_coverage(pkg, findings, source=source, limits=limits)
     return docx_coverage(pkg, findings, source=source, limits=limits)
