@@ -213,13 +213,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     a = sub.add_parser(
         "anonymize",
-        help="replace the text of a .docx, or of a source and its edited copy, "
-             "so a defect can be shared; then check the findings are reproduced",
-        description="Replace every word, author, date, property, picture and "
-                    "embedded object, keep the structure, then run the checks "
-                    "on the originals and the results and compare, and check "
-                    "that every data binding still selects its data. An output "
-                    "that is, or links to, an input is refused.",
+        help="mask supported DOCX content and check whether findings reproduce",
+        description="Replace supported content in a local copy or pair. Compare "
+                    "findings and data binding selections and scan for residual "
+                    "words. Sensitive information may remain even on success. "
+                    "Use synthetic files for public reports. An output that "
+                    "is, or links to, an input is refused.",
     )
     a.add_argument("files", nargs="+", type=Path, metavar="DOCX",
                    help="one document, or the source followed by the edited copy")

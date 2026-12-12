@@ -239,9 +239,13 @@ about a useful finding, false alarm, missed defect or setup problem. Include
 the generator and checker versions, finding code and expected/actual behavior.
 GitHub reports are public; attaching a document is optional.
 
-To attach a confidential pair, anonymize it first. The copies keep the
-structure and lose the text, authors, dates, properties and pictures, and the
-command checks that every finding is still there:
+**Keep confidential documents and their copies out of public issues.**
+Describe the problem or attach a synthetic example. Review any report before
+posting it, since filenames, author names and text may appear in the results.
+
+For local troubleshooting, `anonymize` replaces supported content and checks
+whether the findings reproduce. A successful scan can still miss sensitive
+data in hidden fields, metadata or part names.
 
 ```bash
 ooxml-integrity anonymize original.docx edited.docx -o share/

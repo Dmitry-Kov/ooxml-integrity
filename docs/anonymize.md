@@ -1,11 +1,12 @@
-# Sharing a defect: `anonymize`
+# Masking DOCX content for local troubleshooting
 
-A report about a lost comment or a misattributed revision is most useful with
-the two files that show it, and those files are usually confidential.
-`ooxml-integrity anonymize` writes copies with the content replaced and the
-structure kept, then runs the checks on the originals and on the copies and
-says whether every finding came back and whether every data binding still
-selects its data.
+**Do not post confidential files or their processed copies in a public issue.**
+Use a synthetic example or a description. Hidden data can survive a successful
+scan. Reports may themselves include sensitive part names and locations.
+
+`ooxml-integrity anonymize` writes local copies with supported content
+replaced. It checks whether the findings reproduce and whether data bindings
+select the same node positions as before.
 
 ```sh
 ooxml-integrity anonymize original.docx edited.docx -o share/
@@ -15,8 +16,8 @@ ooxml-integrity anonymize original.docx edited.docx -o share/
 anonymized 2 file(s) into share: source.docx, edited.docx
   replaced 347 word(s) (132 distinct), 2 author(s), 10 date(s); 2 picture(s) and embedded workbook(s) became placeholders
   findings reproduced (source 0, edited 3)
-  no word of the original text found outside replaced text
-Open the results before sharing them. This report holds no text from the documents.
+  no residual words detected by the scan
+Sensitive data may remain in hidden fields, metadata and part names. Use a synthetic example for public reports.
 ```
 
 Give the source first and the edited copy second, in one run: a word becomes
@@ -24,14 +25,14 @@ the same replacement in both files only within a run, and that is what keeps
 the comparison meaningful. One file on its own works too (`document.docx`).
 The copies get generic names, because a file name can say what it holds.
 
-Exit codes: `0` when every finding was reproduced, every data binding selects
-as many nodes as in the original and nothing was left; `1` when the copies
-were written but a finding or a binding changed or the leak scan found
-something (the report says what); `2` when the files could not be read, the
-arguments are wrong or anonymize [refuses](#what-is-refused), and then nothing
-is written. Existing copies are not overwritten without `--force`, and an
-input never is; `--json` prints the report as JSON (`passed` is the exit-0
-condition).
+| Exit | Meaning |
+| --- | --- |
+| `0` | Findings reproduce, no changed binding selection was detected and the scan found no residual words. |
+| `1` | Copies were written. A finding or binding selection changed, or the scan found a match. |
+| `2` | Invalid arguments, unreadable input or a [refusal](#what-is-refused). |
+
+The CLI requires `--force` to overwrite existing copies and refuses to
+overwrite an input. With `--json`, `passed` corresponds to exit 0.
 
 ## What is replaced
 
@@ -40,17 +41,17 @@ condition).
 | text: body, headers and footers, notes, comments, text boxes, deleted text, field instructions, equations, chart labels and values | each word a random word of the same length and character classes (capitals, lower case, digits); spaces and punctuation stay |
 | authors of revisions and comments, and the people part | `Author 1`, `Author 2`, ...; a comment's initials follow its author (`A2`) |
 | dates of revisions and comments, document dates | moved by one random offset, so order and the gaps between dates survive |
-| document properties: title, subject, keywords, company, manager, custom properties | words replaced |
+| document properties: title, subject, keywords, company, manager, custom properties | words replaced, including signed 32-bit integers (`vt:i4`) in custom properties. Structural counts in extended properties stay unchanged. |
 | hyperlink and other external addresses, template paths | the scheme (`https://`, `file:`) kept, the rest replaced |
 | a firm's own schemas: the namespace URIs, element and attribute names of custom XML data and SharePoint columns | replaced the same way everywhere, so the bindings still resolve |
 | an attribute in a firm's namespace, in any part (`<w:p a:client="...">`) | its value replaced like text |
 | custom XML markup and smart tags written into the document, in a firm's namespace or in none (`<w:customXml w:element="ClientName">` around runs, paragraphs, table rows or cells; `w:smartTag`) | element and attribute names renamed as the same names are in the firm's custom XML data, so the markup still names its elements; attribute values and placeholder text replaced like text |
 | the settings that go with them: smart tag types, the schema library, the transform a document is saved through | a firm's smart tag names and namespaces as above; recognizer addresses and schema locations like external addresses; the transform's identifier like text |
 | namespace prefixes bound to a firm's namespace (`<Acme:Contract xmlns:Acme=...>`), also in markup compatibility lists | a generic name, `ns0`, `ns1`, ...; a prefix that already is one is kept |
-| data binding paths into custom XML data | step names and prefixes renamed as their elements are (a step whose prefix the binding does not declare too); string literals (`[@name='...']`) replaced the way the values they compare with are, so the binding still selects the same data, which the report checks |
-| field instructions | the arguments replaced; the field type (`HYPERLINK`, `MERGEFIELD`) and switches (`\h`, `\* MERGEFORMAT`) kept, since LibreOffice does not open a document with a made-up field type |
+| data binding paths into custom XML data | step names and prefixes renamed as their elements are (a step whose prefix the binding does not declare too); string literals (`[@name='...']`) replaced the way the values they compare with are, with a separate check for changed selections |
+| field instructions | arguments including Windows paths replaced, the field type (`HYPERLINK`, `MERGEFIELD`) and switches (`\h`, `\* MERGEFORMAT`) kept, since LibreOffice does not open a document with a made-up field type |
 | numbering formats (`Article %1.`) | the words replaced, the level placeholders kept |
-| names: custom styles and every reference to them, bookmarks, content control titles and tags, form fields, document variables, building blocks, shape names and alternative text, theme names, mail merge source and query | words replaced, the same way at every use |
+| names: custom styles and every reference to them, bookmarks, content control titles, tags, list entries and last selected values, form fields, document variables, building blocks, shape names and alternative text, theme names, mail merge source and query | words replaced, the same way at every use |
 | custom XML data, sensitivity labels, any part in a namespace this tool does not know | every text and attribute value replaced |
 | pictures and thumbnails | a 1x1 picture of the same format |
 | embedded workbooks | an empty workbook |
@@ -74,12 +75,14 @@ Nothing is written in these cases (exit `2`):
   use steps on any axis but `namespace`, name and node type tests, positions
   (`[1]`, `[last()]`, `position() < last() - 1`), tests that a node exists,
   `not()`, `and`, `or`, and comparisons of nodes and string literals with `=`
-  and `!=`. Equality survives the replacement, because equal values get equal
-  replacements. Other functions (`name()`, `contains()`, `substring()`, ...),
+  and `!=`. The binding check looks for changed selections after replacement.
+  Other functions (`name()`, `contains()`, `substring()`, ...),
   ordering values (`[@amount > 100]`), comparing a value with a number,
   arithmetic on values, unions and variables are refused: the message names
   what the path uses. Removing the content control's binding in a copy of the
   document, then anonymizing that copy, works around it.
+- An invalid custom `vt:i4` value, a custom integer that could not be
+  replaced with a distinct value or a collision between renamed attributes.
 - A deck, a file that is not a WordprocessingML package, or Strict Open XML
   (see [limits](#limits)).
 
@@ -128,26 +131,30 @@ directory, and the originals are read first.
   text and are left out). A difference is listed as lost or gained.
 - **Data bindings.** Each content control's data binding is evaluated against
   the data it names, in the original and in the copy, independently of how
-  the path was replaced. One that selects another number of nodes is listed
-  by part and position, and fails the run.
+  the path was replaced. The comparison uses the store, document order and
+  node kind, including attribute slots and text following child elements.
+  Switching from one record to another fails the run even when the counts
+  match. Paths that fail evaluation on both sides can still compare equal.
 - **Leak scan.** The copies are searched for words of the original text.
-  Element text is replaced everywhere, so any word of four or more letters
-  found there, in a part name, in a name, prefix, namespace URI or attribute
-  value of a firm's own schema (also as custom XML markup and smart tags name
-  it), in that markup's values and placeholder text, in a data binding
-  path's literals, in an external address (a hyperlink on a shape, a
-  relationship's target) but for its scheme, or in an attribute replaced as
-  text wherever it occurs (a bookmark name, a tooltip, a form field's name),
-  is reported. Other attribute values in the Office namespaces are
-  mostly names the format defines (`left`, `auto`, `Normal`) that a text may
-  use too; there two consecutive words of the text are reported. The report
-  names the file, part and element or attribute, never the words.
+  The scan includes text after XML comments and processing instructions.
+  It checks custom `vt:i4` values against the original numeric tokens.
+  For regular text it looks for words of four or more characters without
+  digits. It checks element text, part names, custom schema names, prefixes
+  and values, binding literals, external addresses (excluding schemes), and
+  attributes such as bookmark names, tooltips and form field names.
+  Other Office attributes often hold keywords such as `left`, `auto` or
+  `Normal`. There the scan looks for two consecutive words. The report
+  identifies the file, part and location without quoting the matched value.
 
 [The measurement](../evidence/anonymize/README.md) runs this on every
 labelled pair in this repository and on the public corpora, and opens a
 sample of copies in Word.
 
 ## Limits
+
+- The scan depends on its vocabulary. A short token, an alphanumeric ID, a
+  value that is also a replacement, or an unfamiliar kind of markup can
+  evade detection. Opening a document does not reveal all its XML parts.
 
 - `.docx` only. A deck is not anonymized: replacing words changes the widths
   the layout checks measure. Strict Open XML is refused, as the checker does
