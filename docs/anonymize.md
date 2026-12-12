@@ -81,6 +81,9 @@ Nothing is written in these cases (exit `2`):
   arithmetic on values, unions and variables are refused: the message names
   what the path uses. Removing the content control's binding in a copy of the
   document, then anonymizing that copy, works around it.
+- A binding that selects a node outside the custom XML store root, such
+  as a comment before the document element. The copy cannot preserve the
+  position of that node.
 - An invalid custom `vt:i4` value, a custom integer that could not be
   replaced with a distinct value or a collision between renamed attributes.
 - A deck, a file that is not a WordprocessingML package, or Strict Open XML

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.14.2 — release candidate
+
+[Upgrade notes and validation](docs/releases/0.14.2.md). Existing baseline
+v3 files remain readable. Check the findings before changing CI pins.
 
 - DOCX checks now compare decimal IDs numerically and report ambiguous
   references and lost pending revisions. Repair skips ambiguous groups.

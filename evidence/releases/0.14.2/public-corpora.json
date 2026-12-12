@@ -1,0 +1,114 @@
+{
+  "scope": "Saved public regression corpora scanned on 2026-12-12 with check() on DOCX and check_pptx() on .pptx, .potx and .ppsx using the file paths selected by research/realworld_scan.py. The unit is a distinct path. All finding fields are compared in list order. Failing means at least one error, with no project policy.",
+  "corpora_commits": {
+    "libreoffice": "382bad999f5d43448458ce2a3170a24c1781c867",
+    "apache-poi": "3b299acbf0195299f4cca3ba4207dd36b66d3210",
+    "docx4j": "49e66dd85bad4d2292b42222bf4867adea637a3a",
+    "open-xml-sdk": "431ab05cf160248cc3885a4a766026d4f8243792",
+    "python-docx": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "python-pptx": "278b47b1dedd5b46ee84c286e77cdfb0bf4594be"
+  },
+  "source_commits": {
+    "before": "537aa4137885a6375b61acadf3c9a093f389fd45",
+    "after": "e1baa825b842e55ebdc6d534725a807213ed39e7"
+  },
+  "source_provenance": "All checker Python source bytes verified against the indicated git commits. The baseline uses a local wheel with 0.14.1 source parity and the candidate uses the source after PR 173. No published 0.14.2 wheel was used.",
+  "platform": {
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.16",
+    "lxml": "6.2.1",
+    "fonttools": "4.69.1"
+  },
+  "per_file_results_sha256": {
+    "before": "c89b62b6f716f50a4018e22436ef8eb7b34c6d83461141de41b2ef44cd5bfd84",
+    "after": "e7dde3b76c4c870c19f54b9435748d015bd8bee0ec4da85dd8bde4eb93f71426"
+  },
+  "per_file_results_sha256_of": "Scan rows with paths relative to the corpora root as JSON with sorted keys and compact separators.",
+  "baseline_matches_0_14_1_receipt": true,
+  "docx": {
+    "total": 1887,
+    "distinct_bytes": 1851,
+    "before": {
+      "findings": 1727,
+      "files_with_findings": 314,
+      "files_with_errors": 130,
+      "files_with_INT001": 0,
+      "crashes": 0
+    },
+    "after": {
+      "findings": 1727,
+      "files_with_findings": 314,
+      "files_with_errors": 130,
+      "files_with_INT001": 0,
+      "crashes": 0
+    },
+    "changed_ordered_findings": 0,
+    "changed_rule_severity_multiset": 0,
+    "newly_failing": 0,
+    "newly_passing": 0,
+    "net_rule_delta": {}
+  },
+  "decks": {
+    "total": 610,
+    "distinct_bytes": 607,
+    "before": {
+      "findings": 413,
+      "files_with_findings": 129,
+      "files_with_errors": 56,
+      "files_with_INT001": 0,
+      "crashes": 0
+    },
+    "after": {
+      "findings": 463,
+      "files_with_findings": 147,
+      "files_with_errors": 58,
+      "files_with_INT001": 0,
+      "crashes": 0
+    },
+    "changed_ordered_findings": 32,
+    "changed_rule_severity_multiset": 25,
+    "newly_failing": 2,
+    "newly_passing": 0,
+    "net_rule_delta": {
+      "PPT001 error": 13,
+      "PPT001 warn": 1,
+      "PPT002 warn": 2,
+      "PPT003 warn": 2,
+      "PPT006 error": 7,
+      "PPT006 warn": 8,
+      "PPT007 info": 17
+    }
+  },
+  "total": {
+    "total": 2497,
+    "distinct_bytes": 2458,
+    "before": {
+      "findings": 2140,
+      "files_with_findings": 443,
+      "files_with_errors": 186,
+      "files_with_INT001": 0,
+      "crashes": 0
+    },
+    "after": {
+      "findings": 2190,
+      "files_with_findings": 461,
+      "files_with_errors": 188,
+      "files_with_INT001": 0,
+      "crashes": 0
+    },
+    "changed_ordered_findings": 32,
+    "changed_rule_severity_multiset": 25,
+    "newly_failing": 2,
+    "newly_passing": 0,
+    "net_rule_delta": {
+      "PPT001 error": 13,
+      "PPT001 warn": 1,
+      "PPT002 warn": 2,
+      "PPT003 warn": 2,
+      "PPT006 error": 7,
+      "PPT006 warn": 8,
+      "PPT007 info": 17
+    }
+  },
+  "limitations": "No Office rendering, comparison against an original, or independent error labels. Layout estimates depend on installed fonts. The counts measure drift, not correctness."
+}

@@ -26,7 +26,7 @@ unless they have security impact that needs private handling.
 
 ## Maintained versions
 
-Security fixes target the latest published release (currently `0.14.1`).
+Security fixes target the [latest published release](https://pypi.org/project/ooxml-integrity/).
 Older releases do not have a separate maintenance or backport commitment.
 Report an issue found on an older version and state whether it also reproduces
 on the latest release. An unreleased fix on `main` is not yet in a PyPI package
@@ -61,7 +61,8 @@ in local troubleshooting copies. A successful run does not certify a file for
 disclosure. Keep confidential documents and their processed copies out of public
 issues. Use a synthetic example.
 
-If you previously shared a copy, review the underlying package, including
+Copies made with `0.14.1` or earlier may retain sensitive values. If you
+previously shared a copy, review the underlying package, including
 field instructions and file paths, text after XML comments, stored list
 selections, custom properties and part names. These may be invisible in Word.
 Check any report excerpts too. A reader can also recognise a document from
