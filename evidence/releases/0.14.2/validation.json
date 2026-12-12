@@ -1,0 +1,41 @@
+{
+  "version": "0.14.2",
+  "prepared_on": "2026-12-12",
+  "base_head": "e1baa825b842e55ebdc6d534725a807213ed39e7",
+  "merged_changes": [
+    "#173"
+  ],
+  "scope": "Local release candidate. Checker sources match the audited merge except for the version. Archives built with uv and hatchling, wheel from sdist. The local hashes do not identify a published release.",
+  "python": "3.12.16",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "tools": {
+    "pytest": "9.2.0",
+    "mypy": "2.4.1",
+    "ruff": "0.16.10",
+    "fonttools": "4.69.1",
+    "lxml": "6.2.1",
+    "packaging": "26.4"
+  },
+  "local_archive_sha256": {
+    "ooxml_integrity-0.14.2-py3-none-any.whl": "c1832bfd29b0c2880e706c890d77e136d325542fd49e5682f6984a8200a2f58d",
+    "ooxml_integrity-0.14.2.tar.gz": "b26fb0c8fdad7c2bd8fe27e9f7997ce92e836b0b9ccb0a00eb3de6852b2c018f"
+  },
+  "checks": {
+    "pytest": "3962 passed, 7 skipped in 217.76s (0:03:37)",
+    "skips": "The optional local macOS agent runtime is absent. Six font-substitution cases require fonts that are present here to be absent.",
+    "sdist_pytest": "1888 passed, 319 skipped in 119.89s (0:01:59)",
+    "ruff": "Passed",
+    "mypy": "Passed",
+    "reference_deck": "corpus/deck.pptx: reports exactly the 11 expected findings",
+    "frozen_checker": "16 passed, 122 deselected in 4.54s",
+    "metadata": "Identical METADATA and PKG-INFO with README parity. Passed packaging validation and twine 7.0.0 check --strict.",
+    "wheel_smoke": "Passed in a fresh environment.",
+    "sdist_smoke": "Passed in a separate fresh environment.",
+    "browser_preview": "Verified the preview's wheel bytes against the tested local wheel."
+  },
+  "not_run_locally": [
+    "Chromium and Pyodide integration (covered by the Distributions workflow)",
+    "Other operating systems or Python versions",
+    "New native Office renders"
+  ]
+}

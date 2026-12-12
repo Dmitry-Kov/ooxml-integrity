@@ -1,7 +1,7 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.14.1
+    python research/release_smoke.py --version 0.14.2
 These CLI checks run without Office, network access or font files.
 """
 from __future__ import annotations
@@ -340,7 +340,7 @@ def main():
         # element names and the binding path into them, consistently.
         firm = "http://schemas.acme-bank.example/contracts"
         main = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
-        template = variant("bank.docx", {
+        template_parts = {
             "[Content_Types].xml": (
                 '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                 '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -353,7 +353,15 @@ def main():
                 f'<w:dataBinding w:prefixMappings="xmlns:ns0=\'{firm}\'" w:xpath="/ns0:Contract[1]/ns0:AcmeClient[1]" w:storeItemID="{{1}}"/>'
                 '</w:sdtPr><w:sdtContent><w:p><w:r><w:t>John Smith</w:t></w:r></w:p></w:sdtContent></w:sdt></w:body></w:document>'),
             "customXml/item1.xml": f'<Contract xmlns="{firm}"><AcmeClient>John Smith</AcmeClient></Contract>',
-        })
+            "customXml/itemProps1.xml": (
+                '<ds:datastoreItem ds:itemID="{1}" xmlns:ds="http://schemas.openxmlformats.org/'
+                'officeDocument/2006/customXml"/>'),
+            "customXml/_rels/item1.xml.rels": (
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                'relationships/customXmlProps" Target="itemProps1.xml"/></Relationships>'),
+        }
+        template = variant("bank.docx", template_parts)
         shared_firm = work / "shared-firm"
         report = json.loads(cli("anonymize", template, "-o", shared_firm, "--json").stdout)
         assert report["findings"]["reproduced"] and report["leaks"] == []
@@ -1107,6 +1115,35 @@ def main():
         presentation, *variants = [file["findings"] for file in controls["files"]]
         assert {"PPT004", "PPT006"} <= {f["code"] for f in presentation}
         assert all(findings == presentation for findings in variants)
+
+        # 0.14.2. A comment beside the custom XML root has no location in the
+        # serialized copy. Refusal must leave no output or original node text.
+        outside = variant("outside-root.docx", {
+            **template_parts,
+            "word/document.xml": template_parts["word/document.xml"].replace(
+                "/ns0:Contract[1]/ns0:AcmeClient[1]", "/comment()"),
+            "customXml/item1.xml": "<!--PrivateMarker-->" + template_parts["customXml/item1.xml"],
+        })
+        destination = work / "outside-root"
+        refusal = cli("anonymize", outside, "-o", destination, "--json", code=2)
+        assert "outside the store root" in refusal.stderr
+        assert "PrivateMarker" not in refusal.stdout + refusal.stderr
+        assert not destination.exists() or not any(destination.iterdir())
+
+        # One malformed ID is an error even without a collision.
+        insertion = f'<w:ins w:id="+01" {rev}><w:r><w:t>Edit</w:t></w:r></w:ins>'
+        assert found(minimal("decimal-id.docx", insertion)) == []
+        invalid_id = minimal("bad-id.docx", insertion.replace("+01", "bad"))
+        assert found(invalid_id, code=1) == [("REV004", "error")]
+
+        # A typo in the ignore scope must never become a global exception.
+        ignore = '[[ignore]]\ncode = "CMT005"\nreason = "old files only"\n'
+        config.write_text(ignore + 'paths = ["archive/**"]\n', encoding="utf-8")
+        refused = cli("check", edited, "--config", config, code=2)
+        assert "ignore[0]" in refused.stderr and "paths" in refused.stderr
+        config.write_text(ignore + 'path = "archive/**"\n', encoding="utf-8")
+        scoped = json.loads(cli("check", edited, "--config", config, "--json", code=1).stdout)
+        assert [f["code"] for f in scoped["files"][0]["findings"]] == ["CMT005"]
     print(f"Installed {args.version}: source-byte parity, REV001 mark/content and third-occurrence controls, "
           "renamed main part, unreferenced malformed part, Strict and comment-story controls, "
           "STY002 next/basedOn, XML001 depth limit, FID003 tracked-deletion controls, "
@@ -1147,7 +1184,9 @@ def main():
           "duplicate orphan definitions, baseline v3 item identity, v1 and v2 rejection, "
           "new-file regression, SARIF, config and archive policy, 0.14.1 PKG006 on a .pptm path "
           "and macro content in bytes and .pptx paths, unsupported layout, FID000 on macro "
-          "comparison, and matching .pptx, .potx and .ppsx findings passed")
+          "comparison, matching .pptx, .potx and .ppsx findings, 0.14.2 anonymize refusing "
+          "bindings outside the store root without disclosing node text, REV004 on an "
+          "invalid revision ID and rejection of misspelled ignore scopes passed")
 
 
 if __name__ == "__main__":

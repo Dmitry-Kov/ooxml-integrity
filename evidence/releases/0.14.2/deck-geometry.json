@@ -1,0 +1,52 @@
+{
+  "scope": "Same checker sources, dependencies and corpus revisions as public-corpora.json, 2026-12-12. Only .pptx, deduplicated by file SHA-256. Readable decks have the deck route and a DeckReader result. Plain text shapes are slide shapes with text outside groups. The counts use DeckReader.features plain_text_shapes and unread_text_shapes. Error codes use check_pptx on the loaded package.",
+  "before": {
+    "paths": 605,
+    "distinct_bytes": 602,
+    "read": 579,
+    "with_text": 259,
+    "with_unresolved_geometry": 72,
+    "no_resolved_geometry": 30,
+    "plain_text_shapes": 1769,
+    "unread_text_shapes": 585,
+    "package_issues": 22,
+    "other_routes": 1
+  },
+  "after": {
+    "paths": 605,
+    "distinct_bytes": 602,
+    "read": 579,
+    "with_text": 259,
+    "with_unresolved_geometry": 4,
+    "no_resolved_geometry": 2,
+    "plain_text_shapes": 1769,
+    "unread_text_shapes": 191,
+    "package_issues": 22,
+    "other_routes": 1
+  },
+  "more_resolved_decks": 69,
+  "less_resolved_decks": 0,
+  "newly_failing_decks": [
+    {
+      "sha256": "43847282f9e9fd427a8ceb37c3dddf4ff33c85b37fe94134874b0ded1a20eaeb",
+      "plain_text_shapes": 7,
+      "unread_before": 4,
+      "unread_after": 0,
+      "errors": {
+        "PPT006": 1
+      }
+    },
+    {
+      "sha256": "4c9630fe85061c2bcb9d5638ad810fc18e8d7ae301a96d446f72b40995773578",
+      "plain_text_shapes": 65,
+      "unread_before": 40,
+      "unread_after": 0,
+      "errors": {
+        "PPT001": 3,
+        "PPT006": 5
+      }
+    }
+  ],
+  "newly_passing_decks": 0,
+  "limitations": "Resolving geometry is a prerequisite for layout measurement. It does not validate typographic accuracy or establish false positives. No rendering or PowerPoint run."
+}
