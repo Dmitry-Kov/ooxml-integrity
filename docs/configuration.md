@@ -37,6 +37,11 @@ path = "decks/social/**"
 reason = "these are cropped intentionally for Instagram export"
 ```
 
+Each `[[ignore]]` entry takes two required fields, `code` and `reason`, and
+one optional field, `path`. All three must be nonempty strings. Omitting
+`path` applies the rule to every file. An unknown field such as `paths`
+makes the CLI reject the configuration with exit code `2`.
+
 A `path` glob is matched segment by segment against the file's path as given
 on the command line. `*`, `?` and `[...]` match within one segment; `**` as a
 whole segment matches any number of segments, including none; a pattern
@@ -87,15 +92,9 @@ part. For a dangling relationship reference (`REL001`), the identifier includes
 the relationship ID and the attribute that uses it, such as `r:embed` or
 `r:link`. Fidelity rules with their own discriminators keep using those keys.
 
-A check that raised (`INT001`) is never recorded or absorbed: a baseline keeps
-a known defect visible to every later run, but a recorded crash would mean the
-check silently stops running on that file. To accept one, add an `ignore` with
-the reason, ideally a link to the bug report.
-
-Likewise, `FID000` means the requested source comparison could not run.
-`--write-baseline` skips this finding and exits `0` when it writes the
-baseline. On a subsequent check, `FID000` fails the default gate even if
-the baseline contains a matching entry from an older version.
+The baseline records only eligible findings. For example, a corrupt ZIP
+(`PKG002`) prevents the checker from reading the document. The next run
+must still report that failure even if an older baseline lists it.
 
 The checker writes and reads baseline v3. Supplying v2 exits with code `2`
 because a v2 key can hide a new finding for a different item in the same
@@ -109,16 +108,32 @@ regenerating: [0.4.0 migration instructions](releases/0.4.0.md#breaking-change-b
 `--show-suppressed` prints what was hidden and why. A full worked config is in
 [`docs/example-config.toml`](example-config.toml).
 
+### Incomplete checks
+
+Neither a baseline nor an expectation can suppress a failed check
+(`INT001`), an unavailable source comparison (`FID000`), an unmet request
+(`EXP001`) or an error that prevents part or all of a file from being
+checked (`PKG000`–`PKG002`, `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003`,
+`END003`, `PPT000`). An `XML001` warning for an unreachable part remains
+eligible. If the part later becomes reachable and raises an error, that
+warning's baseline entry cannot hide it.
+
+`--write-baseline` warns about omitted findings on stderr and exits `0`
+when it writes the file. A subsequent check still reports the errors at
+the default threshold, even with matching entries in an existing v3
+baseline. A project can make an explicit exception in its config with a
+scoped `[[ignore]]` and a reason, or change the rule's severity.
+
 ## Changes the edit was asked to make
 
 Some edits remove what `compare()` protects, on purpose: accepting or rejecting
 a named revision lowers the revision count (`FID001`), rewriting a header
 without tracking changes that story (`FID007`), editing a note's text untracked
-changes its body (`FID005`). Declare such a change as an expectation instead of
-switching the rule off. A matching finding is listed as expected and does not
-fail the run; an expectation that nothing matches is an `EXP001` error, because
-the requested change did not happen, or not the way it was declared. A baseline
-or a severity override only ever hides; an expectation also checks.
+changes its body (`FID005`). Declare such a change as an expectation. The
+checker lists a matching edit as expected and raises `EXP001` if a required
+expectation matches nothing. [Incomplete checks](#incomplete-checks) remain
+in `findings`. For example, `--expect FID000` leaves a failed comparison
+visible and the default exit code remains `1`.
 
 ```toml
 [[expect]]
@@ -266,7 +281,7 @@ Never set aside, whatever the source has:
 - lost or changed content (`FID`), which describes the edit itself;
 - a check that did not complete (`INT001`) and an expectation (`EXP001`);
 - any finding that says part of the file was not checked: `PKG000`–`PKG002`,
-  `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003` and `PPT000`.
+  `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003`, `END003` and `PPT000`.
 
 A source that cannot be read absorbs nothing, and its `FID000` still fails the
 run. A `.pptx` comparison is not implemented, so its `FID000` fails the run

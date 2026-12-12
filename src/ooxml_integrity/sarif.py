@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import os
 from typing import Any
+from urllib.parse import quote
 
 from . import __version__
 from .finding import ERROR, INFO, WARN, Finding, Severity
@@ -125,7 +126,8 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
 
 def _uri(path: str) -> str:
     p = str(path).replace(os.sep, "/")
-    return p[2:] if p.startswith("./") else p
+    # A literal # or ? is part of the filename, never a fragment or query.
+    return quote(p.removeprefix("./"), safe="/:", errors="surrogateescape")
 
 
 def _rule_descriptor(f: Finding) -> dict[str, Any]:
@@ -161,6 +163,8 @@ def _result(file: str, f: Finding, suppressed_why: str = "") -> dict[str, Any]:
         }],
         "properties": {"severity": f.severity.value},
     }
+    if f.original_severity is not None and f.original_severity != f.severity:
+        out["properties"]["originalSeverity"] = f.original_severity.value
     if f.where:
         out["properties"]["where"] = f.where
     if f.part:

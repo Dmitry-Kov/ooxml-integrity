@@ -41,13 +41,14 @@ import fnmatch
 import hashlib
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable, cast
 
 from .archive import ArchiveLimits
 from .expect import Expectation
 from .finding import Finding, Severity
+from .introduced import UNCHECKED
 
 #: File names looked for, in order, when no config is given explicitly. The
 #: `.docx-integrity.toml` spelling is the name this project shipped under before
@@ -255,15 +256,24 @@ class Policy:
             if not isinstance(entry, dict) or "code" not in entry:
                 raise ConfigError(
                     f"ignore[{i}] needs at least a 'code' key")
-            reason = str(entry.get("reason", "")).strip()
+            # In particular, a misspelt path must not default to all files.
+            extra_keys = set(entry) - {"code", "reason", "path"}
+            if extra_keys:
+                raise ConfigError(
+                    f"ignore[{i}] has unknown key(s): {', '.join(sorted(extra_keys))}. "
+                    "Expected: code, reason, path")
+            for key, value in entry.items():
+                if not isinstance(value, str) or not value.strip():
+                    raise ConfigError(f"ignore[{i}].{key} must be a nonempty string")
+            reason = entry.get("reason", "").strip()
             if not reason:
                 raise ConfigError(
                     f"ignore[{i}] ({entry['code']}) has no 'reason'. A "
                     "suppression without a written reason cannot be reviewed "
                     "later, so it is not accepted."
                 )
-            ignores.append(Ignore(code=str(entry["code"]).upper(),
-                                  path=str(entry.get("path", "**")),
+            ignores.append(Ignore(code=entry["code"].upper(),
+                                  path=entry.get("path", "**"),
                                   reason=reason))
 
         expectations = []
@@ -336,8 +346,10 @@ class Policy:
                 dropped.append((f, f"ignore {hit.code} in {hit.path}: {hit.reason}"))
                 continue
             if override:
-                f = Finding(f.code, Severity.parse(override), f.message,
-                            f.where, f.part, f.extra)
+                severity = Severity.parse(override)
+                original = f.original_severity or f.severity
+                f = replace(f, severity=severity,
+                            original_severity=original if severity != original else None)
             kept.append(f)
         return kept, dropped
 
@@ -455,22 +467,33 @@ def fingerprint(file: str, f: Finding) -> str:
     return "::".join(_fingerprint_field(value) for value in fields)
 
 
-#: Codes a baseline never records or absorbs. INT001 and FID000 mean a check
-#: or requested comparison did not complete. EXP001 means a requested change
-#: never happened. Turning one off takes a config entry with a reason.
+#: An incomplete check or unmet request is not an accepted edit or a known
+#: document defect. Use the same exclusions when writing and reading a baseline,
+#: including a v3 baseline that already contains one of these keys.
 BASELINE_EXCLUSION_REASONS = {
+    **dict.fromkeys(UNCHECKED, "part or all of the file could not be checked"),
     "INT001": "a check that did not complete cannot be baselined",
     "FID000": "the requested source comparison did not complete",
     "EXP001": "the edit did not satisfy a required expectation",
 }
-NOT_BASELINED = frozenset(BASELINE_EXCLUSION_REASONS)
+NOT_BASELINED = frozenset(BASELINE_EXCLUSION_REASONS) - {"XML001"}
+
+
+def requires_explicit_policy(finding: Finding) -> bool:
+    """Neither a baseline nor an expected edit may hide an incomplete check."""
+    # Malformed XML in an unreachable part only raises a warning. If that
+    # part later becomes reachable, the old allowance must not hide the error.
+    original = finding.original_severity or finding.severity
+    return finding.code in NOT_BASELINED or (
+        finding.code == "XML001" and original == Severity.ERROR
+    )
 
 
 def make_baseline(results: dict[str, list[Finding]]) -> dict[str, Any]:
     counts: dict[str, int] = {}
     for file, findings in results.items():
         for f in findings:
-            if f.code in NOT_BASELINED:
+            if requires_explicit_policy(f):
                 continue
             key = fingerprint(file, f)
             counts[key] = counts.get(key, 0) + 1
@@ -536,7 +559,7 @@ def apply_baseline(file: str, findings: list[Finding], allowance: dict[str, int]
     dropped: list[tuple[Finding, str]] = []
     for f in findings:
         key = fingerprint(file, f)
-        if f.code not in NOT_BASELINED and allowance.get(key, 0) > 0:
+        if not requires_explicit_policy(f) and allowance.get(key, 0) > 0:
             allowance[key] -= 1
             dropped.append((f, "in baseline"))
         else:

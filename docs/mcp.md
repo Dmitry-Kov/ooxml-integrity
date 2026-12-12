@@ -249,11 +249,13 @@ untracked changes that story (`FID007`). The agent declares such a change in
 }
 ```
 
-`code` and `reason` are required; `match` holds single values; `required:
-false` allows a finding without requiring it. A matching finding moves to the
-report's `expected` list with its reason. An expectation that matches nothing
-is an `EXP001` error, because the requested change did not happen, or not the
-way it was declared. Expectations in the config file apply as well.
+`code` and `reason` are required. `match` holds single values. With
+`"required": false`, a change is allowed but optional. A matching edit moves
+to the report's `expected` list with its reason. A required expectation that
+matches nothing raises `EXP001`. Expectations in the config file apply as well.
+[Incomplete checks](configuration.md#incomplete-checks) stay in `findings`.
+For example, if the original cannot be parsed, `compare` still reports
+`FID000` and returns `exit_code` 1 by default even when `expect` names that code.
 
 ## Protocol
 

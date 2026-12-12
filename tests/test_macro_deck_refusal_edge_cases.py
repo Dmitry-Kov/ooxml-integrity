@@ -660,7 +660,7 @@ def test_u2_macro_deck_with_against_and_introduced_emits_pkg006_and_fid000(
 # -------------------------------------------- Baseline v3, SARIF, Config policy
 
 @pytest.mark.parametrize("suffix,macro_ct", MACRO_PAIRS)
-def test_baseline_v3_records_and_suppresses_pkg006_for_same_macro_deck(
+def test_baseline_v3_never_hides_a_macro_deck_that_could_not_be_checked(
     tmp_path, source_deck, suffix, macro_ct,
 ):
     deck_a = _make_deck(source_deck, tmp_path / f"a{suffix}", macro_ct)
@@ -671,14 +671,22 @@ def test_baseline_v3_records_and_suppresses_pkg006_for_same_macro_deck(
     assert write_proc.returncode == 0
     doc = json.loads(baseline.read_text(encoding="utf-8"))
     assert doc["version"] == 3
-    assert sum(doc["findings"].values()) == 1
-    assert any("::PKG006::" in k for k in doc["findings"])
+    assert doc["findings"] == {}
+    assert "PKG006" in write_proc.stderr
 
+    # A v3 file written by an older checker could include this refusal.
+    # Use the original fingerprint so the read-side guard is exercised too.
+    from ooxml_integrity.policy import fingerprint
+
+    refusal, = check(deck_a)
+    assert refusal.code == "PKG006"
+    doc["findings"] = {fingerprint(str(deck_a), refusal): 1}
+    baseline.write_text(json.dumps(doc), encoding="utf-8")
     same_proc = run_cli("check", str(deck_a), "--no-config", "--baseline", str(baseline), "--json")
-    assert same_proc.returncode == 0
+    assert same_proc.returncode == 1
     same_entry = json.loads(same_proc.stdout)["files"][0]
-    assert same_entry["findings"] == []
-    assert [f["code"] for f in same_entry["suppressed"]] == ["PKG006"]
+    _assert_single_macro_refusal(same_entry["findings"])
+    assert same_entry["suppressed"] == []
 
     other_proc = run_cli("check", str(deck_b), "--no-config", "--baseline", str(baseline), "--json")
     assert other_proc.returncode == 1

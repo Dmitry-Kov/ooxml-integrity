@@ -71,6 +71,29 @@ Exit codes are `0` for no findings at or above `--fail-on` (default `error`),
 `1` when such findings exist, and `2` for a usage error. Use `--json` for
 machine-readable output and `--quiet` to print only findings that fail the run.
 
+### Require the requested edit
+
+An unchanged file can pass a comparison. To require a specific change, declare
+it before editing. In this checkout, [milestones.toml](docs/milestones.toml)
+requires paragraph 15 of the sample contract to show EUR 14,000 with changes
+accepted and EUR 12,000 with changes rejected. Run from the repository root.
+
+```bash
+ooxml-integrity check runs/t2_pres/agreement.docx --against corpus/base.docx \
+  --config docs/milestones.toml --coverage
+```
+
+| File to check against `corpus/base.docx` | Expected result |
+| --- | --- |
+| `runs/t2_pres/agreement.docx` | Exit 0. Both views match the request. |
+| `runs/t2_bare/agreement.docx` | Exit 1. Rejecting revisions fails to restore the old amount (`EXP001`). |
+| `runs/t4_fast_table/agreement.docx` | Exit 1. The same requirement fails and a comment loses its anchor (`CMT005`, `FID001`). |
+| `corpus/base.docx` | Exit 1. The fee never changed (`EXP001`). |
+
+The paragraph number belongs to this template. The example permits other
+edits and does not verify the reviewer's identity. See the
+[configuration guide](docs/configuration.md) for matching rules.
+
 ## Three repairs, and no more
 
 Most findings cannot be repaired from the file: putting back a lost comment,
@@ -172,9 +195,10 @@ claude mcp add ooxml-integrity -- ooxml-integrity mcp
 ```
 
 An agent can run the same checks on a document it has just edited, before it
-returns the file. `ooxml-integrity mcp` is a local MCP server with two tools,
-`check` and `compare`; it talks over stdin and stdout and opens no socket. A
-call returns the report of `check --json --coverage` and a one-line verdict.
+returns the file. The local MCP server offers `check`, `compare`, `doctor` and
+`fix`. The first two return a report with coverage and a one-line verdict.
+`doctor` reports local capabilities. **`fix` can write a repaired DOCX copy**
+to a specified output path. The server uses stdin and stdout and opens no socket.
 The [MCP guide](docs/mcp.md) has the configuration for Claude Code, Codex and
 OpenCode.
 

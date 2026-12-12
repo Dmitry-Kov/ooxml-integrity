@@ -198,3 +198,18 @@ def test_the_published_runs_read_the_same_attempts_and_expectations():
         assert [(r['adapter'], r['repeat'], r['task']) for r in run['results']] == attempts
         assert run['expectations'] == checkout['expectations']
         assert run['tracked_expectations'] in ({}, checkout['tracked_expectations'])
+
+
+@pytest.mark.parametrize("relative,returncode,errors", [
+    ("runs/t2_pres/agreement.docx", 0, set()),
+    ("runs/t2_bare/agreement.docx", 1, {"EXP001"}),
+    ("runs/t4_fast_table/agreement.docx", 1, {"EXP001", "CMT005", "FID001"}),
+    ("corpus/base.docx", 1, {"EXP001"}),
+])
+def test_milestone_example_requires_a_reversible_fee_change(relative, returncode, errors):
+    proc = run_cli("check", str(ROOT / relative), "--against", str(ROOT / "corpus/base.docx"),
+                   "--config", str(ROOT / "docs/milestones.toml"), "--json")
+    assert proc.returncode == returncode, proc.stderr
+    entry = json.loads(proc.stdout)["files"][0]
+    assert {f["code"] for f in entry["findings"] if f["severity"] == "error"} == errors
+    assert [f["code"] for f in entry["expected"]] == (["FID014"] if not errors else [])

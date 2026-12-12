@@ -16,6 +16,7 @@ import sys
 import sysconfig
 import tempfile
 from importlib import metadata
+from importlib.util import find_spec
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -774,7 +775,13 @@ def main():
         assert "FID000" in written.stderr
         unbaselined = json.loads(cli("check", deck, "--against", deck, "--no-config", "--baseline",
                                      deck_baseline, "--json", code=1).stdout)
-        assert [f["code"] for f in unbaselined["files"][0]["findings"]] == ["FID000"]
+        # A base install also lacks the optional text measurement dependency.
+        # Both incomplete operations must stay active after applying a baseline.
+        expected_codes = ["FID000"]
+        if find_spec("fontTools") is None:
+            assert "PPT000" in written.stderr
+            expected_codes.append("PPT000")
+        assert sorted(f["code"] for f in unbaselined["files"][0]["findings"]) == expected_codes
 
         # 0.12.0. fonttools is in the [pptx] extra: a plain installation does
         # not require it, and without it a deck's text cannot be measured.
@@ -783,7 +790,6 @@ def main():
         assert [r for r in requirements if r.startswith("fonttools") and "'pptx'" in r.replace('"', "'")]
         doctor = json.loads(cli("doctor", "--json").stdout)
         metrics = next(c for c in doctor["capabilities"] if c["id"] == "pptx.font-metrics")
-        from importlib.util import find_spec
         if find_spec("fontTools") is None:
             assert doctor["status"] == "ready" and metrics["status"] == "optional-missing"
             unmeasured = json.loads(cli("check", root / "corpus/deck.pptx", "--no-config",
