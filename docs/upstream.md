@@ -29,6 +29,13 @@ accept/reject). Preparing them surfaced a Python/TypeScript namespace-serializat
 mismatch in adeu's own consistency suite
 ([#139](https://github.com/dealfluence/adeu/issues/139), fixed in 3.0.4).
 
+## Reproduce a review edit
+
+The [DOCX examples](../examples/docx-review/README.md) compare a reply in
+WordCraft, a paragraph split in ibisOffice and a deliberate rejection in
+Jubarte. The [capture record](../evidence/docx-review-examples/README.md)
+links each report to the tested builds and observations in Word for Mac.
+
 ## In use upstream
 
 Since [adeu #156](https://github.com/dealfluence/adeu/pull/156) (merged

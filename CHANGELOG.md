@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- [Three DOCX examples](examples/docx-review/README.md) show how to isolate
+  a new hidden reply, detect a broken range across paragraphs and allow a
+  requested rejection while still checking for lost messages. The regression
+  tests use saved WordCraft, ibisOffice and Jubarte outputs.
+
 ## 0.15.0 — 2026-12-12
 
 The [published package](https://pypi.org/project/ooxml-integrity/0.15.0/),
