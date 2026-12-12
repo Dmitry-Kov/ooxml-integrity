@@ -1850,6 +1850,11 @@ def _bindings(parts: dict[str, bytes]) -> dict[tuple[str, int], tuple]:
         selected: list[tuple] = []
         for node in found:
             if isinstance(node, etree._Element):
+                # XPath also sees comments and PIs beside the root. They have
+                # no position in the serialized subtree. A KeyError here
+                # would include the original node text in the CLI traceback.
+                if node not in order:
+                    raise Refused("a data binding selects a node outside the store root")
                 selected.append((order[node], "node"))
             elif getattr(node, "is_attribute", False):
                 parent = node.getparent()

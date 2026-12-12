@@ -576,6 +576,19 @@ def selected(path):
     return len(data.xpath(binding.get(f"{{{W_NS}}}xpath"), namespaces=prefixes))
 
 
+@pytest.mark.parametrize("xpath, data", [
+    ("/comment()", "<!--PrivateMarker--><root>first</root>"),
+    ("/node()", "<root>first</root><?private PrivateMarker?>"),
+])
+def test_binding_outside_store_root_refuses_without_disclosing_content(tmp_path, xpath, data):
+    source = package(tmp_path / "source.docx", **firm_binding(xpath, data))
+    out = tmp_path / "share"
+    result = run_cli("anonymize", str(source), "-o", str(out), "--json")
+    assert "PrivateMarker" not in result.stdout + result.stderr
+    assert result.returncode == 2 and "outside the store root" in result.stderr
+    assert not out.exists() or not any(out.iterdir())
+
+
 def test_a_binding_path_compares_with_the_replaced_value_and_still_selects_it(tmp_path):
     case = firm_binding(
         "/ns0:Contract/ns0:Client[@name='Acme']/ns0:Matter[ns0:Code = 'AC-7' and not(@closed)]",
