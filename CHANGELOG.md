@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.14.2 — release candidate
+## 0.14.2 — 2026-12-12
+
+The [published package](https://pypi.org/project/ooxml-integrity/0.14.2/),
+Action examples and browser demo now use `0.14.2`.
+[Publication record](evidence/releases/0.14.2/publication.json).
 
 [Upgrade notes and validation](docs/releases/0.14.2.md). Existing baseline
 v3 files remain readable. Check the findings before changing CI pins.
