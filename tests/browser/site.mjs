@@ -27,7 +27,10 @@ export const metadata = {
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim(),
   changedTrackedFiles: execFileSync('git', ['diff', 'HEAD', '--name-only'], {cwd: root, encoding: 'utf8'}).trim().split('\n').filter(Boolean),
   mode, checkerVersion, pyodideVersion, preview,
-  pageSha256: Object.fromEntries(['index.html', 'style.css', 'app.js', 'worker.js', 'bridge.py', 'fonts/SHA256SUMS'].map(file => [
+  pageSha256: Object.fromEntries([
+    'index.html', 'style.css', 'app.js', 'worker.js', 'bridge.py', 'fonts/SHA256SUMS',
+    'review/index.html', 'review/review.css', 'review/review.js',
+  ].map(file => [
     file, createHash('sha256').update(readFileSync(resolve(site, file))).digest('hex'),
   ])),
 };

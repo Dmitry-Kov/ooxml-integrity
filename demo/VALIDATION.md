@@ -1,5 +1,23 @@
 # Browser validation
 
+## Interactive DOCX review — 2026-12-12 (Asia/Tashkent)
+
+The [review page](review/index.html) uses the [recorded workshop files](../evidence/docx-review-examples/README.md).
+In Chromium 159.0.8154.6, a local copy staged under `/ooxml-integrity/`
+served all ten DOCX files with their recorded SHA-256 digests. The pinned
+0.15.0 checker reproduced the errors and passing controls in the
+[walkthrough](../examples/docx-review/README.md). The JSON report for the
+downloaded repair matched the public CLI against `source.docx` after
+normalizing the path. The Russian page fit viewport widths from 320 to
+1280 pixels at the seven widths tested.
+
+The [browser tests](../tests/browser/review.spec.mjs) exercise switching
+examples during startup, recovery from an unavailable file and download of
+the checked copy. The [adapter tests](../tests/test_review_bridge.py)
+compare results with the CLI and reject substituted repair inputs. The
+illustrations use the earlier Word observations. This browser run did
+not open Word or test a physical mobile device.
+
 ## Published 0.15.0 pin — 2026-12-12 (UTC)
 
 The public worker requests `ooxml-integrity==0.15.0`. The

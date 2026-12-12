@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Run real DOCX checks in your browser. Recover a hidden reply, follow a comment across a paragraph break and reject an insertion without losing its discussion.">
+  <title>Which comments survived? · ooxml-integrity</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><span aria-hidden="true">[✓]</span> ooxml-integrity</a>
+    <a class="own" href="../#try" data-ru="Проверить свой файл">Check your file</a>
+    <div class="languages">
+      <button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button id="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+    </div>
+  </header>
+
+  <main>
+    <h1 data-ru="Какие комментарии сохранились?">Which comments survived?</h1>
+    <p class="intro" data-ru="Один план семинара, три способа его изменить. Выберите версию документа, и Python проверит её прямо в браузере.">One workshop plan, three ways to edit it. Pick a version to run the Python checker in your browser.</p>
+    <noscript>Enable JavaScript to run the checks or <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/examples/docx-review">try the examples in the CLI</a>.</noscript>
+
+    <div role="tablist" aria-label="DOCX">
+      <button id="wordcraft" role="tab" aria-selected="true" aria-controls="example">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M15 17H9l-6 5V5h19v5M18 11l-4 4 4 4M15 15h5q5 0 5 5v3"/></svg>
+        <span>WordCraft<small data-ru="Скрытый ответ">Hidden reply</small></span>
+      </button>
+      <button id="ibisoffice" role="tab" aria-selected="false" aria-controls="example" tabindex="-1">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 5h20M4 10h9M24 9v6h-9m4-4-4 4 4 4M4 18h6M4 23h20"/></svg>
+        <span>ibisOffice<small data-ru="Разрыв абзаца">Split paragraph</small></span>
+      </button>
+      <button id="jubarte" role="tab" aria-selected="false" aria-controls="example" tabindex="-1">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 6h17M4 14h20M4 22h12M11 10l6 8M17 10l-6 8"/></svg>
+        <span>Jubarte<small data-ru="Отмена правки">Rejected edit</small></span>
+      </button>
+    </div>
+    <section id="example" role="tabpanel" aria-labelledby="wordcraft">
+      <div class="controls">
+        <h2 id="question"></h2>
+        <div id="versions" role="group" aria-labelledby="question"></div>
+      </div>
+
+      <div class="workspace">
+        <figure>
+          <div class="paper">
+            <div class="document" lang="en">
+              <h3>Workshop delivery plan</h3>
+              <p>We will review the draft on Monday. Please send the <mark id="range">final<span id="break"> </span>schedule</mark> by Friday.</p>
+              <p>The agenda includes a <ins>short</ins> practice session.</p>
+              <p>Please send the <span id="position"></span><ins id="insertion" hidden>updated </ins>slides to all facilitators.</p>
+            </div>
+            <aside>
+              <h3 data-ru="Комментарии">Comments</h3>
+              <ol id="comments"></ol>
+            </aside>
+          </div>
+          <figcaption>
+            <span data-ru="Иллюстрация по примерам DOCX">Illustration based on sample DOCX files</span>
+            <a id="sample" download></a>
+          </figcaption>
+        </figure>
+
+        <div class="checker">
+          <div class="eyebrow"><span data-ru="Проверка">Live check</span><span id="runtime"></span></div>
+          <div id="result" role="status">
+            <h3 id="verdict"></h3>
+            <div id="codes"></div>
+            <p id="explanation"></p>
+          </div>
+          <div class="actions">
+            <button hidden id="retry" data-ru="Повторить">Try again</button>
+            <button hidden id="repair" data-ru="Восстановить ответ в копии">Repair a copy</button>
+            <a hidden id="download" download="repaired.docx" data-ru="Скачать исправленный DOCX">Download repaired DOCX</a>
+            <button hidden id="next"></button>
+          </div>
+        </div>
+      </div>
+
+      <details id="report" hidden>
+        <summary><span data-ru="Отчёт проверки и JSON">Check report and JSON</span> <code id="exit"></code></summary>
+        <pre id="human" tabindex="0" lang="en"></pre>
+        <details>
+          <summary>JSON</summary>
+          <pre id="json" tabindex="0" lang="en"></pre>
+        </details>
+      </details>
+      <p id="context"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span data-ru="Синтетические примеры. Наблюдения в Word для Mac 16.115.3.">Synthetic examples tested in Word for Mac 16.115.3.</span>
+    <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-review-examples" data-ru="Версии и наблюдения">Builds and observations</a>
+    <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/examples/docx-review" data-ru="Файлы и команды CLI">Files and CLI commands</a>
+  </footer>
+</body>
+</html>

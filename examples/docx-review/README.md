@@ -4,6 +4,10 @@ Start with the same [workshop plan](source.docx). Reviewer A asked about the
 **final schedule** and inserted **short** with tracking on. The files below
 show what happened when three editing engines changed that document.
 
+[Run the checks in the browser](https://dmitry-kov.github.io/ooxml-integrity/review/)
+or [open the Russian walkthrough](https://dmitry-kov.github.io/ooxml-integrity/review/?lang=ru).
+The first example also lets you repair a copy and download the checked DOCX.
+
 | Your question | Run this example |
 | --- | --- |
 | Did this edit break a reply, or was it already broken? | [WordCraft and `--introduced`](#wordcraft) |
