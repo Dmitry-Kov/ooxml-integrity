@@ -72,17 +72,16 @@ def _expand(patterns: list[str]) -> tuple[list[Path], list[str]]:
     empty: list[str] = []
     for pat in patterns:
         p = Path(pat)
-        if p.exists():
+        # Let the inspector report unreadable literal paths. Probe only to
+        # distinguish a real name containing glob characters from a pattern.
+        if not any(c in pat for c in _GLOB_CHARS) or os.path.exists(p):
             found.append(p)
             continue
-        if any(c in pat for c in _GLOB_CHARS):
-            hits = sorted(glob.glob(pat, recursive=True))
-            if hits:
-                found.extend(Path(h) for h in hits)
-            else:
-                empty.append(pat)
+        hits = sorted(glob.glob(pat, recursive=True))
+        if hits:
+            found.extend(Path(h) for h in hits)
         else:
-            found.append(p)
+            empty.append(pat)
     return found, empty
 
 
@@ -415,7 +414,7 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return EXIT_USAGE
 
-    if args.against is not None and not args.against.exists():
+    if args.against is not None and not os.path.exists(args.against):
         detail = "" if args.summary_only else f": {args.against}"
         print(f"ooxml-integrity: --against file not found{detail}", file=sys.stderr)
         return EXIT_USAGE

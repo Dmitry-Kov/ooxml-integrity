@@ -3,13 +3,16 @@
 ## Unreleased
 
 - **Breaking change** — baseline v4 distinguishes partial and total losses
-  for `FID001` and `FID004`–`FID008`. It also records their severity before
+  for `FID001` and `FID004`–`FID010`. It also records their severity before
   project overrides. [Review and regenerate older files](docs/configuration.md#migrate-to-baseline-v4).
   Supplying an incompatible `--baseline` now stops a refresh before any write.
 - Baseline v4 distinguishes [PowerPoint shapes with the same name](docs/configuration.md#powerpoint-shape-names)
   on one slide. An accepted warning on one box can no longer hide a new
   warning on another with a different ID. `PPT007` counts both boxes when
   they need the same missing font.
+- A recorded `PPT001`, `PPT003`, `PPT004` or `PPT006` finding matches only
+  at its original severity. An accepted overlap warning can no longer hide
+  a later error on the same two boxes.
 - `FID002` INFO reports first additions in the main document. This lets
   `--expect` match an increase from zero. See the
   [comparison with saved outputs](evidence/docx-first-addition/PROTOCOL.md).
@@ -17,6 +20,9 @@
   and the verdict without file paths or individual findings.
 - `check` uses the parsed failure threshold. An accepted abbreviation of
   `--fail-on` takes effect, and a filename following `--` cannot override it.
+- `check` reports unreadable input paths as findings. Invalid option paths
+  and parser limits on configuration or baseline files produce exit code
+  `2` and leave an existing baseline intact.
 
 ## 0.14.2 — 2026-12-12
 

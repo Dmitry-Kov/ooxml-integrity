@@ -101,6 +101,12 @@ also includes the rule's severity before project overrides. Exact counts
 stay out of the key. A drop from 2 to 1 can match a drop from 200 to 199, but
 neither matches a drop to zero. Use an expectation when the count matters.
 
+For tracked changes, `FID009` and `FID010` keep the number lost in the key.
+They also distinguish partial from total loss. If the source changes, a
+recorded loss of one of two identical insertions cannot hide the loss of
+the only remaining insertion. The same applies to tracked deletions and
+to revision presence in footnotes and endnotes.
+
 The baseline records only eligible findings. For example, a corrupt ZIP
 (`PKG002`) prevents the checker from reading the document. The next run
 must still report that failure even if an older baseline lists it.
@@ -123,6 +129,13 @@ if an editor reassigns IDs, reorders shapes that rely on position or
 changes which names repeat. An editor that swaps IDs between namesakes
 can move an allowance to another shape. `PPT000` remains an
 [incomplete check](#incomplete-checks).
+
+For text overflow (`PPT001`, `PPT003`), off-slide shapes (`PPT004`) and
+overlap (`PPT006`), v4 uses the severity before project overrides. An
+overlap can change size and still match an accepted warning. If it reaches
+the error threshold, the checker reports it again. A change to a lower
+severity also requires review. Use the same fonts when comparing results
+because font substitution can affect overflow severity.
 
 ### Migrate to baseline v4
 

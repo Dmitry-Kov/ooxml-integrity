@@ -9,13 +9,15 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 - **Baseline v4 requires regeneration.** A recorded partial loss no longer
   hides total loss of the same construct or repeated body (`FID001` and
-  `FID004`–`FID008`). Supplying a v1–v3 file to `--baseline` exits with
+  `FID004`–`FID010`). Supplying a v1–v3 file to `--baseline` exits with
   code `2`, even with `--write-baseline`. Follow the
   [migration steps](configuration.md#migrate-to-baseline-v4).
 - For [PowerPoint shapes with the same name](configuration.md#powerpoint-shape-names)
   on one slide, baseline v4 distinguishes the affected shapes. Review affected
   entries created with earlier development builds. `PPT007` can report more
   affected shapes and use a count in place of a single location.
+  A change in the original severity of `PPT001`, `PPT003`, `PPT004` or
+  `PPT006` also makes the finding visible again.
 - A main-document count increase from zero now produces `FID002` INFO.
   Review `--fail-on info`, severity overrides and broad `--expect FID002`
   rules. Narrow expectations with `tag`, `before` and `after`. See the
@@ -618,9 +620,11 @@ records only the SHA-256 digest of the internal item identifier. For a
 dangling relationship reference (`REL001`), that identifier includes the
 relationship ID and the attribute that contains it. The fingerprint excludes
 message text. Fidelity rules retain the construct tag, story role or digest
-of a lost body where applicable. For `FID001` and `FID004`–`FID008` the key
-also records whether any instances survived and the severity before
-policy overrides. Other keys ignore severity. Moving a file or changing a reported
+of a lost body where applicable. For `FID001` and `FID004`–`FID010` the key
+also records whether any instances survived. The key retains the number
+lost for `FID009` and `FID010`. These loss rules and the layout rules
+`PPT001`, `PPT003`, `PPT004` and `PPT006` use the severity before policy
+overrides. Other keys ignore severity. Moving a file or changing a reported
 location can make a finding new. An extra occurrence beyond its recorded
 count remains visible.
 
