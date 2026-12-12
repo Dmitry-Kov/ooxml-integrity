@@ -11,8 +11,8 @@ The inheritance chain, longest to shortest precedence:
     a:rPr/@sz on the run
     a:pPr/a:defRPr/@sz on the paragraph
     a:lstStyle/a:lvl{N}pPr/a:defRPr on the shape's own txBody
-    the layout placeholder's lstStyle, matched by idx then by type
-    the master placeholder's lstStyle
+    the layout placeholder's lstStyle, matched by idx
+    the master placeholder's lstStyle, matched by type
     the master's p:txStyles - titleStyle / bodyStyle / otherStyle at level N
     p:defaultTextStyle on the presentation
     PowerPoint's built-in default (18pt)
@@ -31,7 +31,7 @@ import posixpath
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import NoReturn
 from urllib.parse import unquote, urlsplit
 
 from lxml import etree
@@ -370,70 +370,65 @@ class DeckReader:
             return None
         return lst_style.find(_a(f"lvl{level + 1}pPr"))
 
-    def _placeholder_shapes(self, slide_part: str, ph_idx, ph_type: str,
-                            master_type: str | None = None, *, layout_only: bool = False):
-        """The layout's, then the master's, placeholders this one may inherit from.
+    @staticmethod
+    def _placeholders(tree):
+        if tree is None:
+            return
+        for sp in tree.findall(f'{_p("cSld")}/{_p("spTree")}/{_p("sp")}'):
+            ph = sp.find(f'{_p("nvSpPr")}/{_p("nvPr")}/{_p("ph")}')
+            if ph is not None:
+                yield sp, ph
 
-        Yields ((0 for the layout or 1 for the master, whether only the type
-        matched), placeholder) in document order. `master_type` is the type
-        looked for on the master, if not `ph_type`.
+    def _placeholder_sources(self, slide_part: str, ph):
+        """Resolve the same ancestors for geometry, anchor and paragraph styles.
+
+        A slide refers to one layout placeholder by numeric idx (default 0).
+        The layout inherits from the master by type. Reusing idx there would
+        let a second content column inherit from the master's date placeholder.
         """
+        parents = []
         layout = self.pkg.related(slide_part, "/slideLayout")
-        master = self.pkg.related(layout, "/slideMaster") if layout and not layout_only else None
-        for rank, (part, kind) in enumerate(((layout, ph_type),
-                                             (master, master_type or ph_type))):
-            if not part:
-                continue
-            t = self.pkg.tree(part)
-            if t is None:
-                continue
-            for sp in t.iter(_p("sp")):
-                nv = sp.find(f'{_p("nvSpPr")}/{_p("nvPr")}/{_p("ph")}')
-                if nv is None:
-                    continue
-                if ph_idx is not None and nv.get("idx") == str(ph_idx):
-                    yield (rank, False), sp
-                elif kind and (nv.get("type") or "body") == kind:
-                    yield (rank, True), sp
+        master = self.pkg.related(layout, "/slideMaster") if layout else None
+        layout_tree = self.pkg.tree(layout) if layout else None
+        master_tree = self.pkg.tree(master) if master else None
+        idx = int(ph.get("idx", "0"))
+        kind = ph.get("type", "obj")
+        matches = [(sp, candidate) for sp, candidate in self._placeholders(layout_tree)
+                   if int(candidate.get("idx", "0")) == idx]
+        # Some layouts omit idx on both title and subtitle. Never break a tie
+        # by document order or borrow missing properties from the other slot.
+        if len(matches) > 1:
+            matches = [(sp, c) for sp, c in matches if c.get("type", "obj") == kind]
+        if len(matches) == 1:
+            layout_sp, layout_ph = matches[0]
+            parents.append(layout_sp)
+            kind = layout_ph.get("type", "obj")
 
-    def _placeholder_anchor(self, slide_part: str, ph_idx, ph_type: str) -> str | None:
-        """bodyPr anchor inherited from the layout placeholder, then the master's.
+        if kind == "ctrTitle":
+            kind = "title"
+        elif kind in ("subTitle", "obj", "chart", "tbl", "clipArt", "dgm", "media", "pic"):
+            kind = "body"
+        master_matches = [sp for sp, c in self._placeholders(master_tree)
+                          if c.get("type", "obj") == kind]
+        if len(master_matches) == 1:
+            parents.append(master_matches[0])
 
-        One placeholder per part: the one with the same idx, else the first of
-        the same type. A master has one title and one body placeholder: a
-        centred title takes the title's, a subtitle or content placeholder the
-        body's.
-        """
-        master_type = {"ctrTitle": "title", "subTitle": "body", "obj": "body"}.get(ph_type)
-        best: dict[int, tuple[bool, Any]] = {}
-        for (rank, by_type), sp in self._placeholder_shapes(
-                slide_part, ph_idx, ph_type, master_type):
-            if rank not in best or by_type < best[rank][0]:
-                best[rank] = (by_type, sp)
-        for rank in sorted(best):
-            bodypr = best[rank][1].find(f'{_p("txBody")}/{_a("bodyPr")}')
+        chain = [sp.find(f'{_p("txBody")}/{_a("lstStyle")}') for sp in parents]
+        if master_tree is not None:
+            which = {"title": "titleStyle", "body": "bodyStyle"}.get(kind, "otherStyle")
+            chain.append(master_tree.find(f'{_p("txStyles")}/{_p(which)}'))
+        chain.append(self.pres_default_style)
+        # An explicitly positioned shape can still use its master's text
+        # defaults. Never guess a rectangle or anchor past a missing layout slot.
+        return parents if len(matches) == 1 else [], [c for c in chain if c is not None]
+
+    @staticmethod
+    def _placeholder_anchor(parents) -> str | None:
+        for sp in parents:
+            bodypr = sp.find(f'{_p("txBody")}/{_a("bodyPr")}')
             if bodypr is not None and bodypr.get("anchor"):
                 return bodypr.get("anchor")
         return None
-
-    def _placeholder_chain(self, slide_part: str, ph_idx, ph_type: str):
-        """lstStyle sources from the layout and master, in precedence order."""
-        chain = [sp.find(f'{_p("txBody")}/{_a("lstStyle")}')
-                 for _, sp in self._placeholder_shapes(slide_part, ph_idx, ph_type)]
-        layout = self.pkg.related(slide_part, "/slideLayout")
-        master = self.pkg.related(layout, "/slideMaster") if layout else None
-
-        # the master's global text styles for this placeholder class
-        if master:
-            mt = self.pkg.tree(master)
-            styles = mt.find(_p("txStyles")) if mt is not None else None
-            if styles is not None:
-                which = {"title": "titleStyle", "ctrTitle": "titleStyle",
-                         "subTitle": "bodyStyle", "body": "bodyStyle"}.get(
-                             ph_type, "otherStyle")
-                chain.append(styles.find(_p(which)))
-        chain.append(self.pres_default_style)
-        return [c for c in chain if c is not None]
 
     def _run_prop_sources(self, rpr, ppr, txbody_lst, style_chain, level: int):
         """Run properties in precedence order: the run's own, then defRPr up the chain."""
@@ -519,17 +514,14 @@ class DeckReader:
                 exact or 0.0, before or 0.0, after or 0.0)
 
     # ------------------------------------------------------------------ shapes
-    def _shape_geometry(self, sp, slide_part, ph_idx, ph_type):
-        """a:xfrm on the shape, or inherited from the layout placeholder."""
+    @staticmethod
+    def _shape_geometry(sp, parents):
+        """Use the first transform from the slide, its layout or its master."""
         xfrm_path = f'{_p("spPr")}/{_a("xfrm")}'
-        xfrm = sp.find(xfrm_path)
-        if xfrm is None and ph_type:
-            candidates = self._placeholder_shapes(slide_part, ph_idx, ph_type, layout_only=True)
-            # Prefer the column's own idx, then fall back to the same type in layout order.
-            for _, placeholder in sorted(candidates, key=lambda item: item[0]):
-                xfrm = placeholder.find(xfrm_path)
-                if xfrm is not None:
-                    break
+        for source in (sp, *parents):
+            xfrm = source.find(xfrm_path)
+            if xfrm is not None:
+                break
         if xfrm is None:
             return None
         off, ext = xfrm.find(_a("off")), xfrm.find(_a("ext"))
@@ -699,12 +691,16 @@ class DeckReader:
                 if has_text:
                     features["plain_text_shapes"] += 1
                 nv_ph = sp.find(f'{_p("nvSpPr")}/{_p("nvPr")}/{_p("ph")}')
-                ph_idx = nv_ph.get("idx") if nv_ph is not None else None
                 ph_type = (nv_ph.get("type") or "body") if nv_ph is not None else ""
                 cnv = sp.find(f'{_p("nvSpPr")}/{_p("cNvPr")}')
                 name = (cnv.get("name") if cnv is not None else "") or "unnamed"
 
-                geom = self._shape_geometry(sp, part, ph_idx, ph_type)
+                if nv_ph is not None:
+                    parents, style_chain = self._placeholder_sources(part, nv_ph)
+                else:
+                    parents = []
+                    style_chain = [self.pres_default_style] if self.pres_default_style is not None else []
+                geom = self._shape_geometry(sp, parents)
                 if geom is None:
                     if has_text:
                         features["unread_text_shapes"] += 1
@@ -718,14 +714,9 @@ class DeckReader:
                 if vertical and has_text:
                     features["vertical_text_shapes"] += 1
                 if anchor is None and nv_ph is not None:
-                    anchor = self._placeholder_anchor(part, ph_idx, ph_type)
+                    anchor = self._placeholder_anchor(parents)
                 anchor = anchor or "t"
                 txbody_lst = txbody.find(_a("lstStyle")) if txbody is not None else None
-                style_chain = (
-                    self._placeholder_chain(part, ph_idx, ph_type)
-                    if nv_ph is not None else [self.pres_default_style]
-                )
-                style_chain = [c for c in style_chain if c is not None]
 
                 paragraphs: list[Paragraph] = []
                 if txbody is not None:
@@ -865,6 +856,14 @@ def _split_runs(para: Paragraph, scale: float, notes: list[str],
             confident = False
             if m.face.note and m.face.note not in notes:
                 notes.append(m.face.note)
+        # An exact face can still lack the requested glyph. Metrics.advance
+        # uses a default width in that case, not an observed fallback face.
+        if any(ord(ch) not in m.widths and ch.isprintable() and not ch.isspace()
+               for ch in run.text):
+            confident = False
+            reason = "a glyph is missing from the font metrics; a default width was used"
+            if reason not in notes:
+                notes.append(reason)
         size = run.size_pt * scale
         for token in _WORD_TOKENS.split(run.text):
             if not token:

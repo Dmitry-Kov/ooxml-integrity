@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from types import SimpleNamespace
 
 import pytest
 from conftest import ROOT, run_cli
@@ -84,6 +85,12 @@ def test_findings_coverage_and_cli_exit_match_the_source(deck):
 
 
 def test_evaluate_rejects_order_coverage_and_cli_drift(tmp_path, monkeypatch):
+    # A source archive has the fixtures but no Git metadata for the test receipt.
+    def test_head(command, *, cwd, text):
+        assert command == ["git", "rev-parse", "HEAD"] and cwd == ROOT and text
+        return "a" * 40 + "\n"
+
+    monkeypatch.setattr(evidence, "subprocess", SimpleNamespace(check_output=test_head))
     findings = [{"code": "PPT006", "where": "left"}, {"code": "PPT006", "where": "right"}]
     source = {"findings": findings, "coverage": {"items": [{"count": 2}]}, "cli_exit": 0}
     # Each difference must be sufficient on its own to fail that pair's label.
@@ -96,6 +103,7 @@ def test_evaluate_rejects_order_coverage_and_cli_drift(tmp_path, monkeypatch):
     receipt = tmp_path / "results.json"
     assert evidence.main(["evaluate", "--output", str(receipt)]) == 1
     report = json.loads(receipt.read_text(encoding="utf-8"))
+    assert report["checker_commit"] == "a" * 40
     mismatches = {case["id"]: case for case in report["cases"] if not case["matches_label"]}
     assert report["totals"] == {"pairs": 14, "matches": 11, "mismatches": 3}
     for name, fields in changes.items():
@@ -106,3 +114,6 @@ def test_evaluate_rejects_order_coverage_and_cli_drift(tmp_path, monkeypatch):
         assert case["differences"] == {
             field: {"source": source[field], "output": value} for field, value in fields.items()
         }
+
+    changes.clear()
+    assert evidence.main(["evaluate"]) == 0
