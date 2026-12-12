@@ -1,5 +1,20 @@
 # Browser validation
 
+## Published 0.15.0 pin — 2026-12-12 (UTC)
+
+The public worker requests `ooxml-integrity==0.15.0`. The
+[release workflow](https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48958908100)
+tested the wheel and source distribution from `bc4da2074ef7f1101059780e4fcc9287013f5f21`.
+A fresh installation from public PyPI passed the installed-package checks.
+
+All 8 local scenarios passed with the public package and again with a
+wheel from the updated checkout, using Chromium 159.0.8154.6 and
+Pyodide 314.0.6. The two wheels contain the same Python sources.
+Their README metadata differs. The [publication record](../evidence/releases/0.15.0/publication.json)
+identifies the page revision by file hashes and records both test runs.
+The [Pages workflow](../.github/workflows/pages.yml) repeats both suites
+on the deployment commit before uploading the site.
+
 ## Published 0.14.2 pin — 2026-12-12 (UTC)
 
 [Release verification](https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48939307703)
