@@ -1,10 +1,14 @@
 # Changelog
 
-## 0.15.0 — release candidate
+## 0.15.0 — 2026-12-12
+
+The [published package](https://pypi.org/project/ooxml-integrity/0.15.0/),
+Action examples and browser demo now use `0.15.0`.
+[Publication record](evidence/releases/0.15.0/publication.json).
 
 [Upgrade notes and validation](docs/releases/0.15.0.md). If CI uses a
 baseline, regenerate it from reviewed inputs before switching the job to
-0.15.0. Public examples and the browser demo still use 0.14.2.
+0.15.0.
 
 - **Breaking change** — baseline v4 distinguishes partial and total losses
   for `FID001` and `FID004`–`FID010`. It also records their severity before

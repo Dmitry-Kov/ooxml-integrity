@@ -1,0 +1,124 @@
+{
+  "version": "0.15.0",
+  "verified_utc": "2026-12-12T09:49:39Z",
+  "tag": "v0.15.0",
+  "tag_object": "acf2d725e6ef6ea2679fa2649e7c3ae2d4cab417",
+  "tag_commit": "bc4da2074ef7f1101059780e4fcc9287013f5f21",
+  "source_ci": {
+    "id": 48957460475,
+    "event": "push",
+    "conclusion": "success",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48957460475"
+  },
+  "release_run": {
+    "id": 48958908100,
+    "name": "Release",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48958908100",
+    "commit": "bc4da2074ef7f1101059780e4fcc9287013f5f21",
+    "ref": "v0.15.0",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 150583294121,
+        "name": "Verify release prerequisites",
+        "conclusion": "success"
+      },
+      {
+        "id": 150583371951,
+        "name": "Verify the published Action ref",
+        "conclusion": "success"
+      },
+      {
+        "id": 150583372071,
+        "name": "build / Wheel, sdist and Pyodide",
+        "conclusion": "success"
+      },
+      {
+        "id": 150584266912,
+        "name": "Publish to PyPI",
+        "conclusion": "success"
+      },
+      {
+        "id": 150584363831,
+        "name": "Create GitHub Release",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "github_release": {
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.15.0",
+    "published_at": "2026-12-12T09:43:43Z",
+    "assets": [
+      {
+        "name": "ooxml_integrity-0.15.0-py3-none-any.whl",
+        "bytes": 218457,
+        "sha256": "0430f299c1c792d26e65fc6feaf4d1cd1e232ee5d7c073e08216931ffdf8b3c1",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.15.0/ooxml_integrity-0.15.0-py3-none-any.whl"
+      },
+      {
+        "name": "ooxml_integrity-0.15.0.tar.gz",
+        "bytes": 1946434,
+        "sha256": "dad2c6b195cacf2aaba80c4cda907f38828c4ab2851a582fa680ccd50808c837",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.15.0/ooxml_integrity-0.15.0.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 212,
+        "sha256": "7d8611c8dd22a90c9da61630b3efee4cbd14ccc435b3c9683ab859e992f5f2ea",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.15.0/SHA256SUMS"
+      }
+    ]
+  },
+  "pypi": {
+    "url": "https://pypi.org/project/ooxml-integrity/0.15.0/",
+    "sha256": {
+      "ooxml_integrity-0.15.0-py3-none-any.whl": "0430f299c1c792d26e65fc6feaf4d1cd1e232ee5d7c073e08216931ffdf8b3c1",
+      "ooxml_integrity-0.15.0.tar.gz": "dad2c6b195cacf2aaba80c4cda907f38828c4ab2851a582fa680ccd50808c837"
+    },
+    "verification": "The PyPI hashes match the local candidate and the GitHub Release assets. The checksum file digest matches the two distribution entries. A fresh installation from the PyPI index with the cache disabled passed research/release_smoke.py and pip check."
+  },
+  "matches_local_candidate": true,
+  "mcp_registry": {
+    "name": "io.github.Dmitry-Kov/ooxml-integrity",
+    "version": "0.15.0",
+    "url": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Dmitry-Kov%2Fooxml-integrity/versions/0.15.0",
+    "published_at": "2026-12-12T09:48:04.810921Z",
+    "status_at_verification": "active",
+    "latest_at_verification": true,
+    "server_json_sha256": "d5aede4480d802e4e0f480059a8b15a5123c763fc382b67180cae47303cc2b5b"
+  },
+  "browser": {
+    "release": {
+      "source": "PyPI",
+      "version": "0.15.0",
+      "pyodide": "314.0.6",
+      "engine": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "wheel": {
+      "source": "Local wheel from the public pin branch",
+      "version": "0.15.0",
+      "pyodide": "314.0.6",
+      "engine": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "preview_sha256": "041d00e6085171715ab85ff109bdaeab16cc1894033608c21829d57bcd028235"
+    }
+  },
+  "scope": "Local Chromium checks on the updated demo. The checkout wheel has updated README metadata. Its Python sources match the published wheel. The release workflow verified the tagged distributions separately.",
+  "public_page_sha256": {
+    "index.html": "a3b32e2aeec07a39213508a816a32549234c9c00f4d87cfd40ef35b689a82c5b",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "bc2f6424ec4a17b79f41d8cd419099fc4054865d016dcc354bf60a0aa1840ff6",
+    "worker.js": "98d6ded8712ec260422b7a9baec118a6f88e27340c67bf9ebd52bc821b0f7fd8",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955",
+    "comment/index.html": "40dc213b381f18dd121ed91d9c5366b281cf49e17e649d655360627d135002a7"
+  }
+}

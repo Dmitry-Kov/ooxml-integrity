@@ -1,4 +1,8 @@
-# 0.15.0 candidate validation
+# 0.15.0 validation
+
+The [publication record](publication.json) links the tag, release jobs,
+distribution hashes and demo files to this version. The candidate checks
+below were performed before publication.
 
 The [upgrade notes](../../../docs/releases/0.15.0.md) describe the changes
 since 0.14.2. These local checks reuse stored documents and labels. They
