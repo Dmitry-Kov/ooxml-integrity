@@ -12,10 +12,11 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
-from conftest import run_cli
+from conftest import FAST_RUNS, run_cli
 
 
 ACTION = Path(__file__).resolve().parent.parent / "action.yml"
@@ -157,6 +158,59 @@ def test_clean_action_summary_uses_the_config_threshold(tmp_path, tmp_docx):
     assert result.returncode == 0, result.stdout + result.stderr
     assert outputs["reports-ready"] == "true"
     assert "`warn`" in (tmp_path / "step-summary.md").read_text(encoding="utf-8")
+
+
+def test_info_only_action_failure_reports_total_and_effective_threshold(tmp_path, root):
+    (tmp_path / ".ooxml-integrity.toml").write_text('fail-on = "info"\n', encoding="utf-8")
+    for name in ("t1_bare", "t1_pres"):
+        shutil.copy(root / "runs" / name / "agreement.docx", tmp_path / f"{name}.docx")
+    result, outputs = _check_step(tmp_path, {
+        "files": "t1_bare.docx t1_pres.docx", "against": str(root / "corpus/base.docx"),
+        "json-report": "report.json",
+    })
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert (outputs["errors"], outputs["warnings"]) == ("0", "0")
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    count = sum(file["summary"]["info"] for file in report["files"])
+    assert count > 0
+    heading = (tmp_path / "step-summary.md").read_text(encoding="utf-8").split("```", 1)[0]
+    assert "`info`" in heading and f"{count} info" in heading
+
+
+def test_ci_requires_both_fast_failures_and_their_error_codes(tmp_path, root):
+    workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    fast, assertion = workflow.split("        id: fast\n", 1)[1].split(
+        "      - name: Assert the fast runs were caught\n", 1)
+    assert "json-report: fast.json" in fast
+    assert "FAST_EXIT_CODE: ${{ steps.fast.outputs.exit-code }}" in assertion
+    assert "shell: python" in assertion
+    script = textwrap.dedent(assertion.split("        run: |\n", 1)[1].split("\n      - ", 1)[0])
+    paths = [f"runs/{name}/agreement.docx" for name in FAST_RUNS]
+    cli = run_cli("check", *paths, "--against", "corpus/base.docx", "--no-config", "--json")
+    assert cli.returncode == 1, cli.stdout + cli.stderr
+    report = tmp_path / "fast.json"
+
+    def accepted(code):
+        result = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, capture_output=True,
+                                env={**os.environ, "FAST_EXIT_CODE": code})
+        return result.returncode == 0
+
+    assert not accepted("1")  # absent report
+    report.write_text(cli.stdout, encoding="utf-8")
+    assert accepted("1")
+    for code in ("", "0", "2"):
+        assert not accepted(code)
+    data = json.loads(cli.stdout)
+    for index, code in enumerate(("CMT005", "FID001")):
+        findings = data["files"][index]["findings"]
+        finding = next(f for f in findings if f["code"] == code)
+        finding["severity"] = "warn"
+        report.write_text(json.dumps(data), encoding="utf-8")
+        assert not accepted("1")
+        finding["severity"] = "error"
+    data["files"][1] = data["files"][0]
+    report.write_text(json.dumps(data), encoding="utf-8")
+    assert not accepted("1")
 
 
 def test_action_runs_checker_in_a_single_pass(tmp_path, one_warning, monkeypatch):

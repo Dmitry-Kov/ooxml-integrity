@@ -45,11 +45,14 @@ def test_hook_selects_documents_and_decks_only():
     files = re.compile(_hook()["files"])
     for suffix in (".docx", *DECK_SUFFIXES):
         assert files.search(f"out/q3 review{suffix}")
+        assert files.search(f"out/q3 review{suffix.upper()}")
+        assert files.search(f"out/q3 review{suffix.title()}")
     for name in (
         "notes.md", "contract.docx.bak", "docx", "template.dotx", "contract.docm",
         "deck.pptm", "template.potm", "show.ppsm", "sheet.xlsx",
     ):
         assert not files.search(name)
+        assert not files.search(name.upper())
 
 
 def test_hook_installs_fonttools_for_pptx_files():
