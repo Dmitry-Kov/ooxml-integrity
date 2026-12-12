@@ -247,8 +247,9 @@ usage error prints a message on stderr and no JSON.
 ## Evidence
 
 - **Corpus record.** [`evidence/fix-repairs`](../evidence/fix-repairs/README.md)
-  runs `fix` on every DOCX in the repository with one of the three findings:
-  56 files. 34 were repaired and passed the re-check, against their source
+  covers the 56 DOCX files with one of the three findings under `corpus/`,
+  `runs/`, `demo/` and `evidence/` at the time of the measurement.
+  34 were repaired and passed the re-check, against their source
   where one is recorded; 6 had their content type repaired, 5 of them along
   with a reply. In the other 22, 23 comments were refused for the reasons above. Every output is
   deterministic, and the benchmark oracle's verdict did not change. The two
