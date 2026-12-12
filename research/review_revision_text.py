@@ -98,6 +98,9 @@ def review(*, baseline=False, saved_outputs=False, evidence_dir=BASE):
         # of each recorded list must still match exactly.
         additions = {(a['code'], a['severity'])
                      for a in declaration.get('saved_output_added_findings', [])}
+        exact = declaration.get('saved_output_exact_additions', {})
+        if not set(exact) <= set(old):
+            raise ValueError('Unknown saved output case')
         added = {}
         for case in saved['cases']:
             for key in ('source_sha256', 'output_sha256'):
@@ -114,12 +117,19 @@ def review(*, baseline=False, saved_outputs=False, evidence_dir=BASE):
                                                + replacement['new'])
                         break
                 expected.append(adjusted)
-            after = [f for f in case['after'] if (f['code'], f['severity']) not in additions]
-            for f in case['after']:
-                if (f['code'], f['severity']) in additions:
-                    added[f['code']] = added.get(f['code'], 0) + 1
+            # An existing code needs an exact per-pair allowance. Compare the
+            # entire ordered list on these pairs, including all original fields.
+            if case['id'] in exact:
+                extra = exact[case['id']]
+                expected.extend(extra)
+                after = case['after']
+            else:
+                after = [f for f in case['after'] if (f['code'], f['severity']) not in additions]
+                extra = [f for f in case['after'] if (f['code'], f['severity']) in additions]
             if after != expected:
                 raise ValueError(f'Saved output drift: {case["id"]}: after')
+            for f in extra:
+                added[f['code']] = added.get(f['code'], 0) + 1
             if after != old[case['id']]['after']:
                 diagnostic_changes.append(case['id'])
         if saved['not_evaluated'] != prior['not_evaluated']:

@@ -194,12 +194,24 @@ def main():
             return [(f["code"], f["message"]) for f in report["files"][0]["findings"]]
 
         assert compared(short) == []
-        # A tracked edit loses nothing; FID012 lists the tracked changes it
-        # added and, since 0.8.0, FID014 the paragraph it changed.
+        # The first insertion and deletion each increase a construct count
+        # from zero. Both are also reported by author, with one changed paragraph.
         changed = ("FID014", "document: paragraph 1 changed: "
                    "'This is an initial document.' -> 'This is an final contract.'")
-        assert [c for c in compared(tracked) if c[0] != "FID012"] == [changed]
-        assert {c[0] for c in compared(tracked)} == {"FID012", "FID014"}
+        tracked_report = json.loads(cli("check", tracked, "--against", short, "--no-config",
+                                        "--json").stdout)["files"][0]["findings"]
+        assert [(f["code"], f["message"]) for f in tracked_report if f["code"] == "FID014"] == [changed]
+        assert [f["extra"] for f in tracked_report if f["code"] == "FID002"] == [
+            {"tag": "ins", "before": 0, "after": 1},
+            {"tag": "del", "before": 0, "after": 1},
+        ]
+        summary = json.loads(cli("check", tracked, "--against", short, "--no-config",
+                                 "--summary-only").stdout)
+        assert summary == {
+            "status": "pass", "file_count": 1, "fail_on": "error",
+            "by_code": {"FID002": 2, "FID012": 2, "FID014": 1},
+            "by_severity": {"error": 0, "warn": 0, "info": 5},
+        }
         assert compared(untracked, code=1) == [
             changed,
             ("FID003", "text volume fell from 28 to 26 characters (7% of content lost)")]
@@ -843,9 +855,9 @@ def main():
         baseline = work / "baseline.json"
         cli("check", edited, "--against", source, "--no-config", "--write-baseline", baseline)
         data = json.loads(baseline.read_text())
-        assert data["version"] == 3 and data["findings"]
+        assert data["version"] == 4 and data["findings"]
         cli("check", edited, "--against", source, "--no-config", "--baseline", baseline)
-        for version in (1, 2):
+        for version in (1, 2, 3):
             legacy = work / f"v{version}.json"
             legacy.write_text(json.dumps({"version": version, "findings": {}}), encoding="utf-8")
             rejection = cli("check", edited, "--against", source, "--no-config", "--baseline", legacy, code=2)
@@ -1181,7 +1193,7 @@ def main():
           "FID009/FID010 and their coverage, "
           "both entry points, clean/findings/usage exits, JSON, coverage, "
           "END001-END003 and FID000 for a missing endnotes relationship, invalid note IDs and "
-          "duplicate orphan definitions, baseline v3 item identity, v1 and v2 rejection, "
+          "duplicate orphan definitions, first additions, summary-only, baseline v4, v1 through v3 rejection, "
           "new-file regression, SARIF, config and archive policy, 0.14.1 PKG006 on a .pptm path "
           "and macro content in bytes and .pptx paths, unsupported layout, FID000 on macro "
           "comparison, matching .pptx, .potx and .ppsx findings, 0.14.2 anonymize refusing "

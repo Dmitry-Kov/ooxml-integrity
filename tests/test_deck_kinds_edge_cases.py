@@ -318,17 +318,17 @@ def test_cli_against_introduced_keeps_fid000_and_suppresses_inherited_layout(
     assert len(entry["suppressed"]) == len(check_pptx(source_deck))
 
 
-# -------------------------------------------------------- Baseline v3 roundtrip
+# -------------------------------------------------------- Baseline v4 roundtrip
 
 @pytest.mark.parametrize("suffix,content_type", DECK_KINDS)
-def test_cli_baseline_v3_roundtrip_and_new_finding(tmp_path, source_deck, suffix, content_type):
+def test_cli_baseline_v4_roundtrip_and_new_finding(tmp_path, source_deck, suffix, content_type):
     variant = _retype_deck(source_deck, tmp_path / f"deck{suffix}", content_type)
     baseline = tmp_path / "baseline.json"
 
     write_proc = run_cli("check", str(variant), "--no-config", "--write-baseline", str(baseline))
     assert write_proc.returncode == 0
     doc = json.loads(baseline.read_text(encoding="utf-8"))
-    assert doc["version"] == 3
+    assert doc["version"] == 4
     assert sum(doc["findings"].values()) == len(check_pptx(source_deck))
 
     # Clean control: re-checking the exact same file with baseline suppresses everything -> exit 0.
