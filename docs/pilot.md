@@ -5,12 +5,21 @@ If your process generates or edits DOCX files before human review, we can spend
 defect or learn where the checker adds noise. You can run it locally and keep
 the documents on your machine. The checker source is [MIT licensed](../LICENSE).
 
-Start with one real editing operation: a paragraph replacement, table update,
+To request a session, [describe your workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
+in general terms. This public form needs only one answer. Keep private
+details and documents on your machine. You can also run a trial on your own.
+
+Start with one real editing operation, for example a paragraph replacement, table update,
 template merge or agent edit. Keep the exact original and resulting file.
 Write down the intended changes before reading the checker report, including
-any deliberate acceptance or rejection of existing revisions.
+any deliberate acceptance or rejection of existing revisions. Inspect the
+edited document in your editor first. The [local worksheet](pilot-record.md)
+keeps that assessment separate from what the checker later reports.
 
 ## First result
+
+To see an example first, [compare two edits to the same fee](https://dmitry-kov.github.io/ooxml-integrity/comment/).
+The walkthrough uses synthetic documents. Use a new pair for your trial.
 
 For a quick trial, use the [browser demo](https://dmitry-kov.github.io/ooxml-integrity/).
 Select the edited file and add its original for comparison. Python and fonts
@@ -53,7 +62,7 @@ Use a 30-minute session as a starting point:
 
 | Time | Action | Record |
 | --- | --- | --- |
-| 0-5 min | Describe the generator, version and intended edit | One scenario and the original/output pair kept locally |
+| 0-5 min | Record the intended edit and inspect the output before running the checker | Generator, version and independent observations in the [local worksheet](pilot-record.md) |
 | 5-10 min | Run the checker with the original | Version, time to first usable result, startup obstacles |
 | 10-20 min | Inspect each actionable finding against the actual document | Confirmed defect, false alarm or unresolved finding, with rule code |
 | 20-30 min | Choose a fix or a small CI trial | Concrete next action, setup time and a repeat-run owner |
@@ -113,9 +122,6 @@ For public issues, attach only synthetic files or files that are already public.
 A description of the problem without attachments is enough.
 Keep confidential files private, even after running [`anonymize`](anonymize.md#limits).
 Review report excerpts for filenames, reviewer names and document text before posting.
-
-To discuss a pilot, describe the workflow and say you would like to try a
-session. You can agree on a time and a private way to follow up separately.
 
 After the first useful run, agree whether to check back at 7 and 28 days. Record
 whether the checker actually ran again, stayed in CI, was disabled, or remains

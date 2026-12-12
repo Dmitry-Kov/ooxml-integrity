@@ -1,6 +1,12 @@
 # Browser demo
 
-[Open the demo](https://dmitry-kov.github.io/ooxml-integrity/).
+[Open the demo](https://dmitry-kov.github.io/ooxml-integrity/) or
+[compare two edits](https://dmitry-kov.github.io/ooxml-integrity/comment/)
+in English or [Russian](https://dmitry-kov.github.io/ooxml-integrity/comment/#ru).
+The [standalone walkthrough](comment/index.html) shows recorded results
+from synthetic DOCX files. It needs no file selection or runtime download.
+[A regression test](../tests/test_comment_walkthrough.py) checks the table,
+comment markers and results against the actual packages and CLI.
 
 The demo is also the project's landing page. It opens with the contract example,
 then lets visitors check a file or run a bundled example. Further down are the

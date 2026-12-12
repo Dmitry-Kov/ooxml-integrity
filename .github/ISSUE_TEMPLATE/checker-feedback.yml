@@ -10,6 +10,7 @@ body:
         Keep confidential files private, even after running `anonymize`.
         Check report excerpts for filenames, reviewer names and document text before posting.
         The browser demo does not send files or findings to this form.
+        To try a pilot before running the checker, [describe your workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml).
   - type: dropdown
     id: outcome
     attributes:
@@ -20,7 +21,6 @@ body:
         - A defect was missed
         - Installation or startup failed
         - A check completed without findings
-        - I would like to try a pilot
         - Something else
     validations:
       required: true
