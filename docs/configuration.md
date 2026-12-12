@@ -105,6 +105,25 @@ The baseline records only eligible findings. For example, a corrupt ZIP
 (`PKG002`) prevents the checker from reading the document. The next run
 must still report that failure even if an older baseline lists it.
 
+### PowerPoint shape names
+
+Two boxes named `Caption` on the first slide both appear as `slide1/Caption`.
+If only the first extends beyond the slide, accepting its `PPT004` warning
+should still let CI catch the second moving off the slide later.
+
+When the name repeats on a slide, baseline v4 uses the shape ID
+(`p:cNvPr/@id`) to distinguish the boxes. It tracks both shapes in an
+overlap (`PPT006`) and the affected set for a missing font (`PPT007`).
+Repeated uses of that font in one box count once. A uniquely named shape
+keeps its baseline entry when its ID changes.
+
+If the ID is missing, invalid or shared by namesakes, the checker uses
+the shape's position among those names in slide XML. Review the baseline
+if an editor reassigns IDs, reorders shapes that rely on position or
+changes which names repeat. An editor that swaps IDs between namesakes
+can move an allowance to another shape. `PPT000` remains an
+[incomplete check](#incomplete-checks).
+
 ### Migrate to baseline v4
 
 The development checker reads and writes v4. Reading v1, v2 or v3 exits

@@ -6,6 +6,10 @@
   for `FID001` and `FID004`–`FID008`. It also records their severity before
   project overrides. [Review and regenerate older files](docs/configuration.md#migrate-to-baseline-v4).
   Supplying an incompatible `--baseline` now stops a refresh before any write.
+- Baseline v4 distinguishes [PowerPoint shapes with the same name](docs/configuration.md#powerpoint-shape-names)
+  on one slide. An accepted warning on one box can no longer hide a new
+  warning on another with a different ID. `PPT007` counts both boxes when
+  they need the same missing font.
 - `FID002` INFO reports first additions in the main document. This lets
   `--expect` match an increase from zero. See the
   [comparison with saved outputs](evidence/docx-first-addition/PROTOCOL.md).

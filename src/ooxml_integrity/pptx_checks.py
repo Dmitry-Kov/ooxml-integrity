@@ -19,7 +19,7 @@ reported as borderline rather than as overflow, and the caller is told why.
 from __future__ import annotations
 
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, PackageSource
-from .finding import ERROR, INFO, WARN, Finding, check_failed
+from .finding import ERROR, INFO, WARN, Finding, Severity, check_failed
 from .fonts import EMU_PER_POINT, measurement_available
 from .inspector import PresentationInspector, refuse_macro_deck
 from .package import LoadedPackage, check_route, try_open
@@ -40,6 +40,22 @@ OFFCANVAS_TOLERANCE_EMU = 12700 * 2   # 2pt
 
 def _where(shape: Shape) -> str:
     return f"slide{shape.slide}/{shape.name}"
+
+
+def _shape_finding(shape: Shape, code: str, severity: Severity, message: str,
+                   other: Shape | None = None) -> Finding:
+    """Keep the display location stable and disambiguate only the baseline."""
+    # Two namesakes swapping their drawing order still form the same pair.
+    if other is not None and shape.name == other.name and other.baseline_ref < shape.baseline_ref:
+        shape, other = other, shape
+    item: dict[str, str] = {}
+    if shape.baseline_ref:
+        item["shape_ref"] = shape.baseline_ref
+    if other is not None:
+        item["other_shape"] = other.name
+        if other.baseline_ref:
+            item["other_ref"] = other.baseline_ref
+    return Finding(code, severity, message, _where(shape), extra={"item": item} if item else {})
 
 
 def check_measurable(deck: Deck) -> list[Finding]:
@@ -79,22 +95,21 @@ def check_text_overflow(deck: Deck) -> list[Finding]:
             if machine_wide:
                 # fonts work in general, so this shape specifically failed -
                 # worth naming
-                out.append(Finding(
-                    "PPT000", ERROR,
+                out.append(_shape_finding(
+                    shape, "PPT000", ERROR,
                     "no font metrics were available for any run, so this shape's "
                     "text was not measured" + (
-                        "; " + "; ".join(result.notes) if result.notes else ""),
-                    _where(shape)))
+                        "; " + "; ".join(result.notes) if result.notes else "")))
             continue
         if result.unmeasured_fonts and machine_wide:
             # Some runs measured, some not: a fit verdict on the rest alone is
             # not a check of this shape, so say what was left out.
-            out.append(Finding(
-                "PPT000", ERROR,
+            out.append(_shape_finding(
+                shape, "PPT000", ERROR,
                 "no font metrics were available for "
                 + ", ".join(repr(f) for f in result.unmeasured_fonts)
                 + ", so part of this shape's text was not measured and its fit "
-                  "was checked without it", _where(shape)))
+                  "was checked without it"))
 
         # Grow-to-fit behaviour is outside this model; this is no fit verdict.
         # Coverage reports the skip separately from stored-rectangle geometry.
@@ -132,28 +147,25 @@ def check_text_overflow(deck: Deck) -> list[Finding]:
                 # PowerPoint stores the shrink it applied. No scale means either
                 # it never opened the file, or the writer did not compute one -
                 # so what a viewer sees depends on the renderer.
-                out.append(Finding(
-                    "PPT005", WARN,
+                out.append(_shape_finding(
+                    shape, "PPT005", WARN,
                     f'{msg}; the shape asks for shrink-to-fit but carries no '
-                    f'stored fontScale, so the result depends on the renderer',
-                    _where(shape)))
+                    f'stored fontScale, so the result depends on the renderer'))
             elif placed_by_renderer:
-                out.append(Finding("PPT001", WARN, msg + note, _where(shape)))
+                out.append(_shape_finding(shape, "PPT001", WARN, msg + note))
             elif confident:
-                out.append(Finding("PPT001", ERROR, msg + note, _where(shape)))
+                out.append(_shape_finding(shape, "PPT001", ERROR, msg + note))
             else:
-                out.append(Finding(
-                    "PPT001", WARN,
+                out.append(_shape_finding(
+                    shape, "PPT001", WARN,
                     msg + " - an estimate because font metrics or line breaking "
-                          "are approximate" + note,
-                    _where(shape)))
+                          "are approximate" + note))
         elif ratio > 1.0:
-            out.append(Finding(
-                "PPT002", WARN,
+            out.append(_shape_finding(
+                shape, "PPT002", WARN,
                 f"text fills {ratio * 100:.0f}% of its box - within measurement "
                 f"tolerance of overflowing, so it may or may not fit depending "
-                f"on the renderer and the installed font" + note,
-                _where(shape)))
+                f"on the renderer and the installed font" + note))
 
         # Wrapped words normally break by character. A single glyph can still
         # exceed the whole line; unsupported breaking stays an estimate.
@@ -167,9 +179,8 @@ def check_text_overflow(deck: Deck) -> list[Finding]:
                        "outside the shape" + note)
                 if shape.wrap and not confident:
                     msg += "; estimated wrapping/width - verify the actual result in PowerPoint"
-                out.append(Finding(
-                    "PPT003", ERROR if confident else WARN, msg,
-                    _where(shape)))
+                out.append(_shape_finding(
+                    shape, "PPT003", ERROR if confident else WARN, msg))
     return out
 
 
@@ -197,13 +208,12 @@ def check_offcanvas(deck: Deck) -> list[Finding]:
             shape.right <= 0 or shape.bottom <= 0
             or shape.left >= deck.slide_width or shape.top >= deck.slide_height
         )
-        out.append(Finding(
-            "PPT004", INFO if fully_outside else WARN,
+        out.append(_shape_finding(
+            shape, "PPT004", INFO if fully_outside else WARN,
             ("shape sits entirely outside the slide" if fully_outside
              else "shape extends " + ", ".join(sides))
             + (" - content will be cut off" if not fully_outside else
-               " and will not be visible"),
-            _where(shape)))
+               " and will not be visible")))
     return out
 
 
@@ -214,7 +224,7 @@ def check_overlap(deck: Deck) -> list[Finding]:
     for s in deck.shapes:
         by_slide.setdefault(s.slide, []).append(s)
 
-    for slide, shapes in sorted(by_slide.items()):
+    for _, shapes in sorted(by_slide.items()):
         withtext = [s for s in shapes if s.has_text and s.rotation == 0]
         for i, a in enumerate(withtext):
             for b in withtext[i + 1:]:
@@ -227,12 +237,12 @@ def check_overlap(deck: Deck) -> list[Finding]:
                 if smaller <= 0 or area / smaller < OVERLAP_TOLERANCE:
                     continue
                 pct = area / smaller * 100
-                out.append(Finding(
-                    "PPT006", WARN if pct < 50 else ERROR,
+                out.append(_shape_finding(
+                    a, "PPT006", WARN if pct < 50 else ERROR,
                     f"overlaps {b.name!r} over {pct:.0f}% of the smaller shape "
                     f"({ox / EMU_PER_POINT:.0f}x{oy / EMU_PER_POINT:.0f}pt) - "
                     "both carry text, so one will obscure the other",
-                    f"slide{slide}/{a.name}", extra={"item": {"other_shape": b.name}}))
+                    other=b))
     return out
 
 
@@ -240,7 +250,7 @@ def check_font_availability(deck: Deck) -> list[Finding]:
     """Report once per missing family, not once per shape."""
     from .fonts import resolve_face
 
-    seen: dict[str, list[str]] = {}
+    seen: dict[str, set[tuple[str, str]]] = {}
     for shape in deck.shapes:
         for para in shape.paragraphs:
             for run in para.runs:
@@ -251,18 +261,19 @@ def check_font_availability(deck: Deck) -> list[Finding]:
                 except Exception:
                     continue
                 if not face.trustworthy:
-                    seen.setdefault(run.font, [])
-                    if _where(shape) not in seen[run.font]:
-                        seen[run.font].append(_where(shape))
+                    seen.setdefault(run.font, set()).add((_where(shape), shape.baseline_ref))
     out: list[Finding] = []
     for family, shapes in sorted(seen.items()):
         face = resolve_face(family)
+        item: dict[str, object] = {"font": family}
+        if any(ref for _, ref in shapes):
+            item["shapes"] = sorted(shapes)
         out.append(Finding(
             "PPT007", INFO,
             f"{face.note}. {len(shapes)} shape(s) affected; overflow verdicts "
             f"for them are estimates",
-            shapes[0] if len(shapes) == 1 else f"{len(shapes)} shapes",
-            extra={"item": {"font": family}}))
+            next(iter(shapes))[0] if len(shapes) == 1 else f"{len(shapes)} shapes",
+            extra={"item": item}))
     return out
 
 

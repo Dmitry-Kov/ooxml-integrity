@@ -29,9 +29,10 @@ from __future__ import annotations
 import math
 import posixpath
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import NoReturn
+from typing import Iterator, NoReturn
 from urllib.parse import unquote, urlsplit
 
 from lxml import etree
@@ -45,6 +46,7 @@ from .archive import (
 )
 from .fonts import EMU_PER_POINT, Metrics, load_metrics
 from .package import LoadedPackage
+from .review_ids import decimal_id
 from .xmlutil import fromstring as parse_xml
 
 #: split on whitespace but keep it, so word boundaries survive
@@ -134,6 +136,8 @@ class Shape:
     is_placeholder: bool = False
     placeholder_type: str = ""
     vertical_text: bool = False
+    #: Only needed when more than one shape has the same name on a slide.
+    baseline_ref: str = ""
 
     @property
     def has_text(self) -> bool:
@@ -169,6 +173,31 @@ class Deck:
 
 
 # ---------------------------------------------------------------- xml helpers
+def _slide_shapes(tree: etree._Element) -> Iterator[tuple[etree._Element, str, str]]:
+    """Resolve names before filtering shapes by geometry, text or findings."""
+    rows = []
+    for sp in tree.iter(_p("sp")):
+        cnv = sp.find(f'{_p("nvSpPr")}/{_p("cNvPr")}')
+        name = (cnv.get("name") if cnv is not None else "") or "unnamed"
+        number = decimal_id(cnv.get("id")) if cnv is not None else None
+        rows.append((sp, name, number))
+
+    names = Counter(name for _, name, _ in rows)
+    ids = Counter((name, number) for _, name, number in rows)
+    positions: Counter[str] = Counter()
+    for sp, name, number in rows:
+        ref = ""
+        if names[name] > 1:
+            positions[name] += 1
+            # A missing or reused ID cannot identify one of several namesakes.
+            if (number is not None and not number.startswith("-") and len(number) <= 10
+                    and int(number) <= 0xFFFFFFFF and ids[name, number] == 1):
+                ref = f"id:{number}"
+            else:
+                ref = f"position:{positions[name]}"
+        yield sp, name, ref
+
+
 def _pct(el, attr="val", default=None):
     if el is None:
         return default
@@ -679,7 +708,7 @@ class DeckReader:
                     features["smartart"] += 1
                 if "chart" in uri:
                     features["charts"] += 1
-            for sp in tree.iter(_p("sp")):
+            for sp, name, baseline_ref in _slide_shapes(tree):
                 txbody = sp.find(_p("txBody"))
                 has_text = txbody is not None and any(
                     (node.text or "").strip() for node in txbody.iter(_a("t"))
@@ -692,8 +721,6 @@ class DeckReader:
                     features["plain_text_shapes"] += 1
                 nv_ph = sp.find(f'{_p("nvSpPr")}/{_p("nvPr")}/{_p("ph")}')
                 ph_type = (nv_ph.get("type") or "body") if nv_ph is not None else ""
-                cnv = sp.find(f'{_p("nvSpPr")}/{_p("cNvPr")}')
-                name = (cnv.get("name") if cnv is not None else "") or "unnamed"
 
                 if nv_ph is not None:
                     parents, style_chain = self._placeholder_sources(part, nv_ph)
@@ -764,7 +791,7 @@ class DeckReader:
                     line_space_reduction=reduction, anchor=anchor,
                     is_placeholder=nv_ph is not None,
                     placeholder_type=ph_type if nv_ph is not None else "",
-                    vertical_text=vertical,
+                    vertical_text=vertical, baseline_ref=baseline_ref,
                 ))
 
         themes = {i: dict(self._slide_themes[part])
