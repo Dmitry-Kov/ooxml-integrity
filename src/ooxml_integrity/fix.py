@@ -51,11 +51,12 @@ from .comments import (
     _existing, _relationships, _resolve, comment_part, comment_tree,
     office_documents, relationships_part, story_parts,
 )
-from .content_types import CT, ROOTS, media_type, part_key
+from .content_types import CT, ROOTS, declared_types, media_type, part_key
 from .content_types import related as related_content_types
 from .fidelity import TRACKED, _story_text, compare
 from .finding import INFO, Finding
 from .inspector import _paragraph_revision_pair, check
+from .review_ids import decimal_id
 from .repack import RepackError, differences, read_entries, repack
 from .xmlutil import ALTERNATE_CONTENT, fromstring as parse_xml
 
@@ -593,16 +594,18 @@ def _anchor_replies(pkg: _Package, targets: list[tuple[str, Finding]]
 
     comments: dict[str, Any] = {}
     defined_twice: set[str] = set()
-    by_para: dict[str, list[str]] = collections.defaultdict(list)
+    by_para: dict[str, list[str | None]] = collections.defaultdict(list)
     for c in ctree.findall(W + "comment"):
-        cid = c.get(W + "id")
+        cid = decimal_id(c.get(W + "id"))
         paras = list(c.iter(W + "p"))
         para = (paras[-1].get(W14 + "paraId") or "").upper() if paras else ""
+        if para:
+            by_para[para].append(cid)
+        if cid is None:
+            continue
         if cid in comments:
             defined_twice.add(cid)
         comments.setdefault(cid, (c, para))
-        if para:
-            by_para[para].append(cid)
 
     xparts = pkg.related(COMMENTS_EXTENDED)
     links: dict[str, list[str]] = collections.defaultdict(list)
@@ -622,7 +625,7 @@ def _anchor_replies(pkg: _Package, targets: list[tuple[str, Finding]]
         tree = pkg.part(story).tree
         for kind in _MARKERS:
             for el in tree.iter(W + kind):
-                cid = el.get(W + "id")
+                cid = decimal_id(el.get(W + "id"))
                 markers[cid].append((story, kind, el))
                 if cid is not None and next(el.iterancestors(ALTERNATE_CONTENT), None) is not None:
                     boxed.add(cid)
@@ -654,7 +657,21 @@ def _anchor_replies(pkg: _Package, targets: list[tuple[str, Finding]]
         if len(parents) != 1:
             raise _Refused(f"comment {cid}: its parent paraId {found[0]} names "
                            f"{len(parents)} comments, not one")
-        return parents[0]
+        parent = parents[0]
+        if parent is None:
+            raise _Refused(f"comment {cid}: its parent has no valid decimal w:id")
+        if parent in defined_twice:
+            raise _Refused(f"comment {cid}: its parent id {parent} is defined more than once")
+        return parent
+
+    # If another member's id is ambiguous, even the last marker in a thread
+    # cannot be selected reliably. Include every definition, not just the
+    # first one recorded in comments.
+    ambiguous_threads = {
+        parent_para for para, ids in by_para.items()
+        if any(i is None or i in defined_twice for i in ids)
+        for parent_para in links.get(para, []) if parent_para
+    }
 
     # An existing sibling's range also determines where a new reply would go.
     boxed_threads = boxed.copy()
@@ -694,6 +711,9 @@ def _anchor_replies(pkg: _Package, targets: list[tuple[str, Finding]]
                 raise _Refused(f"comment {cid} is not a reply: commentsExtended gives "
                                "it no parent; a top-level comment's anchor position "
                                "is lost and fix does not guess it")
+            if comments[parent][1] in ambiguous_threads:
+                raise _Refused(f"comment {cid}: a reply in the same thread has an invalid "
+                               "or multiply defined id")
             try:
                 grandparent = parent_of(parent)
             except _Refused as e:
@@ -839,23 +859,38 @@ def _safe_parent(parent_of, cid: str) -> Optional[str]:
 
 
 # ------------------------------------------------------------- renumber-revisions
+def _next_id(value: str) -> str:
+    """Increment a canonical nonnegative decimal without a whole-number conversion."""
+    prefix = value.rstrip("9")
+    if not prefix:
+        return "1" + "0" * len(value)
+    return prefix[:-1] + str(int(prefix[-1]) + 1) + "0" * (len(value) - len(prefix))
+
+
 def _renumber_revisions(pkg: _Package, targets: list[tuple[str, Finding]]
                         ) -> tuple[list[Repaired], dict[int, str]]:
     part = pkg.part(pkg.main)
     tree = part.tree
-    used = []
+    highest = "0"
+    declared = declared_types(parse_xml(pkg.parts[CONTENT_TYPES]))
     for name, data in pkg.parts.items():
-        if not name.endswith(".xml") and name not in pkg.stories:
+        # The comments part, for example, can have a nonstandard extension.
+        if not (name.lower().endswith(".xml") or name in pkg.stories or
+                any(media_type(t).endswith(("+xml", "/xml")) for t in declared(name))):
             continue
-        root = tree if name == pkg.main else parse_xml(data)
+        try:
+            root = tree if name == pkg.main else parse_xml(data)
+        except (ValueError, etree.XMLSyntaxError) as e:
+            return [], {i: f"cannot identify the ids in {name}: {e}" for i in range(len(targets))}
         for el in root.iter(etree.Element):
-            value = el.get(W + "id")
-            if value is not None and re.fullmatch(r"-?\d+", value.strip()):
-                used.append(int(value))
-    fresh = max(used, default=0) + 1
+            value = decimal_id(el.get(W + "id"))
+            if (value is not None and not value.startswith("-")
+                    and (len(value), value) > (len(highest), highest)):
+                highest = value
+    fresh = _next_id(highest)
     groups: dict[str, list] = {}
     for el in tree.iter(*_REVISIONS):
-        ident = el.get(W + "id")
+        ident = decimal_id(el.get(W + "id"))
         if ident is not None:
             groups.setdefault(ident, []).append(el)
 
@@ -865,6 +900,10 @@ def _renumber_revisions(pkg: _Package, targets: list[tuple[str, Finding]]
         elements = groups.get(rid, [])
         if len(elements) < 2 or _paragraph_revision_pair(elements):
             refused[index] = f"revision id {rid}: no repeated use found to renumber"
+            continue
+        if any(next(el.iterancestors(ALTERNATE_CONTENT), None) is not None for el in elements):
+            refused[index] = (f"revision id {rid}: a use is inside mc:AlternateContent, "
+                              "so which copies represent the same revision is not unique")
             continue
         if len(elements) > 2 and any(
                 _paragraph_revision_pair([a, b])
@@ -876,9 +915,9 @@ def _renumber_revisions(pkg: _Package, targets: list[tuple[str, Finding]]
         changes = []
         try:
             for el in elements[1:]:
-                old, new = part.set_attribute(el, "id", str(fresh))
+                old, new = part.set_attribute(el, "id", fresh)
                 changes.append(Change(pkg.main, _qname(el), "", el.sourceline, old, new, el))
-                fresh += 1
+                fresh = _next_id(fresh)
         except _Refused as e:
             refused[index] = str(e)
             continue
@@ -988,16 +1027,11 @@ def _content_type(pkg: _Package, targets: list[tuple[str, Finding]]
 
 
 # -------------------------------------------------------------------- the command
-_PATTERNS = {ANCHOR_REPLIES: re.compile(r"comment id=(.*?) is orphaned"),
-             RENUMBER_REVISIONS: re.compile(r"revision id (.*) used \d+ times")}
-
-
 def _target(repair: str, f: Finding) -> Optional[str]:
     """What a finding names for its repair: a comment id, a revision id or a part."""
     if repair == CONTENT_TYPE:
         return f.part
-    m = _PATTERNS[repair].search(f.message)
-    return m.group(1) if m else None
+    return decimal_id(f.extra.get("item", {}).get("id"))
 
 
 _LABELS = {tag: label for tag, label, _ in TRACKED}
@@ -1033,7 +1067,7 @@ def _range_content(root, ids: set) -> dict[str, Optional[list]]:
             continue
         if event == "end":
             continue
-        cid = el.get(W + "id")
+        cid = decimal_id(el.get(W + "id"))
         if el.tag == W + "commentRangeStart" and cid in state:
             state[cid] = "open" if state[cid] == "unseen" else "invalid"
         elif el.tag == W + "commentRangeEnd" and cid in state:

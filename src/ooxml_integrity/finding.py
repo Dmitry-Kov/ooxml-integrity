@@ -64,9 +64,13 @@ class Finding:
     where: str = ""
     part: str = ""
     extra: dict[str, Any] = field(default_factory=dict, compare=False)
+    # Retain the instance severity for policy and SARIF only. A rule can
+    # produce both warnings and errors, so its default cannot recover this.
+    original_severity: Severity | None = field(default=None, compare=False, repr=False)
 
     def as_dict(self) -> dict[str, Any]:
         d = asdict(self)
+        d.pop("original_severity")
         d["severity"] = self.severity.value
         d["extra"].pop("item", None)
         if not d["extra"]:

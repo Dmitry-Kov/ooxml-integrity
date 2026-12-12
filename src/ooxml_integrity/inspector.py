@@ -49,6 +49,7 @@ from .content_types import covered, media_type, part_key, related as related_con
 from .xmlutil import (
     alternative_branch, text_contexts,
 )
+from .review_ids import decimal_id
 from .literal_entities import surfaces as entity_surfaces, spellings as entity_spellings
 
 NS = {
@@ -59,23 +60,8 @@ NS = {
     "ct": "http://schemas.openxmlformats.org/package/2006/content-types",
 }
 
-_DECIMAL_ID = re.compile(r"\A[+-]?[0-9]+\Z")
 
-
-def _decimal_id(value: str | None) -> str | None:
-    """Canonical decimal spelling, or None for a missing or invalid w:id."""
-    if value is None:
-        return None
-    stripped = value.strip(" \t\r\n")
-    if not _DECIMAL_ID.fullmatch(stripped):
-        return None
-    digits = stripped.lstrip("+-").lstrip("0")
-    if not digits:
-        return "0"
-    return "-" + digits if stripped.startswith("-") else digits
-
-
-def _invalid_note_id(raw: str | None) -> str:
+def _invalid_id(raw: str | None) -> str:
     if raw is None:
         return "missing w:id (value=None)"
     return f"non-decimal w:id (value={raw!r})"
@@ -100,8 +86,8 @@ def _paragraph_revision_pair(elements: list[etree._Element]) -> bool:
     """
     if len(elements) != 2 or elements[0].tag != elements[1].tag:
         return False
-    ident = elements[0].get(_w("id"), "")
-    if not ident or any(c not in "0123456789" for c in ident):
+    ident = decimal_id(elements[0].get(_w("id")))
+    if ident is None or ident.startswith("-") or decimal_id(elements[1].get(_w("id"))) != ident:
         return False
     kind = elements[0].tag
     if kind not in (_w("ins"), _w("del")):
@@ -859,7 +845,7 @@ class Inspector:
         ordinary: list[tuple[str | None, str | None]] = []
         for note in notes:
             raw = note.get(_w("id"))
-            note_id = _decimal_id(raw)
+            note_id = decimal_id(raw)
             if note_id is not None:
                 defined.add(note_id)
             if note.get(_w("type")) in (None, "normal"):
@@ -872,9 +858,9 @@ class Inspector:
             if alternative_branch(ref):
                 continue
             raw = ref.get(_w("id"))
-            note_id = _decimal_id(raw)
+            note_id = decimal_id(raw)
             if note_id is None:
-                self._add(missing_ref, ERROR, f"{kind} reference has {_invalid_note_id(raw)}",
+                self._add(missing_ref, ERROR, f"{kind} reference has {_invalid_id(raw)}",
                           self._xpath(ref))
                 continue
             used.add(note_id)
@@ -892,7 +878,7 @@ class Inspector:
                 unreferenced.append((note_id, raw))
         for note_id, raw in sorted(unreferenced, key=lambda pair: (pair[0] is None, pair[0], pair[1] or "")):
             if note_id is None:
-                message = f"{kind} definition has {_invalid_note_id(raw)}"
+                message = f"{kind} definition has {_invalid_id(raw)}"
                 item = {"id": raw}
             else:
                 message = (f"{kind} id={raw} is defined but never referenced - "
@@ -924,16 +910,27 @@ class Inspector:
                       part=relationships_part(self.main))
         cm_label = ("comments.xml" if cm_part == "word/comments.xml"
                     else cm_part or "the related comments part")
-        defined = (
-            {c.get(_w("id")) for c in cm.findall(_w("comment"))} if cm is not None
-            else set()
-        )
+
+        def ids(elements, kind: str, part: str) -> Counter[str]:
+            counts: Counter[str] = Counter()
+            for el in elements:
+                raw = el.get(_w("id"))
+                cid = decimal_id(raw)
+                if cid is None:
+                    self._add("CMT009", ERROR, f"{kind} has {_invalid_id(raw)}",
+                              self._xpath(el), part, item={"kind": kind, "id": raw})
+                else:
+                    counts[cid] += 1
+            return counts
+
+        definitions = ids(cm.findall(_w("comment")) if cm is not None else [],
+                          "comment", cm_part or "")
+        defined = definitions.keys()
         # A range and its reference belong to one story: the main part, or a
         # header, footer or note part it relates. A comment is orphaned only
         # when no story refers to it. An unreadable story hides its anchors, so
         # orphans are not decided then; XML001 already reports that part.
-        srt = lambda s: sorted(s, key=lambda x: (x is None, x))
-        referenced: set = set()
+        referenced: set[str] = set()
         unread = False
         for part in story_parts(self.parts, self.main, names=name_set):
             tree = doc if part == self.main else self._tree(part)
@@ -942,27 +939,27 @@ class Inspector:
                 continue
             # Both presence and multiplicity refer to the same version of a text box.
             marker_counts = {
-                kind: Counter(el.get(_w("id")) for el in tree.iter(_w(kind))
-                              if not alternative_branch(el))
+                kind: ids((el for el in tree.iter(_w(kind)) if not alternative_branch(el)),
+                          kind, part)
                 for kind in _COMMENT_MARKERS
             }
             starts = marker_counts["commentRangeStart"].keys()
             ends = marker_counts["commentRangeEnd"].keys()
             refs = marker_counts["commentReference"].keys()
             referenced.update(refs)
-            for i in srt(starts - ends):
+            for i in sorted(starts - ends):
                 self._add("CMT001", ERROR,
                           f"commentRangeStart id={i} with no commentRangeEnd - "
                           "malformed range", part=part, item={"id": i})
-            for i in srt(ends - starts):
+            for i in sorted(ends - starts):
                 self._add("CMT002", ERROR,
                           f"commentRangeEnd id={i} with no commentRangeStart",
                           part=part, item={"id": i})
-            for i in srt(starts - refs):
+            for i in sorted(starts - refs):
                 self._add("CMT003", ERROR,
                           f"comment range id={i} has no commentReference - the "
                           "comment will not render", part=part, item={"id": i})
-            for i in srt(refs - defined):
+            for i in sorted(refs - defined):
                 self._add("CMT004", ERROR,
                           f"commentReference id={i} not found in {cm_label}",
                           part=part, item={"id": i})
@@ -970,7 +967,7 @@ class Inspector:
             # the markers again without removing the old ones leaves a second
             # start, end or reference for the id; it pairs with the first, so
             # CMT001-CMT003 do not see it.
-            for i in srt((starts | ends | refs) - {None}):
+            for i in sorted(starts | ends | refs):
                 repeated = [f"{counts[i]} {kind}" for kind, counts in marker_counts.items()
                             if counts[i] > 1]
                 if repeated:
@@ -979,9 +976,16 @@ class Inspector:
                               f"{', '.join(repeated)} - a comment has one range "
                               "and one reference, so its anchor is ambiguous",
                               part=part, item={"id": i})
+        # An unreferenced id already has one CMT005. A reference to a repeated
+        # definition cannot identify the reviewer whose note it should show.
+        for i in sorted(defined & referenced):
+            if definitions[i] > 1:
+                self._add("CMT008", ERROR,
+                          f"comment id={i} has {definitions[i]} definitions in {cm_label} - "
+                          "its reference is ambiguous", part=cm_part or "", item={"id": i})
         if unread:
             return
-        for i in srt(defined - referenced):
+        for i in sorted(defined - referenced):
             self._add("CMT005", ERROR,
                       f"comment id={i} is orphaned - present in {cm_label} but "
                       "anchored to nothing - the reviewer's note is invisible in Word",
@@ -995,9 +999,19 @@ class Inspector:
         by_id: dict[str, list[etree._Element]] = {}
         for tag in ("ins", "del", "moveFrom", "moveTo"):
             for el in doc.iter(_w(tag)):
-                revision_id = el.get(_w("id"))
-                if revision_id is not None:
-                    by_id.setdefault(revision_id, []).append(el)
+                if alternative_branch(el):
+                    continue
+                raw = el.get(_w("id"))
+                revision_id = decimal_id(raw)
+                if revision_id is None:
+                    self._add("REV004", ERROR, f"w:{tag} has {_invalid_id(raw)}",
+                              self._xpath(el), self.main, item={"kind": tag, "id": raw})
+                    # Preserve REV001 for identical invalid spellings. They are
+                    # still collisions, but fix cannot assign them a numeric id.
+                    if raw is None:
+                        continue
+                    revision_id = raw
+                by_id.setdefault(revision_id, []).append(el)
         for i, elements in by_id.items():
             n = len(elements)
             if n > 1 and not _paragraph_revision_pair(elements):

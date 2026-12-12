@@ -4,12 +4,12 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import hashlib
-import re
 from typing import NamedTuple
 
 from .comments import W
 from .finding import ERROR, Finding
 from .paragraphs import SHOWN, ParagraphText, paragraph_text
+from .review_ids import decimal_id
 from .revision_text import MAX_SCAN_WORK
 from .runtext import shown
 from .xmlutil import split_fallback
@@ -34,11 +34,7 @@ _COMPLEX = {W + tag for tag in ("ins", "del", "moveFrom", "moveTo", "delText",
 
 
 def _id(node) -> str | None:
-    value = node.get(W + "id", "").strip(" \r\n\t")
-    if not re.fullmatch(r"[+-]?[0-9]+", value):
-        return None
-    digits = value.lstrip("+-").lstrip("0") or "0"
-    return "-" + digits if value.startswith("-") and digits != "0" else digits
+    return decimal_id(node.get(W + "id"))
 
 
 def _comments(root) -> dict[str, Comment]:

@@ -7,4 +7,4 @@
   entry: ooxml-integrity check
   language: python
   additional_dependencies: ['fonttools>=4.40']
-  files: '\.(docx|pptx|potx|ppsx)$'
+  files: '(?i)\.(docx|pptx|potx|ppsx)$'

@@ -1,4 +1,4 @@
-"""Anonymize a DOCX, or a source/edited pair, so it can be shared.
+"""Mask a DOCX or a source/edited pair for local troubleshooting.
 
 A defect report is most useful with the documents that show it, and the
 documents are usually confidential. This module rewrites the content of a
@@ -40,14 +40,14 @@ What is replaced:
 
 What is kept: the structure itself, built-in style names, font names,
 numbering formats, cell references in chart formulas, paragraph and revision
-ids, and the length and position of every word. A reader of the result learns
-the shape of the document, not its text.
+ids, and the length and position of words. These copies may still contain
+sensitive information. Use synthetic documents for public reports.
 
 No output may be, or be linked to, an input: that is refused before anything
 is written. Afterwards the checker runs on the originals, read before any
 copy is moved into place, and on the results. The report says whether every
-finding was reproduced and whether every data binding selects as many nodes
-as in the original, and lists the places where words of the original text
+finding was reproduced and whether data bindings still select the same
+node positions, and lists the places where words of the original text
 still occur in the results. docs/anonymize.md is the user's account of the
 same, and evidence/anonymize the measurement.
 """
@@ -73,6 +73,7 @@ from typing import Any, Callable, Iterable, NoReturn, Sequence
 from lxml import etree
 
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, read_package
+from .comments import MAIN_DOCUMENT, STRICT_DOCUMENT, office_documents
 from .paths import same_file
 from .xmlutil import UnsafeXML, fromstring
 
@@ -257,6 +258,8 @@ TEXT_ATTRS_ON = {
     W + "entryMacro": {W + "val"},
     W + "exitMacro": {W + "val"},
     W + "listItem": {W + "displayText", W + "value"},
+    W + "dropDownList": {W + "lastValue"},
+    W + "comboBox": {W + "lastValue"},
     W + "attr": {W + "val"},
     W + "placeholder": {W + "val"},
     W + "saveThroughXslt": {W + "solutionID"},
@@ -689,6 +692,12 @@ def _phrase_word(token: str) -> bool:
     return len(token) >= 2 and any(c.isalpha() for c in token) and not _ESCAPE.match(token)
 
 
+def _fits_i4(digits: str, *, negative: bool) -> bool:
+    magnitude = digits.lstrip("0")
+    limit = "2147483648" if negative else "2147483647"
+    return (len(magnitude), magnitude) <= (len(limit), limit)
+
+
 class Mapper:
     """One replacement table for every file of one run."""
 
@@ -717,6 +726,11 @@ class Mapper:
         self.reading_source = True
 
     def _draw(self, token: str) -> str:
+        # A value may appear first in visible text, later in a typed property.
+        # Use the normal shared table and collision checks for both locations.
+        if (len(token) >= 10 and token.isascii() and token.isdigit()
+                and _fits_i4(token, negative=True)):
+            return str(self._rng.randint(0, 2147483647)).zfill(len(token))
         out = []
         for char in token:
             if unicodedata.category(char) == "Nd":
@@ -774,6 +788,12 @@ class Mapper:
             if i < len(text) and not inside:
                 out.append(char)
         return "".join(out)
+
+    def instruction(self, value: str) -> str:
+        # Include arguments in the scan's vocabulary even if the field
+        # rewriter accidentally leaves one untouched.
+        self.vocabulary.update(_tokens(_field_arguments(value)))
+        return self.text(value, keep=FIELD_CODE)
 
     def formula(self, value: str) -> str:
         """A chart formula: sheet names replaced, cell references kept."""
@@ -978,17 +998,18 @@ def _stream(mapper: Mapper, pieces: list) -> None:
         if run[0][2] == "known":
             joined = mapper.known_insertion(run[0][3], text)
         else:
-            joined = mapper.text(text, keep=FIELD_CODE if all(p[4] for p in run) else None)
+            joined = mapper.instruction(text) if all(p[4] for p in run) else mapper.text(text)
         at = 0
         for setter, text, *_ in run:
             setter(joined[at:at + len(text)])
             at += len(text)
 
-    def runs(chunk):
+    def runs(chunk: list) -> Iterable[list]:
         base = [p for p in chunk if p[2] == "base"]
         if base:
             yield base
-        known, new = [], []
+        known: list = []
+        new: list = []
         for piece in chunk:
             lane = piece[2]
             if lane != "new" and new:
@@ -1018,6 +1039,25 @@ def _stream(mapper: Mapper, pieces: list) -> None:
 
 def _setter(node) -> Callable[[str], None]:
     return lambda value: setattr(node, "text", value)
+
+
+def _custom_i4(node) -> bool:
+    # The same tag holds structural counts in extended properties.
+    return (node.tag == VT + "i4"
+            and next(node.iterancestors(CUSTOM + "property"), None) is not None)
+
+
+def _masked_i4(value: str, mapper: Mapper) -> str:
+    """Keep a signed 32-bit property valid, including at the endpoints."""
+    literal = value.strip()
+    digits = literal.lstrip("+-")
+    if (not re.fullmatch(r"[+-]?[0-9]+", literal)
+            or not _fits_i4(digits, negative=literal.startswith("-"))):
+        raise Refused("invalid integer in custom properties")
+    masked = mapper.text(value)
+    if masked.strip().lstrip("+-0") == digits.lstrip("0"):
+        raise Refused("could not replace a custom integer with a distinct value")
+    return masked
 
 
 def _anonymize_tree(root, mapper: Mapper, part: str, known: set | None) -> set:
@@ -1074,12 +1114,15 @@ def _anonymize_tree(root, mapper: Mapper, part: str, known: set | None) -> set:
         _stream(mapper, streams[key])
 
     for node in root.iter():
-        if not isinstance(node.tag, str):
-            continue
-        if node not in done and node.tag not in KEEP_TEXT and node.text:
-            node.text = mapper.text(node.text)
+        # The text after a comment or processing instruction is its tail.
         if node.tail and node.tail.strip():
             node.tail = mapper.text(node.tail)
+        if not isinstance(node.tag, str):
+            continue
+        if _custom_i4(node) and node.text:
+            node.text = _masked_i4(node.text, mapper)
+        elif node not in done and node.tag not in KEEP_TEXT and node.text:
+            node.text = mapper.text(node.text)
     return contexts
 
 
@@ -1136,22 +1179,24 @@ def _rename_custom(node, mapper: Mapper, unknown: bool) -> None:
     whose root is not in a known namespace.
     """
     name = etree.QName(node)
-    if custom_namespace(name.namespace) or (name.namespace is None and unknown):
+    own = custom_namespace(name.namespace) or (name.namespace is None and unknown)
+    if own:
         node.tag = etree.QName(name.namespace, mapper.name(name.localname)).text
-        renamed = []
-        for attr in list(node.attrib):
-            qname = etree.QName(attr)
-            if custom_namespace(qname.namespace) or qname.namespace is None:
-                renamed.append((attr, etree.QName(qname.namespace, mapper.name(qname.localname)).text))
-        for old, new in renamed:
-            value = node.attrib.pop(old)
-            node.set(new, value)
-    else:
-        for attr in list(node.attrib):
-            qname = etree.QName(attr)
-            if custom_namespace(qname.namespace):
-                value = node.attrib.pop(attr)
-                node.set(etree.QName(qname.namespace, mapper.name(qname.localname)).text, value)
+    # Preserve attribute order for comparing bound attributes by position.
+    # Stage the entire set first so a new name cannot overwrite a later one.
+    renamed = {}
+    changed = False
+    for attr, value in _attribute_items(node):
+        qname = etree.QName(attr)
+        if custom_namespace(qname.namespace) or (own and qname.namespace is None):
+            attr = etree.QName(qname.namespace, mapper.name(qname.localname)).text
+            changed = True
+        if attr in renamed:
+            raise Refused("two custom attribute names mapped to the same name")
+        renamed[attr] = value
+    if changed:
+        node.attrib.clear()
+        node.attrib.update(renamed)
 
 
 #: Field instructions keep their syntax, which is a closed set of names, and
@@ -1159,7 +1204,10 @@ def _rename_custom(node, mapper: Mapper, unknown: bool) -> None:
 #: MERGEFIELD), switches (\h, \* MERGEFORMAT) and URL schemes. LibreOffice
 #: does not open a document whose field type is a made-up word.
 FIELD_CODE = re.compile(
-    r"^\s*[A-Z][A-Z0-9]*\b|\\[*@#!]?[A-Za-z]*|\b(?:MERGEFORMAT|CHARFORMAT|MERGEFORMATINET)\b"
+    # A backslash in a Windows path is not a switch. Only keep a separate
+    # one-letter switch or a formatting keyword directly following \*.
+    r"^\s*[A-Z][A-Z0-9]*\b|(?<!\S)\\(?:[A-Za-z](?=\s|$)"
+    r"|\*\s*(?:MERGEFORMATINET|MERGEFORMAT|CHARFORMAT)\b)"
     r"|\b(?:https?|mailto|ftp|file):")
 INSTRUCTION_TAGS = frozenset((W + "instrText", W + "delInstrText"))
 #: Level text keeps its level placeholders: "%1" names the first level.
@@ -1216,7 +1264,7 @@ def _attributes(node, mapper: Mapper, unknown: bool, part: str) -> None:
             if custom_namespace(value):
                 node.set(name, mapper.namespace(value))
         elif text_attribute(node, name):
-            node.set(name, mapper.text(value, keep=FIELD_CODE) if name == W + "instr"
+            node.set(name, mapper.instruction(value) if name == W + "instr"
                      else mapper.text(value))
         elif ((unknown or user_attribute(node.tag, name))
               and not name.startswith(RESERVED_NAMESPACES)):
@@ -1300,7 +1348,7 @@ class _RawMarkup:
     (None at the top). An end tag closes the innermost open element of its
     name, if any is open."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.owner: str | None = None
         self.open = False
         self.element: str | None = None
@@ -1374,6 +1422,7 @@ def _lexical(data: bytes, mapper: Mapper) -> bytes:
             return markup
         raw = re.match(r"<\s*([^\s/>]*)", markup).group(1)  # type: ignore[union-attr]
         element, values, parent = markup_state.element, markup_state.values, markup_state.parent
+        assert element is not None  # names() just read a start tag
         bound = {}
         if element in _BINDING_LOCALS:
             xpath, mappings = (values.get(k) for k in ("xpath", "prefixMappings"))
@@ -1389,8 +1438,8 @@ def _lexical(data: bytes, mapper: Mapper) -> bytes:
                 if not names[local]:
                     return match.group(0)
                 inner = mapper.name(inner)
-            elif bound.get(local) is not None:
-                inner = _escape(bound[local], quoted[0])
+            elif (mapped := bound.get(local)) is not None:
+                inner = _escape(mapped, quoted[0])
             elif local in _HREF_ON_LOCALS.get(element, ()):
                 inner = target(inner)
             elif _raw_user_attribute(raw, name, custom):
@@ -1635,12 +1684,18 @@ def _anonymize_package(source: Path, output: Path, mapper: Mapper,
     declared = any(kind in MAIN_DOCX for kind in [*overrides.values(), *defaults.values()])
     if not declared and not ("[Content_Types].xml" not in parts and "word/document.xml" in parts):
         raise ValueError(f"{source}: not a WordprocessingML (.docx) package")
-    main = parts.get("word/document.xml", b"")[:2000]
-    if b"purl.oclc.org/ooxml/wordprocessingml/main" in main:
-        # its namespaces are not the ones these rules name; replacing by them
-        # would miss authors and break relationship ids, and the checker
-        # does not read Strict either (PKG009)
-        raise ValueError(f"{source}: Strict Open XML is not supported")
+    # Match the checker's entry point even for nonstandard names. XML
+    # declarations, encoding and prolog length are the parser's concern.
+    for name in set(office_documents(parts)) | {MAIN_DOCUMENT}:
+        if name not in parts:
+            continue
+        try:
+            strict = fromstring(parts[name]).tag == STRICT_DOCUMENT
+        except (etree.XMLSyntaxError, UnsafeXML):
+            # Broken Transitional documents use the lexical fallback below.
+            strict = STRICT_DOCUMENT[1:].partition("}")[0].encode() in parts[name].replace(b"\x00", b"")
+        if strict:
+            raise Refused(f"{source}: Strict Open XML is not supported")
     for uri in sorted(custom_namespaces(parts, defaults, overrides)):
         mapper.namespace(uri)
     result = FileResult(output)
@@ -1764,14 +1819,18 @@ def _stores(parts: dict[str, bytes]) -> dict[str, str]:
 
 def _bindings(parts: dict[str, bytes]) -> dict[tuple[str, int], tuple]:
     """(part, n) -> what the n-th data binding with a path in that part
-    selects: (store part, number of nodes) for the store it names, or for
+    selects: (store part, node positions) for the store it names, or for
     every custom XML store when it names none of them. A path or store that
     cannot be evaluated counts as "error"."""
     stores = _stores(parts)
     custom = sorted({p for p in stores.values() if p.startswith("customXml/")})
     trees: dict[str, Any] = {}
 
-    def select(store: str, xpath: str, prefixes: dict) -> int | str:
+    # Names and values change, but node order within each store must not.
+    # Index once per store, avoiding repeated sibling walks for long lists.
+    positions: dict[str, dict] = {}
+
+    def select(store: str, xpath: str, prefixes: dict) -> tuple | str:
         if store not in trees:
             try:
                 trees[store] = fromstring(parts[store])
@@ -1783,11 +1842,33 @@ def _bindings(parts: dict[str, bytes]) -> dict[tuple[str, int], tuple]:
             found = trees[store].xpath(xpath, namespaces=prefixes)
         except (etree.XPathError, ValueError, TypeError):
             return "error"
-        return len(found) if isinstance(found, list) else "error"
+        if not isinstance(found, list):
+            return "error"
+        if store not in positions:
+            positions[store] = {n: i for i, n in enumerate(trees[store].iter())}
+        order = positions[store]
+        selected: list[tuple] = []
+        for node in found:
+            if isinstance(node, etree._Element):
+                # XPath also sees comments and PIs beside the root. They have
+                # no position in the serialized subtree. A KeyError here
+                # would include the original node text in the CLI traceback.
+                if node not in order:
+                    raise Refused("a data binding selects a node outside the store root")
+                selected.append((order[node], "node"))
+            elif getattr(node, "is_attribute", False):
+                parent = node.getparent()
+                selected.append((order[parent], "attribute", list(parent.attrib).index(node.attrname)))
+            elif getattr(node, "is_text", False) or getattr(node, "is_tail", False):
+                selected.append((order[node.getparent()], "tail" if node.is_tail else "text"))
+            else:
+                return "error"
+        return tuple(selected)
 
     out = {}
     for name, blob in parts.items():
-        if b"dataBinding" not in blob:
+        if b"dataBinding" not in blob and not blob.startswith(
+                (b"\xff\xfe", b"\xfe\xff", b"\x00<", b"<\x00")):
             continue
         try:
             root = fromstring(blob)
@@ -1805,7 +1886,7 @@ def _bindings(parts: dict[str, bytes]) -> dict[tuple[str, int], tuple]:
 
 def binding_check(originals: Sequence[Path], copies: Sequence[Path],
                   limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> tuple[int, list[dict]]:
-    """Does every data binding select as many nodes in the copy as in the
+    """Does every data binding select the same node positions as in the
     original? Independent of how the paths were replaced: each is evaluated
     against the data it names in both packages. Returns the number of
     bindings and the ones that differ, by file, part and position, with the
@@ -1813,8 +1894,9 @@ def binding_check(originals: Sequence[Path], copies: Sequence[Path],
     def total(result) -> int | str:
         if result is None:
             return "missing"
-        counts = [n for _, n in result]
-        return next((n for n in counts if isinstance(n, str)), sum(counts))
+        if any(isinstance(nodes, str) for _, nodes in result):
+            return "error"
+        return sum(len(nodes) for _, nodes in result)
 
     checked, changed = 0, []
     for index, (original, copy) in enumerate(zip(originals, copies)):
@@ -1928,6 +2010,17 @@ def _binding_words(xpath: str | None, mappings: str | None,
     return found, kept
 
 
+def _field_arguments(value: str) -> str:
+    """Read field content independently from the replacement pattern.
+
+    A switch letter is already too short to trigger a hit. Never skip a word
+    just because it follows a backslash, including inside a Windows path.
+    """
+    value = re.sub(r"^\s*[A-Z][A-Z0-9]*(?=\s|$)", " ", value, count=1)
+    value = re.sub(r"(?<!\S)\\\*\s*(?:MERGEFORMATINET|MERGEFORMAT|CHARFORMAT)\b", " ", value)
+    return re.sub(r"\b(?:https?|mailto|ftp|file):", " ", value)
+
+
 def _replaced(node, attr: str, value: str) -> str | None:
     """The part of an attribute's value that anonymize replaces word by word
     wherever it occurs, or None: an external address (a hyperlink on a VML
@@ -1942,7 +2035,7 @@ def _replaced(node, attr: str, value: str) -> str | None:
                 and node.get("TargetMode") == "External")):
         return URL_SCHEME.sub("", value, count=1)
     if text_attribute(node, attr):
-        return FIELD_CODE.sub(" ", value) if attr == W + "instr" else value
+        return _field_arguments(value) if attr == W + "instr" else value
     if user_attribute(tag, attr) or (tag, attr) in MARKUP_VALUES:
         return value
     return None
@@ -2040,7 +2133,7 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                             found += single(URL_SCHEME.sub("", value, count=1))
                         elif _raw_text(local_element, local,  # type: ignore[arg-type]
                                        markup_state.parent):
-                            found += single(FIELD_CODE.sub(" ", value) if local == "instr"
+                            found += single(_field_arguments(value) if local == "instr"
                                             else value)
                         else:
                             found += phrase(value)
@@ -2059,6 +2152,9 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                     hits[(index, name, "(namespace URI)")] += found
             for node in root.iter():
                 if not isinstance(node.tag, str):
+                    found = single(node.text) + single(node.tail)
+                    if found:
+                        hits[(index, name, "(comment or processing instruction)")] += found
                     continue
                 label = etree.QName(node).localname
                 in_custom = custom_namespace(etree.QName(node).namespace)
@@ -2070,8 +2166,12 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                 text = node.text
                 if node.tag in INSTRUCTION_TAGS and text:
                     # field types and switches are kept on purpose
-                    text = FIELD_CODE.sub(" ", text)
+                    text = _field_arguments(text)
                 found = single(text) + single(node.tail)
+                if _custom_i4(node) and text:
+                    digits = text.strip().lstrip("+-")
+                    if digits in vocabulary and digits not in replacements:
+                        hits[(index, name, label)] += 1
                 if found and _located(node.tag, None):
                     structural += found
                 elif found:
@@ -2129,7 +2229,7 @@ class Report:
     structural: int = 0
     #: data bindings with a path in the originals
     bindings: int = 0
-    #: bindings that select another number of nodes in the copy
+    #: bindings whose selection changed in the copy
     changed_bindings: list[dict] = field(default_factory=list)
 
     @property
@@ -2138,7 +2238,7 @@ class Report:
 
     @property
     def passed(self) -> bool:
-        """Every finding reproduced, every binding kept, nothing left."""
+        """Findings and binding selections match, and the scan found no hits."""
         return self.reproduced and not self.changed_bindings and not self.leaks
 
     def differences(self) -> dict[str, dict[str, list[dict]]]:
@@ -2191,20 +2291,20 @@ class Report:
                          f"{self.bindings}):")
             for row in self.changed_bindings:
                 lines.append(f"    {self.outputs[row['file'] - 1].name} {row['part']} binding "
-                             f"{row['binding']}: selects {row['anonymized']} node(s), the "
-                             f"original {row['original']}")
+                             f"{row['binding']}: selection changed "
+                             f"(original {row['original']}, copy {row['anonymized']})")
         elif self.bindings:
-            lines.append(f"  data bindings kept: each of {self.bindings} selects as many "
-                         "nodes as in the original")
+            lines.append(f"  data bindings kept: no change detected in node positions "
+                         f"for {self.bindings} binding(s)")
         if self.leaks:
             lines.append("  words of the original text are still present in:")
             for leak in self.leaks:
                 lines.append(f"    {self.outputs[leak['file'] - 1].name} {leak['part']} "
                              f"{leak['where']}: {leak['words']} word(s)")
         else:
-            lines.append("  no word of the original text found outside replaced text")
-        lines.append("Open the results before sharing them. This report holds no text "
-                     "from the documents.")
+            lines.append("  no residual words detected by the scan")
+        lines.append("Sensitive data may remain in hidden fields, metadata and part names. "
+                     "Use a synthetic example for public reports.")
         return "\n".join(lines)
 
     def as_dict(self) -> dict:

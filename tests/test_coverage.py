@@ -140,7 +140,7 @@ def test_fidelity_coverage_counts_primary_revisions_and_section_slots(base_docx,
         key = f"docx.fidelity.{surface}"
         assert plain[key]["count"] > 0
         assert alternate[key] == plain[key]
-    # The inspector still visits both copies when checking revision IDs.
+    # Both copies count for REV002/003. ID checks use the primary view.
     assert alternate["docx.revisions"]["count"] == plain["docx.revisions"]["count"] + 1
 
 

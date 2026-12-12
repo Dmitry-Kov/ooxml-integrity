@@ -36,7 +36,7 @@ from .package import LoadedPackage
 from .paths import check_report_destination, check_report_spelling, same_file
 from .policy import (
     BASELINE_EXCLUSION_REASONS, ConfigError, DEFAULT_BASELINE, Policy,
-    make_baseline, read_baseline,
+    make_baseline, read_baseline, requires_explicit_policy,
 )
 from .runner import (
     EXIT_FINDINGS,
@@ -171,9 +171,9 @@ def build_parser() -> argparse.ArgumentParser:
                         "Put this option last to use the default baseline file")
     c.add_argument("--expect", metavar="CODE[:KEY=VALUE,...]", action="append", default=[],
                    help="a finding the edit was asked to cause, e.g. "
-                        "FID001:tag=ins,before=2,after=0; it is reported as "
-                        "expected, and an expectation nothing matches fails the "
-                        "run (EXP001). Repeatable; text values go in the config")
+                        "FID001:tag=ins,before=2,after=0. A missing match fails "
+                        "the run (EXP001). Incomplete checks remain visible. "
+                        "Repeat for each change. Put text values in the config")
     c.add_argument("--sarif", metavar="PATH", default=None,
                    help="write a SARIF 2.1.0 report for code-scanning upload")
     c.add_argument("--show-suppressed", action="store_true",
@@ -196,11 +196,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     m = sub.add_parser(
         "mcp",
-        help="serve check and compare as tools for AI agents (MCP over stdio)",
-        description="A local Model Context Protocol server on stdin and "
-                    "stdout, for an agent to check a document it edited. It "
-                    "opens no socket and reads only the files a call names. "
-                    "See docs/mcp.md.",
+        help="serve check, compare, fix and doctor for AI agents (MCP over stdio)",
+        description="A local Model Context Protocol server on stdin and stdout. "
+                    "It offers check, compare, fix and doctor. The fix tool can "
+                    "write a repaired DOCX copy to the requested path. "
+                    "The server opens no socket. See docs/mcp.md.",
     )
     m.add_argument("--config", metavar="PATH", default=None,
                    help="config file; by default found as for check, from the "
@@ -213,13 +213,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     a = sub.add_parser(
         "anonymize",
-        help="replace the text of a .docx, or of a source and its edited copy, "
-             "so a defect can be shared; then check the findings are reproduced",
-        description="Replace every word, author, date, property, picture and "
-                    "embedded object, keep the structure, then run the checks "
-                    "on the originals and the results and compare, and check "
-                    "that every data binding still selects its data. An output "
-                    "that is, or links to, an input is refused.",
+        help="mask supported DOCX content and check whether findings reproduce",
+        description="Replace supported content in a local copy or pair. Compare "
+                    "findings and data binding selections and scan for residual "
+                    "words. Sensitive information may remain even on success. "
+                    "Use synthetic files for public reports. An output that "
+                    "is, or links to, an input is refused.",
     )
     a.add_argument("files", nargs="+", type=Path, metavar="DOCX",
                    help="one document, or the source followed by the edited copy")
@@ -466,7 +465,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {args.write_baseline}: {total} finding(s) from "
               f"{len(raw)} file(s) recorded as accepted")
         omitted = Counter(f.code for findings in raw.values() for f in findings
-                          if f.code in BASELINE_EXCLUSION_REASONS)
+                          if requires_explicit_policy(f))
         for code, count in sorted(omitted.items()):
             print(f"ooxml-integrity: warning: {count} {code} finding(s) not "
                   f"recorded: {BASELINE_EXCLUSION_REASONS[code]}", file=sys.stderr)

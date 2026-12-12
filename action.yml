@@ -212,10 +212,11 @@ runs:
         print(
             sum(file["summary"]["error"] for file in data["files"]),
             sum(file["summary"]["warn"] for file in data["files"]),
+            sum(file["summary"]["info"] for file in data["files"]),
             data["fail_on"],
         )
         ' "$machine_report"); then
-            read -r errors warnings threshold <<< "$counts"
+            read -r errors warnings info threshold <<< "$counts"
           else
             echo "::error::Could not read the checker's JSON report."
             code=2
@@ -240,7 +241,8 @@ runs:
           if [ "$code" -eq 0 ]; then
             printf 'No findings at or above `%s`.\n' "$threshold"
           elif [ "$code" -eq 1 ]; then
-            echo "**$errors error(s), $warnings warning(s)**"
+            printf '**%s error(s), %s warning(s), %s info** (fail-on `%s`).\n' \
+              "$errors" "$warnings" "$info" "$threshold"
           else
             echo "The check or report generation failed (exit $code)."
           fi

@@ -10,8 +10,9 @@ Without a way to say so, a correct edit and a damaging one look the same to
 An expectation names a rule code and, optionally, values the finding must
 carry: `part`, `where`, or any key of its `extra` (`tag`, `before` and `after`
 for `FID001`; `story_kind`, `variant` and `body` for `FID007`; `body` for the
-note and comment rules). Values compare as text. A matching finding is
-reported as expected, with the reason, and does not fail the run. An
+note and comment rules). Values compare as text. A matching edit is reported
+as expected with the reason. An incomplete check stays visible and can still
+fail the run even when its code matches an expectation. An
 expectation that matches nothing in a file it applies to is an `EXP001` error:
 the requested change did not happen, or not the way it was declared. That is
 the difference from a baseline, which only ever hides. An expectation with
@@ -97,7 +98,7 @@ def expect(findings: Iterable[Finding], expectations: Iterable[Expectation],
            file: str = "") -> tuple[list[Finding], list[tuple[Finding, str]]]:
     """Returns (kept, [(expected finding, why)]). `kept` gains one EXP001 for
     every expectation that applies to `file` and matched nothing."""
-    from .policy import _match
+    from .policy import _match, requires_explicit_policy
 
     findings = list(findings)
     applying = [e for e in expectations if not file or _match(file, e.path)]
@@ -106,8 +107,10 @@ def expect(findings: Iterable[Finding], expectations: Iterable[Expectation],
     used = set()
     for f in findings:
         hits = [i for i, e in enumerate(applying) if e.matches(f)]
-        if hits:
-            used.update(hits)
+        # The finding did occur, so don't add a spurious EXP001. A failed
+        # check must still be reported even when the caller anticipated it.
+        used.update(hits)
+        if hits and not requires_explicit_policy(f):
             first = applying[hits[0]]
             matched.append((f, f"{first.describe()}: {first.reason}" if first.reason
                                else first.describe()))

@@ -5,6 +5,27 @@ releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
 [0.14.1 release notes](releases/0.14.1.md) before changing a version pin.
 
+## Unreleased changes to check before upgrading
+
+- A malformed `[[ignore]]` entry, including `paths` instead of `path`, exits 2.
+  Use one string `path` per entry. Repeat the entry for another pattern.
+- An unreadable input, unsupported format or failed comparison stays visible
+  under both `--baseline` and `--expect`. This includes previously recorded
+  `PKG006` refusals for macro-enabled presentations. Existing v3 files remain
+  readable. Review [incomplete checks](configuration.md) before enabling CI.
+- Decimal IDs are compared numerically. `CMT008`, `CMT009`, `REV004` and
+  `FID018` can expose ambiguous references, invalid IDs or lost pending
+  revisions. See [rule scopes](rules.md). The repair command skips ambiguous
+  reply chains and revision groups in alternate representations.
+- A presentation with inherited placeholder geometry can now report overflow
+  on a shape previously skipped. Missing glyph metrics lower confidence.
+- `anonymize` refuses Strict documents with relocated or UTF-16 main parts.
+  Changed bindings can fail a run even if both selections have equal size.
+  Review the [limits of the scan](anonymize.md#limits).
+- SARIF encodes path characters in artifact URIs. A severity override keeps
+  the adjusted `properties.severity` and includes `properties.originalSeverity`
+  when the two differ. CLI JSON retains its existing fields.
+
 ## What a release can change
 
 | Change | Release handling |
@@ -470,7 +491,7 @@ identity check before publishing the second report, leaving the first intact
 and exiting `1` if both names resolve to one file, which the `action.yml` step
 reports as exit `2`.
 
-`--write-baseline` is a separate recording operation: it writes the raw
+`--write-baseline` is a separate recording operation: it writes eligible raw
 findings and exits `0` even when they include errors. It returns before normal
 JSON, SARIF and coverage output. That exit does not mean the document passed.
 `doctor` has its own [capability exit semantics](coverage.md#doctor).

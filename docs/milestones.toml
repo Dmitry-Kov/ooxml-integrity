@@ -1,0 +1,9 @@
+# Demo for corpus/base.docx and runs/t2_pres, t2_bare and t4_fast_table only.
+# The task requires a tracked update to the fee in paragraph 15.
+# It does not forbid other changes or certify the whole document.
+fail-on = "error"
+
+[[expect]]
+code = "FID014"
+reason = "Change the milestone fee from EUR 12,000 to EUR 14,000 and preserve the original amount when revisions are rejected."
+match = { story = "document", where = "document/p15", change = "changed", before = "EUR 12,000", after = "EUR 14,000", before_original = "EUR 12,000", after_original = "EUR 12,000" }

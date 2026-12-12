@@ -18,6 +18,8 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from lxml import etree
+
 from . import comment_anchors
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
@@ -336,29 +338,33 @@ def _has_text_revisions(item) -> bool:
 
 def _record(item) -> tuple | None:
     """Every character of an item, deleted or not, with the text revisions
-    holding it as (tag, author, date), outermost first; each paragraph ends
+    holding it as (tag, author, date, UTC date), outermost first; each paragraph ends
     with a mark carrying its own mark revisions. None without text revisions.
 
     Unlike the texts (`_joined`), the record keeps every character and where
     each paragraph ends: it witnesses that every change an edit made is
     tracked, and joining two paragraphs untracked is such a change. It is
-    consulted only when the texts as they stand differ.
+    also used to check pending revision history when the visible text is unchanged.
     """
     if not _has_text_revisions(item):
         return None
     wrappers = set(_TEXT_REVISIONS)
     out: list[Any] = []
-    for paragraph in item.iter(W + "p"):
-        for node in paragraph.iter(*_TEXT_TAGS):
+    # Detached AlternateContent backups can start with runs, with no
+    # paragraph ancestor. Visit each character once even in nested text boxes.
+    for event, node in etree.iterwalk(item, events=("start", "end")):
+        if event == "start" and node.tag in _TEXT_TAGS:
             text = shown(node)
             if not text:
                 continue
-            state = tuple((a.tag, a.get(W + "author"), a.get(W + "date"))
+            state = tuple((a.tag, a.get(W + "author"), a.get(W + "date"), a.get(_DATE_UTC))
                           for a in reversed(list(node.iterancestors())) if a.tag in wrappers)
             out.extend((char, state) for char in text)
-        mark = paragraph.find(W + "pPr/" + W + "rPr")
-        out.append(("\n", () if mark is None else tuple(
-            (e.tag, e.get(W + "author"), e.get(W + "date")) for e in mark if e.tag in wrappers)))
+        elif event == "end" and node.tag == W + "p":
+            mark = node.find(W + "pPr/" + W + "rPr")
+            out.append(("\n", () if mark is None else tuple(
+                (e.tag, e.get(W + "author"), e.get(W + "date"), e.get(_DATE_UTC))
+                for e in mark if e.tag in wrappers)))
     return tuple(out)
 
 
@@ -419,7 +425,8 @@ def _bodies(parts: dict[str, bytes], part: str, tag: str, *,
     return out, authors
 
 
-def _unmatched(source: list[_Text], edited: list[_Text]) -> collections.Counter:
+def _unmatched(source: list[_Text], edited: list[_Text], *,
+               review_losses: list[_ReviewLoss] | None = None) -> collections.Counter:
     """Current texts of source items that no edited item accounts for.
 
     An item is kept when an edited item has the same current text. A source
@@ -429,9 +436,9 @@ def _unmatched(source: list[_Text], edited: list[_Text]) -> collections.Counter:
     pending revisions is kept by an edited item whose character record, with
     every revision the source item did not have rejected, is the source
     record: each pending revision keeps its text, author and date, and every
-    change is a new tracked revision. Rejecting or accepting a pending
-    revision changes the record and is not a match. Each edited item accounts
-    for at most one source item.
+    change is a new tracked revision. Each edited item accounts for at most
+    one source item. FID018 separately checks the revision record of unique
+    current-text matches, after all reassignments.
     """
     by_current: dict = collections.defaultdict(list)
     by_original: dict = collections.defaultdict(list)
@@ -503,7 +510,72 @@ def _unmatched(source: list[_Text], edited: list[_Text]) -> collections.Counter:
     for i in remaining:
         if len(owner) == len(edited) or not reassign(i):
             lost[source[i][0]] += 1
+    if review_losses is not None:
+        occurrences = collections.Counter(current for current, _, _ in source)
+        edited_contexts: set | None = None
+        for j, i in owner.items():
+            current, _, record = source[i]
+            other, _, after = edited[j]
+            if (record is None or current != other or occurrences[current] != 1
+                    or len(by_current[current]) != 1 or record == after):
+                continue
+            # A tracked edit may preserve this record in another item while
+            # a different item takes on its old text. Identity is ambiguous then.
+            before = _pending_characters(record)
+            missing = before - _pending_characters(after)
+            if not missing:
+                continue
+            if edited_contexts is None:
+                # If a whole review pass was re-attributed, do not scan every
+                # revised item for every author/date absent from the output.
+                edited_contexts = {c for idx in revised for c in _pending_characters(edited[idx][2])}
+            if edited_contexts.issuperset(missing) and next(tracked_matches(i), None) is not None:
+                continue
+            full = _norm("".join(char for char, _ in record))
+            for context, count in missing.items():
+                tag, author, date = context
+                review_losses.append(_ReviewLoss(current, full, tag, author, date,
+                                                 count, before[context]))
     return lost
+
+
+def _pending_characters(record: tuple | None) -> collections.Counter:
+    """Count non-space characters per pending revision kind, author and effective date.
+
+    Splitting a run, coalescing wrappers, reflowing or renumbering does not
+    change these counts. Paragraph marks alone do not identify a review.
+    """
+    return collections.Counter(
+        (tag[len(W):], author or "", utc or date or "")
+        for char, state in record or () if not char.isspace()
+        for tag, author, date, utc in state
+    )
+
+
+@dataclass(frozen=True)
+class _ReviewLoss:
+    current: Any  # Normalized text, or (kind, variant, text) for headers and footers.
+    with_deletions: str
+    tag: str
+    author: str
+    date: str
+    lost: int
+    before: int
+
+    def finding(self, body: str, part: str, story: str) -> Finding:
+        detail = {"story": story, "body": body, "tag": self.tag,
+                  "author": self.author, "date": self.date,
+                  "lost": self.lost, "in_source": self.before}
+        label = dict(_ADDED_REVISIONS)[self.tag]
+        who = f" by {self.author!r}" if self.author else ""
+        when = f" dated {self.date!r}" if self.date else ""
+        return Finding(
+            "FID018", ERROR,
+            f"{story}: the current text {body[:80]!r} is unchanged, but the pending "
+            f"{label}{who}{when} now covers {self.before - self.lost} of "
+            f"{self.before} original non-space characters",
+            where=story, part=part, extra={**detail, "item": detail},
+        )
 
 
 @dataclass
@@ -1070,9 +1142,11 @@ def _story_losses(source: _StoryView, edited: _StoryView) -> list[Finding]:
     # A revision record contains characters and their revisions. Only a story
     # of the same kind and variant can witness that those characters survived.
     unmatched: collections.Counter = collections.Counter()
-    for slot in {identity[:2] for identity, _, _ in source.texts}:
+    review_losses: list[_ReviewLoss] = []
+    for slot in sorted({identity[:2] for identity, _, _ in source.texts}):
         unmatched.update(_unmatched([s for s in source.texts if s[0][:2] == slot],
-                                    [e for e in edited.texts if e[0][:2] == slot]))
+                                    [e for e in edited.texts if e[0][:2] == slot],
+                                    review_losses=review_losses))
     in_source = collections.Counter(
         identity for identity, _, _ in source.texts)
     for (kind, variant, body), n in in_source.items():
@@ -1127,6 +1201,11 @@ def _story_losses(source: _StoryView, edited: _StoryView) -> list[Finding]:
                 "after": after,
             },
         ))
+    for loss in review_losses:
+        kind, variant, body = loss.current
+        key = kind, variant, loss.tag
+        if body and source.constructs[key] <= edited.constructs[key]:  # else FID008
+            out.append(loss.finding(body, source.parts[loss.current], f"{kind}/{variant}"))
     return out
 
 
@@ -1185,10 +1264,19 @@ def compare(source: PackageSource | LoadedPackage,
     out.extend(comment_anchors.assess(source_snapshot.anchors, edited_snapshot.anchors,
                                      edited_snapshot.main))
 
+    note_findings = assess_note_revisions(
+        source_snapshot.note_revisions, edited_snapshot.note_revisions,
+    ).findings
+    # Do not duplicate an existing FID010 on the same note group and kind.
+    note_losses = {(f.part, f.extra["body"], f.extra["tag"], f.extra.get("branch") == "fallback")
+                   for f in note_findings}
     for part, tag, code, label in BODY_PARTS:
         # A source item whose current text is empty has nothing to lose here.
         src_bodies = [item for item in source_snapshot.bodies[part] if item[0]]
-        unmatched = _unmatched(src_bodies, edited_snapshot.bodies[part])
+        changed_records: list[_ReviewLoss] = []
+        unmatched = _unmatched(src_bodies, edited_snapshot.bodies[part],
+                               review_losses=changed_records)
+        location = source_snapshot.body_locations.get(part, part)
         in_source = collections.Counter(body for body, _, _ in src_bodies)
         for body, n in in_source.items():
             lost = unmatched[body]
@@ -1212,7 +1300,15 @@ def compare(source: PackageSource | LoadedPackage,
 
         source_fallback = [item for item in source_snapshot.fallback_bodies[part] if item[0]]
         fallback_counts = collections.Counter(body for body, _, _ in source_fallback)
-        missing = _unmatched(source_fallback, edited_snapshot.fallback_bodies[part])
+        changed_backups: list[_ReviewLoss] = []
+        missing = _unmatched(source_fallback, edited_snapshot.fallback_bodies[part],
+                             review_losses=changed_backups)
+        for fallback, changes in ((False, changed_records), (True, changed_backups)):
+            for loss in changes:
+                if (location, loss.with_deletions, loss.tag, fallback) in note_losses:
+                    continue
+                finding = loss.finding(loss.current, location, tag + "s")
+                out.append(_fallback_warning(finding) if fallback else finding)
         for body, lost in missing.items():
             out.append(_fallback_warning(Finding(
                 code, WARN, f"text of a source {label} is missing or changed in the edited file",
@@ -1236,9 +1332,7 @@ def compare(source: PackageSource | LoadedPackage,
         edited_snapshot.pending_insertions,
         part=source_snapshot.main,
     ).findings)
-    out.extend(assess_note_revisions(
-        source_snapshot.note_revisions, edited_snapshot.note_revisions,
-    ).findings)
+    out.extend(note_findings)
 
     out.extend(_text_loss(source_snapshot.primary, edited_snapshot.primary))
     out.extend(_fallback_warning(f)

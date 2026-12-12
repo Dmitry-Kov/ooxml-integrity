@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import os
 from typing import Any
+from urllib.parse import quote
 
 from . import __version__
 from .finding import ERROR, INFO, WARN, Finding, Severity
@@ -79,9 +80,12 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
     "CMT005": (ERROR, "Comment is defined in comments.xml but anchored nowhere in any story."),
     "CMT006": (ERROR, "Related comments part or relationship could not be resolved or parsed."),
     "CMT007": (ERROR, "Duplicate commentRangeStart, commentRangeEnd, or commentReference for one id in a story."),
+    "CMT008": (ERROR, "A referenced comment id has multiple definitions in the related comments part."),
+    "CMT009": (ERROR, "A comment definition or marker has a missing or non-decimal w:id."),
     "REV001": (ERROR, "Duplicate revision w:id outside the verified paragraph-mark/content pair."),
     "REV002": (ERROR, "w:t text element appears directly inside a w:del deletion wrapper."),
     "REV003": (ERROR, "w:delText element appears outside a w:del deletion wrapper."),
+    "REV004": (ERROR, "A revision has a missing or non-decimal w:id."),
     "TBL001": (ERROR, "Table is missing a required w:tblGrid column definition."),
     "TBL002": (WARN, "Table row effective cell span does not match w:tblGrid column count."),
     "SDT001": (ERROR, "Structured document tag (content control) has no w:sdtPr properties."),
@@ -106,6 +110,7 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
     "FID015": (ERROR, "Bookmark present in the source document was lost."),
     "FID016": (ERROR, "Fields present in the source document were lost."),
     "FID017": (ERROR, "Two review comments exchanged the passages they annotate."),
+    "FID018": (ERROR, "A pending tracked edit disappeared or its review metadata changed."),
     "PPT000": (ERROR, "Presentation text measurement could not run (missing fonttools or fonts)."),
     "PPT001": (ERROR, "Presentation text overflows the height of its shape beyond tolerance."),
     "PPT002": (WARN, "Presentation text borderline overflows its shape height (up to 5%)."),
@@ -121,7 +126,8 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
 
 def _uri(path: str) -> str:
     p = str(path).replace(os.sep, "/")
-    return p[2:] if p.startswith("./") else p
+    # A literal # or ? is part of the filename, never a fragment or query.
+    return quote(p.removeprefix("./"), safe="/:", errors="surrogateescape")
 
 
 def _rule_descriptor(f: Finding) -> dict[str, Any]:
@@ -157,6 +163,8 @@ def _result(file: str, f: Finding, suppressed_why: str = "") -> dict[str, Any]:
         }],
         "properties": {"severity": f.severity.value},
     }
+    if f.original_severity is not None and f.original_severity != f.severity:
+        out["properties"]["originalSeverity"] = f.original_severity.value
     if f.where:
         out["properties"]["where"] = f.where
     if f.part:

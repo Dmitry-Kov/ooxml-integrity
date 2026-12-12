@@ -271,8 +271,7 @@ jobs:
           against: corpus/base.docx
           json-report: careful.json
 
-      # The two fast runs must fail. `continue-on-error` plus an explicit
-      # assertion, so a silent pass here is caught rather than celebrated.
+      # Both fast runs must fail for the orphaned comment and its lost anchor.
       - name: Fast agent runs are caught
         id: fast
         continue-on-error: true
@@ -282,14 +281,28 @@ jobs:
             runs/t4_fast_fee/agreement.docx
             runs/t4_fast_table/agreement.docx
           against: corpus/base.docx
+          json-report: fast.json
 
       - name: Assert the fast runs were caught
+        shell: python
+        env:
+          FAST_EXIT_CODE: ${{ steps.fast.outputs.exit-code }}
         run: |
-          if [ "${{ steps.fast.outputs.exit-code }}" = "0" ]; then
-            echo "::error::the fast agent runs should have failed the check"
-            exit 1
-          fi
-          echo "caught ${{ steps.fast.outputs.errors }} error(s), as expected"
+          import json
+          import os
+          from pathlib import Path
+
+          code = os.environ["FAST_EXIT_CODE"]
+          if code != "1":
+              raise SystemExit(f"Expected exit code 1 for the fast runs, got {code!r}")
+          files = json.loads(Path("fast.json").read_text(encoding="utf-8"))["files"]
+          paths = sorted(Path(item["path"]).as_posix() for item in files)
+          if paths != ["runs/t4_fast_fee/agreement.docx", "runs/t4_fast_table/agreement.docx"]:
+              raise SystemExit(f"Unexpected fast-run files: {paths}")
+          for item in files:
+              errors = sorted(f["code"] for f in item["findings"] if f["severity"] == "error")
+              if errors != ["CMT005", "FID001"]:
+                  raise SystemExit(f"{item['path']}: expected CMT005 and FID001, got {errors}")
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

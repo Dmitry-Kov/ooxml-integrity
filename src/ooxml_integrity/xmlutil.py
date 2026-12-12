@@ -91,7 +91,7 @@ def text_contexts(root, tag: str):
             yield node, path, space
         children = [(child, name(child)) for child in node if isinstance(child.tag, str)]
         totals = Counter(key for _, key in children)
-        positions = Counter()
+        positions: Counter[str] = Counter()
         for ordinal, (child, key) in enumerate(children, 1):
             positions[key] += 1
             count = len(children) if key == '*' else totals[key]
