@@ -1,5 +1,19 @@
 # Browser validation
 
+## Published 0.14.2 pin — 2026-12-12 (UTC)
+
+[Release verification](https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48939307703)
+tested the wheel from `d53800d5d6124056f143977c3b8b9ad8581e023c`
+in an isolated preview with Pyodide 314.0.6 and Chromium 159.0.8154.6.
+The [publication record](../evidence/releases/0.14.2/publication.json) contains
+the wheel digest and the six public page file hashes used to identify this revision.
+
+The public worker now requests `ooxml-integrity==0.14.2`. The PR must pass
+both Chromium jobs, one with the public PyPI package and one with a checkout
+wheel. Pages repeats both on the deployment commit and records the exact
+commit, runtime and browser build in the [browser receipts](../tests/browser/README.md).
+Neither browser mode ran locally.
+
 ## Published 0.14.1 pin — 2026-12-11 (UTC)
 
 Source CI passed on the tagged commit `537aa4137885a6375b61acadf3c9a093f389fd45`.

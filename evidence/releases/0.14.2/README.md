@@ -1,4 +1,8 @@
-# 0.14.2 candidate validation
+# 0.14.2 validation
+
+The [publication record](publication.json) links the tagged commit to the
+release jobs, archive hashes and browser demo files. The candidate results
+below were collected before publication.
 
 The [release notes](../../../docs/releases/0.14.2.md) describe the changes
 since 0.14.1. These measurements reuse local fixtures and existing captures.

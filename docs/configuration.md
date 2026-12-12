@@ -305,14 +305,15 @@ before it is matched; expectations and the baseline apply after.
 
 ## Findings in the pull request, not in a log
 
-With an Action ref containing the fix, omitting the `fail-on` input uses the
-same threshold as the CLI. An explicit input overrides the project config.
+Omit `fail-on` to use the same threshold as the CLI. An explicit input
+overrides the project config. Starting with `v0.14.2`, the job summary
+shows the effective threshold when findings fail the step.
 The step still publishes reports for findings that fail the gate. A report
 error fails the step even if the human-readable check passed. Give
 `json-report` and `sarif` separate, writable file paths.
 
 ```yaml
-- uses: Dmitry-Kov/ooxml-integrity@v0.14.1
+- uses: Dmitry-Kov/ooxml-integrity@v0.14.2
   id: docs
   continue-on-error: true
   with:
@@ -340,7 +341,7 @@ staged `.docx` documents, `.pptx` presentations, `.potx` templates and
 ```yaml
 repos:
   - repo: https://github.com/Dmitry-Kov/ooxml-integrity
-    rev: v0.14.1   # 0.10.0 and earlier have no hook
+    rev: v0.14.2   # 0.10.0 and earlier have no hook
     hooks:
       - id: ooxml-integrity
 ```

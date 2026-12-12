@@ -79,7 +79,11 @@ describe this token-free workflow. Never put API tokens in the repository or log
    Verify the GitHub Release points to the tested tag and contains both files.
 6. Update current README/configuration/landing-page Action examples to the new
    public tag. Update `CHECKER_VERSION` in `demo/worker.js` in a separate PR after
-   the package is available. The default browser suite must now install that exact version
+   the package is available. Use branch `release/VERSION-public-pins` for this PR.
+   The release browser job on these branches also installs the exact version
+   from public PyPI into a fresh Python environment and runs the installed-package
+   smoke test. Keep the tagged Python sources unchanged for this comparison.
+   The default browser suite must now install that exact version
    from public PyPI and pass, as must the checkout-wheel preview suite. Record
    the package/runtime/browser versions and page revision in `demo/VALIDATION.md`.
    Merge the pin update only after those checks pass; Pages repeats both suites

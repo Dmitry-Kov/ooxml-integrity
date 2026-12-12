@@ -1,0 +1,97 @@
+{
+  "version": "0.14.2",
+  "verified_utc": "2026-12-12T06:06:27Z",
+  "tag": "v0.14.2",
+  "tag_object": "bc25e6559af66f92f55b0c7d55e585d3de69369e",
+  "tag_commit": "d53800d5d6124056f143977c3b8b9ad8581e023c",
+  "source_ci": {
+    "id": 48938266237,
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48938266237",
+    "event": "push",
+    "conclusion": "success"
+  },
+  "release_run": {
+    "id": 48939307703,
+    "name": "Release",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/48939307703",
+    "commit": "d53800d5d6124056f143977c3b8b9ad8581e023c",
+    "ref": "v0.14.2",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 150520118600,
+        "name": "Verify release prerequisites",
+        "conclusion": "success"
+      },
+      {
+        "id": 150520168068,
+        "name": "Verify the published Action ref",
+        "conclusion": "success"
+      },
+      {
+        "id": 150520168116,
+        "name": "build / Wheel, sdist and Pyodide",
+        "conclusion": "success"
+      },
+      {
+        "id": 150520975110,
+        "name": "Publish to PyPI",
+        "conclusion": "success"
+      },
+      {
+        "id": 150521098446,
+        "name": "Create GitHub Release",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "github_release": {
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.14.2",
+    "published_at": "2026-12-12T06:04:50Z",
+    "assets": [
+      {
+        "name": "ooxml_integrity-0.14.2-py3-none-any.whl",
+        "bytes": 216430,
+        "sha256": "c1832bfd29b0c2880e706c890d77e136d325542fd49e5682f6984a8200a2f58d",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.14.2/ooxml_integrity-0.14.2-py3-none-any.whl"
+      },
+      {
+        "name": "ooxml_integrity-0.14.2.tar.gz",
+        "bytes": 1929141,
+        "sha256": "b26fb0c8fdad7c2bd8fe27e9f7997ce92e836b0b9ccb0a00eb3de6852b2c018f",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.14.2/ooxml_integrity-0.14.2.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 212,
+        "sha256": "c13e3616f702a09394ee0aa87a25bf1d884e34059217e415f9f3de921db0b3a5",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.14.2/SHA256SUMS"
+      }
+    ]
+  },
+  "pypi": {
+    "url": "https://pypi.org/project/ooxml-integrity/0.14.2/",
+    "sha256": {
+      "ooxml_integrity-0.14.2-py3-none-any.whl": "c1832bfd29b0c2880e706c890d77e136d325542fd49e5682f6984a8200a2f58d",
+      "ooxml_integrity-0.14.2.tar.gz": "b26fb0c8fdad7c2bd8fe27e9f7997ce92e836b0b9ccb0a00eb3de6852b2c018f"
+    },
+    "verification": "Compared the SHA-256 values on both PyPI file detail pages with the GitHub Release asset digests. Both files were uploaded via Trusted Publishing."
+  },
+  "matches_local_candidate": true,
+  "browser": {
+    "mode": "Isolated preview of the release wheel",
+    "version": "159.0.8154.6",
+    "engine": "Chromium",
+    "pyodide": "314.0.6"
+  },
+  "scope": "The release workflow installed the wheel and sdist in fresh environments. The public PyPI installation smoke check and both public pin browser checks run separately on the pin update PR.",
+  "public_page_sha256": {
+    "index.html": "ec10df04e9f1fe1434ef46904ce88f81f6a86695ec76e2fa5e74dd5d16154668",
+    "style.css": "c39ff1c782ab0185d890ec814d0f174345d50c8fb7a7daff0fb5d44372eeb2c9",
+    "app.js": "bc2f6424ec4a17b79f41d8cd419099fc4054865d016dcc354bf60a0aa1840ff6",
+    "worker.js": "3f9b7dc6acb3bfda17b5749fcab77eee02ac053db2f43d992cbb061ea7d53d39",
+    "bridge.py": "ad4dab2403a8e2d9d2437cd417de217c64d2a01123158b14bfb7424f690b45bb",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955"
+  }
+}
