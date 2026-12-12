@@ -5,9 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Reports here are public. A description is enough; attaching a document is optional.
-        To attach a confidential document or pair, run `ooxml-integrity anonymize` on it first and open the copies before posting.
-        Review any report excerpts before posting: they can contain filenames or document text.
+        For public issues, attach only synthetic files or files that are already public.
+        A description of the problem without attachments is enough.
+        Keep confidential files private, even after running `anonymize`.
+        Check report excerpts for filenames, reviewer names and document text before posting.
         The browser demo does not send files or findings to this form.
   - type: dropdown
     id: outcome
@@ -71,7 +72,7 @@ body:
     id: reproduction
     attributes:
       label: Reproduction or report excerpt (optional)
-      description: A small script, synthetic example, or reviewed excerpt helps. Private files and full JSON reports are not required.
+      description: A small script, a synthetic example or a report excerpt checked for sensitive information can help.
     validations:
       required: false
   - type: textarea

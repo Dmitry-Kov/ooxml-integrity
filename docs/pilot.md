@@ -107,11 +107,15 @@ separately. A suppressed finding is not a confirmed fix.
 
 [Open the feedback form](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=checker-feedback.yml)
 with your generator/version, checker version, finding codes, intended edit,
-expected/actual behavior and how you verified it. GitHub issues are public.
-A text description is enough; a document attachment is optional. To attach a
-confidential pair, [anonymize it](anonymize.md) first. To discuss a
-pilot, describe the workflow and say you would like to try a session. Scheduling
-and any private exchange can be agreed separately in that conversation.
+expected/actual behavior and how you verified it.
+
+For public issues, attach only synthetic files or files that are already public.
+A description of the problem without attachments is enough.
+Keep confidential files private, even after running [`anonymize`](anonymize.md#limits).
+Review report excerpts for filenames, reviewer names and document text before posting.
+
+To discuss a pilot, describe the workflow and say you would like to try a
+session. You can agree on a time and a private way to follow up separately.
 
 After the first useful run, agree whether to check back at 7 and 28 days. Record
 whether the checker actually ran again, stayed in CI, was disabled, or remains
