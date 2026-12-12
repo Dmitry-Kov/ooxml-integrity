@@ -7,6 +7,9 @@ on:
       - "demo/**"
       - "tests/browser/**"
       - "research/prepare_browser_preview.py"
+      - "research/prepare_review_site.mjs"
+      - "examples/docx-review/**.docx"
+      - "evidence/docx-review-examples/SHA256SUMS"
       - ".github/workflows/browser.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -38,13 +41,16 @@ jobs:
         run: |
           node --check demo/app.js
           node --check demo/worker.js
+          node --check demo/review/review.js
       - name: Verify bundled font checksums
         working-directory: demo/fonts
         run: sha256sum --check SHA256SUMS
+      - name: Stage public demo and verified review examples
+        run: node research/prepare_review_site.mjs "$RUNNER_TEMP/site"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: demo
+          path: ${{ runner.temp }}/site
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

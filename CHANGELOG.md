@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The [interactive review examples](https://dmitry-kov.github.io/ooxml-integrity/review/)
+  have English and Russian controls. Compare saved DOCX
+  outputs, inspect the text and JSON reports and download a rechecked copy
+  of the hidden reply example.
+
 - [Three DOCX examples](examples/docx-review/README.md) show how to isolate
   a new hidden reply, detect a broken range across paragraphs and allow a
   requested rejection while still checking for lost messages. The regression

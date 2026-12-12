@@ -1,8 +1,9 @@
 # Real browser checks
 
 This suite runs the static demo in Chromium with actual Pyodide, Python,
-fonts and package installation. It serves only the selected demo directory on
-loopback port 8766. The server stops when Playwright finishes; an existing
+fonts and package installation. It serves the selected demo directory and
+the same checksum-verified review files as Pages on loopback port 8766.
+The server stops when Playwright finishes. An existing
 server on that port is an error, so a run cannot accidentally test a stale site.
 
 From the repository root, with Node 24+ and the Python development environment:
@@ -37,6 +38,11 @@ during release preparation. It does not publish a package or change
 the repository version.
 
 Both release and wheel runs cover the following scenarios.
+
+- The interactive review examples run the CLI-equivalent checks on the
+  WordCraft, ibisOffice and Jubarte files. Tests exercise repair and download,
+  inherited findings, declared changes, a failed example request and retry,
+  switching examples during Python startup, both languages and a narrow screen.
 
 - The standalone walkthrough compares the same edited fee with a detached
   and an attached comment. Test both languages, the narrow layout and
@@ -81,7 +87,8 @@ The reusable [browser workflow](../../.github/workflows/browser.yml) runs on
 relevant PRs and can be started manually. It checks the pinned release and a
 newly built checkout wheel in separate jobs. The [Pages workflow](../../.github/workflows/pages.yml)
 calls that same workflow and declares it as a dependency of deployment. It
-uploads only `demo/`, never the preview directory. Both jobs are read-only;
+uploads a copy of `demo/` with the verified DOCX examples staged under
+`review/files/`. The preview stays local to the wheel job. Both jobs are read-only.
 Pages write permission and the environment are confined to the deployment job.
 Receipts are uploaded as `browser-release-<sha>` and `browser-wheel-<sha>`.
 

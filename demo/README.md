@@ -8,6 +8,17 @@ from synthetic DOCX files. It needs no file selection or runtime download.
 [A regression test](../tests/test_comment_walkthrough.py) checks the table,
 comment markers and results against the actual packages and CLI.
 
+The [interactive DOCX examples](https://dmitry-kov.github.io/ooxml-integrity/review/)
+also have a [Russian interface](https://dmitry-kov.github.io/ooxml-integrity/review/?lang=ru).
+The illustrations explain [recorded Word observations](../evidence/docx-review-examples/README.md).
+The verdicts and reports come from running the checker in this tab. Switch
+between saved WordCraft, ibisOffice and Jubarte outputs to repeat the
+[CLI comparisons](../examples/docx-review/README.md). The reports stay in English.
+Only the earlier WordCraft reply example offers repair. The adapter checks
+the names and SHA-256 digests of both inputs, calls `fix` in a temporary
+directory and compares the new copy with the original workshop plan before
+offering it as a download. This does not enable repair of uploaded files.
+
 The demo is also the project's landing page. It opens with the contract example,
 then lets visitors check a file or run a bundled example. Further down are the
 DOCX comparison results, PPTX measurement notes, installation examples and
@@ -19,9 +30,10 @@ numerical comparison to its evidence. The side-by-side contract is an
 illustration, not a Word screenshot. [The validation record](VALIDATION.md)
 records the inspected HTML/CSS and desktop/narrow viewports.
 
-The page uses plain CSS, JavaScript and a small Python adapter, with no framework
-or build step. Document processing runs in the browser. GitHub Pages serves the
-committed `demo/` directory. On relevant pushes to `main` or a manual run,
+The page uses plain CSS, JavaScript and a small Python adapter. Document
+processing runs in the browser. GitHub Pages serves a copy of `demo/` with
+the ten checksum-verified review files staged under `review/files/`.
+On relevant pushes to `main` or a manual run,
 `.github/workflows/pages.yml` first requires both real-browser suites: the
 pinned release and a separate preview of the checkout's wheel. Only then can
 its deployment job run. A newer Pages run cancels a superseded run.
@@ -127,8 +139,10 @@ without that optional API keep the full visible interface.
 ## Run and verify locally
 
 ```sh
-cd demo
-python -m http.server 8765 --bind 127.0.0.1
+# From the repository root with Node 24 or later
+site="$(mktemp -d)/site"
+node research/prepare_review_site.mjs "$site"
+python -m http.server 8765 --bind 127.0.0.1 --directory "$site"
 # Open http://127.0.0.1:8765/ (file:// does not support this module-worker setup).
 ```
 
@@ -141,9 +155,10 @@ speed up repeat visits.
 From the repository's development environment:
 
 ```sh
-python -m pytest tests/test_browser_demo.py
+python -m pytest tests/test_browser_demo.py tests/test_review_bridge.py
 node --check demo/app.js
 node --check demo/worker.js
+node --check demo/review/review.js
 ```
 
 The [browser suite](../tests/browser/README.md) runs real Pyodide in Chromium,
@@ -151,8 +166,8 @@ installs the exact public package, and tests the examples, uploads, JSON/coverag
 Doctor, startup failures, delayed downloads and the real 60-second termination
 path. It also runs against a built wheel using an isolated generated preview.
 The public worker has no URL, local-storage or message override for its package.
-The preview generator changes only a copy under `tmp/`; Pages always uploads
-the committed `demo/` directory.
+The preview generator changes only a copy under `tmp/`. Pages stages the
+public worker with the release pin and rejects preview artifacts.
 
 The static demo and browser test dependencies are not included in the PyPI
 distribution. Adapter and preview tests skip when run from an sdist without

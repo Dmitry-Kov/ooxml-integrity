@@ -28,9 +28,11 @@ comment on that cell. Exit code `1` fails a CI job; `--json` gives machine-reada
 Both copies show EUR 14,000. Switch between them to see where the reviewer's
 note went. No installation or document upload is needed.
 
-**Did the review survive?** [Try three edits to one workshop plan](examples/docx-review/README.md).
+**Did the review survive?** [Try three edits in your browser](https://dmitry-kov.github.io/ooxml-integrity/review/)
+or [run the same checks in the CLI](examples/docx-review/README.md).
 Find a new hidden reply in WordCraft, check a paragraph split in ibisOffice
-and reject an insertion in Jubarte while keeping the discussion.
+and reject an insertion in Jubarte while keeping the discussion. You can
+repair the hidden reply in a copy and download the checked DOCX.
 
 **Editing contracts or review drafts?** [Try a 30-minute DOCX pilot](docs/pilot.md)
 with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)

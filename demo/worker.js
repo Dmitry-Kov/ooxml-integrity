@@ -87,7 +87,7 @@ self.onmessage = async ({ data }) => {
     }
     return;
   }
-  const { id, action, file, source, coverage } = data;
+  const { id, action, file, source, coverage, mode } = data;
   if (busy) { postMessage({ type: "error", id, error: "A check is already running." }); return; }
   busy = true;
   const paths = [];
@@ -95,8 +95,9 @@ self.onmessage = async ({ data }) => {
   try {
     py = await ready;
     const request = { action, coverage: Boolean(coverage) };
-    if (action === "check") {
-      request.path = filePath(file, "input");
+    if (action === "review") request.mode = mode;
+    if (action === "check" || action === "review" || action === "repair-reply") {
+      request.path = filePath(file, "input", action !== "check");
       if (source && !/\.docx$/i.test(file.name)) throw new Error("Fidelity comparison requires two .docx files.");
       if (source) request.source = filePath(source, "source", true);
     }
@@ -115,24 +116,32 @@ self.onmessage = async ({ data }) => {
       fontsReady = true;
       if (action === "doctor") { postMessage({ type: "result", id, result: doctor }); return; }
     }
-    if (action === "check") {
-      py.FS.writeFile(request.path, new Uint8Array(file.bytes));
+    if (request.path) {
       paths.push(request.path);
+      py.FS.writeFile(request.path, new Uint8Array(file.bytes));
       if (source) {
-        py.FS.writeFile(request.source, new Uint8Array(source.bytes));
         paths.push(request.source);
+        py.FS.writeFile(request.source, new Uint8Array(source.bytes));
       }
     }
     // Names and document contents are data, never interpolated into Python code.
     py.globals.set("_demo_request", JSON.stringify(request));
     try {
       const result = JSON.parse(py.runPython("dispatch(_demo_request)"));
-      postMessage({ type: "result", id, result });
+      if (action === "repair-reply") {
+        result.repaired = Uint8Array.from(atob(result.repaired), char => char.charCodeAt(0)).buffer;
+        postMessage({ type: "result", id, result }, [result.repaired]);
+      } else {
+        postMessage({ type: "result", id, result });
+      }
     } finally { py.globals.delete("_demo_request"); }
   } catch (error) {
     postMessage({ type: "error", id, error: error.stack || String(error) });
   } finally {
-    for (const path of paths) py.FS.unlink(path);
-    busy = false;
+    try {
+      for (const path of paths) {
+        if (py.FS.analyzePath(path).exists) py.FS.unlink(path);
+      }
+    } finally { busy = false; }
   }
 };
