@@ -1,7 +1,7 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.14.2
+    python research/release_smoke.py --version 0.15.0
 These CLI checks run without Office, network access or font files.
 """
 from __future__ import annotations

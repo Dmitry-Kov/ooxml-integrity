@@ -92,10 +92,13 @@ def _load_toml(path: Path) -> dict[str, Any]:
     try:
         with open(path, "rb") as fh:
             return tomllib.load(fh)
-    except tomllib.TOMLDecodeError as e:
-        raise ConfigError(f"{path} is not valid TOML: {e}") from None
     except UnicodeDecodeError:
         raise ConfigError(f"{path} is not UTF-8 text, as TOML requires") from None
+    except (ValueError, RecursionError) as e:
+        # The parser also raises plain ValueError for overlong integers.
+        raise ConfigError(f"{path} is not valid TOML: {e}") from None
+    except FileNotFoundError:
+        raise ConfigError(f"config file not found: {path}") from None
     except OSError as e:
         raise ConfigError(f"cannot read config file {path}: {e.strerror or e}") from None
 
@@ -179,11 +182,8 @@ class Policy:
         up thinking a rule is off when it is on.
         """
         if explicit is not None:
-            p = Path(explicit)
-            if not p.exists():
-                raise ConfigError(f"config file not found: {p}")
             # None only comes back when the file is not required.
-            return cast("Policy", cls._from_file(p))
+            return cast("Policy", cls._from_file(Path(explicit)))
 
         here = Path(start).resolve()
         for d in (here, *here.parents):
@@ -356,6 +356,7 @@ class Policy:
 
 # ---------------------------------------------------------------- baseline
 _BODY_LOSSES = ("FID004", "FID005", "FID006", "FID007")
+_REVISION_LOSSES = ("FID009", "FID010")
 
 
 def _loss_scope(f: Finding) -> str | None:
@@ -364,7 +365,7 @@ def _loss_scope(f: Finding) -> str | None:
         after = f.extra.get("after")
         if type(after) is int and after >= 0:
             return "total" if after == 0 else "partial"
-    elif f.code in _BODY_LOSSES:
+    elif f.code in _BODY_LOSSES or f.code in _REVISION_LOSSES:
         # Bodies are grouped by text (and by story role for headers and
         # footers). Even an explicitly empty story can occupy several slots.
         lost, count = f.extra.get("lost"), f.extra.get("in_source")
@@ -417,7 +418,7 @@ def fingerprint(file: str, f: Finding) -> str:
         variant = f.extra.get("variant", "")
         if tag:
             stable = f"story={kind}/{variant}:tag={tag}"
-    elif f.code in ("FID009", "FID010"):
+    elif f.code in _REVISION_LOSSES:
         body = f.extra.get("body")
         if isinstance(body, str):
             digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
@@ -488,8 +489,12 @@ def fingerprint(file: str, f: Finding) -> str:
     if scope is not None:
         # A partial and a total loss may both be errors (or both warnings
         # in a fallback). Keep the scope independent of the rule severity.
+        fields.append(f"loss={scope}")
+    if scope is not None or f.code in ("PPT001", "PPT003", "PPT004", "PPT006"):
+        # Measurements may drift within a level. A known layout warning
+        # must not absorb an error, even if policy maps both to one level.
         level = f.original_severity or f.severity
-        fields.extend((f"loss={scope}", f"level={level.value}"))
+        fields.append(f"level={level.value}")
     return "::".join(_fingerprint_field(value) for value in fields)
 
 
@@ -533,14 +538,14 @@ def make_baseline(results: dict[str, list[Finding]]) -> dict[str, Any]:
 
 def read_baseline(path: str | os.PathLike) -> dict[str, int]:
     p = Path(path)
-    if not p.exists():
-        raise ConfigError(
-            f"baseline not found: {p}. Create one with --write-baseline {p}")
     try:
         with open(p, encoding="utf-8") as fh:
             data = json.load(fh)
-    except (json.JSONDecodeError, UnicodeDecodeError) as e:
-        raise ConfigError(f"{p} is not a ooxml-integrity baseline: not JSON ({e})") from None
+    except FileNotFoundError:
+        raise ConfigError(
+            f"baseline not found: {p}. Create one with --write-baseline {p}") from None
+    except (ValueError, RecursionError) as e:
+        raise ConfigError(f"{p} is not a ooxml-integrity baseline: cannot read JSON ({e})") from None
     except OSError as e:
         raise ConfigError(f"cannot read baseline {p}: {e.strerror or e}") from None
     if not isinstance(data, dict) or "findings" not in data:

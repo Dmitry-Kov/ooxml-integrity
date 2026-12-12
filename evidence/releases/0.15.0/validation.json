@@ -1,0 +1,48 @@
+{
+  "version": "0.15.0",
+  "prepared_on": "2026-12-12",
+  "base_head": "dd7c45789be183b763d1ac4f65d6b734e0e52f6e",
+  "checker_commit": "d0f9005bc30e0074e42b071c2865661a1bf96042",
+  "scope": "Local candidate built with uv and hatchling, wheel from sdist. The package sources match the checker commit except for the version. The release workflow builds and tests its own archives.",
+  "python": "3.12.16",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "tools": {
+    "pytest": "9.2.0",
+    "mypy": "2.4.1",
+    "ruff": "0.16.10",
+    "fonttools": "4.69.1",
+    "lxml": "6.2.1",
+    "packaging": "26.4"
+  },
+  "local_archive_sha256": {
+    "ooxml_integrity-0.15.0-py3-none-any.whl": "0430f299c1c792d26e65fc6feaf4d1cd1e232ee5d7c073e08216931ffdf8b3c1",
+    "ooxml_integrity-0.15.0.tar.gz": "dad2c6b195cacf2aaba80c4cda907f38828c4ab2851a582fa680ccd50808c837"
+  },
+  "checks": {
+    "pytest": "4121 passed, 7 skipped in 181.63s (0:03:01)",
+    "skips": "One optional macOS agent runtime was unavailable. Six font substitution cases require installed fonts to be absent.",
+    "sdist_pytest": "2040 passed, 320 skipped in 95.55s (0:01:35)",
+    "ruff": "Passed",
+    "mypy": "Passed",
+    "reference_deck": "corpus/deck.pptx: reports exactly the 11 expected findings",
+    "frozen_checker": "16 passed, 122 deselected in 4.21s",
+    "metadata": "Identical wheel METADATA and sdist PKG-INFO with README parity. Both passed twine 7.0.0 check --strict.",
+    "wheel_smoke": "Passed in a fresh environment.",
+    "sdist_smoke": "Passed in a separate fresh environment.",
+    "browser_preview": {
+      "engine": "Chromium",
+      "version": "159.0.8154.6",
+      "playwright": "1.65.1",
+      "pyodide": "314.0.6",
+      "wheel_sha256": "0430f299c1c792d26e65fc6feaf4d1cd1e232ee5d7c073e08216931ffdf8b3c1",
+      "passed": 8,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "not_run_locally": [
+    "Other operating systems and Python versions",
+    "New native Office renders",
+    "Remote Action via the unpublished tag"
+  ]
+}

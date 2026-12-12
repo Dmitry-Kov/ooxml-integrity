@@ -8,8 +8,9 @@ from lxml import etree as E
 import pytest
 
 from conftest import needs_evidence, read_part, repack, run_cli
-from ooxml_integrity import compare
+from ooxml_integrity import ERROR, compare
 from ooxml_integrity.coverage import docx_coverage
+from ooxml_integrity.policy import apply_baseline, make_baseline
 from ooxml_integrity.xmlutil import fromstring
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
@@ -131,6 +132,29 @@ def test_duplicate_note_wording_counts_revision_bearing_notes(base_docx, tmp_pat
     output = repack(source, tmp_path/'output.docx', {'word/'+kind+'s.xml':E.tostring(root)})
     found = findings(source, output)
     assert len(found) == 1 and found[0].extra['lost'] == 1 and found[0].extra['in_source'] == 2
+
+
+@pytest.mark.parametrize('kind', ['footnote', 'endnote'])
+def test_baseline_reopens_loss_of_last_revised_note(base_docx, tmp_path, kind):
+    source, output = tmp_path/'source.docx', tmp_path/'output.docx'
+    revised, plain = [('ins', 'same')], [(None, 'same')]
+
+    def loss(count):
+        # Keep two identical notes in both documents. Only review presence changes.
+        other = revised if count == 2 else plain
+        package(base_docx, source, [revised, other], kind)
+        package(base_docx, output, [plain, other], kind)
+        finding, = findings(source, output)
+        assert (finding.code, finding.severity) == ('FID010', ERROR)
+        assert finding.extra == {'tag': 'ins', 'body': 'same', 'lost': 1, 'in_source': count}
+        return finding
+
+    partial = loss(2)
+    allowance = make_baseline({output.name: [partial]})['findings']
+    kept, suppressed = apply_baseline(output.name, [partial], allowance.copy())
+    assert not kept and len(suppressed) == 1
+    total = loss(1)
+    assert apply_baseline(output.name, [total], allowance) == ([total], [])
 
 
 @pytest.mark.parametrize('kind', ['footnote', 'endnote'])

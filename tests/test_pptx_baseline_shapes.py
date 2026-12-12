@@ -8,6 +8,7 @@ from conftest import run_cli
 from pptx import Presentation
 from pptx.util import Inches
 
+from ooxml_integrity import ERROR, INFO, WARN, Finding, Policy
 from ooxml_integrity.fonts import ResolvedFace
 from ooxml_integrity.policy import apply_baseline, fingerprint, make_baseline
 from ooxml_integrity.pptx_checks import (
@@ -125,6 +126,47 @@ def test_overlap_identifies_both_boxes(tmp_path, unique_first):
     assert overlap(b, a) != overlap(c, a)
     if not unique_first:
         assert overlap(a, b) == overlap(b, a)
+
+
+def test_baselined_overlap_warning_cannot_hide_a_later_error(tmp_path):
+    path, baseline = tmp_path / "overlap.pptx", tmp_path / "known.json"
+    _write_deck(path, (2, 3), None)
+    prs = Presentation(path)
+    second = prs.slides[0].shapes[1]
+    args = ("check", str(path), "--no-config")
+
+    # The first box spans 1–4 inches. Record a one-third overlap.
+    second.left = Inches(3)
+    prs.save(path)
+    assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
+    for left, expected, bucket, level in (
+        (2.75, 0, "suppressed", "warn"),
+        (1, 1, "findings", "error"),
+    ):
+        second.left = Inches(left)
+        prs.save(path)
+        result = run_cli(*args, "--baseline", str(baseline), "--json")
+        report, = json.loads(result.stdout)["files"]
+        assert result.returncode == expected, report
+        overlap, = [f for f in report[bucket] if f["code"] == "PPT006"]
+        assert overlap["severity"] == level
+
+
+@pytest.mark.parametrize("code,low,high", [
+    ("PPT001", WARN, ERROR), ("PPT003", WARN, ERROR),
+    ("PPT004", INFO, WARN), ("PPT006", WARN, ERROR),
+])
+def test_layout_baseline_uses_severity_before_overrides(code, low, high):
+    path = "slides.pptx"
+    old = Finding(code, low, "known", where="slide1/Caption")
+    worse = Finding(code, high, "changed", where=old.where)
+    policy = Policy(severity={code: "warn"})
+    (adjusted, raised), _ = policy.apply(path, [old, worse])
+    assert adjusted.severity == raised.severity == WARN
+    allowance = make_baseline({path: [old]})["findings"]
+    kept, suppressed = apply_baseline(path, [raised, adjusted], allowance)
+    assert kept == [raised]
+    assert suppressed == [(adjusted, "in baseline")]
 
 
 def test_missing_font_counts_shapes_and_tracks_which_ones(tmp_path, monkeypatch):

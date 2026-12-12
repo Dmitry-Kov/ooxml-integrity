@@ -1,0 +1,55 @@
+{
+  "scope": "Single-file check() and check_pptx() on public regression files selected by research/realworld_scan.py scan on 2026-12-12. Each wheel was installed in a separate environment with fonttools. Input bytes were verified against Git blob IDs at the pinned revisions.",
+  "corpora_commits": {
+    "libreoffice": "382bad999f5d43448458ce2a3170a24c1781c867",
+    "apache-poi": "3b299acbf0195299f4cca3ba4207dd36b66d3210",
+    "docx4j": "49e66dd85bad4d2292b42222bf4867adea637a3a",
+    "open-xml-sdk": "431ab05cf160248cc3885a4a766026d4f8243792",
+    "python-docx": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "python-pptx": "278b47b1dedd5b46ee84c286e77cdfb0bf4594be"
+  },
+  "wheel_sha256": {
+    "ooxml_integrity-0.14.2-py3-none-any.whl": "c1832bfd29b0c2880e706c890d77e136d325542fd49e5682f6984a8200a2f58d",
+    "ooxml_integrity-0.15.0-py3-none-any.whl": "0430f299c1c792d26e65fc6feaf4d1cd1e232ee5d7c073e08216931ffdf8b3c1"
+  },
+  "platform": {
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.16",
+    "lxml": "6.2.1",
+    "fonttools": "4.69.1"
+  },
+  "per_file_results_sha256": {
+    "0.14.2": "e7dde3b76c4c870c19f54b9435748d015bd8bee0ec4da85dd8bde4eb93f71426",
+    "0.15.0": "e7dde3b76c4c870c19f54b9435748d015bd8bee0ec4da85dd8bde4eb93f71426"
+  },
+  "per_file_results_sha256_of": "Scan rows with paths relative to the corpora root as JSON with sorted keys and compact separators.",
+  "changed_ordered_findings": 0,
+  "docx": {
+    "paths": 1887,
+    "distinct_bytes": 1851,
+    "findings": 1727,
+    "files_with_findings": 314,
+    "files_with_errors": 130,
+    "files_with_INT001": 0,
+    "crashes": 0
+  },
+  "decks": {
+    "paths": 610,
+    "distinct_bytes": 607,
+    "findings": 463,
+    "files_with_findings": 147,
+    "files_with_errors": 58,
+    "files_with_INT001": 0,
+    "crashes": 0
+  },
+  "total": {
+    "paths": 2497,
+    "distinct_bytes": 2458,
+    "findings": 2190,
+    "files_with_findings": 461,
+    "files_with_errors": 188,
+    "files_with_INT001": 0,
+    "crashes": 0
+  },
+  "limitations": "Counts apply to both scans. No comparison against a source document, project policy, baseline, Office rendering or independent labels. Layout estimates depend on the installed fonts."
+}

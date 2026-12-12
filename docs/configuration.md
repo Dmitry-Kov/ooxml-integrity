@@ -101,6 +101,12 @@ also includes the rule's severity before project overrides. Exact counts
 stay out of the key. A drop from 2 to 1 can match a drop from 200 to 199, but
 neither matches a drop to zero. Use an expectation when the count matters.
 
+For tracked changes, `FID009` and `FID010` keep the number lost in the key.
+They also distinguish partial from total loss. If the source changes, a
+recorded loss of one of two identical insertions cannot hide the loss of
+the only remaining insertion. The same applies to tracked deletions and
+to revision presence in footnotes and endnotes.
+
 The baseline records only eligible findings. For example, a corrupt ZIP
 (`PKG002`) prevents the checker from reading the document. The next run
 must still report that failure even if an older baseline lists it.
@@ -124,13 +130,20 @@ changes which names repeat. An editor that swaps IDs between namesakes
 can move an allowance to another shape. `PPT000` remains an
 [incomplete check](#incomplete-checks).
 
+For text overflow (`PPT001`, `PPT003`), off-slide shapes (`PPT004`) and
+overlap (`PPT006`), v4 uses the severity before project overrides. An
+overlap can change size and still match an accepted warning. If it reaches
+the error threshold, the checker reports it again. A change to a lower
+severity also requires review. Use the same fonts when comparing results
+because font substitution can affect overflow severity.
+
 ### Migrate to baseline v4
 
-The development checker reads and writes v4. Reading v1, v2 or v3 exits
+Version 0.15.0 reads and writes v4. Reading v1, v2 or v3 exits
 with code `2`. A v3 file lacks the information needed to distinguish a
 partial loss from a total loss. Changing the version number by hand cannot
-recover it. The published 0.14.2 checker still uses v3. When both baseline
-options are supplied, the development checker validates the input version
+recover it. Version 0.14.2 uses v3. When both baseline
+options are supplied, 0.15.0 validates the input version
 before writing. Use `--write-baseline` alone to create the new file.
 
 1. Keep the old file for rollback. Check a known, reviewed revision of the
@@ -193,7 +206,7 @@ reason = "the release step rewrites the draft number in the header"
 match = { story_kind = "header", variant = "default" }
 ```
 
-The development checker reports the first addition of a tracked construct
+Version 0.15.0 reports the first addition of a tracked construct
 in the main document as `FID002` INFO. For example, use
 `--expect FID002:tag=rStyle,before=0,after=1` to require exactly one first
 character style reference. It checks the count only. The style name and

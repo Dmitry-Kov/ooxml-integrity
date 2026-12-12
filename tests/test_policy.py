@@ -296,6 +296,43 @@ def test_cli_reports_unreadable_input_as_a_usage_error(tmp_path, base_docx, opti
     assert r.stderr.startswith("ooxml-integrity: ")
 
 
+def test_summary_reports_an_unusable_document_path_as_a_finding(tmp_path):
+    path = tmp_path / ("Private" + "x" * 1150 + ".docx")
+    result = run_cli("check", str(path), "--no-config", "--summary-only")
+    assert result.returncode == 1
+    assert not result.stderr and "Private" not in result.stdout
+    report = json.loads(result.stdout)
+    assert report["status"] == "fail" and report["file_count"] == 1
+    # Depending on the OS, opening this name fails as missing or unreadable.
+    assert report["by_code"] in ({"PKG000": 1}, {"PKG002": 1})
+
+
+@pytest.mark.parametrize("option", ["--against", "--config", "--baseline"])
+def test_summary_rejects_an_unusable_option_path(tmp_path, base_docx, option):
+    path = tmp_path / ("Private" + "x" * 1150)
+    result = run_cli("check", str(base_docx), "--summary-only", option, str(path))
+    assert result.returncode == 2 and not result.stdout
+    assert result.stderr.startswith("ooxml-integrity: ") and "Traceback" not in result.stderr
+    if option == "--against":
+        assert "Private" not in result.stderr
+
+
+@pytest.mark.parametrize("value", ["1" * 5000, "[" * 1200 + "0" + "]" * 1200],
+                         ids=["oversized-integer", "deep-nesting"])
+def test_reader_limits_are_usage_errors_and_preserve_the_baseline(tmp_path, base_docx, value):
+    baseline = tmp_path / "known.json"
+    original = '{"version":' + value + ',"findings":{}}'
+    baseline.write_text(original, encoding="utf-8")
+    config = write_cfg(tmp_path, "fail-on = " + value)
+    for args in (["--summary-only", "--config", str(config)],
+                 ["--summary-only", "--baseline", str(baseline)],
+                 ["--baseline", str(baseline), "--write-baseline", str(baseline)]):
+        result = run_cli("check", str(base_docx), *args)
+        assert result.returncode == 2 and not result.stdout
+        assert result.stderr.startswith("ooxml-integrity: ") and "Traceback" not in result.stderr
+    assert baseline.read_text(encoding="utf-8") == original
+
+
 @pytest.mark.parametrize("option, key", [("--sarif", "runs"), ("--json-out", "files")])
 def test_an_os_error_at_a_report_destination_is_a_usage_error(
         tmp_path, tmp_docx, monkeypatch, capsys, option, key):

@@ -7,8 +7,9 @@ from lxml import etree as E
 import pytest
 
 from conftest import needs_evidence, repack, run_cli
-from ooxml_integrity import compare
+from ooxml_integrity import ERROR, compare
 from ooxml_integrity.coverage import docx_coverage
+from ooxml_integrity.policy import apply_baseline, make_baseline
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT/'evidence/docx-revisions'
@@ -62,6 +63,26 @@ def test_duplicate_wording_requires_enough_occurrences(base_docx, tmp_path, tag)
     found = text_findings(source, output)
     assert len(found) == 1
     assert found[0].extra['lost'] == 1 and found[0].extra['in_source'] == 2
+
+
+@pytest.mark.parametrize('tag', ['ins', 'del'])
+def test_baseline_reopens_loss_of_last_revision_text(base_docx, tmp_path, tag):
+    source, output = tmp_path/'source.docx', tmp_path/'output.docx'
+
+    def loss(count):
+        make(base_docx, source, ['review'] * count, tag)
+        make(base_docx, output, ['review'] * (count - 1) + ['changed'], tag)
+        finding, = text_findings(source, output)
+        assert (finding.code, finding.severity) == ('FID009', ERROR)
+        assert finding.extra == {'tag': tag, 'body': 'review', 'lost': 1, 'in_source': count}
+        return finding
+
+    partial = loss(2)
+    allowance = make_baseline({output.name: [partial]})['findings']
+    kept, suppressed = apply_baseline(output.name, [partial], allowance.copy())
+    assert not kept and len(suppressed) == 1
+    total = loss(1)
+    assert apply_baseline(output.name, [total], allowance) == ([total], [])
 
 
 @pytest.mark.parametrize('tag', ['ins', 'del'])
