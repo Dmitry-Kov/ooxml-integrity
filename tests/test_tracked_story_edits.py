@@ -257,3 +257,102 @@ def test_a_tracked_edit_in_the_word_endnote_with_a_pending_revision_is_kept(tmp_
            + '<w:r><w:t xml:space="preserve"> register on </w:t>')
     output = repack(source, tmp_path / "endnote.docx", {"word/endnotes.xml": endnotes.replace(old, new).encode()})
     assert _losses(source, output) == []
+
+
+@pytest.mark.parametrize("change", ["accept", "author", "date", "delete-history"])
+def test_comment_revision_changes_with_identical_visible_text(base_docx, tmp_path, change):
+    original = _ins(801, "Check fee")
+    edited = {"accept": _run("Check fee"),
+              "author": original.replace("Benchmark Editor", "Other editor"),
+              "date": original.replace("2026-09-30", "2026-10-01"),
+              "delete-history": original}[change]
+    if change == "delete-history":
+        original = _del(802, "Old fee") + original
+    source = _comments(base_docx, tmp_path / "source.docx", original, _run("Tax"))
+    output = _comments(base_docx, tmp_path / "edited.docx", edited, _run("Tax"))
+    result = run_cli("check", str(output), "--against", str(source), "--no-config", "--json")
+    assert result.returncode == 1
+    [finding] = json.loads(result.stdout)["files"][0]["findings"]
+    assert (finding["code"], finding["severity"], finding["part"]) == (
+        "FID018", "error", "word/comments.xml")
+    assert finding["extra"]["body"] == "Check fee"
+    assert finding["extra"]["tag"] == ("del" if change == "delete-history" else "ins")
+    assert finding["extra"]["author"] == "Benchmark Editor"
+
+
+def test_pending_comment_record_controls(base_docx, tmp_path):
+    pending = _ins(801, "Check fee")
+    source = _comments(base_docx, tmp_path / "source.docx", pending, _run("Tax"))
+    for name, first, second in [
+        ("renumber", _ins(820, "Check fee"), _run("Tax")),
+        ("coalesce", _ins(803, "Check ") + _ins(804, "fee"), _run("Tax")),
+        ("reflow", _ins(803, "Check  fee"), _run("Tax")),
+        ("tracked", pending + _ins(802, " now").replace("Benchmark Editor", "Other"), _run("Tax")),
+        ("reorder", _run("Tax"), pending),
+        # The first comment acquired a tracked edit and the other now has its old text.
+        ("moved", pending + _ins(802, " now").replace("Benchmark Editor", "Other"),
+         _del(803, "Tax") + _ins(804, "Check fee").replace("Benchmark Editor", "Other")),
+    ]:
+        output = _comments(base_docx, tmp_path / f"{name}.docx", first, second)
+        assert not compare(source, output), name
+
+
+def test_pending_duplicate_body_is_ambiguous(base_docx, tmp_path):
+    original = _ins(801, "Check fee")
+    source = _comments(base_docx, tmp_path / "source.docx", original, _run("Check fee"))
+    output = _comments(base_docx, tmp_path / "edited.docx", _run("Check fee"), original)
+    assert not compare(source, output)
+
+
+@pytest.mark.parametrize("part,old", [(HEADER, HEADER_TEXT), (FOOTNOTES, FOOTNOTE_RUN)])
+def test_pending_author_changed_but_only_current_words_preserved(base_docx, tmp_path, part, old):
+    pending = _ins(801, "Check fee")
+    source = _edit(base_docx, tmp_path, "pending", part, old, pending)
+    output = _edit(source, tmp_path, "renamed", part, pending,
+                   pending.replace("Benchmark Editor", "Another reviewer"))
+    [loss] = [f for f in compare(source, output) if f.severity == Severity.ERROR]
+    assert (loss.code, loss.part) == ("FID018", part)
+    accepted = _edit(source, tmp_path, "accepted", part, pending, _run("Check fee"))
+    assert [f.code for f in compare(source, accepted) if f.severity == Severity.ERROR] == [
+        "FID008" if part == HEADER else "FID010"]
+
+
+def test_pending_comment_uses_effective_utc_date(base_docx, tmp_path):
+    dated = _ins(801, "Check fee").replace(
+        "<w:ins ", '<w:ins xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" '
+                   'w16du:dateUtc="2026-09-30T10:00:00Z" ')
+    source = _comments(base_docx, tmp_path / "source.docx", dated, _run("Tax"))
+    output = _comments(base_docx, tmp_path / "edited.docx",
+                       dated.replace("2026-09-30", "2026-10-01", 1), _run("Tax"))
+    [finding] = compare(source, output)
+    assert (finding.code, finding.extra["date"]) == ("FID018", "2026-09-30T10:00:00Z")
+    local = _comments(base_docx, tmp_path / "local.docx", dated.replace(
+        'w:date="2026-09-30T10:', 'w:date="2026-09-30T15:'), _run("Tax"))
+    assert not compare(source, local)
+
+
+def test_pending_comment_in_backup_only_warns(base_docx, tmp_path):
+    def branch(runs):
+        return ('<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+                '<mc:Choice Requires="w">' + _run("Shown") + '</mc:Choice>'
+                '<mc:Fallback>' + runs + '</mc:Fallback></mc:AlternateContent>')
+
+    source = _comments(base_docx, tmp_path / "source.docx", branch(_ins(801, "Old")), _run("Tax"))
+    output = _comments(base_docx, tmp_path / "edited.docx", branch(_run("Old")), _run("Tax"))
+    [finding] = compare(source, output)
+    assert (finding.code, finding.severity, finding.extra["branch"]) == (
+        "FID018", Severity.WARN, "fallback")
+
+
+def test_pending_comment_baseline_is_private_and_distinguishes_bodies(base_docx, tmp_path):
+    from ooxml_integrity.policy import make_baseline
+
+    source = _comments(base_docx, tmp_path / "source.docx",
+                       _ins(801, "Check fee"), _ins(802, "Check tax"))
+    fee = _comments(base_docx, tmp_path / "fee.docx", _run("Check fee"), _ins(802, "Check tax"))
+    tax = _comments(base_docx, tmp_path / "tax.docx", _ins(801, "Check fee"), _run("Check tax"))
+    a = make_baseline({"a.docx": compare(source, fee)})
+    b = make_baseline({"a.docx": compare(source, tax)})
+    assert a != b
+    assert "Benchmark Editor" not in json.dumps(a)
+    assert "Check fee" not in json.dumps(a)

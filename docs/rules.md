@@ -32,7 +32,10 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `END003` | [0.14.0](releases/0.14.0.md#docx-footnotes-and-endnotes), ERROR. Endnote coverage is skipped when the relationships cannot be read, the declared endnotes relationship is ambiguous or invalid, or its target cannot be read as an endnotes part. The finding stays active under `--introduced` even when the source has the same failure. |
 | `CMT001-006` | Comment ranges/references ↔ the related comments part; unresolved or unreadable comments parts |
 | `CMT007` | 0.10.0, ERROR: a second `commentRangeStart`, `commentRangeEnd` or `commentReference` for one comment id in a story, as the closed python-docx [PR #1605](https://github.com/python-openxml/python-docx/pull/1605) wrote when setting the text of the first paragraph of a comment over two; a text box's copy in `mc:Fallback` does not count |
+| `CMT008` | ERROR. A referenced comment ID has multiple direct definitions in the related comments part. An unreferenced ID still gets `CMT005`. |
+| `CMT009` | ERROR. A comment definition, range marker or reference has a missing or non-decimal `w:id`. Such IDs cannot match. |
 | `REV001-003` | revision-ID collisions outside the verified paragraph-mark/content pair; `w:del` carries `w:delText`, respecting legal `w:ins > w:del` nesting |
+| `REV004` | ERROR. A primary main-document insertion, deletion or move has a missing or non-decimal `w:id`. Comment and revision ID checks regard `1`, `01` and `+1` as the same number. |
 | `TBL001-002` | `tblGrid` present; cells per row vs grid columns, accounting for `gridSpan` |
 | `SDT001-002` | content-control integrity |
 | `TXT001` | XML edge whitespace in runs without effective `xml:space="preserve"` |
@@ -50,6 +53,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `FID015` | 0.10.0: a bookmark of the source is gone. ERROR when a `REF`, `PAGEREF` or `NOTEREF` field of the edited file still points at it, so Word prints "Error! Reference source not found." or "Error! Bookmark not defined." when fields update; WARN when only an internal link does, or nothing does; a hidden bookmark nothing points at (`_GoBack`, `_Hlk…`) is not reported; [scope and corpus run](../evidence/docx-references/README.md) |
 | `FID016` | 0.10.0: fields of the source are gone, per story and kind (`REF`, `TOC`, `PAGE`, …). ERROR for a lost `REF`, `PAGEREF` or `NOTEREF` and when none of a kind is left, else WARN. A field is its kind and the bookmark it points at; switches, the simple or complex form, and fields inside another field's result (the entries of a table of contents) are not compared; [scope and corpus run](../evidence/docx-references/README.md) |
 | `FID017` | 0.13.0, ERROR. With `check --against`, two unchanged comments have exchanged the passages they annotate in the main document. One finding identifies both comments and their selections before and after the edit. A document whose only defect is this swap now exits `1` at the default threshold. |
+| `FID018` | ERROR. A pending change covers fewer non-space characters under the same revision kind, author and date even though the current text matches. Applies to unique matches in comments, footnotes, endnotes, headers and footers. A loss confined to fallback content is a warning. See [limits](support-matrix.md). |
 | `INT001` | a check raised and did not complete: error; other checks still run, and coverage reports that check's surface as `skipped` |
 | `EXP001` | 0.4.8: a declared expectation (`--expect` or `[[expect]]`) matched no finding, so the requested change did not happen; [expected changes](configuration.md#changes-the-edit-was-asked-to-make) |
 

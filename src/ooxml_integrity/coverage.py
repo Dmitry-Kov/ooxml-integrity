@@ -366,8 +366,9 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         revisions = _item(
             "docx.revisions",
             CoverageStatus.CHECKED if revision_count else CoverageStatus.NOT_PRESENT,
-            (f"evaluated {revision_count} tracked revisions" if revision_count
-             else "no tracked insertions or deletions were present"),
+            (f"found {revision_count} revision element(s) across all branches. "
+             "Revision IDs were checked in the primary view only." if revision_count
+             else "no tracked insertions, deletions or moves were present"),
             revision_count,
         )
     items.append(revisions)

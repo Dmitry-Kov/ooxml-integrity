@@ -39,6 +39,11 @@ survey's Word check found the third. They are listed with the finding each one
 answers.
 
 **anchor-replies (`CMT005`).** The finding is a reply that has no anchor.
+- **Which comment the reply belongs to.** The parent paragraph must identify
+  one comment, and its decimal `w:id` must identify one definition. For
+  example, if two comments use `1` and `+01`, a reference to `1` could name
+  either. The checker reports `CMT008` and `fix` leaves the reply untouched.
+  It also refuses a reply whose own id has more than one definition.
 - **What Word does.** In Word, a reply is a comment that `commentsExtended`
   links to a parent (`w15:paraIdParent`). Word gives the reply no position of
   its own: it writes the reply's range start, range end and reference at the
@@ -63,6 +68,10 @@ than one tracked change.
 - **The repair:** the first use in document order keeps the id. Every later
   use gets a fresh id above every `w:id` in the package, so it reuses no
   comment or bookmark id either.
+- **Decimal IDs.** The checker and the repair treat `1`, `01` and `+1` as the
+  same id. The first use retains its original spelling. For instance, three
+  separate insertions with ids `01`, `1` and `+2` become `01`, `3` and `+2`
+  when no other id is higher. A renamed XML part also reserves its ids.
 - **What is kept:** a paragraph-mark/content pair, which Word writes with one
   id and the checker does not report, is not renumbered.
 - **Why the result is unique:** nothing in a package refers to a revision by
@@ -116,7 +125,9 @@ with `--against`, of the comparison with the source) is listed too, with why
 | a reply whose thread does not share one range start, or whose reference is not in a run directly inside a paragraph (for example inside a tracked insertion) | where Word puts the reply there has not been observed |
 | a reply whose parent's reference run has tracked formatting, or a character style the package does not define | copying the run would add a revision or an `STY001` |
 | a reply whose range would cover more than its parent's: text or other content between the end of the parent's range and the end of the thread's last reference run, such as text after the reference in that run | Word gives a reply its parent's range; ending it anywhere else, such as inside a split run, has not been observed |
+| a missing or non-decimal comment or revision id (`CMT009`, `REV004`) | there is no reliable numeric identity to match or renumber |
 | a repeated revision id where two of the uses are a paragraph-mark/content pair | which use collides is not unique |
+| a revision id collision involving `mc:AlternateContent` | `REV001` checks the primary view only. When the same id also occurs in another representation, `fix` cannot reliably tell which copies to update together |
 | a part typed only by a `Default` extension entry in `[Content_Types].xml` | changing the `Default` would retype every other part with that extension |
 | a part named by more than one `Override`, or related by types that require different content types | which content type applies is not unique |
 | a part whose root element is not its relationship type's, such as a `w:styles` part related as `settings` | the relationship type or the part is wrong, and which one is not unique |
