@@ -139,11 +139,11 @@ because font substitution can affect overflow severity.
 
 ### Migrate to baseline v4
 
-The development checker reads and writes v4. Reading v1, v2 or v3 exits
+Version 0.15.0 reads and writes v4. Reading v1, v2 or v3 exits
 with code `2`. A v3 file lacks the information needed to distinguish a
 partial loss from a total loss. Changing the version number by hand cannot
-recover it. The published 0.14.2 checker still uses v3. When both baseline
-options are supplied, the development checker validates the input version
+recover it. Version 0.14.2 uses v3. When both baseline
+options are supplied, 0.15.0 validates the input version
 before writing. Use `--write-baseline` alone to create the new file.
 
 1. Keep the old file for rollback. Check a known, reviewed revision of the
@@ -206,7 +206,7 @@ reason = "the release step rewrites the draft number in the header"
 match = { story_kind = "header", variant = "default" }
 ```
 
-The development checker reports the first addition of a tracked construct
+Version 0.15.0 reports the first addition of a tracked construct
 in the main document as `FID002` INFO. For example, use
 `--expect FID002:tag=rStyle,before=0,after=1` to require exactly one first
 character style reference. It checks the count only. The style name and

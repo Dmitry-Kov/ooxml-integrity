@@ -3,9 +3,9 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.14.2 release notes](releases/0.14.2.md) before changing a version pin.
+[0.15.0 release notes](releases/0.15.0.md) before changing a version pin.
 
-## Development changes since 0.14.2
+## Upgrading from 0.14.2 to 0.15.0
 
 - **Baseline v4 requires regeneration.** A recorded partial loss no longer
   hides total loss of the same construct or repeated body (`FID001` and
@@ -527,13 +527,14 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.14.2 | Meaning |
+| Output | Version in 0.15.0 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.14.2"` | Installed checker package version and multi-file `files[]` envelope; there is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.15.0"` | Installed checker package version and multi-file `files[]` envelope. There is no separate top-level JSON schema version. |
+| [`check --summary-only`](ci-summary.md) | No version field | Aggregate counts and verdict. Record the package version separately. |
 | `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.14.2"` | Capability schema and checker package, respectively. |
-| Baseline file | `version: 3` | Counted finding identities. [Migration from v1 or v2](releases/0.14.0.md#breaking-change-baseline-v3). |
+| `doctor --json` | `schema_version: 1` and `version: "0.15.0"` | Capability schema and checker package, respectively. |
+| Baseline file | `version: 4` | Counted finding identities. [Migration from v1–v3](configuration.md#migrate-to-baseline-v4). |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 
 `anonymize --json`, new in 0.5.0, has no schema version yet; its fields can change
@@ -572,7 +573,7 @@ Suppressed findings are separate and include `suppressed_because`, even without
 `where`, `part`, and `extra` are omitted. New optional fields may be added.
 Baselines use the item identifier internally and preserve the report fields.
 
-The development version also offers [`check --summary-only`](ci-summary.md).
+Version 0.15.0 adds [`check --summary-only`](ci-summary.md).
 Its JSON object contains `status`, `file_count`, `fail_on`,
 `by_severity` and `by_code`. It omits individual file reports and paths.
 
@@ -612,7 +613,7 @@ section by searching upward from the working directory. Use an explicit
 archive budgets and baseline use. Unknown top-level or archive config keys are
 errors; check a config change against the checker version that will read it.
 
-In the development checker, baseline v4 counts occurrences by input path,
+Baseline v4 counts occurrences by input path,
 rule code and location. The location uses both `part` and `where` when
 supplied, or whichever is present.
 For rules that can identify several items at one location, the baseline
@@ -628,7 +629,7 @@ overrides. Other keys ignore severity. Moving a file or changing a reported
 location can make a finding new. An extra occurrence beyond its recorded
 count remains visible.
 
-Reading v1, v2 or v3 exits with code `2` in the development checker.
+Reading v1, v2 or v3 exits with code `2` in 0.15.0.
 [Review and regenerate the baseline](configuration.md#migrate-to-baseline-v4)
 before re-enabling it in CI.
 

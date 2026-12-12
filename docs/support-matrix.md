@@ -1,7 +1,11 @@
 # Support matrix
 
-This page describes [0.14.2](releases/0.14.2.md), including its changes from `0.14.1`.
+This page describes [0.15.0](releases/0.15.0.md), including its changes from `0.14.2`.
 The browser footer identifies its installed version.
+Version 0.15.0 reports the first occurrence of a tracked construct in the
+main Word document as `FID002` INFO. It adds [aggregate CI output](ci-summary.md)
+and requires [baseline v4](configuration.md#migrate-to-baseline-v4), which
+distinguishes partial and total losses and same-named PowerPoint shapes.
 Version 0.14.2 checks Word comment and revision IDs numerically, reports
 lost pending review changes in additional stories and resolves inherited
 PowerPoint placeholder geometry. See the [rule tables](rules.md).

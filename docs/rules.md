@@ -5,7 +5,7 @@ where one can be identified. Losses that hide content or its audit trail are
 errors. Losses that affect only appearance are warnings.
 Undefined paragraph and table styles remain errors because they can carry
 numbering and structure; undefined character styles are warnings.
-These tables describe [0.14.2](releases/0.14.2.md). Version `0.4.0` treated undefined character styles
+These tables describe [0.15.0](releases/0.15.0.md). Version `0.4.0` treated undefined character styles
 as errors; use `--fail-on warn` to keep them failing after upgrading.
 
 The [README](../README.md) shows the two questions and how to run the checker;
@@ -41,7 +41,9 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `TXT001` | XML edge whitespace in runs without effective `xml:space="preserve"` |
 | `TXT002` | WARN: literal numeric punctuation/symbol spellings after XML decoding, suggesting double escaping; [scope and intent ambiguity](review-edit-warnings.md) |
 | `FID000` | requested source comparison could not run |
-| `FID001-003` | losses and additions relative to the source, by construct count (0.10.0: endnote references and section breaks too); drop in text volume |
+| `FID001` | The count of a tracked construct fell relative to the source. Tracked constructs include endnote references and section breaks since 0.10.0. |
+| `FID002` | INFO. The count rose relative to the source. Since 0.15.0 this includes the first occurrence in the main document. |
+| `FID003` | Drop in text volume relative to the source. |
 | `FID004-006` | Comment, footnote or endnote text missing from the edited file, allowing for changed IDs. The checker follows the related part for comments (0.4.8), footnotes (0.13.1) and endnotes (0.14.0). Since 0.4.6 it allows tracked edits. |
 | `FID007-008` | header/footer story missing or changed untracked (0.4.6); tracked constructs lost from headers/footers |
 | `FID009` | 0.4.2: missing literal insertion/deletion text with equal wrapper counts in the supported main-document profile; [limits](../evidence/docx-revision-text/README.md) |
