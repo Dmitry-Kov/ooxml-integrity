@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking change** — baseline v4 distinguishes partial and total losses
+  for `FID001` and `FID004`–`FID008`. It also records their severity before
+  project overrides. [Review and regenerate older files](docs/configuration.md#migrate-to-baseline-v4).
+  Supplying an incompatible `--baseline` now stops a refresh before any write.
+- `FID002` INFO reports first additions in the main document. This lets
+  `--expect` match an increase from zero. See the
+  [comparison with saved outputs](evidence/docx-first-addition/PROTOCOL.md).
+- [`check --summary-only`](docs/ci-summary.md) prints aggregate JSON counts
+  and the verdict without file paths or individual findings.
+- `check` uses the parsed failure threshold. An accepted abbreviation of
+  `--fail-on` takes effect, and a filename following `--` cannot override it.
+
 ## 0.14.2 — 2026-12-12
 
 The [published package](https://pypi.org/project/ooxml-integrity/0.14.2/),

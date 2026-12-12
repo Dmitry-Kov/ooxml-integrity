@@ -1,0 +1,205 @@
+{
+  "code_and_inputs_sha256": "db3b42dc50e4c9c008d05e50f3ec33f5afbed501bb7d50e14adcea6d31762a4e",
+  "groups": {
+    "completed_control": {
+      "attempts": 60,
+      "default_error": 14,
+      "default_warn": 14,
+      "distinct_outputs": 30,
+      "planned_error": 0,
+      "planned_warn": 0
+    },
+    "completed_preserved_external": {
+      "attempts": 477,
+      "default_error": 116,
+      "default_warn": 116,
+      "distinct_outputs": 296,
+      "planned_error": 12,
+      "planned_warn": 12
+    },
+    "damaged": {
+      "attempts": 69,
+      "default_error": 39,
+      "default_warn": 61,
+      "distinct_outputs": 39,
+      "planned_error": 41,
+      "planned_warn": 69
+    },
+    "incomplete_preserved": {
+      "attempts": 30,
+      "default_error": 4,
+      "default_warn": 8,
+      "distinct_outputs": 13,
+      "planned_error": 22,
+      "planned_warn": 26
+    }
+  },
+  "planned_external_blocks": {
+    "adeu-1/K4-S1-tracked.docx": {
+      "errors": [
+        "REV001"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 1,
+      "word_result": "same_revision_results_after_renumbering"
+    },
+    "adeu-1/K4-S2-tracked.docx": {
+      "errors": [
+        "REV001"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 2,
+      "word_result": "same_revision_results_after_renumbering"
+    },
+    "adeu-2/K4-S1-tracked.docx": {
+      "errors": [
+        "REV001"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 3,
+      "word_result": "same_revision_results_after_renumbering"
+    },
+    "adeu-2/K4-S2-tracked.docx": {
+      "errors": [
+        "REV001"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 4,
+      "word_result": "same_revision_results_after_renumbering"
+    },
+    "codex-1/K5-S1-comment.docx": {
+      "errors": [
+        "CMT005",
+        "PKG010"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [
+        "STY001"
+      ],
+      "word_pair": 5,
+      "word_result": "refused"
+    },
+    "codex-2/K5-S1-comment.docx": {
+      "errors": [
+        "CMT005",
+        "PKG010"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 6,
+      "word_result": "refused"
+    },
+    "codex-3/K5-S1-comment.docx": {
+      "errors": [
+        "CMT005",
+        "PKG010"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 7,
+      "word_result": "refused"
+    },
+    "codex-3/K5-S2-comment.docx": {
+      "errors": [
+        "CMT005"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 8,
+      "word_result": "reply_missing_until_anchored"
+    },
+    "codex-4/K5-S1-comment.docx": {
+      "errors": [
+        "CMT005",
+        "PKG010"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [
+        "STY001"
+      ],
+      "word_pair": 9,
+      "word_result": "refused"
+    },
+    "codex-5/K5-S1-comment.docx": {
+      "errors": [
+        "CMT005",
+        "PKG010"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 10,
+      "word_result": "refused"
+    },
+    "opencode-qwen-1/K5-S1-comment.docx": {
+      "errors": [
+        "CMT005"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 15,
+      "word_result": "reply_missing_until_anchored"
+    },
+    "opencode-qwen-1/K5-S2-comment.docx": {
+      "errors": [
+        "CMT005"
+      ],
+      "thresholds": [
+        "error",
+        "warn"
+      ],
+      "warnings": [],
+      "word_pair": 16,
+      "word_result": "reply_missing_until_anchored"
+    }
+  },
+  "records": {
+    "ok": 636,
+    "rejected": 42,
+    "unsupported": 132
+  },
+  "sources": 2,
+  "tasks": 30,
+  "word": "Microsoft Word for Mac 16.113.4 (16.113.26100421)",
+  "word_outcomes": {
+    "refused": 5,
+    "reply_missing_until_anchored": 3,
+    "same_revision_results_after_renumbering": 4
+  }
+}

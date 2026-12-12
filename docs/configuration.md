@@ -79,12 +79,12 @@ still new. Fingerprints exclude the message text because messages contain
 measurements such as `needs 118pt in a 48pt box`. A small change in those
 measurements should not invalidate the baseline entry.
 
-Each fingerprint includes the input path and the rule code. Baseline v3 uses
+Each fingerprint includes the input path and the rule code. Baseline v4 uses
 both the package part (`part`) and the reported location (`where`) when both
 are available, or whichever is present. This distinguishes the same XPath in
 different parts.
 
-For rules that can flag different items at the same location, v3 also uses an
+For rules that can flag different items at the same location, v4 also uses an
 internal item identifier. The baseline stores only the `item-sha256=` digest
 of that identifier's canonical JSON. For example, a recorded `CMT005` for one
 comment cannot suppress an orphaned comment with a different ID in the same
@@ -92,21 +92,47 @@ part. For a dangling relationship reference (`REL001`), the identifier includes
 the relationship ID and the attribute that uses it, such as `r:embed` or
 `r:link`. Fidelity rules with their own discriminators keep using those keys.
 
+For `FID001` and `FID008`, losing the last occurrence of a construct has
+a different key from losing only some occurrences. For `FID004`–`FID007`,
+the same distinction applies to repeated comment, footnote, endnote,
+header or footer text. For example, accepting the loss of one of two
+identical comments still leaves a finding visible if both vanish. The key
+also includes the rule's severity before project overrides. Exact counts
+stay out of the key. A drop from 2 to 1 can match a drop from 200 to 199, but
+neither matches a drop to zero. Use an expectation when the count matters.
+
 The baseline records only eligible findings. For example, a corrupt ZIP
 (`PKG002`) prevents the checker from reading the document. The next run
 must still report that failure even if an older baseline lists it.
 
-The checker writes and reads baseline v3. Supplying v2 exits with code `2`
-because a v2 key can hide a new finding for a different item in the same
-part. Follow the [baseline v3 migration steps](../CHANGELOG.md#breaking-change-baseline-v3)
-to review the findings and regenerate the baseline. V1 files also require
-regeneration.
+### Migrate to baseline v4
 
-Version 0.4.0 rejects baseline v1 and writes v2. Review current findings before
-regenerating: [0.4.0 migration instructions](releases/0.4.0.md#breaking-change-baseline-v2).
+The development checker reads and writes v4. Reading v1, v2 or v3 exits
+with code `2`. A v3 file lacks the information needed to distinguish a
+partial loss from a total loss. Changing the version number by hand cannot
+recover it. The published 0.14.2 checker still uses v3. When both baseline
+options are supplied, the development checker validates the input version
+before writing. Use `--write-baseline` alone to create the new file.
 
-`--show-suppressed` prints what was hidden and why. A full worked config is in
-[`docs/example-config.toml`](example-config.toml).
+1. Keep the old file for rollback. Check a known, reviewed revision of the
+   inputs without `--baseline`. Use the same working directory, paths and
+   comparison source as CI. Inspect the raw findings too, since the writer
+   records them before policy filtering.
+2. Fix unexpected losses before recording anything. Write a **new** file
+   with `--write-baseline baseline-v4.json`. Exit `0` confirms the write.
+3. Run with `--baseline baseline-v4.json --show-suppressed`. Review each
+   hidden finding and check that a known regression still fails. Switch CI
+   and the checker version together after review.
+
+For example, use the same pair for all three commands.
+
+```sh
+ooxml-integrity check edited.docx --against original.docx --no-config
+ooxml-integrity check edited.docx --against original.docx --no-config --write-baseline baseline-v4.json
+ooxml-integrity check edited.docx --against original.docx --no-config --baseline baseline-v4.json --show-suppressed
+```
+
+For a project policy, see the [example config](example-config.toml).
 
 ### Incomplete checks
 
@@ -120,7 +146,7 @@ warning's baseline entry cannot hide it.
 
 `--write-baseline` warns about omitted findings on stderr and exits `0`
 when it writes the file. A subsequent check still reports the errors at
-the default threshold, even with matching entries in an existing v3
+the default threshold, even with matching entries in the
 baseline. A project can make an explicit exception in its config with a
 scoped `[[ignore]]` and a reason, or change the rule's severity.
 
@@ -147,6 +173,12 @@ code = "FID007"
 reason = "the release step rewrites the draft number in the header"
 match = { story_kind = "header", variant = "default" }
 ```
+
+The development checker reports the first addition of a tracked construct
+in the main document as `FID002` INFO. For example, use
+`--expect FID002:tag=rStyle,before=0,after=1` to require exactly one first
+character style reference. It checks the count only. The style name and
+its location need separate verification.
 
 `match` names values the finding must carry: `part`, `where`, or any key of its
 `extra`, which `check --json` prints for every finding. The fidelity findings an

@@ -59,8 +59,8 @@ CONFIG_NAMES = (".ooxml-integrity.toml", ".docx-integrity.toml", "pyproject.toml
 #: Where a baseline is written by default.
 DEFAULT_BASELINE = ".ooxml-integrity-baseline.json"
 
-#: Version 3 distinguishes individual items reported in the same package part.
-BASELINE_VERSION = 3
+#: Version 4 distinguishes partial and total construct and body losses.
+BASELINE_VERSION = 4
 
 #: Tables read out of pyproject.toml, in order. Same reasoning as above.
 PYPROJECT_TABLES = (("tool", "ooxml-integrity"), ("tool", "docx-integrity"))
@@ -355,6 +355,26 @@ class Policy:
 
 
 # ---------------------------------------------------------------- baseline
+_BODY_LOSSES = ("FID004", "FID005", "FID006", "FID007")
+
+
+def _loss_scope(f: Finding) -> str | None:
+    """Distinguish the last occurrence without keying on exact counts."""
+    if f.code in ("FID001", "FID008"):
+        after = f.extra.get("after")
+        if type(after) is int and after >= 0:
+            return "total" if after == 0 else "partial"
+    elif f.code in _BODY_LOSSES:
+        # Bodies are grouped by text (and by story role for headers and
+        # footers). Even an explicitly empty story can occupy several slots.
+        lost, count = f.extra.get("lost"), f.extra.get("in_source")
+        if type(lost) is int and type(count) is int and 0 < lost <= count:
+            return "total" if lost == count else "partial"
+    else:
+        return None
+    return "unknown"
+
+
 def _fingerprint_field(value: str) -> str:
     """Escape the :: separator and boundary colons, keeping ordinary XPaths readable."""
     value = value.replace("%", "%25")
@@ -381,7 +401,7 @@ def fingerprint(file: str, f: Finding) -> str:
         tag = f.extra.get("tag")
         if tag:
             stable = f"tag={tag}"
-    elif f.code in ("FID004", "FID005", "FID006", "FID007"):
+    elif f.code in _BODY_LOSSES:
         body = f.extra.get("body")
         if isinstance(body, str):
             digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
@@ -464,12 +484,18 @@ def fingerprint(file: str, f: Finding) -> str:
         fields.append(f"where={f.where}")
     if stable:
         fields.append(stable)
+    scope = _loss_scope(f)
+    if scope is not None:
+        # A partial and a total loss may both be errors (or both warnings
+        # in a fallback). Keep the scope independent of the rule severity.
+        level = f.original_severity or f.severity
+        fields.extend((f"loss={scope}", f"level={level.value}"))
     return "::".join(_fingerprint_field(value) for value in fields)
 
 
 #: An incomplete check or unmet request is not an accepted edit or a known
 #: document defect. Use the same exclusions when writing and reading a baseline,
-#: including a v3 baseline that already contains one of these keys.
+#: including a baseline that already contains one of these keys.
 BASELINE_EXCLUSION_REASONS = {
     **dict.fromkeys(UNCHECKED, "part or all of the file could not be checked"),
     "INT001": "a check that did not complete cannot be baselined",
@@ -531,6 +557,12 @@ def read_baseline(path: str | os.PathLike) -> dict[str, int]:
             f"{p} uses baseline version 2, whose fingerprints can hide a new "
             "finding for a different item in the same part. Regenerate it with "
             f"the same check command and --write-baseline {p}"
+        )
+    if type(version) is int and version == 3:
+        raise ConfigError(
+            f"{p} uses baseline version 3, which can hide a total loss after "
+            "a partial loss. Review the findings without --baseline, then "
+            "regenerate with the same check command and --write-baseline FILE"
         )
     if type(version) is not int or version != BASELINE_VERSION:
         raise ConfigError(

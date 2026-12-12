@@ -10,7 +10,7 @@ from ooxml_integrity import ERROR, WARN, Expectation, Finding, Policy, check, ex
 from ooxml_integrity.introduced import UNCHECKED
 from ooxml_integrity.mcp_server import Server
 from ooxml_integrity.policy import (
-    ConfigError, apply_baseline, fingerprint, make_baseline,
+    BASELINE_VERSION, ConfigError, apply_baseline, fingerprint, make_baseline,
 )
 
 
@@ -68,7 +68,7 @@ def test_unreadable_document_does_not_pass_with_a_saved_baseline(base_docx, tmp_
     assert json.loads(baseline.read_text(encoding="utf-8"))["findings"] == {}
 
     baseline.write_text(json.dumps({
-        "version": 3, "findings": {f"{path.as_posix()}::PKG002::": 1},
+        "version": BASELINE_VERSION, "findings": {f"{path.as_posix()}::PKG002::": 1},
     }), encoding="utf-8")
     result = run_cli(*args, "--baseline", str(baseline), "--json")
     assert result.returncode == 1

@@ -5,6 +5,21 @@ releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
 [0.14.2 release notes](releases/0.14.2.md) before changing a version pin.
 
+## Development changes since 0.14.2
+
+- **Baseline v4 requires regeneration.** A recorded partial loss no longer
+  hides total loss of the same construct or repeated body (`FID001` and
+  `FID004`–`FID008`). Supplying a v1–v3 file to `--baseline` exits with
+  code `2`, even with `--write-baseline`. Follow the
+  [migration steps](configuration.md#migrate-to-baseline-v4).
+- A main-document count increase from zero now produces `FID002` INFO.
+  Review `--fail-on info`, severity overrides and broad `--expect FID002`
+  rules. Narrow expectations with `tag`, `before` and `after`. See the
+  [saved comparisons](../evidence/docx-first-addition/PROTOCOL.md).
+- [`check --summary-only`](ci-summary.md) writes aggregate JSON to stdout.
+  The existing detailed reports retain their fields. The CLI now respects
+  accepted abbreviations of `--fail-on` and treats names after `--` as files.
+
 ## Upgrading from 0.14.1 to 0.14.2
 
 - A malformed `[[ignore]]` entry, including `paths` instead of `path`, exits 2.
@@ -12,7 +27,7 @@ correcting a missed defect can make an existing CI job fail. Check the
 - An unreadable input, unsupported format or failed comparison stays visible
   under both `--baseline` and `--expect`. This includes previously recorded
   `PKG006` refusals for macro-enabled presentations. Existing v3 files remain
-  readable. Review [incomplete checks](configuration.md) before enabling CI.
+  readable in 0.14.2. Review [incomplete checks](configuration.md#incomplete-checks) before enabling CI.
 - Decimal IDs are compared numerically. `CMT008`, `CMT009`, `REV004` and
   `FID018` can expose ambiguous references, invalid IDs or lost pending
   revisions. See [rule scopes](rules.md). The repair command skips ambiguous
@@ -539,7 +554,8 @@ The `verify()` Python API added in 0.12.0, `VerificationReport`, and its
 and `"schema_version": 1` so callers can tell it apart from the multi-file
 `check --json` envelope (`to_cli_report()`), which keeps the contract below.
 
-CLI JSON always has `version`, `fail_on`, `config`, `baseline`, and `files`.
+The detailed `check --json` and `--json-out` reports always have `version`,
+`fail_on`, `config`, `baseline`, and `files`.
 `config` and `baseline` are null when unused. Since 0.10.0,
 `introduced: true` is present when `--introduced` set aside the source's own
 findings, and absent otherwise. Each file has `path`, `summary`,
@@ -548,7 +564,11 @@ and counts the retained findings; `worst` is null when there are none.
 Suppressed findings are separate and include `suppressed_because`, even without
 `--show-suppressed`. A finding has `code`, `severity`, and `message`; empty
 `where`, `part`, and `extra` are omitted. New optional fields may be added.
-Baseline v3 uses the item identifier internally and preserves the report fields.
+Baselines use the item identifier internally and preserve the report fields.
+
+The development version also offers [`check --summary-only`](ci-summary.md).
+Its JSON object contains `status`, `file_count`, `fail_on`,
+`by_severity` and `by_code`. It omits individual file reports and paths.
 
 Request `--coverage` (or `--coverage-details`) to add each file's `coverage`.
 Otherwise that field is absent. Coverage is computed from the raw check and
@@ -586,26 +606,28 @@ section by searching upward from the working directory. Use an explicit
 archive budgets and baseline use. Unknown top-level or archive config keys are
 errors; check a config change against the checker version that will read it.
 
-Baseline v3 counts occurrences by input path, rule code and location. The
-location uses both `part` and `where` when supplied, or whichever is present.
+In the development checker, baseline v4 counts occurrences by input path,
+rule code and location. The location uses both `part` and `where` when
+supplied, or whichever is present.
 For rules that can identify several items at one location, the baseline
 records only the SHA-256 digest of the internal item identifier. For a
 dangling relationship reference (`REL001`), that identifier includes the
 relationship ID and the attribute that contains it. The fingerprint excludes
-message text and severity. Fidelity rules retain their existing discriminators,
-such as the construct tag, story role or digest of a lost body. Moving a file
-or changing a reported location can make a finding new. An extra occurrence
-beyond its recorded count remains visible.
+message text. Fidelity rules retain the construct tag, story role or digest
+of a lost body where applicable. For `FID001` and `FID004`–`FID008` the key
+also records whether any instances survived and the severity before
+policy overrides. Other keys ignore severity. Moving a file or changing a reported
+location can make a finding new. An extra occurrence beyond its recorded
+count remains visible.
 
-Reading a v1 or v2 baseline exits with code `2`. A v2 key can suppress a
-different item with the same code in the same part. Review and regenerate the
-baseline with the same check command before re-enabling it in CI.
-[Baseline v3 migration](releases/0.14.0.md#breaking-change-baseline-v3).
+Reading v1, v2 or v3 exits with code `2` in the development checker.
+[Review and regenerate the baseline](configuration.md#migrate-to-baseline-v4)
+before re-enabling it in CI.
 
 A baseline is applied only when requested with `--baseline`; creating the
 default-named file alone does not activate it. It is written before policy
 filtering but applied to findings retained by policy. A matching baseline can
-therefore continue suppressing a finding whose severity has changed. Compare
+therefore continue suppressing a finding after a project severity override. Compare
 an upgrade without suppressions as well as with the project's normal policy.
 
 ### Baseline v2 history

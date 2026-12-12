@@ -20,7 +20,7 @@ report everything.
 
    ```sh
    .venv/bin/python research/build_docx_evidence.py evaluate
-   .venv/bin/python research/review_revision_text.py --evidence-dir evidence/docx-paragraph-revision-ids --saved-outputs
+   .venv/bin/python research/review_revision_text.py --evidence-dir evidence/docx-first-addition --saved-outputs
    ```
 7. **Only when Markdown changed:** every relative link and anchor you added or
    moved resolves, and every command in a code block runs as written.

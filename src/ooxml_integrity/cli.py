@@ -30,7 +30,7 @@ from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits
 from .coverage import CoverageReport, coverage_for
 from .doctor import build_report as build_doctor_report
 from .expect import Expectation
-from .finding import Finding, Severity
+from .finding import Finding, Severity, summarize
 from .introduced import REASON as INHERITED, source_findings
 from .package import LoadedPackage
 from .paths import check_report_destination, check_report_spelling, same_file
@@ -51,7 +51,7 @@ from .runner import (
     run_checks,
     try_open,
 )
-from .sarif import build as build_sarif
+from .sarif import RULE_METADATA, build as build_sarif
 
 # Kept as a thin alias for the SHA-256-pinned research/revision_evidence.py oracle.
 _run_one = run_checks
@@ -145,11 +145,14 @@ def build_parser() -> argparse.ArgumentParser:
                    help="with --against: fail only on what the edit introduced; "
                         "a finding SOURCE already has is suppressed, not "
                         "failing (see --show-suppressed)")
-    c.add_argument("--fail-on", default="error", metavar="SEVERITY",
+    c.add_argument("--fail-on", metavar="SEVERITY",
                    help="minimum severity that makes the run fail: "
                         "error (default), warn, info")
     c.add_argument("--json", action="store_true",
                    help="machine-readable output on stdout")
+    c.add_argument("--summary-only", action="store_true",
+                   help="emit one aggregate JSON object on stdout with the gate "
+                        "status and counts, omitting paths and finding details")
     c.add_argument("--json-out", metavar="PATH", default=None,
                    help="write the machine-readable JSON report to PATH "
                         "without replacing stdout output")
@@ -373,6 +376,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "fix":
         return _run_fix(args)
 
+    if args.command == "check" and args.summary_only:
+        for option in ("json", "json_out", "sarif", "write_baseline", "quiet",
+                       "coverage", "coverage_details", "show_suppressed"):
+            if getattr(args, option) not in (False, None):
+                flag = "--" + option.replace("_", "-")
+                print(f"ooxml-integrity: --summary-only cannot be used with {flag}",
+                      file=sys.stderr)
+                return EXIT_USAGE
+
     try:
         policy = Policy() if args.no_config else Policy.load(args.config)
     except ConfigError as e:
@@ -384,9 +396,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # An explicit --fail-on beats the config file; the config sets the default
     # so a project does not have to repeat itself in every CI invocation.
-    explicit_fail_on = any(a.startswith("--fail-on") for a in (argv or sys.argv[1:]))
     try:
-        threshold = (Severity.parse(args.fail_on) if explicit_fail_on
+        threshold = (Severity.parse(args.fail_on) if args.fail_on is not None
                      else policy.fail_on)
     except ValueError as e:
         print(f"ooxml-integrity: {e}", file=sys.stderr)
@@ -405,17 +416,18 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_USAGE
 
     if args.against is not None and not args.against.exists():
-        print(f"ooxml-integrity: --against file not found: {args.against}",
-              file=sys.stderr)
+        detail = "" if args.summary_only else f": {args.against}"
+        print(f"ooxml-integrity: --against file not found{detail}", file=sys.stderr)
         return EXIT_USAGE
 
     paths, unmatched = _expand(args.files)
     if unmatched and not paths:
-        print("ooxml-integrity: no files matched: " + ", ".join(unmatched),
-              file=sys.stderr)
+        detail = "" if args.summary_only else ": " + ", ".join(unmatched)
+        print(f"ooxml-integrity: no files matched{detail}", file=sys.stderr)
         return EXIT_USAGE
     for pat in unmatched:
-        print(f"ooxml-integrity: warning: no files matched {pat}", file=sys.stderr)
+        pattern = "a supplied pattern" if args.summary_only else pat
+        print(f"ooxml-integrity: warning: no files matched {pattern}", file=sys.stderr)
     if not paths:
         print("ooxml-integrity: nothing to check", file=sys.stderr)
         return EXIT_USAGE
@@ -425,7 +437,15 @@ def main(argv: list[str] | None = None) -> int:
         protected.append(args.against)
     if policy.source:
         protected.append(Path(policy.source))
-    if args.baseline:
+    allowance: dict[str, int] | None = None
+    if args.baseline is not None:
+        # Validate an explicit input even when refreshing it in place. A
+        # legacy baseline must survive a failed migration unchanged.
+        try:
+            allowance = read_baseline(args.baseline)
+        except ConfigError as e:
+            print(f"ooxml-integrity: {e}", file=sys.stderr)
+            return EXIT_USAGE
         baseline = Path(args.baseline)
         refresh = Path(args.write_baseline) if args.write_baseline else None
         # Refreshing the named baseline is intentional. A different output
@@ -471,14 +491,6 @@ def main(argv: list[str] | None = None) -> int:
                   f"recorded: {BASELINE_EXCLUSION_REASONS[code]}", file=sys.stderr)
         return EXIT_OK
 
-    allowance: dict[str, int] | None = None
-    if args.baseline:
-        try:
-            allowance = read_baseline(args.baseline)
-        except ConfigError as e:
-            print(f"ooxml-integrity: {e}", file=sys.stderr)
-            return EXIT_USAGE
-
     # One source for every file, so its own findings are computed once.
     inherited_from = (
         source_findings(
@@ -495,6 +507,21 @@ def main(argv: list[str] | None = None) -> int:
         results[path], hidden[path], matched[path] = apply_policy(
             path, findings, policy, expectations, allowance, inherited_from,
         )
+
+    failed = any(fails(findings, threshold) for findings in results.values())
+    if args.summary_only:
+        # Build from counts alone. Detailed reports may contain text even in
+        # metadata, suppressed findings and successful expectation matches.
+        visible = [f for group in results.values() for f in group]
+        print(json.dumps({
+            "status": "fail" if failed else "pass",
+            "file_count": len(results),
+            "fail_on": threshold.value,
+            "by_severity": summarize(visible),
+            "by_code": Counter(f.code if f.code in RULE_METADATA else "other"
+                               for f in visible),
+        }, sort_keys=True))
+        return EXIT_FINDINGS if failed else EXIT_OK
 
     # Validate all requested file outputs before writing any of them.
     report_targets: list[tuple[str, Path]] = []
@@ -601,9 +628,6 @@ def main(argv: list[str] | None = None) -> int:
             print("\n" + "\n".join(said)
                   + " Re-run with --show-suppressed to see them.")
 
-    failed = any(
-        fails(findings, threshold) for findings in results.values()
-    )
     return EXIT_FINDINGS if failed else EXIT_OK
 
 

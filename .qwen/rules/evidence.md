@@ -25,5 +25,5 @@ You are touching the project's evidence.
 
   ```sh
   .venv/bin/python research/build_docx_evidence.py evaluate
-  .venv/bin/python research/review_revision_text.py --evidence-dir evidence/docx-paragraph-revision-ids --saved-outputs
+  .venv/bin/python research/review_revision_text.py --evidence-dir evidence/docx-first-addition --saved-outputs
   ```

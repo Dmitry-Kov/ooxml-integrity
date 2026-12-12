@@ -1213,8 +1213,6 @@ def _construct_changes(source: _BodyCounts, edited: _BodyCounts) -> list[Finding
     out: list[Finding] = []
     for tag, label, sev in TRACKED:
         a, b = source.counts.get(tag, 0), edited.counts.get(tag, 0)
-        if not a:
-            continue
         if b < a:
             # Word can join adjacent deletion/insertion wrappers on a save.
             # Suppress the count-only loss only with a positive content witness;

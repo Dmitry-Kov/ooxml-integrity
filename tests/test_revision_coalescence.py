@@ -33,7 +33,11 @@ def test_word_control_cli_has_no_error_without_policy_suppression():
                      '--against', str(BASE/'inputs/unique-id-control.docx'), '--no-config', '--json')
     assert result.returncode == 0, result.stdout
     data = json.loads(result.stdout)['files'][0]
-    assert data['findings'] == [] and data['suppressed'] == []
+    assert data['suppressed'] == []
+    # Word added a first character style reference while joining revisions.
+    finding, = data['findings']
+    assert (finding['code'], finding['severity']) == ('FID002', 'info')
+    assert finding['extra'] == {'tag': 'rStyle', 'before': 0, 'after': 1}
 
 
 def pair(base_docx, tmp_path, tag='del', author='Reviewer'):

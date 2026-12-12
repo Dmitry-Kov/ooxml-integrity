@@ -657,10 +657,10 @@ def test_u2_macro_deck_with_against_and_introduced_emits_pkg006_and_fid000(
         assert [(f["code"], f["severity"]) for f in docx_entry["findings"]] == [("FID000", "error")]
 
 
-# -------------------------------------------- Baseline v3, SARIF, Config policy
+# -------------------------------------------- Baseline v4, SARIF, Config policy
 
 @pytest.mark.parametrize("suffix,macro_ct", MACRO_PAIRS)
-def test_baseline_v3_never_hides_a_macro_deck_that_could_not_be_checked(
+def test_baseline_v4_never_hides_a_macro_deck_that_could_not_be_checked(
     tmp_path, source_deck, suffix, macro_ct,
 ):
     deck_a = _make_deck(source_deck, tmp_path / f"a{suffix}", macro_ct)
@@ -670,7 +670,7 @@ def test_baseline_v3_never_hides_a_macro_deck_that_could_not_be_checked(
     write_proc = run_cli("check", str(deck_a), "--no-config", "--write-baseline", str(baseline))
     assert write_proc.returncode == 0
     doc = json.loads(baseline.read_text(encoding="utf-8"))
-    assert doc["version"] == 3
+    assert doc["version"] == 4
     assert doc["findings"] == {}
     assert "PKG006" in write_proc.stderr
 

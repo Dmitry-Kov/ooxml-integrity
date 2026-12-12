@@ -32,17 +32,20 @@ note went. No installation or document upload is needed.
 with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
 in general terms. The issue is public. A description alone is enough.
 
-**Benchmark.** Thirty ordinary edit requests on two reviewed contracts went to six
-document tools and three coding agents. 69 of the 636 attempts that ran damaged
-the review record: replies Word does not show, bullets turned into `&#8226;`,
-another reviewer's pending insertion turned into accepted text. The frozen checker
-(0.4.6) reported 41 of the 69. With each task's requested change declared, 0.4.9
-reports 65 and 0.8.0 all 69, and both flag 12 of 537 correct outputs, each a true
-report outside the benchmark's scope, such as a reply Word does not show. Those
-rules came after the benchmark and were measured on the same captures. Counts are
-attempts on two documents, not independent documents. [Results](https://dmitry-kov.github.io/ooxml-integrity/benchmark/) ·
-[evidence](evidence/review-history-benchmark/README.md) ·
-[fixed upstream](docs/upstream.md)
+**What would CI catch?** We replayed 636 saved outputs from 30 editing
+tasks on two contracts. Of the 69 attempts with damaged review history,
+the development checker blocked 39 at the default threshold. Declaring the
+intended edits raised that to 41. Adding `--fail-on warn` blocked all 69.
+Both thresholds with declared edits also blocked 12 of 477 completed
+external attempts labelled as preserving history. In earlier Word for Mac
+checks, five of those files failed to open and three hid a reply.
+
+A block can have an unrelated cause. We developed rules on these examples,
+so the counts cannot predict accuracy on new documents.
+[Compare thresholds and review the 12 blocks](evidence/docx-ci-thresholds/README.md) ·
+[Original benchmark](https://dmitry-kov.github.io/ooxml-integrity/benchmark/) ·
+[Original evidence](evidence/review-history-benchmark/README.md) ·
+[Fixed upstream](docs/upstream.md)
 
 **Next:** [browser demo](https://dmitry-kov.github.io/ooxml-integrity/) ·
 [CI action](#in-ci) · [MCP server for agents](docs/mcp.md) ·
@@ -78,6 +81,10 @@ always counts. [What counts as the same finding](docs/configuration.md#defects-t
 Exit codes are `0` for no findings at or above `--fail-on` (default `error`),
 `1` when such findings exist, and `2` for a usage error. Use `--json` for
 machine-readable output and `--quiet` to print only findings that fail the run.
+In the development checkout, [`--summary-only`](docs/ci-summary.md) gives CI
+the verdict and counts without file names or document excerpts on stdout.
+If you use a baseline, [review the v4 migration](docs/configuration.md#migrate-to-baseline-v4)
+before switching from the published package.
 
 ### Require the requested edit
 

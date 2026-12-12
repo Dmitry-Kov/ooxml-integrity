@@ -1,4 +1,4 @@
-"""Edge-case contract tests for baseline v3 per-item finding identity."""
+"""Edge-case contract tests for baseline v4 per-item finding identity."""
 from __future__ import annotations
 
 import json
@@ -473,7 +473,7 @@ def test_baseline_file_contains_no_document_text_secrets(base_docx, tmp_path):
 
     raw_baseline = baseline_path.read_text(encoding="utf-8")
     data = json.loads(raw_baseline)
-    assert data["version"] == 3
+    assert data["version"] == 4
     assert data["findings"]
 
     for secret in (
@@ -931,13 +931,13 @@ def test_ppt006_and_ppt007_distinguish_items_at_same_location(tmp_path):
         assert [f.code for f in kept_fb] == ["PPT007"] and supp_fb == []
 
 
-def test_baseline_version_3_and_rejection_of_v2_v1_garbage_and_bad_counts(base_docx, tmp_path):
-    assert BASELINE_VERSION == 3
+def test_baseline_version_4_and_rejection_of_v3_v2_v1_garbage_and_bad_counts(base_docx, tmp_path):
+    assert BASELINE_VERSION == 4
     built = make_baseline({"doc.docx": [Finding("FTN002", ERROR, "m", part=FOOTNOTES, extra={"item": "1"})]})
-    assert built["version"] == 3
+    assert built["version"] == 4
 
-    # v2 and v1 rejected with exit 2 and actionable regeneration message.
-    for old_version in (2, 1):
+    # Earlier versions rejected with exit 2 and actionable regeneration message.
+    for old_version in (3, 2, 1):
         p = tmp_path / f"v{old_version}.json"
         p.write_text(json.dumps({"version": old_version, "findings": {}}), encoding="utf-8")
         with pytest.raises(ConfigError) as exc:
@@ -948,7 +948,7 @@ def test_baseline_version_3_and_rejection_of_v2_v1_garbage_and_bad_counts(base_d
         assert "--write-baseline" in cli.stderr
 
     # Garbage version values rejected.
-    for idx, bad_version in enumerate((None, "3", True, False, 0, 4, 3.0, [], {})):
+    for idx, bad_version in enumerate((None, "4", True, False, 0, 5, 4.0, [], {})):
         p = tmp_path / f"bad-ver-{idx}.json"
         payload = {"findings": {}} if bad_version is None else {"version": bad_version, "findings": {}}
         p.write_text(json.dumps(payload), encoding="utf-8")
@@ -957,10 +957,10 @@ def test_baseline_version_3_and_rejection_of_v2_v1_garbage_and_bad_counts(base_d
         cli = run_cli("check", str(base_docx), "--no-config", "--baseline", str(p))
         assert cli.returncode == 2
 
-    # Version 3 with non-integer or negative counts rejected.
+    # Version 4 with non-integer or negative counts rejected.
     for idx, bad_count in enumerate(("1", 1.5, True, False, -1, None, [])):
         p = tmp_path / f"bad-count-{idx}.json"
-        p.write_text(json.dumps({"version": 3, "findings": {"k": bad_count}}), encoding="utf-8")
+        p.write_text(json.dumps({"version": 4, "findings": {"k": bad_count}}), encoding="utf-8")
         with pytest.raises(ConfigError):
             read_baseline(p)
         cli = run_cli("check", str(base_docx), "--no-config", "--baseline", str(p))

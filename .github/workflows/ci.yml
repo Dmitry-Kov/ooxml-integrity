@@ -107,7 +107,7 @@ jobs:
         run: python research/build_docx_evidence.py evaluate
 
       - name: Evaluate current revision findings and saved editor outputs
-        run: python research/review_revision_text.py --evidence-dir evidence/docx-paragraph-revision-ids --saved-outputs
+        run: python research/review_revision_text.py --evidence-dir evidence/docx-first-addition --saved-outputs
 
       - name: The reference corpus rebuilds byte-clean
         working-directory: research

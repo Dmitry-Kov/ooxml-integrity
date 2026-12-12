@@ -101,7 +101,7 @@ def test_body_fingerprint_is_stable_across_message_and_metadata_changes(code):
         "measurement and wording changed",
         part=old.part,
         extra={"body": body, "author": "Another display name", "lost": 7,
-               "in_source": 20},
+               "in_source": 7},
     )
 
     assert fingerprint("edited.docx", old) == fingerprint("edited.docx", changed)
@@ -140,9 +140,9 @@ def test_story_construct_fingerprint_is_stable_across_counts():
     assert fingerprint("edited.docx", old) == fingerprint("edited.docx", changed)
 
 
-def test_make_baseline_writes_version_three():
+def test_make_baseline_writes_version_four():
     baseline = make_baseline({"edited.docx": [_count_loss("ins")]})
-    assert baseline["version"] == BASELINE_VERSION == 3
+    assert baseline["version"] == BASELINE_VERSION == 4
 
 
 @pytest.mark.parametrize("part,where,location", [
@@ -394,7 +394,7 @@ def test_cli_rejects_version_two_with_a_migration_instruction(base_docx, tmp_pat
     assert "--write-baseline" in result.stderr
 
 
-@pytest.mark.parametrize("version", [4, 99, "3", None, True])
+@pytest.mark.parametrize("version", [5, 99, "4", None, True])
 def test_unknown_or_malformed_baseline_versions_are_rejected(tmp_path, version):
     path = tmp_path / "unknown.json"
     path.write_text(
