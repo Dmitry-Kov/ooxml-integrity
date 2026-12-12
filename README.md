@@ -24,6 +24,14 @@ edited.docx: 2 error(s), 0 warning(s), 1 info
 python-docx changed the fee as asked, and dropped the anchor of the reviewer's
 comment on that cell. Exit code `1` fails a CI job; `--json` gives machine-readable output.
 
+**Which edit kept the comment?** [Compare two edits to the same table cell](https://dmitry-kov.github.io/ooxml-integrity/comment/).
+Both copies show EUR 14,000. Switch between them to see where the reviewer's
+note went. No installation or document upload is needed.
+
+**Editing contracts or review drafts?** [Try a 30-minute DOCX pilot](docs/pilot.md)
+with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
+in general terms. The issue is public. A description alone is enough.
+
 **Benchmark.** Thirty ordinary edit requests on two reviewed contracts went to six
 document tools and three coding agents. 69 of the 636 attempts that ran damaged
 the review record: replies Word does not show, bullets turned into `&#8226;`,

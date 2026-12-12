@@ -36,7 +36,11 @@ fall back to the installed release. The same procedure accepts a new candidate
 during release preparation. It does not publish a package or change
 the repository version.
 
-Seven scenarios run for both release and wheel:
+Both release and wheel runs cover the following scenarios.
+
+- The standalone walkthrough compares the same edited fee with a detached
+  and an attached comment. Test both languages, the narrow layout and
+  playback, and verify that the page makes no additional requests.
 
 - Clean DOCX and detached-comment/source pair through the UI with no font
   requests. The first PPTX fetches the bundled faces. Repeated deck checks

@@ -1,0 +1,19 @@
+name: Try a DOCX pilot
+description: Describe one editing step you want to check. No installation or sample is required.
+title: "[Pilot] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Keep client names, internal paths and document text private.
+        For public issues, attach only synthetic files or files that are already public.
+        A description of the problem without attachments is enough.
+        Keep confidential files private, even after running `anonymize`.
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What do you edit, and what must survive?
+      description: Describe a single operation in general terms. You can skip the tool name.
+      placeholder: "We update a fee in a table. The reviewer's comment must stay attached to the cell."
+    validations:
+      required: true
