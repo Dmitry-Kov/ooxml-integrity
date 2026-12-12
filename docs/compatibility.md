@@ -12,6 +12,10 @@ correcting a missed defect can make an existing CI job fail. Check the
   `FID004`–`FID008`). Supplying a v1–v3 file to `--baseline` exits with
   code `2`, even with `--write-baseline`. Follow the
   [migration steps](configuration.md#migrate-to-baseline-v4).
+- For [PowerPoint shapes with the same name](configuration.md#powerpoint-shape-names)
+  on one slide, baseline v4 distinguishes the affected shapes. Review affected
+  entries created with earlier development builds. `PPT007` can report more
+  affected shapes and use a count in place of a single location.
 - A main-document count increase from zero now produces `FID002` INFO.
   Review `--fail-on info`, severity overrides and broad `--expect FID002`
   rules. Narrow expectations with `tag`, `before` and `after`. See the
