@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [Compare 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
+  from Pandoc, python-docx, docx-editor and docxcompose. The [saved inputs,
+  Word for Mac observations and CLI results](evidence/docx-comment-transfer/README.md)
+  show when a comment disappeared or lost its selection.
+
 - `CMT010` warns when a comment range ends before it starts. In the
   [Word for Mac examples](evidence/docx-comment-order/README.md) the message
   remained visible but the intended words were no longer selected. Jobs

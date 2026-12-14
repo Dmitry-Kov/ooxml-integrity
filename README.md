@@ -34,6 +34,11 @@ Find a new hidden reply in WordCraft, check a paragraph split in ibisOffice
 and reject an insertion in Jubarte while keeping the discussion. You can
 repair the hidden reply in a copy and download the checked DOCX.
 
+**Which operations kept both comments?** [Explore 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
+from Pandoc, python-docx, docx-editor and docxcompose. Compare what one build
+of Word for Mac showed with and without a selected range. [Download the
+synthetic files and reproduce the checks](evidence/docx-comment-transfer/README.md).
+
 **Editing contracts or review drafts?** [Try a 30-minute DOCX pilot](docs/pilot.md)
 with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
 in general terms. The issue is public. A description alone is enough.

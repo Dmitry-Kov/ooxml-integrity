@@ -1,0 +1,905 @@
+{
+  "date": "2026-12-14",
+  "application": "Microsoft Word for Mac",
+  "version": "16.115.3",
+  "build": "16.115.26112915",
+  "os": "macOS 27.2.1 (26B131)",
+  "samples": {
+    "point/compose-append.docx": {
+      "sha256": "60d447db1c8f262feb434cbe8d3304304ab451173a435e3968a166eb2f6b3a8f",
+      "opened": "recovery-declined"
+    },
+    "point/compose-master.docx": {
+      "sha256": "c9df468a8234bd918277b45d5c8b17c18864a643cfcd853750fc48540d2442bc",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/editor-replace.docx": {
+      "sha256": "508b187b39bfed1d77fc662aa476178487dfcdecdb1b5bda950286f61b243878",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 42,
+          "end": 42,
+          "before": "Please confirm Friday.\nReserve Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/editor-rewrite.docx": {
+      "sha256": "16251b8391e651e11255cb4e954390767eb819f2e3a3cb35f1f5b05907310ffe",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 42,
+          "end": 42,
+          "before": "Please confirm Friday.\nReserve Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/editor-save.docx": {
+      "sha256": "757eefd4279e75aeb150724aed46337157d14290f41180a53c1acd753cc3d33b",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/pandoc-direct.docx": {
+      "sha256": "c1df413a2a89e82ce98ca772387a6d73b5c1bade8ed182e8e5547d964a875035",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/pandoc-markdown.docx": {
+      "sha256": "c1df413a2a89e82ce98ca772387a6d73b5c1bade8ed182e8e5547d964a875035",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/python-paragraph.docx": {
+      "sha256": "44baf3edd4bc763d655c2908630710489edee8529317fa3d790f75a84a7434cc",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        }
+      ]
+    },
+    "point/python-run.docx": {
+      "sha256": "29bbd634825add059a48ea5bbe151ca84a769019422b05a9cbcc8a29938f2d33",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 38,
+          "end": 38,
+          "before": "Please confirm Friday.\nReserve Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/python-save.docx": {
+      "sha256": "68a7efeb50528228da4cc49822274b567233a35922796e6eae9fc423cf802d52",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "point/source.docx": {
+      "sha256": "79ad788f1cd8a9da06b225a6d3df993a7edb715ed09df06295c444fc0a34e817",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "range/compose-append.docx": {
+      "sha256": "57ba72ca91bc27f2e102d28bbe8bb1335e0680373ca4c05088fe55e422b27052",
+      "opened": "recovery-declined"
+    },
+    "range/compose-master.docx": {
+      "sha256": "4d58b9010a8451b3e73e1c40092ec7ac0c3c1426730fa87a8e2f364879dd1be7",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/editor-replace.docx": {
+      "sha256": "5c3618f2ea42fd3c3fd604cf5958453857892cebfb5c4c95f283336be631cc4b",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 42,
+          "before": "Please confirm Friday.\nReserve ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/editor-rewrite.docx": {
+      "sha256": "93aa5b7fb2baa550fc99f0c4422d9f4d1a586becfdd5dfb354e1bf7feb481f72",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 42,
+          "before": "Please confirm Friday.\nReserve ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/editor-save.docx": {
+      "sha256": "e2f811d94e4ed1157ea41e1f007dbf632a8e26cfe0bc86bbf59ff9681e98fc65",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/pandoc-direct.docx": {
+      "sha256": "8a2991443b277c6de5b3b3ba54a6f3fdb74565bce60d4abf6a3419c97d16a63c",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/pandoc-markdown.docx": {
+      "sha256": "8a2991443b277c6de5b3b3ba54a6f3fdb74565bce60d4abf6a3419c97d16a63c",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/python-paragraph.docx": {
+      "sha256": "c5fe0a7f15c4d477bf2da66199f048c2789fee8d56ce653772ea298b86ff2683",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        }
+      ]
+    },
+    "range/python-run.docx": {
+      "sha256": "3bbf57c982241064b540c810cd80e322eb614875980bfaad4d436f44c0384e98",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 31,
+          "end": 38,
+          "before": "Please confirm Friday.\nReserve ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/python-save.docx": {
+      "sha256": "025589259079d33cc7e5b2078820aeb7778eaa2d5bea6e8fff0b15486ac8203a",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "range/source.docx": {
+      "sha256": "e36912393151daa310d0867429377c13d382de5f13f9e2f4ab248dacf1e0e3d1",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12"
+        }
+      ]
+    },
+    "reference/compose-append.docx": {
+      "sha256": "b3d028ed83e216de238f4c48e9da46a6a824b68a4bd8264dde3abb6fdc15a70e",
+      "opened": "recovery-declined"
+    },
+    "reference/compose-master.docx": {
+      "sha256": "dbfbedc9ec92a301eeb9d4fbc9b76a578269eb9180f7060931829a8b9970d4eb",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "reference/editor-replace.docx": {
+      "sha256": "4b75c72a0713eb1dc9b79431c1b8f5ab0efc467640fbed66b12bc0b600523630",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 42,
+          "end": 42,
+          "before": "Please confirm Friday.\nReserve Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "reference/editor-rewrite.docx": {
+      "sha256": "fdc7eaf45ab71d2f9d0cb54af3fcc4ec8751a9ad14552e7107d9f663608b2fcd",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 42,
+          "end": 42,
+          "before": "Please confirm Friday.\nReserve Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "reference/editor-save.docx": {
+      "sha256": "ade158c914ef03e9787031d22a805584f6d91a5ab56c2066997534f5209aa39a",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "reference/pandoc-direct.docx": {
+      "sha256": "e4350f536020ba9eb3a1700438dbd1b05c498d4d8b9dcd44ebae5949da687746",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        }
+      ]
+    },
+    "reference/pandoc-markdown.docx": {
+      "sha256": "e4350f536020ba9eb3a1700438dbd1b05c498d4d8b9dcd44ebae5949da687746",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        }
+      ]
+    },
+    "reference/python-paragraph.docx": {
+      "sha256": "3313d85b5c3148dfd752aad848e7fcce03fec357543384c8147da2485c5371e5",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        }
+      ]
+    },
+    "reference/python-run.docx": {
+      "sha256": "9493730b74ec50875cee1134fabf22223572e67acd14808054513da9dce8af72",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 38,
+          "end": 38,
+          "before": "Please confirm Friday.\nReserve Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "reference/python-save.docx": {
+      "sha256": "c6ba1f96b605b51df39f27400175288b248578c0d13da50ba48896ee1103db15",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "reference/source.docx": {
+      "sha256": "88d385b545ecfa693f52290bf44e8bd39e19da6c107d204598fe3493f788b5be",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 35,
+          "before": "Please confirm Friday.\nBook Room 12",
+          "selection": ""
+        }
+      ]
+    },
+    "span/compose-append.docx": {
+      "sha256": "7620a3409ef9b0670bdaccb200985edbbeeb06b25f5fe3009df4bbe9f1d03c6f",
+      "opened": "recovery-declined"
+    },
+    "span/compose-master.docx": {
+      "sha256": "c8dc8fa233ded647eef082cccf3240b25ad4f258a6bb79e9b0d548ec8de609f3",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 64,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/editor-replace.docx": {
+      "sha256": "8c952f93d13d84359d1192338fef40ba4b1588b4e235e115db65460cd2c81bad",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 71,
+          "before": "Please confirm Friday.\nReserve ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/editor-rewrite.docx": {
+      "sha256": "b03ca2468db14d302139f433b382d5cc7624a28ed245fa83f9b7441160374bee",
+      "opened": "normal",
+      "revisions": 2,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 35,
+          "end": 71,
+          "before": "Please confirm Friday.\nReserve ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/editor-save.docx": {
+      "sha256": "c36fec90df86f395d6367e759b770ba97b769aa8089c48447464e06a5be01b16",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 64,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/pandoc-direct.docx": {
+      "sha256": "6c5fca1635a66c6c2e5a34dafac71cf0e823a29c861b31ca2e35beabb983f44d",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 64,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/pandoc-markdown.docx": {
+      "sha256": "6c5fca1635a66c6c2e5a34dafac71cf0e823a29c861b31ca2e35beabb983f44d",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 64,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/python-paragraph.docx": {
+      "sha256": "191401d3ff3c1a372d3ae013971726d50a1c0c915a7c10ca057be6e7974d22ab",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 67,
+          "end": 67,
+          "before": "Please confirm Friday.\nReserve Room 12 for the team.\nCheck capacity",
+          "selection": ""
+        }
+      ]
+    },
+    "span/python-run.docx": {
+      "sha256": "876dc3a3ffc63dd3064821e3d4c7db42a0d3aad448d4d51083bd85e404919cd0",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 31,
+          "end": 67,
+          "before": "Please confirm Friday.\nReserve ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/python-save.docx": {
+      "sha256": "c992a979580c154d99eb1ef739af52274d4204a574e86e091b59e42b169c4245",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 64,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    },
+    "span/source.docx": {
+      "sha256": "c2092ded8c1d314bbbea353899f3774e37491ee35ecd2669388ebb7c93a70f59",
+      "opened": "normal",
+      "revisions": 0,
+      "comments": [
+        {
+          "author": "Reviewer A",
+          "message": "Does Friday work?",
+          "start": 15,
+          "end": 21,
+          "before": "Please confirm ",
+          "selection": "Friday"
+        },
+        {
+          "author": "Reviewer B",
+          "message": "Is the room available?",
+          "start": 28,
+          "end": 64,
+          "before": "Please confirm Friday.\nBook ",
+          "selection": "Room 12 for the team.\nCheck capacity"
+        }
+      ]
+    }
+  }
+}

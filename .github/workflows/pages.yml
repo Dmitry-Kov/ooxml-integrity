@@ -10,6 +10,8 @@ on:
       - "research/prepare_review_site.mjs"
       - "examples/docx-review/**.docx"
       - "evidence/docx-review-examples/SHA256SUMS"
+      - "evidence/docx-comment-transfer/**"
+      - "examples/docx-comment-transfer/**"
       - ".github/workflows/browser.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -42,6 +44,7 @@ jobs:
           node --check demo/app.js
           node --check demo/worker.js
           node --check demo/review/review.js
+          node --check demo/transfer/transfer.js
       - name: Verify bundled font checksums
         working-directory: demo/fonts
         run: sha256sum --check SHA256SUMS

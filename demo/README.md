@@ -8,6 +8,12 @@ from synthetic DOCX files. It needs no file selection or runtime download.
 [A regression test](../tests/test_comment_walkthrough.py) checks the table,
 comment markers and results against the actual packages and CLI.
 
+The [comment comparison](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
+is available in [Russian](https://dmitry-kov.github.io/ooxml-integrity/transfer/?lang=ru).
+Select a tool operation and an anchor type to compare saved Word observations
+with two checker runs. [Files and reproduction steps](../evidence/docx-comment-transfer/README.md).
+The comparison loads two local JSON records. DOCX downloads are optional.
+
 The [interactive DOCX examples](https://dmitry-kov.github.io/ooxml-integrity/review/)
 also have a [Russian interface](https://dmitry-kov.github.io/ooxml-integrity/review/?lang=ru).
 The illustrations explain [recorded Word observations](../evidence/docx-review-examples/README.md).
@@ -33,6 +39,8 @@ records the inspected HTML/CSS and desktop/narrow viewports.
 The page uses plain CSS, JavaScript and a small Python adapter. Document
 processing runs in the browser. GitHub Pages serves a copy of `demo/` with
 the ten checksum-verified review files staged under `review/files/`.
+The comment comparison uses `transfer/data/` for the archived DOCX examples
+and JSON records. The staging command verifies their SHA-256 digests.
 On relevant pushes to `main` or a manual run,
 `.github/workflows/pages.yml` first requires both real-browser suites: the
 pinned release and a separate preview of the checkout's wheel. Only then can
@@ -159,6 +167,7 @@ python -m pytest tests/test_browser_demo.py tests/test_review_bridge.py
 node --check demo/app.js
 node --check demo/worker.js
 node --check demo/review/review.js
+node --check demo/transfer/transfer.js
 ```
 
 The [browser suite](../tests/browser/README.md) runs real Pyodide in Chromium,

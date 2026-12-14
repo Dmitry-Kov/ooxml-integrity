@@ -1,0 +1,637 @@
+{
+  "checker": "0.15.0",
+  "results": {
+    "point/compose-append.docx": {
+      "word": "recovery",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004",
+          "error:FID000"
+        ]
+      }
+    },
+    "point/compose-master.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "point/editor-replace.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "point/editor-rewrite.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "point/editor-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "point/pandoc-direct.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "point/pandoc-markdown.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "point/python-paragraph.docx": {
+      "word": "missing",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT005"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT005",
+          "error:FID001",
+          "info:FID014",
+          "warn:FID001"
+        ]
+      }
+    },
+    "point/python-run.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "point/python-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "range/compose-append.docx": {
+      "word": "recovery",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004",
+          "error:FID000"
+        ]
+      }
+    },
+    "range/compose-master.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "range/editor-replace.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "range/editor-rewrite.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "range/editor-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "range/pandoc-direct.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "range/pandoc-markdown.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "range/python-paragraph.docx": {
+      "word": "missing",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT005"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT005",
+          "error:FID001",
+          "info:FID014",
+          "warn:FID001"
+        ]
+      }
+    },
+    "range/python-run.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "range/python-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "reference/compose-append.docx": {
+      "word": "recovery",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004",
+          "error:FID000"
+        ]
+      }
+    },
+    "reference/compose-master.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "reference/editor-replace.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "reference/editor-rewrite.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "reference/editor-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "reference/pandoc-direct.docx": {
+      "word": "missing",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:FID001",
+          "error:FID004",
+          "info:FID002",
+          "warn:FID001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "reference/pandoc-markdown.docx": {
+      "word": "missing",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:FID001",
+          "error:FID004",
+          "info:FID002",
+          "warn:FID001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "reference/python-paragraph.docx": {
+      "word": "missing",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT005"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT005",
+          "error:FID001",
+          "info:FID014",
+          "warn:FID001"
+        ]
+      }
+    },
+    "reference/python-run.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "reference/python-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "span/compose-append.docx": {
+      "word": "recovery",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT004",
+          "error:CMT004",
+          "error:FID000"
+        ]
+      }
+    },
+    "span/compose-master.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "span/editor-replace.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "span/editor-rewrite.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "info:FID002",
+          "info:FID012",
+          "info:FID012",
+          "info:FID014"
+        ]
+      }
+    },
+    "span/editor-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    },
+    "span/pandoc-direct.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "span/pandoc-markdown.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": [
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID002",
+          "warn:STY001",
+          "warn:STY001",
+          "warn:STY002"
+        ]
+      }
+    },
+    "span/python-paragraph.docx": {
+      "word": "collapsed",
+      "check": {
+        "exit": 1,
+        "findings": [
+          "error:CMT002"
+        ]
+      },
+      "against": {
+        "exit": 1,
+        "findings": [
+          "error:CMT002",
+          "info:FID014"
+        ]
+      }
+    },
+    "span/python-run.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": [
+          "info:FID014"
+        ]
+      }
+    },
+    "span/python-save.docx": {
+      "word": "kept",
+      "check": {
+        "exit": 0,
+        "findings": []
+      },
+      "against": {
+        "exit": 0,
+        "findings": []
+      }
+    }
+  }
+}

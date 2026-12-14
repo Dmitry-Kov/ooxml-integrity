@@ -9,6 +9,8 @@ on:
       - "research/prepare_review_site.mjs"
       - "examples/docx-review/**.docx"
       - "evidence/docx-review-examples/SHA256SUMS"
+      - "evidence/docx-comment-transfer/**"
+      - "examples/docx-comment-transfer/**"
       - "src/**"
       - "pyproject.toml"
       - ".github/workflows/browser.yml"
