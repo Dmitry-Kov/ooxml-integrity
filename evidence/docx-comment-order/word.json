@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-14",
+  "reader": "Microsoft Word for Mac 16.115.3 (16.115.26112915)",
+  "os": "macOS 27.2.1 (26B131)",
+  "generator": {
+    "python": "3.12.16",
+    "lxml": "6.2.1"
+  },
+  "source": "examples/docx-review/source.docx",
+  "source_sha256": "0bd42d877a5cbb7a41324a00ab744c6eb512a2338492bce02ff27f90bb7cfb60",
+  "observations": [
+    {
+      "case": "range",
+      "input": {
+        "sha256": "da51033248a005774e5e00662019e1c9d701d1881655806d6d1d2592869f75c7",
+        "markers": "SER"
+      },
+      "opened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 75,
+        "end": 89,
+        "text": "final schedule"
+      },
+      "saved_copy": {
+        "sha256": "21269fadab8cefe592ac30f71306807bd2a54fa1656f6f6d36a0807e53c0d9c9",
+        "markers": "SER"
+      },
+      "reopened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 75,
+        "end": 89,
+        "text": "final schedule"
+      }
+    },
+    {
+      "case": "point",
+      "input": {
+        "sha256": "bb370d4bd3b2d5888fd7466908a7f62dc5c26def1f4fbe0cd38d2d488bd6e80e",
+        "markers": "SER"
+      },
+      "opened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      },
+      "saved_copy": {
+        "sha256": "97edf3f7e36c01b1700fed8543c4ba5394bbd66ed6db26ee61e42f50aa7d136a",
+        "markers": "SER"
+      },
+      "reopened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      }
+    },
+    {
+      "case": "end-start-ref",
+      "input": {
+        "sha256": "d6ca71fdfff0dadd2f9e030336a90c5858665e81c390c277a77a0a0caf8542ee",
+        "markers": "ESR"
+      },
+      "opened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      },
+      "saved_copy": {
+        "sha256": "909f3764c4f6a6b36ea23c47f16a6f25671d721d52f66236e2de10a4122db131",
+        "markers": "SER"
+      },
+      "reopened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      }
+    },
+    {
+      "case": "end-ref-start",
+      "input": {
+        "sha256": "48e02355246ea2c5eb6f94cbd44118185b3dd39ddaa15621258014bc9f534138",
+        "markers": "ERS"
+      },
+      "opened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      },
+      "saved_copy": {
+        "sha256": "b59b9c356fb2018974a202e15a696390a673842ef8695a7a475c4754b9bf4b03",
+        "markers": "SER"
+      },
+      "reopened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      }
+    },
+    {
+      "case": "swap",
+      "input": {
+        "sha256": "ae85967c14fce3d6e7177d345ae3fd241119a98b290f0e9bcc1a5b92e84964c7",
+        "markers": "ESR"
+      },
+      "opened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      },
+      "saved_copy": {
+        "sha256": "6ffeb619f5d1925a0086ba9a2a0b2961631434ce6f46a0c106c387581a2867d7",
+        "markers": "SER"
+      },
+      "reopened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 89,
+        "end": 89,
+        "text": ""
+      }
+    },
+    {
+      "case": "early-reference",
+      "input": {
+        "sha256": "eff40a4c3dfa83e0a1710c32932dec11e51eb81e0bd7b2fa948f3b3e6aae7b38",
+        "markers": "RSE"
+      },
+      "opened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 75,
+        "end": 75,
+        "text": ""
+      },
+      "saved_copy": {
+        "sha256": "7e4c85cd03645652c5315e0f9e6664ec2c4c6ee9399a2146c9878b851925599b",
+        "markers": "SER"
+      },
+      "reopened": {
+        "author": "Reviewer A",
+        "body": "Does this include the room assignments?",
+        "start": 75,
+        "end": 75,
+        "text": ""
+      }
+    }
+  ]
+}

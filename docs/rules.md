@@ -34,6 +34,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `CMT007` | 0.10.0, ERROR: a second `commentRangeStart`, `commentRangeEnd` or `commentReference` for one comment id in a story, as the closed python-docx [PR #1605](https://github.com/python-openxml/python-docx/pull/1605) wrote when setting the text of the first paragraph of a comment over two; a text box's copy in `mc:Fallback` does not count |
 | `CMT008` | ERROR. A referenced comment ID has multiple direct definitions in the related comments part. An unreferenced ID still gets `CMT005`. |
 | `CMT009` | ERROR. A comment definition, range marker or reference has a missing or non-decimal `w:id`. Such IDs cannot match. |
+| `CMT010` | Unreleased, WARN. A unique comment range ends before it starts in the same text flow, with one matching reference and definition. Word may keep the message at a point. [Word observations and limits](../evidence/docx-comment-order/README.md). |
 | `REV001-003` | revision-ID collisions outside the verified paragraph-mark/content pair; `w:del` carries `w:delText`, respecting legal `w:ins > w:del` nesting |
 | `REV004` | ERROR. A primary main-document insertion, deletion or move has a missing or non-decimal `w:id`. Comment and revision ID checks regard `1`, `01` and `+1` as the same number. |
 | `TBL001-002` | `tblGrid` present; cells per row vs grid columns, accounting for `gridSpan` |

@@ -154,6 +154,15 @@ def _make_pair(rule: str, base_docx: Path, workdir: Path) -> tuple[Path, Path, s
             repack(base_docx, dst, {DOC: etree.tostring(doc)})
         return doc_a, doc_b, "error"
 
+    if rule == "CMT010":
+        for dst, cid in ((doc_a, "1"), (doc_b, "2")):
+            doc = _root(base_docx, DOC)
+            start = next(e for e in doc.iter(W + "commentRangeStart") if e.get(W + "id") == cid)
+            end = next(e for e in doc.iter(W + "commentRangeEnd") if e.get(W + "id") == cid)
+            end.addnext(start)
+            repack(base_docx, dst, {DOC: etree.tostring(doc)})
+        return doc_a, doc_b, "warn"
+
     if rule == "CMT007":
         for dst, cid in ((doc_a, "1"), (doc_b, "2")):
             doc = _root(base_docx, DOC)
@@ -216,7 +225,7 @@ def _make_pair(rule: str, base_docx: Path, workdir: Path) -> tuple[Path, Path, s
 
 @pytest.mark.parametrize("rule", [
     "FTN002", "END002",
-    "CMT001", "CMT002", "CMT003", "CMT004", "CMT005", "CMT007",
+    "CMT001", "CMT002", "CMT003", "CMT004", "CMT005", "CMT007", "CMT010",
     "REV001", "STY002", "REL002", "REL003",
 ])
 def test_swapping_broken_item_is_not_hidden_by_baseline(base_docx, tmp_path, rule):

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `CMT010` warns when a comment range ends before it starts. In the
+  [Word for Mac examples](evidence/docx-comment-order/README.md) the message
+  remained visible but the intended words were no longer selected. Jobs
+  using `--fail-on warn` can now fail on this input.
+
 - The [interactive review examples](https://dmitry-kov.github.io/ooxml-integrity/review/)
   have English and Russian controls. Compare saved DOCX
   outputs, inspect the text and JSON reports and download a rechecked copy
