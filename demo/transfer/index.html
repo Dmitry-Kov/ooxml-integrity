@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Which DOCX edits kept both comments? · ooxml-integrity</title>
+  <meta name="description" content="Explore 40 DOCX outputs from Pandoc, python-docx, docx-editor and docxcompose. Compare Word for Mac observations with checks on the output alone and against its source.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="transfer.css">
+  <script type="module" src="transfer.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><span aria-hidden="true">[✓]</span> ooxml-integrity</a>
+    <a class="own" href="../#try" data-ru="Проверить файл">Check a file</a>
+    <div class="languages">
+      <button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button id="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+    </div>
+  </header>
+  <main>
+    <div class="kicker" data-ru="Сравнение DOCX · Word для Mac 16.115.3">DOCX benchmark · Word for Mac 16.115.3</div>
+    <h1 data-ru="Какие правки сохранили оба комментария?">Which edits kept both comments?</h1>
+    <p class="intro" data-ru="Четыре версии одного плана семинара и десять операций. Выберите ячейку, чтобы сравнить наблюдения в Word с результатом проверки.">Four versions of one workshop plan, ten operations. Select a cell to compare what Word showed with what the checker reported.</p>
+    <noscript><p>Read the <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-comment-transfer">results and reproduction steps</a> on GitHub.</p></noscript>
+    <div id="loading" role="status" hidden data-ru="Загружаю результаты…">Loading results…</div>
+    <div id="failure" role="alert" hidden>
+      <span data-ru="Не удалось загрузить результаты.">Could not load the recorded results.</span>
+      <button id="retry" data-ru="Повторить">Try again</button>
+    </div>
+    <div id="experiment" hidden>
+      <ul id="legend" aria-label="Word"></ul>
+      <div class="layout">
+        <section class="matrix" aria-labelledby="operation">
+          <table>
+            <caption class="sr" data-ru="Комментарии в Word для каждой операции и каждого вида привязки">Comments in Word by operation and anchor type</caption>
+            <thead><tr id="head"><th id="operation" scope="col" data-ru="Операция">Operation</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="tip" data-ru="Столбцы показывают, как в исходнике задан второй комментарий. Первый во всех исходниках выделяет Friday.">Columns show how the second comment was anchored in the source. The first always selects “Friday”.</p>
+        </section>
+        <section id="detail" tabindex="-1" aria-labelledby="route">
+          <div class="detail-heading">
+            <div id="tool" class="kicker"></div>
+            <h2 id="route"></h2>
+            <p id="action"></p>
+          </div>
+          <div class="paper">
+            <div class="paper-head"><span data-ru="В исходнике">Source</span><span id="kind"></span></div>
+            <div id="before" class="line" lang="en"></div>
+            <div class="note" lang="en"><b>Reviewer B</b> Is the room available?</div>
+            <div class="paper-head after"><span data-ru="Результат в Word">Output in Word</span><span id="status"></span></div>
+            <div id="after" class="line" lang="en"></div>
+            <p id="observation"></p>
+          </div>
+          <div class="diagnostics">
+            <div class="kicker" id="version"></div>
+            <div class="run">
+              <span data-ru="Только файл">Output only</span>
+              <code id="check-codes"></code><strong id="check-exit"></strong>
+            </div>
+            <div class="run">
+              <span data-ru="С исходником">With source</span>
+              <code id="against-codes"></code><strong id="against-exit"></strong>
+            </div>
+            <p id="why"></p>
+            <details id="commands">
+              <summary data-ru="Команды и все коды проверки">Commands and all findings</summary>
+              <div id="commands-body"></div>
+            </details>
+          </div>
+          <div class="downloads">
+            <a id="source" download data-ru="↓ Исходный DOCX">↓ Source DOCX</a>
+            <a id="output" download data-ru="↓ Итоговый DOCX">↓ Output DOCX</a>
+            <a href="#operation" id="back" data-ru="К таблице ↑">Back to table ↑</a>
+          </div>
+        </section>
+      </div>
+      <p class="sr" role="status" id="selection"></p>
+    </div>
+    <aside>
+      <h2 data-ru="Как читать результаты">How to read the results</h2>
+      <p data-ru="Во всех исходниках Word показывал две заметки. Сравнивались автор, текст, выделенные слова и положение привязки с учётом запланированной правки. Запрос на восстановление записан отдельно. Восстановление отклонялось.">Word showed two comments in every source. We compared author, message, selected words and anchor position after accounting for each planned edit. We recorded recovery prompts separately and declined recovery.</p>
+      <p id="totals"></p>
+      <p data-ru="Здесь показаны сохранённые результаты от 14 декабря 2026 года. Выводы ограничены этими синтетическими файлами, версиями и операциями. Оформление, ответы и другие версии Word не проверялись.">These are recorded results from 14 December 2026. They cover these synthetic files, versions and operations only. Layout, replies and other versions of Word were outside the experiment.</p>
+      <div class="links">
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-comment-transfer" data-ru="Методика и воспроизведение ↗">Method and reproduction steps ↗</a>
+        <a href="data/word.json" download data-ru="Замеры Word · JSON">Word observations · JSON</a>
+        <a href="data/results.json" download data-ru="Результаты · JSON">Results · JSON</a>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

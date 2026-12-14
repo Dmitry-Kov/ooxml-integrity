@@ -2,7 +2,7 @@
 
 This suite runs the static demo in Chromium with actual Pyodide, Python,
 fonts and package installation. It serves the selected demo directory and
-the same checksum-verified review files as Pages on loopback port 8766.
+the same verified review files and comment measurements as Pages on loopback port 8766.
 The server stops when Playwright finishes. An existing
 server on that port is an error, so a run cannot accidentally test a stale site.
 
@@ -38,6 +38,11 @@ during release preparation. It does not publish a package or change
 the repository version.
 
 Both release and wheel runs cover the following scenarios.
+
+- The comment comparison checks all 40 cells against [the recorded CLI
+  and Word results](../../evidence/docx-comment-transfer/README.md). Tests
+  cover both languages, keyboard navigation, direct links, a missing record
+  and retry, a narrow screen and byte-identical downloads.
 
 - The interactive review examples run the CLI-equivalent checks on the
   WordCraft, ibisOffice and Jubarte files. Tests exercise repair and download,
@@ -88,7 +93,8 @@ relevant PRs and can be started manually. It checks the pinned release and a
 newly built checkout wheel in separate jobs. The [Pages workflow](../../.github/workflows/pages.yml)
 calls that same workflow and declares it as a dependency of deployment. It
 uploads a copy of `demo/` with the verified DOCX examples staged under
-`review/files/`. The preview stays local to the wheel job. Both jobs are read-only.
+`review/files/` and the verified benchmark samples and records under
+`transfer/data/`. The preview stays local to the wheel job. Both jobs are read-only.
 Pages write permission and the environment are confined to the deployment job.
 Receipts are uploaded as `browser-release-<sha>` and `browser-wheel-<sha>`.
 
