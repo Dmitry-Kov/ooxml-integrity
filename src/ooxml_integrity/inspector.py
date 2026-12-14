@@ -75,7 +75,10 @@ def _r(tag: str) -> str:
     return f"{{{NS['r']}}}{tag}"
 
 
-_COMMENT_MARKERS = ("commentRangeStart", "commentRangeEnd", "commentReference")
+_COMMENT_MARKERS = {_w(k): k for k in ("commentRangeStart", "commentRangeEnd", "commentReference")}
+_COMMENT_CONTAINERS = (_w("txbxContent"), _w("footnote"), _w("endnote"))
+
+
 def _paragraph_revision_pair(elements: list[etree._Element]) -> bool:
     """Recognize only the verified plain whole-paragraph mark/content pair.
 
@@ -911,20 +914,20 @@ class Inspector:
         cm_label = ("comments.xml" if cm_part == "word/comments.xml"
                     else cm_part or "the related comments part")
 
-        def ids(elements, kind: str, part: str) -> Counter[str]:
-            counts: Counter[str] = Counter()
-            for el in elements:
-                raw = el.get(_w("id"))
-                cid = decimal_id(raw)
-                if cid is None:
-                    self._add("CMT009", ERROR, f"{kind} has {_invalid_id(raw)}",
-                              self._xpath(el), part, item={"kind": kind, "id": raw})
-                else:
-                    counts[cid] += 1
-            return counts
+        def comment_id(el: etree._Element, kind: str, part: str) -> str | None:
+            raw = el.get(_w("id"))
+            cid = decimal_id(raw)
+            if cid is None:
+                self._add("CMT009", ERROR, f"{kind} has {_invalid_id(raw)}",
+                          self._xpath(el), part, item={"kind": kind, "id": raw})
+            return cid
 
-        definitions = ids(cm.findall(_w("comment")) if cm is not None else [],
-                          "comment", cm_part or "")
+        definitions: Counter[str] = Counter()
+        if cm is not None:
+            for comment in cm.iterchildren(_w("comment")):
+                cid = comment_id(comment, "comment", cm_part or "")
+                if cid is not None:
+                    definitions[cid] += 1
         defined = definitions.keys()
         # A range and its reference belong to one story: the main part, or a
         # header, footer or note part it relates. A comment is orphaned only
@@ -937,12 +940,25 @@ class Inspector:
             if tree is None:
                 unread = True
                 continue
-            # Both presence and multiplicity refer to the same version of a text box.
-            marker_counts = {
-                kind: ids((el for el in tree.iter(_w(kind)) if not alternative_branch(el)),
-                          kind, part)
-                for kind in _COMMENT_MARKERS
-            }
+            # Walk the primary markers once in XML order. Paragraph boundaries
+            # do not break a range, but separate notes and text boxes do.
+            marker_counts: dict[str, Counter[str]] = {k: Counter() for k in _COMMENT_MARKERS.values()}
+            containers: dict[str, etree._Element | None] = {}
+            split: set[str] = set()
+            reversed_ranges: set[str] = set()
+            for marker in tree.iter(*_COMMENT_MARKERS):
+                if alternative_branch(marker):
+                    continue
+                kind = _COMMENT_MARKERS[marker.tag]
+                cid = comment_id(marker, kind, part)
+                if cid is None:
+                    continue
+                marker_counts[kind][cid] += 1
+                container = next(marker.iterancestors(*_COMMENT_CONTAINERS), None)
+                if containers.setdefault(cid, container) is not container:
+                    split.add(cid)
+                if kind == "commentRangeStart" and marker_counts["commentRangeEnd"][cid]:
+                    reversed_ranges.add(cid)
             starts = marker_counts["commentRangeStart"].keys()
             ends = marker_counts["commentRangeEnd"].keys()
             refs = marker_counts["commentReference"].keys()
@@ -975,6 +991,11 @@ class Inspector:
                               f"comment id={i} is marked more than once: "
                               f"{', '.join(repeated)} - a comment has one range "
                               "and one reference, so its anchor is ambiguous",
+                              part=part, item={"id": i})
+                elif i in reversed_ranges and i not in split and i in refs and definitions[i] == 1:
+                    self._add("CMT010", WARN,
+                              f"comment id={i} has commentRangeEnd before commentRangeStart - "
+                              "Word may show the comment at a point instead of a selection",
                               part=part, item={"id": i})
         # An unreferenced id already has one CMT005. A reference to a repeated
         # definition cannot identify the reviewer whose note it should show.

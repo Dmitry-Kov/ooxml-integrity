@@ -5,6 +5,14 @@ releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
 [0.15.0 release notes](releases/0.15.0.md) before changing a version pin.
 
+## Unreleased changes since 0.15.0
+
+A [reversed comment range](../evidence/docx-comment-order/README.md) adds
+a `CMT010` warning in the edited DOCX. The default error threshold is
+unchanged. A job using `--fail-on warn` can fail. Review the original
+selection before opening and saving the output in Word. A save can leave
+a point comment with ordinary marker order. Baseline v4 still applies.
+
 ## Upgrading from 0.14.2 to 0.15.0
 
 - **Baseline v4 requires regeneration.** A recorded partial loss no longer

@@ -82,6 +82,7 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
     "CMT007": (ERROR, "Duplicate commentRangeStart, commentRangeEnd, or commentReference for one id in a story."),
     "CMT008": (ERROR, "A referenced comment id has multiple definitions in the related comments part."),
     "CMT009": (ERROR, "A comment definition or marker has a missing or non-decimal w:id."),
+    "CMT010": (WARN, "The end of a comment range precedes its start in the same text flow."),
     "REV001": (ERROR, "Duplicate revision w:id outside the verified paragraph-mark/content pair."),
     "REV002": (ERROR, "w:t text element appears directly inside a w:del deletion wrapper."),
     "REV003": (ERROR, "w:delText element appears outside a w:del deletion wrapper."),

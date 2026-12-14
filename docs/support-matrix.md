@@ -2,6 +2,14 @@
 
 This page describes [0.15.0](releases/0.15.0.md), including its changes from `0.14.2`.
 The browser footer identifies its installed version.
+
+**Unreleased** — [`CMT010`](../evidence/docx-comment-order/README.md) warns
+on a reversed comment range. It requires a unique definition and one start,
+end and reference for that ID in the story part. The markers may span
+paragraphs but must share the same enclosing note or text box, if any.
+Only the first branch of `mc:AlternateContent` counts. The check allows
+point comments and does not test reference placement or the intended text.
+
 Version 0.15.0 reports the first occurrence of a tracked construct in the
 main Word document as `FID002` INFO. It adds [aggregate CI output](ci-summary.md)
 and requires [baseline v4](configuration.md#migrate-to-baseline-v4), which
