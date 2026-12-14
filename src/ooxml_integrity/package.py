@@ -65,7 +65,7 @@ def _default_label(source: PackageSource) -> str:
 
 
 def _extra_word_parts(names: set[str], parts: dict[str, bytes]) -> Iterable[str]:
-    """Story/comment targets that may not use a `.xml` filename extension."""
+    """Story/comment targets and XML-content parts that may not use `.xml`."""
     main = main_part(parts, names=names)
     wanted: list[str] = [main]
     wanted.extend(story_parts(parts, main, names=names))
@@ -75,7 +75,26 @@ def _extra_word_parts(names: set[str], parts: dict[str, bytes]) -> Iterable[str]
         cm = None
     if cm is not None:
         wanted.append(cm)
+    content_types = parts.get("[Content_Types].xml")
+    if content_types is not None:
+        try:
+            declared = declared_types(parse_xml(content_types))
+        except (UnsafeXML, etree.XMLSyntaxError):
+            pass
+        else:
+            seen = set(wanted)
+            wanted.extend(
+                name for name in sorted(names)
+                if name not in seen
+                and any(_is_xml_content_type(kind) for kind in declared(name))
+            )
     return wanted
+
+
+def _is_xml_content_type(value: str) -> bool:
+    """Whether a declared content type is XML, but not image XML such as SVG."""
+    kind = media_type(value)
+    return kind.endswith("xml") and not kind.startswith("image/")
 
 
 @dataclass
@@ -140,8 +159,23 @@ class LoadedPackage:
             story_set.add(cm)
         trees: dict[str, etree._Element] = {}
         xml_errors: dict[str, str] = {}
+        content_types_tree = None
+        content_types_data = parts.get("[Content_Types].xml")
+        if content_types_data is not None:
+            try:
+                content_types_tree = parse_xml(content_types_data)
+            except (UnsafeXML, etree.XMLSyntaxError):
+                content_types_tree = None
+        declared = (declared_types(content_types_tree)
+                    if content_types_tree is not None else None)
         for name, data in parts.items():
-            if name.endswith((".xml", ".rels")) or name in story_set:
+            parse = name.lower().endswith((".xml", ".rels")) or name in story_set
+            if not parse and declared is not None:
+                parse = any(_is_xml_content_type(kind) for kind in declared(name))
+            if parse:
+                if name == "[Content_Types].xml" and content_types_tree is not None:
+                    trees[name] = content_types_tree
+                    continue
                 try:
                     trees[name] = parse_xml(data)
                 except UnsafeXML as e:

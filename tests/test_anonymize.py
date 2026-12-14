@@ -235,7 +235,8 @@ def test_pictures_become_placeholders_embeddings_empty_fonts_kept(tmp_path):
         "word/media/image5.svg": b"<svg/>", "docProps/thumbnail.jpeg": b"x",
         "word/embeddings/oleObject1.bin": b"confidential workbook",
         "word/fonts/font1.odttf": font,
-    })
+    }, defaults='<Default Extension="odttf" ContentType="application/'
+                'vnd.openxmlformats-officedocument.obfuscatedFont"/>')
     report = run(tmp_path, doc)
     out = zipfile.ZipFile(report.outputs[0])
     for name in ("word/media/image1.png", "word/media/image2.jpeg", "docProps/thumbnail.jpeg"):
@@ -246,6 +247,46 @@ def test_pictures_become_placeholders_embeddings_empty_fonts_kept(tmp_path):
     assert out.read("word/embeddings/oleObject1.bin") == b""
     assert out.read("word/fonts/font1.odttf") == font
     assert placeholder("x.unknown") is None
+
+
+def test_a_font_sounding_path_does_not_keep_an_image(tmp_path):
+    image = b"\x89PNG\r\n\x1a\nconfidential fake image bytes"
+    doc = package(
+        tmp_path / "a.docx", "<w:p/>",
+        parts={"word/fonts/chart.png": image},
+        defaults='<Default Extension="png" ContentType="image/png"/>',
+    )
+    report = run(tmp_path, doc)
+    out = zipfile.ZipFile(report.outputs[0])
+    assert out.read("word/fonts/chart.png") == placeholder("chart.png")
+    assert out.read("word/fonts/chart.png") != image
+    assert report.as_dict()["fonts_kept"] == []
+    assert report.as_dict()["placeholders"] == 1
+
+
+def test_an_embedded_font_needs_its_content_type(tmp_path):
+    doc = package(tmp_path / "a.docx", "<w:p/>", parts={
+        "word/fonts/font1.odttf": b"font-looking bytes",
+    })
+    report = run(tmp_path, doc)
+    out = zipfile.ZipFile(report.outputs[0])
+    assert out.read("word/fonts/font1.odttf") == b""
+    assert report.as_dict()["fonts_kept"] == []
+
+
+def test_an_embedded_font_override_matches_its_part_case_insensitively(tmp_path):
+    font = b"font-looking bytes"
+    doc = package(
+        tmp_path / "a.docx", "<w:p/>",
+        parts={"word/fonts/font1.odttf": font},
+        overrides='<Override PartName="/WORD/FONTS/FONT1.ODTTF" '
+                  'ContentType="application/vnd.openxmlformats-officedocument.'
+                  'obfuscatedFont"/>',
+    )
+    report = run(tmp_path, doc)
+    out = zipfile.ZipFile(report.outputs[0])
+    assert out.read("word/fonts/font1.odttf") == font
+    assert report.as_dict()["fonts_kept"] == ["word/fonts/font1.odttf"]
 
 
 def test_charts_keep_cell_references_styles_and_an_openable_workbook(tmp_path):

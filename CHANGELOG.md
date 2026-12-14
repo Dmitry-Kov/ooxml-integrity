@@ -22,6 +22,26 @@
   requested rejection while still checking for lost messages. The regression
   tests use saved WordCraft, ibisOffice and Jubarte outputs.
 
+- **Security fix** — `anonymize` keeps a binary part as an embedded font only
+  when its content type is
+  `application/vnd.openxmlformats-officedocument.obfuscatedFont`. Pictures or
+  other binaries that merely sit under `word/fonts/` or have a font extension
+  are now replaced or emptied like any other binary.
+- `check` resolves styles and numbering through the main document's typed
+  relationships. An unlinked conventional `word/styles.xml` or
+  `word/numbering.xml` no longer supplies definitions: references receive
+  `STY001` or `NUM001`. Renamed related parts are used, and a malformed
+  related numbering part receives `XML001` without a cascade of `NUM001`
+  findings. `docx.styles` and `docx.numbering` coverage follow the same
+  relationships.
+- XML parts are parsed by their declared content type and by an
+  ASCII-case-insensitive `.xml`/`.rels` suffix, so a related styles or
+  numbering part with a `.XML`, `.data` or other XML-content name is no
+  longer skipped. New `STY003` and `NUM005` errors report a styles or
+  numbering relationship that is malformed, ambiguous or external, or a
+  related part with the wrong root; coverage is skipped and the findings stay
+  visible under `--introduced` and a baseline.
+
 ## 0.15.0 — 2026-12-12
 
 The [published package](https://pypi.org/project/ooxml-integrity/0.15.0/),

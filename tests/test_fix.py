@@ -658,8 +658,12 @@ def test_a_part_whose_root_is_another_kind_is_refused(tmp_path):
     assert read_part(BASE, rels).count(kind + 'styles"') == 1
     variant = repack(BASE, tmp_path / "relation.docx", {rels: read_part(BASE, rels)
                      .replace(kind + 'styles"', kind + 'settings"').encode()})
-    (finding,) = check(variant)
-    assert finding.code == "PKG010" and finding.part == "word/styles.xml"
+    findings = check(variant)
+    assert [(f.code, f.part) for f in findings if f.code == "PKG010"] == [
+        ("PKG010", "word/styles.xml")]
+    # The same wrong Type removes the styles relationship, so every style
+    # reference is undefined as well; the repair itself is still ambiguous.
+    assert {f.code for f in findings} == {"PKG010", "STY001"}
     out = tmp_path / "fixed.docx"
     report = fix(variant, out)
     assert report.status == "nothing-to-repair" and report.exit_code == EXIT_NOTHING

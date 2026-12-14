@@ -44,7 +44,7 @@ from .pptx_checks import check_pptx
 #: Findings that say part of a file was not checked.
 UNCHECKED = frozenset({
     "PKG000", "PKG001", "PKG002", "PKG006", "PKG007", "PKG008", "PKG009",
-    "XML001", "CMT006", "FTN003", "END003", "PPT000",
+    "XML001", "CMT006", "FTN003", "END003", "STY003", "NUM005", "PPT000",
 })
 
 #: Never set aside, whatever the source has.

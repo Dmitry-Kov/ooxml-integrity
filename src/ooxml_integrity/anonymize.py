@@ -36,7 +36,8 @@ What is replaced:
   tags keep their names.
 - Pictures become 1x1 placeholders of the same format, embedded workbooks an
   empty workbook; other embedded objects and binary parts become empty.
-  Embedded fonts are kept.
+  Embedded fonts are kept only when their content type declares them as Word
+  obfuscated fonts; a font-sounding path alone is not enough.
 
 What is kept: the structure itself, built-in style names, font names,
 numbering formats, cell references in chart formulas, paragraph and revision
@@ -74,6 +75,7 @@ from lxml import etree
 
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, read_package
 from .comments import MAIN_DOCUMENT, STRICT_DOCUMENT, office_documents
+from .content_types import part_key
 from .paths import same_file
 from .xmlutil import UnsafeXML, fromstring
 
@@ -306,7 +308,9 @@ UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 LOWER = "abcdefghijklmnopqrstuvwxyz"
 DIGITS = "0123456789"
 
-FONT_PARTS = re.compile(r"(?:^|/)fonts/|\.(?:odttf|ttf|otf|fntdata)$", re.I)
+#: The content type Word uses for embedded fonts. WordprocessingML's font
+#: parts are obfuscated TrueType/OpenType data; the filename is not evidence.
+EMBEDDED_FONT_TYPE = "application/vnd.openxmlformats-officedocument.obfuscatedfont"
 IMAGES = {
     "png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==",
     "gif": "R0lGODdhAQABAIEAAP///wAAAAAAAAAAACwAAAAAAQABAAAIBAABBAQAOw==",
@@ -400,6 +404,18 @@ def placeholder(name: str) -> bytes | None:
     if ext in ("xlsx", "xlsm"):
         return _blank_workbook()
     return None
+
+
+def _embedded_font(name: str, defaults: dict[str, str], overrides: dict[str, str]) -> bool:
+    """Whether `name` is declared as Word's obfuscated embedded font.
+
+    The content type is authoritative. A filename under ``word/fonts/`` or a
+    font extension alone must not keep arbitrary binary content in the copy.
+    """
+    kind = overrides.get(part_key(name))
+    if kind is None:
+        kind = defaults.get(name.rsplit(".", 1)[-1].lower(), "")
+    return kind.split(";", 1)[0].strip().lower() == EMBEDDED_FONT_TYPE
 
 
 class Refused(ValueError):
@@ -1495,12 +1511,13 @@ def _content_types(parts: dict[str, bytes]) -> tuple[dict[str, str], dict[str, s
         if node.tag == CT + "Default":
             defaults[(node.get("Extension") or "").lower()] = node.get("ContentType") or ""
         elif node.tag == CT + "Override":
-            overrides[(node.get("PartName") or "").lstrip("/")] = node.get("ContentType") or ""
+            overrides[part_key(node.get("PartName"))] = node.get("ContentType") or ""
     return defaults, overrides
 
 
 def _is_xml(name: str, defaults: dict, overrides: dict) -> bool:
-    kind = overrides.get(name) or defaults.get(name.rsplit(".", 1)[-1].lower(), "")
+    kind = (overrides.get(part_key(name))
+            or defaults.get(name.rsplit(".", 1)[-1].lower(), ""))
     return (kind.endswith("xml") or name.lower().endswith((".xml", ".rels", ".vml"))
             or name == "[Content_Types].xml")
 
@@ -1727,7 +1744,7 @@ def _anonymize_package(source: Path, output: Path, mapper: Mapper,
                     if custom_prefixes(root):
                         data = _rename_prefixes(data, mapper, f"{source}: {name}")
                 data = _replace_namespaces(data, mapper)
-            elif FONT_PARTS.search(name):
+            elif _embedded_font(name, defaults, overrides):
                 result.fonts.append(name)
             else:
                 image = placeholder(name)

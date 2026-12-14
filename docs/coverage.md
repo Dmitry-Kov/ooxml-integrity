@@ -145,15 +145,29 @@ and reassignment across identically worded notes can remain invisible. This new
 identifier is additive under schema v1; coverage alone does not fail a gate.
 [Reproduction and scope](../evidence/docx-note-revisions/README.md).
 
-`docx.styles` is `checked` when references in `word/document.xml` are evaluated,
-including when `word/styles.xml` is missing: those references have no definitions
-and receive `STY001` findings. No styles part and no main-document references is
-`not-present`, without a finding for the absent part alone. If the styles part
-exists but cannot be safely parsed, it receives `XML001` and this surface is
-`skipped`, even when the main document has no style references. Its definitions
-are unknown; the checker does not emit a cascade of `STY001`/`STY002` findings.
-For this skipped case, `count` records the main-document references present,
+`docx.styles` is `checked` when references in `word/document.xml` are evaluated
+against the definitions in the part named by the main document's typed styles
+relationship. An absent relationship leaves references without definitions,
+even when an unlinked conventional `word/styles.xml` exists, and they receive
+`STY001` findings. A renamed related part is followed. No related styles part
+and no main-document references makes the surface `not-present`, without a
+finding for the absent part alone. If the related part exists but cannot be
+safely parsed, it receives `XML001` and this surface is `skipped`, even when
+the main document has no style references. Its definitions are unknown; the
+checker does not emit a cascade of `STY001`/`STY002` findings. A malformed,
+ambiguous or external styles relationship also makes this surface `skipped`.
+A related part with a wrong root element is reported as `STY003` and makes the
+surface `skipped` as well.
+For these skipped cases, `count` records the main-document references present,
 not references evaluated. The JSON schema and identifiers are unchanged.
+
+`docx.numbering` similarly evaluates numbered-list properties in
+`word/document.xml` against the numbering part named by the typed relationship.
+An absent relationship leaves each `numId` without definitions (`NUM001`). If
+the related part cannot be safely parsed, `XML001` is reported and the surface
+is `skipped`; the checker does not turn every list into a false `NUM001`. A
+wrong root or a malformed, ambiguous or external numbering relationship is
+reported as `NUM005` and makes the surface `skipped`.
 
 When source comparison runs, `docx.fidelity.headers-footers` covers effective
 `default`, `first`, and `even` story slots resolved through section

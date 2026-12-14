@@ -14,6 +14,8 @@ _OFFICE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationshi
 COMMENTS_TYPE = _OFFICE_REL + 'comments'
 FOOTNOTES_TYPE = _OFFICE_REL + 'footnotes'
 ENDNOTES_TYPE = _OFFICE_REL + 'endnotes'
+STYLES_TYPE = _OFFICE_REL + 'styles'
+NUMBERING_TYPE = _OFFICE_REL + 'numbering'
 ASCII_LOWER = str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')
 MAIN_DOCUMENT = 'word/document.xml'
 DOCUMENT = W + 'document'
@@ -147,12 +149,16 @@ def main_document(parts: dict[str, bytes], part: str):
 
 
 def related_part(parts: dict[str, bytes], relationship_type: str, *,
-                 names: set[str] | None = None, main: str | None = None) -> str | None:
+                 names: set[str] | None = None, main: str | None = None,
+                 missing_ok: bool = False) -> str | None:
     """Return an internal target, None when absent, or fail on ambiguity/damage.
 
     Never substitute an unlinked conventional filename for the related part.
     `names` permits fidelity to resolve metadata before loading the target.
     Archive validation already rejects equivalent duplicate member names.
+    With `missing_ok`, a well-formed internal target that names no package
+    part counts as absent; the package relationship check reports REL002.
+    Ambiguous, invalid, external and duplicate relationships still raise.
     """
     main = main_part(parts, names=names) if main is None else main
     blob = parts.get(relationships_part(main))
@@ -188,6 +194,8 @@ def related_part(parts: dict[str, bytes], relationship_type: str, *,
     matched = _existing(candidates, names)
     if matched is not None:
         return matched
+    if missing_ok:
+        return None
     raise ValueError(f'{kind} relationship target is missing: {target!r}')
 
 
@@ -207,6 +215,18 @@ def endnote_part(parts: dict[str, bytes], *, names: set[str] | None = None,
                  main: str | None = None) -> str | None:
     """The related endnotes part, None when absent, or an error for a broken relationship."""
     return related_part(parts, ENDNOTES_TYPE, names=names, main=main)
+
+
+def styles_part(parts: dict[str, bytes], *, names: set[str] | None = None,
+                main: str | None = None) -> str | None:
+    """The related styles part, None when absent, or an error for a broken relationship."""
+    return related_part(parts, STYLES_TYPE, names=names, main=main, missing_ok=True)
+
+
+def numbering_part(parts: dict[str, bytes], *, names: set[str] | None = None,
+                   main: str | None = None) -> str | None:
+    """The related numbering part, None when absent, or an error for a broken relationship."""
+    return related_part(parts, NUMBERING_TYPE, names=names, main=main, missing_ok=True)
 
 
 def _check_note_root(root: etree._Element, part: str, kind: str) -> etree._Element:
