@@ -231,7 +231,8 @@ def _finding(code, *, message="the same item", where="", part="word/document.xml
 
 @pytest.mark.parametrize("code", [
     "FID001", "FID004", "FID000", "INT001", "EXP001",
-    "PKG000", "PKG002", "PKG006", "PKG009", "XML001", "CMT006", "PPT000",
+    "PKG000", "PKG002", "PKG006", "PKG009", "XML001", "CMT006",
+    "STY003", "NUM005", "PPT000",
 ])
 def test_some_findings_are_never_set_aside(code):
     f = _finding(code)

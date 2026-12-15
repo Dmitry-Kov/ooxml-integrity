@@ -35,6 +35,8 @@ from .comments import (
     footnote_tree,
     main_document,
     main_part,
+    numbering_part,
+    styles_part,
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
@@ -202,9 +204,8 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     failed_xml = pkg.xml_errors
     main = pkg.main
     stories = pkg.stories
-    story_set = set(stories)
     xml_names = [name for name in parts
-                 if name.endswith((".xml", ".rels")) or name in story_set]
+                 if name in trees or name in failed_xml]
 
     items: list[CoverageItem] = [
         _item(
@@ -270,30 +271,53 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         document = None
         gap = (f"{main} is the main document part but is not a "
                "WordprocessingML document")
-    style_tree = trees.get("word/styles.xml")
+    style_part = None
+    style_error = ""
+    try:
+        style_part = styles_part(parts, names=name_set, main=main)
+    except (ValueError, etree.XMLSyntaxError) as e:
+        style_error = str(e)
+    style_tree = trees.get(style_part) if style_part is not None else None
     style_refs = sum(
         len(list(document.iter(W + tag))) for tag in ("pStyle", "rStyle", "tblStyle")
     ) if document is not None else 0
     style_defs = (
-        len(list(style_tree.iter(W + "style"))) if style_tree is not None else 0
+        len(list(style_tree.iter(W + "style")))
+        if style_tree is not None and style_tree.tag == W + "styles" else 0
     )
     if document is None:
         styles = _item("docx.styles", CoverageStatus.SKIPPED, gap)
-    elif style_tree is None and "word/styles.xml" in parts:
+    elif style_error:
         styles = _item(
             "docx.styles", CoverageStatus.SKIPPED,
-            "word/styles.xml could not be safely parsed; style references "
+            f"styles could not be resolved: {style_error}",
+            style_refs,
+        )
+    elif style_tree is None and style_part is not None:
+        styles = _item(
+            "docx.styles", CoverageStatus.SKIPPED,
+            f"{style_part} could not be safely parsed; style references "
             "and definitions were not evaluated",
+            style_refs,
+        )
+    elif style_tree is not None and style_tree.tag != W + "styles":
+        styles = _item(
+            "docx.styles", CoverageStatus.SKIPPED,
+            f"{style_part} is related as styles but has the wrong root "
+            f"{style_tree.tag!r}; style references and definitions were not "
+            "evaluated",
             style_refs,
         )
     elif not style_refs and not style_defs:
         styles = _item("docx.styles", CoverageStatus.NOT_PRESENT,
                        "no style references or definitions were present", 0)
     elif style_tree is None:
+        detail = ("styles.xml is missing" if "word/styles.xml" not in parts else
+                  "no styles relationship reaches word/styles.xml")
         styles = _item(
             "docx.styles", CoverageStatus.CHECKED,
             f"evaluated {style_refs} reference(s) against no definitions: "
-            "styles.xml is missing",
+            f"{detail}",
             style_refs,
         )
     else:
@@ -334,9 +358,55 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             f"comments could not be resolved or parsed: {e}",
         )
 
-    items.append(_element_surface(document, "numPr", "docx.numbering",
-                                  "numbered-list property", "numbered-list properties",
-                                  gap=gap))
+    number_part = None
+    number_error = ""
+    try:
+        number_part = numbering_part(parts, names=name_set, main=main)
+    except (ValueError, etree.XMLSyntaxError) as e:
+        number_error = str(e)
+    number_tree = trees.get(number_part) if number_part is not None else None
+    number_refs = (sum(1 for _ in document.iter(W + "numPr"))
+                   if document is not None else 0)
+    if document is None:
+        numbering = _item("docx.numbering", CoverageStatus.SKIPPED, gap)
+    elif number_error:
+        numbering = _item(
+            "docx.numbering", CoverageStatus.SKIPPED,
+            f"numbering could not be resolved: {number_error}", number_refs,
+        )
+    elif number_tree is None and number_part is not None:
+        numbering = _item(
+            "docx.numbering", CoverageStatus.SKIPPED,
+            f"{number_part} could not be safely parsed; numbering references "
+            "and definitions were not evaluated",
+            number_refs,
+        )
+    elif number_tree is not None and number_tree.tag != W + "numbering":
+        numbering = _item(
+            "docx.numbering", CoverageStatus.SKIPPED,
+            f"{number_part} is related as numbering but has the wrong root "
+            f"{number_tree.tag!r}; numbering references and definitions were "
+            "not evaluated",
+            number_refs,
+        )
+    elif not number_refs:
+        numbering = _item(
+            "docx.numbering", CoverageStatus.NOT_PRESENT,
+            "no numbered-list properties were present", 0,
+        )
+    elif number_tree is None:
+        numbering = _item(
+            "docx.numbering", CoverageStatus.CHECKED,
+            f"evaluated {number_refs} reference(s) against no definitions: "
+            "no numbering part is related",
+            number_refs,
+        )
+    else:
+        numbering = _item(
+            "docx.numbering", CoverageStatus.CHECKED,
+            f"evaluated {number_refs} numbered-list properties", number_refs,
+        )
+    items.append(numbering)
     for kind, resolve_part, read_tree in (
         ("footnote", footnote_part, footnote_tree),
         ("endnote", endnote_part, endnote_tree),

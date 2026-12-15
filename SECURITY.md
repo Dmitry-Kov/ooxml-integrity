@@ -73,6 +73,16 @@ A word, name or value of the original that survives in a copy is a security
 defect of the anonymizer. Report it privately, as above, with a synthetic
 document that shows it, never with the confidential original.
 
+### Copies made by 0.5.0 through 0.15.0
+
+Versions through 0.15.0 treated a binary part as an embedded font when its
+path was under `word/fonts/` or its name ended in `.odttf`, `.ttf`, `.otf` or
+`.fntdata`, without checking the part's content type. A picture, embedded
+workbook, object or other binary at such a path was copied unchanged, and
+the leak scan does not read binary parts, so the report said no residual
+words were found. Copies made through 0.15.0 should be regenerated with a
+version that checks the content type; use synthetic documents where possible.
+
 ### Copies made by 0.5.0 to 0.8.1
 
 Those versions kept the names that custom XML markup and smart tags give of

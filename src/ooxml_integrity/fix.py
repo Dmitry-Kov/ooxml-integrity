@@ -49,7 +49,7 @@ from . import __version__
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, read_package
 from .comments import (
     _existing, _relationships, _resolve, comment_part, comment_tree,
-    office_documents, relationships_part, story_parts,
+    office_documents, relationships_part, story_parts, styles_part,
 )
 from .content_types import CT, ROOTS, declared_types, media_type, part_key
 from .content_types import related as related_content_types
@@ -588,8 +588,14 @@ def _anchor_replies(pkg: _Package, targets: list[tuple[str, Finding]]
     if ctree is None:
         return [], {i: "the main document relates no comments part"
                     for i in range(len(targets))}, added
-    styles = pkg.parts.get("word/styles.xml")
-    defined = ({s.get(W + "styleId") for s in parse_xml(styles).iter(W + "style")}
+    try:
+        style_part = styles_part(pkg.parts, names=set(pkg.parts), main=pkg.main)
+        styles = parse_xml(pkg.parts[style_part]) if style_part is not None else None
+        if styles is not None and styles.tag != W + "styles":
+            styles = None
+    except (ValueError, etree.XMLSyntaxError):
+        styles = None
+    defined = ({s.get(W + "styleId") for s in styles.iter(W + "style")}
                if styles is not None else set())
 
     comments: dict[str, Any] = {}

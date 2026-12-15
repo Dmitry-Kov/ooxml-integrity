@@ -40,10 +40,12 @@ from .comments import (
     comment_tree,
     endnote_tree,
     footnote_tree,
+    numbering_part,
     office_documents,
     related_part,
     relationships_part,
     story_parts,
+    styles_part,
 )
 from .content_types import covered, media_type, part_key, related as related_content_types
 from .xmlutil import (
@@ -689,13 +691,24 @@ class Inspector:
                 )
 
     def check_styles(self) -> None:
-        st = self._tree("word/styles.xml")
         doc = self._document()
         if doc is None:
             return
-        if st is None and "word/styles.xml" in self.parts:
+        try:
+            part = styles_part(self.parts, names=set(self.names), main=self.main)
+        except (ValueError, etree.XMLSyntaxError) as e:
+            self._add("STY003", ERROR, f"styles could not be resolved: {e}",
+                      part=relationships_part(self.main))
+            return
+        st = self._tree(part) if part is not None else None
+        if st is None and part is not None:
             # Parsing already produced XML001. Unknown definitions must not
             # become a cascade of supposedly undefined references.
+            return
+        if st is not None and st.tag != _w("styles"):
+            self._add("STY003", ERROR,
+                      f"{part} is related as styles but has the wrong root {st.tag!r}",
+                      part=part or "")
             return
         # An absent styles part defines nothing; references still need checking.
         styles = st.findall(_w("style")) if st is not None else []
@@ -728,7 +741,7 @@ class Inspector:
                         f'style {s.get(_w("styleId"))}: {tag} -> '
                         f'"{el.get(_w("val"))}" is undefined; ISO/IEC 29500 '
                         f"ignores it, so {consequence}",
-                        part="word/styles.xml",
+                        part=part or "",
                         item={"styleId": s.get(_w("styleId")), "attribute": tag},
                     )
 
@@ -736,7 +749,34 @@ class Inspector:
         doc = self._document()
         if doc is None:
             return
-        num = self._tree("word/numbering.xml")
+        try:
+            part = numbering_part(self.parts, names=set(self.names), main=self.main)
+        except (ValueError, etree.XMLSyntaxError) as e:
+            self._add("NUM005", ERROR, f"numbering could not be resolved: {e}",
+                      part=relationships_part(self.main))
+            return
+        num = self._tree(part) if part is not None else None
+        if num is not None:
+            try:
+                style_part = styles_part(self.parts, names=set(self.names), main=self.main)
+                styles = self._tree(style_part) if style_part is not None else None
+                if styles is not None and styles.tag != _w("styles"):
+                    styles = None
+            except (ValueError, etree.XMLSyntaxError):
+                # check_styles reports a broken relationship as its own failure;
+                # numbering can still be checked without the style-link fallback.
+                styles = None
+        else:
+            styles = None
+        if num is None and part is not None:
+            # Parsing already produced XML001. Do not report every list as if
+            # the related numbering part were absent.
+            return
+        if num is not None and num.tag != _w("numbering"):
+            self._add("NUM005", ERROR,
+                      f"{part} is related as numbering but has the wrong root {num.tag!r}",
+                      part=part or "")
+            return
         nums: dict[str, str | None] = {}
         abstracts: dict[str, set] = {}
         overrides: dict[str, set] = {}
@@ -753,7 +793,7 @@ class Inspector:
                 abstracts[a.get(_w("abstractNumId"))] = {
                     lv.get(_w("ilvl")) for lv in a.findall(_w("lvl"))
                 }
-            self._inherit_numbering_style_levels(num, nums, abstracts)
+            self._inherit_numbering_style_levels(num, nums, abstracts, styles)
 
         for npr in doc.iter(_w("numPr")):
             nid_el = npr.find(_w("numId"))
@@ -767,8 +807,8 @@ class Inspector:
             where = self._xpath(npr)
             if num is None:
                 self._add("NUM001", ERROR,
-                          f"paragraph references numId={nid} but numbering.xml is "
-                          "missing - the list becomes plain text", where)
+                          f"paragraph references numId={nid} but no numbering "
+                          "part is related - the list becomes plain text", where)
                 continue
             if nid not in nums:
                 self._add("NUM002", ERROR,
@@ -787,7 +827,8 @@ class Inspector:
                 self._add("NUM004", WARN,
                           f"level ilvl={lvl} undefined in abstractNum {aid}", where)
 
-    def _inherit_numbering_style_levels(self, num, nums: dict, abstracts: dict) -> None:
+    def _inherit_numbering_style_levels(self, num, nums: dict, abstracts: dict,
+                                        styles) -> None:
         """Give an abstractNum with w:numStyleLink the levels of its list style.
 
         Word stores a list style's levels once, in the abstractNum whose
@@ -801,7 +842,6 @@ class Inspector:
             if link is not None and link.get(_w("val")):
                 by_style[link.get(_w("val"))] = abstracts.get(
                     a.get(_w("abstractNumId")), set())
-        styles = self._tree("word/styles.xml")
         for a in num.findall(_w("abstractNum")):
             link = a.find(_w("numStyleLink"))
             if link is None or not link.get(_w("val")):

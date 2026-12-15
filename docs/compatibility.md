@@ -13,6 +13,26 @@ unchanged. A job using `--fail-on warn` can fail. Review the original
 selection before opening and saving the output in Word. A save can leave
 a point comment with ordinary marker order. Baseline v4 still applies.
 
+- Styles and numbering are resolved through the main document's typed
+  relationships. A document that passed only because it carried an unlinked
+  conventional `word/styles.xml` or `word/numbering.xml` can now report
+  `STY001` or `NUM001`; renamed related parts are followed. `docx.styles`
+  and `docx.numbering` coverage use the same relationships.
+- XML parts with an `.XML` suffix, an XML content type, or a main-document
+  relationship that requires XML are parsed, including when a related part's
+  declared content type is wrong. A malformed related part therefore stays an
+  `XML001` error under `--introduced` and a baseline. `package.xml` coverage
+  counts these parts, and `fix` reads character styles through the styles
+  relationship.
+- New `STY003` (styles) and `NUM005` (numbering) ERROR findings report a
+  malformed, ambiguous or external relationship, or a related part with the
+  wrong root. They are never set aside by `--introduced` or a baseline, and
+  their coverage surfaces are skipped. The baseline format is unchanged.
+- `anonymize` keeps a binary part as an embedded font only when its content
+  type declares Word's obfuscated font. Other binaries under `word/fonts/`
+  or with a font extension are now replaced or emptied. Shared copies should
+  be regenerated with this version.
+
 ## Upgrading from 0.14.2 to 0.15.0
 
 - **Baseline v4 requires regeneration.** A recorded partial loss no longer

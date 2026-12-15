@@ -57,6 +57,11 @@ overwrite an input. With `--json`, `passed` corresponds to exit 0.
 | embedded workbooks | an empty workbook |
 | other embedded objects, macros, printer settings | emptied |
 
+An embedded font is kept only when its content type is
+`application/vnd.openxmlformats-officedocument.obfuscatedFont`. A binary under
+`word/fonts/` or with a font extension but any other content type is not kept
+as a font; it is replaced or emptied like any other binary.
+
 A word is read across runs, so a word split by a comment anchor or a change of
 formatting is still one word. Inside a paragraph with tracked changes, the
 words are read as the paragraph reads with the new changes rejected, which is
@@ -104,8 +109,9 @@ Nothing is written in these cases (exit `2`):
   and `GivenName`, `Sn` in `urn:schemas:contacts`, Exchange's contact schema,
   which its person name smart tag writes): they say what kind of word was
   tagged, and the tagged words and attribute values are replaced.
-- Font names and embedded fonts, the page setup, picture sizes, cell
-  references in chart formulas (their sheet names are replaced).
+- Font names, embedded fonts declared as Word's obfuscated fonts, the page
+  setup, picture sizes, and cell references in chart formulas (their sheet
+  names are replaced).
 - Paragraph and revision ids (`w14:paraId`, `w:rsid*`). Two copies of
   documents edited in the same Word session can share them.
 - The document statistics Word stores (pages, words, characters) and the
@@ -180,7 +186,9 @@ sample of copies in Word.
   it finds there (single words in a firm's names and values, in external
   addresses and in attributes replaced as text, two consecutive words
   elsewhere).
-- Fonts are kept as they are; a custom corporate font keeps its name.
+- Embedded fonts declared with Word's obfuscated-font content type are kept as
+  they are; a custom corporate font keeps its name. Other binaries are
+  replaced even when their path or extension looks like a font.
 
 ## From Python
 

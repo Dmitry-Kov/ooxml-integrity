@@ -7,6 +7,7 @@ rest: what changes, what does not, and what is refused.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 import difflib
 import json
 import os
@@ -15,6 +16,7 @@ import zlib
 from pathlib import Path
 
 import pytest
+from lxml import etree
 from conftest import ROOT, needs_evidence, read_part, repack, run_cli
 from test_repeated_comment_markers import _text_box
 
@@ -23,6 +25,7 @@ from ooxml_integrity.fix import (
     EXIT_NOTHING, EXIT_REFUSED, EXIT_REPAIRED, EXIT_UNVERIFIED, FixUsageError, fix,
 )
 from ooxml_integrity.repack import read_entries
+from ooxml_integrity.xmlutil import fromstring
 
 CAPTURES = ROOT / "evidence" / "review-history-benchmark" / "captures"
 pytestmark = needs_evidence
@@ -46,6 +49,7 @@ S2_SOURCE = SOURCES / "word-review.docx"
 BASE = ROOT / "corpus" / "base.docx"
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 
 
 def _codes(path):
@@ -168,6 +172,29 @@ def _thread_variant(tmp_path, name, *, document=None, extended=None, styles=None
     if styles:
         edits["word/styles.xml"] = styles(read_part(DOCX_MCP, "word/styles.xml")).encode()
     return repack(DOCX_MCP, tmp_path / f"{name}.docx", edits)
+
+
+def _moved_styles_variant(source, target):
+    """A repair whose styles part is reachable only through the relationship."""
+    rels = read_part(source, "word/_rels/document.xml.rels")
+    old = 'Target="styles.xml"'
+    assert rels.count(old) == 1
+    types = fromstring(read_part(source, "[Content_Types].xml").encode())
+    override = types.find(f"{{{CT_NS}}}Override[@PartName='/word/styles.xml']")
+    assert override is not None
+    copied = deepcopy(override)
+    copied.set("PartName", "/word/moved-styles.xml")
+    types.append(copied)
+    return repack(source, target, {
+        "word/_rels/document.xml.rels": rels.replace(
+            old, 'Target="moved-styles.xml"').encode(),
+        "[Content_Types].xml": etree.tostring(types),
+        "word/styles.xml": (
+            b'<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+            b'wordprocessingml/2006/main"/>'
+        ),
+        "word/moved-styles.xml": read_part(source, "word/styles.xml").encode(),
+    })
 
 
 def _drop_markers(cid):
@@ -420,6 +447,16 @@ def test_undefined_reference_style_is_refused(tmp_path):
     assert "undefined style CommentReference" in refused.reason
 
 
+def test_anchor_replies_reads_styles_through_the_relationship(tmp_path):
+    variant = _moved_styles_variant(DOCX_MCP, tmp_path / "moved-styles.docx")
+    assert "CMT005" in _codes(variant)
+    out = tmp_path / "fixed.docx"
+    report = fix(variant, out)
+    assert report.status == "repaired"
+    assert [r.repair for r in report.repaired] == ["anchor-replies"]
+    assert "CMT005" not in _codes(out)
+
+
 # --------------------------------------------------------- renumber-revisions
 @pytest.mark.parametrize("capture", [ADEU_S1, ADEU_S2, SEEDED_REV001],
                          ids=["adeu-S1", "adeu-S2", "seeded"])
@@ -658,8 +695,12 @@ def test_a_part_whose_root_is_another_kind_is_refused(tmp_path):
     assert read_part(BASE, rels).count(kind + 'styles"') == 1
     variant = repack(BASE, tmp_path / "relation.docx", {rels: read_part(BASE, rels)
                      .replace(kind + 'styles"', kind + 'settings"').encode()})
-    (finding,) = check(variant)
-    assert finding.code == "PKG010" and finding.part == "word/styles.xml"
+    findings = check(variant)
+    assert [(f.code, f.part) for f in findings if f.code == "PKG010"] == [
+        ("PKG010", "word/styles.xml")]
+    # The same wrong Type removes the styles relationship, so every style
+    # reference is undefined as well; the repair itself is still ambiguous.
+    assert {f.code for f in findings} == {"PKG010", "STY001"}
     out = tmp_path / "fixed.docx"
     report = fix(variant, out)
     assert report.status == "nothing-to-repair" and report.exit_code == EXIT_NOTHING
