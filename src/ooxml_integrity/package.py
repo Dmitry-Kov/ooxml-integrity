@@ -13,11 +13,13 @@ resource budgets without retaining their raw bytes in memory unless
 """
 from __future__ import annotations
 
+import posixpath
+import zipfile
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 from typing import Iterable, Literal
-import zipfile
+from urllib.parse import unquote
 
 from lxml import etree
 
@@ -28,8 +30,11 @@ from .archive import (
     PackageSource,
     read_package_for_loaded,
 )
-from .comments import comment_part, main_part, office_documents, story_parts
-from .content_types import declared_types, media_type
+from .comments import (
+    _existing, _relationships, _resolve, comment_part, main_part,
+    office_documents, relationships_part, story_parts,
+)
+from .content_types import RELATED, declared_types, media_type
 from .paths import DECK_SUFFIXES, MACRO_DECK_SUFFIXES
 from .xmlutil import (
     UnsafeXML,
@@ -75,6 +80,11 @@ def _extra_word_parts(names: set[str], parts: dict[str, bytes]) -> Iterable[str]
         cm = None
     if cm is not None:
         wanted.append(cm)
+    seen = set(wanted)
+    for name in sorted(_related_xml_parts(parts, names, main)):
+        if name not in seen:
+            wanted.append(name)
+            seen.add(name)
     content_types = parts.get("[Content_Types].xml")
     if content_types is not None:
         try:
@@ -82,7 +92,6 @@ def _extra_word_parts(names: set[str], parts: dict[str, bytes]) -> Iterable[str]
         except (UnsafeXML, etree.XMLSyntaxError):
             pass
         else:
-            seen = set(wanted)
             wanted.extend(
                 name for name in sorted(names)
                 if name not in seen
@@ -95,6 +104,28 @@ def _is_xml_content_type(value: str) -> bool:
     """Whether a declared content type is XML, but not image XML such as SVG."""
     kind = media_type(value)
     return kind.endswith("xml") and not kind.startswith("image/")
+
+
+def _related_xml_parts(parts: dict[str, bytes], names: set[str], main: str) -> set[str]:
+    """Existing main-document targets whose relationship type requires XML."""
+    found: set[str] = set()
+    for rel in _relationships(parts, relationships_part(main)):
+        if (rel.get("TargetMode") or "Internal") != "Internal":
+            continue
+        if (rel.get("Type") or "") not in RELATED:
+            continue
+        resolved = _resolve(rel.get("Target") or "", posixpath.dirname(main))
+        if resolved is None:
+            continue
+        candidates = [resolved]
+        try:
+            candidates.append(unquote(resolved, errors="strict"))
+        except UnicodeDecodeError:
+            pass
+        part = _existing(candidates, names)
+        if part is not None:
+            found.add(part)
+    return found
 
 
 @dataclass
@@ -168,10 +199,13 @@ class LoadedPackage:
                 content_types_tree = None
         declared = (declared_types(content_types_tree)
                     if content_types_tree is not None else None)
+        related_xml = _related_xml_parts(parts, name_set, main)
         for name, data in parts.items():
             parse = name.lower().endswith((".xml", ".rels")) or name in story_set
             if not parse and declared is not None:
                 parse = any(_is_xml_content_type(kind) for kind in declared(name))
+            if not parse and name in related_xml:
+                parse = True
             if parse:
                 if name == "[Content_Types].xml" and content_types_tree is not None:
                     trees[name] = content_types_tree

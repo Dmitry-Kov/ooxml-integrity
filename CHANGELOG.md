@@ -41,6 +41,11 @@
   numbering relationship that is malformed, ambiguous or external, or a
   related part with the wrong root; coverage is skipped and the findings stay
   visible under `--introduced` and a baseline.
+- Main-document targets of XML-required relationships are parsed even when
+  their declared content type is wrong, so later XML damage remains an
+  `XML001` error under `--baseline` and `--introduced`. `package.xml` coverage
+  counts every parsed part, and `fix` resolves character styles through the
+  styles relationship rather than a conventional path.
 
 ## 0.15.0 — 2026-12-12
 

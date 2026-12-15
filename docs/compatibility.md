@@ -18,8 +18,12 @@ a point comment with ordinary marker order. Baseline v4 still applies.
   conventional `word/styles.xml` or `word/numbering.xml` can now report
   `STY001` or `NUM001`; renamed related parts are followed. `docx.styles`
   and `docx.numbering` coverage use the same relationships.
-- XML parts with an `.XML` suffix or an XML content type are parsed, including
-  related styles and numbering parts whose names do not end in `.xml`.
+- XML parts with an `.XML` suffix, an XML content type, or a main-document
+  relationship that requires XML are parsed, including when a related part's
+  declared content type is wrong. A malformed related part therefore stays an
+  `XML001` error under `--introduced` and a baseline. `package.xml` coverage
+  counts these parts, and `fix` reads character styles through the styles
+  relationship.
 - New `STY003` (styles) and `NUM005` (numbering) ERROR findings report a
   malformed, ambiguous or external relationship, or a related part with the
   wrong root. They are never set aside by `--introduced` or a baseline, and

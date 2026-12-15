@@ -204,9 +204,8 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     failed_xml = pkg.xml_errors
     main = pkg.main
     stories = pkg.stories
-    story_set = set(stories)
     xml_names = [name for name in parts
-                 if name.endswith((".xml", ".rels")) or name in story_set]
+                 if name in trees or name in failed_xml]
 
     items: list[CoverageItem] = [
         _item(

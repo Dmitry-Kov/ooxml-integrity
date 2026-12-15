@@ -52,6 +52,9 @@ answers.
   - the reply's start after the thread's last start;
   - its end and a reference run after the thread's last reference run;
   - the reference run's properties are copied from the parent's reference run.
+- **Styles come from the relationship.** Whether a character style named in
+  that run is defined is read from the part the main document's styles
+  relationship names; an unlinked conventional file is not used.
 - **Only when the reply covers its parent's text.** The reply's range ends
   after the thread's last reference run. Between the end of the parent's range
   and the end of that run there may be only comment marks, bookmarks and

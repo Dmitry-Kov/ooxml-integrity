@@ -8,6 +8,7 @@ from lxml import etree
 import pytest
 
 from conftest import read_part, repack, run_cli
+from ooxml_integrity import LoadedPackage
 from ooxml_integrity.comments import REL, W
 from ooxml_integrity.xmlutil import fromstring
 
@@ -65,6 +66,14 @@ def _renamed_part(path, filename, new_name, relationship_type, root_tag):
     }
 
 
+def _set_override_content_type(edits, part_name, content_type):
+    types = fromstring(edits[TYPES])
+    override = types.find(f"*[@PartName='/{part_name}']")
+    assert override is not None
+    override.set("ContentType", content_type)
+    edits[TYPES] = etree.tostring(types)
+
+
 def test_renamed_styles_part_is_used_instead_of_a_decoy(base_docx, tmp_path):
     edits = _renamed_part(base_docx, "styles.xml", "template-styles.xml",
                           STYLES_TYPE, W + "styles")
@@ -117,6 +126,59 @@ def test_malformed_numbering_part_does_not_cascade_as_missing(base_docx, tmp_pat
             for finding in findings] == [("XML001", "error", NUMBERING)]
     assert surfaces["docx.numbering"]["status"] == "skipped"
     assert "could not be safely parsed" in surfaces["docx.numbering"]["reason"]
+
+
+def test_a_wrong_content_type_cannot_hide_later_xml_damage(base_docx, tmp_path):
+    edits = _renamed_part(base_docx, "styles.xml", "styles.data",
+                          STYLES_TYPE, W + "styles")
+    _set_override_content_type(edits, "word/styles.data", "application/octet-stream")
+    source = repack(base_docx, tmp_path / "source.docx", edits)
+    source_findings, _ = _check(source, 1)
+    assert [(finding["code"], finding["severity"])
+            for finding in source_findings] == [("PKG010", "error")]
+
+    damaged = repack(source, tmp_path / "damaged.docx", {"word/styles.data": b"<w:styles"})
+    damaged_findings, _ = _check(damaged, 1)
+    assert [(finding["code"], finding["severity"])
+            for finding in damaged_findings] == [
+                ("XML001", "error"), ("PKG010", "error")]
+
+    introduced = run_cli(
+        "check", str(damaged), "--against", str(source), "--introduced",
+        "--no-config", "--json",
+    )
+    assert introduced.returncode == 1
+    payload = json.loads(introduced.stdout)["files"][0]
+    assert [(finding["code"], finding["severity"])
+            for finding in payload["findings"]] == [("XML001", "error")]
+    assert [(finding["code"], finding["severity"])
+            for finding in payload["suppressed"]] == [("PKG010", "error")]
+
+    target = tmp_path / "target.docx"
+    target.write_bytes(source.read_bytes())
+    baseline = tmp_path / "baseline.json"
+    written = run_cli("check", str(target), "--no-config",
+                      "--write-baseline", str(baseline))
+    assert written.returncode == 0
+    target.write_bytes(damaged.read_bytes())
+    checked = run_cli("check", str(target), "--no-config",
+                      "--baseline", str(baseline), "--json")
+    assert checked.returncode == 1
+    payload = json.loads(checked.stdout)["files"][0]
+    assert [(finding["code"], finding["severity"])
+            for finding in payload["findings"]] == [("XML001", "error")]
+    assert [(finding["code"], finding["severity"])
+            for finding in payload["suppressed"]] == [("PKG010", "error")]
+
+
+def test_package_xml_coverage_counts_every_parsed_part(base_docx, tmp_path):
+    edits = _renamed_part(base_docx, "styles.xml", "styles.data",
+                          STYLES_TYPE, W + "styles")
+    path = repack(base_docx, tmp_path / "content-type-parsed.docx", edits)
+    _, surfaces = _check(path, 0)
+    package = LoadedPackage.open(path)
+    assert surfaces["package.xml"]["status"] == "checked"
+    assert surfaces["package.xml"]["count"] == len(package.trees) + len(package.xml_errors)
 
 
 @pytest.mark.parametrize("kind, filename, new_name, relationship_type, root_tag", [

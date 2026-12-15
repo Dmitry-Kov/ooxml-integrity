@@ -93,6 +93,10 @@ DOCX reports:
   `docx.fidelity.note-revisions`, `docx.fidelity.note-bodies`, and
   `docx.fidelity.headers-footers`.
 
+`package.xml` counts every member the loader parsed or attempted to parse as
+XML, including a main-document related part whose declared content type is
+wrong.
+
 `docx.fidelity.insertion-attribution` counts source insertion wrappers assessed
 for preserved text plus surplus under old author/effective-date contexts. Mixed
 assessed/skipped groups are `estimated`; unsupported content and removed,
