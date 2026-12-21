@@ -31,6 +31,7 @@ export const metadata = {
     'index.html', 'style.css', 'app.js', 'worker.js', 'bridge.py', 'fonts/SHA256SUMS',
     'review/index.html', 'review/review.css', 'review/review.js',
     'transfer/index.html', 'transfer/transfer.css', 'transfer/transfer.js',
+    'adoption/index.html', 'adoption/adoption.css', 'adoption/adoption.js',
   ].map(file => [
     file, createHash('sha256').update(readFileSync(resolve(site, file))).digest('hex'),
   ])),

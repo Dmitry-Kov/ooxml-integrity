@@ -380,7 +380,8 @@ a false positive.
 The corpus and the checker were only ever measured against my own documents, so
 in September 2026 I ran them against third-party tools that edit or validate
 DOCX. This section records what came out of it, including the parts where the
-tools were fine and I was wrong.
+tools were fine and I was wrong. See [external validation and upstream
+contributions](upstream.md) for later integrations, fixes and retests.
 
 ### adeu
 
@@ -455,13 +456,13 @@ footnote references 2 → 1, `FTN002` footnote defined but never referenced.
 
 Reported as [#1604](https://github.com/python-openxml/python-docx/issues/1604).
 An outside contributor opened
-[PR #1605](https://github.com/python-openxml/python-docx/pull/1605) the same day,
+[PR #1605](https://github.com/python-openxml/python-docx/pull/1605),
 collecting the comment ids before `clear()` and re-marking them on the
-replacement run. The PR remains open. Verified against 1.2.0: the comment case is fixed, the range
-widens to cover the whole replacement text (which is what Word does when a
-commented passage is retyped), and footnotes and revisions are still dropped —
-so #1604 stays open. The author removed the auto-close from the PR description
-to keep that remaining scope open.
+replacement run. [Testing the patch against 1.2.0](https://github.com/python-openxml/python-docx/pull/1605#issuecomment-5590322325)
+showed that the comment survived and its range widened to cover the replacement.
+Footnotes and revisions were still dropped. The author [closed that PR without
+merging](https://github.com/python-openxml/python-docx/pull/1605#issuecomment-6733971975).
+I took up the comment case in [PR #1645](https://github.com/python-openxml/python-docx/pull/1645).
 
 A second, pre-existing gap surfaced while checking that PR: `add_comment()`
 writes `rStyle w:val="CommentReference"` but never adds the style definition,
@@ -629,9 +630,9 @@ summarised in the README.
   README documented a `WmlComparer` move-markup defect that made Word report
   unreadable content; `C2_copyclause` reproduces that class of defect. 1.0.0
   replaced the comparison engine and states the defect no longer applies. Its
-  upgrade notes say revision-bearing inputs now produce different output and
-  that the project's fixtures carry no input revisions, so pre-redlined
-  documents are untested there by the project's own account. Not measured here.
+  upgrade notes described a gap in the input revision fixtures at the time.
+  The [later comparison tests](upstream.md#python-redlines-and-docxodus)
+  used documents with pending revisions.
 - OOXML validators such as the [Open XML SDK validator](https://github.com/dotnet/Open-XML-SDK)
   check package or schema conformance. Source-to-output preservation and
   renderer behaviour need separate measurements. (Office-o-tron, cited in

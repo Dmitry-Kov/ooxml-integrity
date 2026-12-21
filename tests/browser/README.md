@@ -39,6 +39,11 @@ the repository version.
 
 Both release and wheel runs cover the following scenarios.
 
+- The [adoption index](../../demo/adoption/index.html) links to the dated
+  records. Tests exercise the role, status and text filters, keyboard focus,
+  a narrow screen and the complete index with JavaScript disabled.
+  Searches run locally without contacting GitHub.
+
 - The comment comparison checks all 40 cells against [the recorded CLI
   and Word results](../../evidence/docx-comment-transfer/README.md). Tests
   cover both languages, keyboard navigation, direct links, a missing record

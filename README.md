@@ -55,8 +55,16 @@ A block can have an unrelated cause. We developed rules on these examples,
 so the counts cannot predict accuracy on new documents.
 [Compare thresholds and review the 12 blocks](evidence/docx-ci-thresholds/README.md) ·
 [Original benchmark](https://dmitry-kov.github.io/ooxml-integrity/benchmark/) ·
-[Original evidence](evidence/review-history-benchmark/README.md) ·
-[Fixed upstream](docs/upstream.md)
+[Original evidence](evidence/review-history-benchmark/README.md)
+
+**Who uses the checker?** [Adeu](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87)
+tests edited DOCX files against their originals.
+[Lawgent](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/documents/integrity.py#L105-L184)
+includes checker findings in its edit reports.
+[External validation and upstream contributions](docs/upstream.md) covers
+package adoption, reuse of the research corpus, fixes and open reports.
+[Browse the public record](https://dmitry-kov.github.io/ooxml-integrity/adoption/)
+by project, contributor role and status.
 
 **Next:** [browser demo](https://dmitry-kov.github.io/ooxml-integrity/) ·
 [CI action](#in-ci) · [MCP server for agents](docs/mcp.md) ·

@@ -45,6 +45,7 @@ jobs:
           node --check demo/worker.js
           node --check demo/review/review.js
           node --check demo/transfer/transfer.js
+          node --check demo/adoption/adoption.js
       - name: Verify bundled font checksums
         working-directory: demo/fonts
         run: sha256sum --check SHA256SUMS
