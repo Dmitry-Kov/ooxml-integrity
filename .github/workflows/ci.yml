@@ -62,9 +62,18 @@ jobs:
 
       - name: Install metric-compatible fonts (macOS)
         if: runner.os == 'macOS'
+        # The checkout already pins these faces and their OFL notices.
+        # Avoid Homebrew's live downloads and install only verified TTFs.
+        working-directory: demo/fonts
+        shell: bash
         run: |
-          brew install --cask font-carlito font-caladea font-liberation
-          ls ~/Library/Fonts | head -20
+          shasum -a 256 --strict --check SHA256SUMS
+          mkdir -p "$HOME/Library/Fonts"
+          while read -r _ file; do
+            if [[ "$file" == *.ttf ]]; then
+              cp "$file" "$HOME/Library/Fonts/"
+            fi
+          done < SHA256SUMS
 
       - name: Install
         run: python -m pip install --quiet -e ".[dev]"

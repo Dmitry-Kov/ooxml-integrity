@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import textwrap
 
 try:
     import tomllib
@@ -369,6 +370,37 @@ def test_font_checksums_and_licenses():
     assert {p.name for p in folder.glob("*.ttf")} <= names
     for family in ("Carlito", "Caladea", "Liberation"):
         assert "SIL OPEN FONT LICENSE" in (folder / f"{family}-OFL.txt").read_text()
+
+
+@pytest.mark.skipif(sys.platform == "win32" or not shutil.which("shasum"),
+                    reason="the macOS setup step needs bash and shasum")
+def test_macos_ci_installs_only_verified_faces(tmp_path):
+    workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    step = workflow.split("      - name: Install metric-compatible fonts (macOS)\n", 1)[1]
+    setup = step.split("\n      - ", 1)[0]
+    assert "working-directory: demo/fonts" in setup
+    script = textwrap.dedent(setup.split("        run: |\n", 1)[1])
+    source = shutil.copytree(DEMO / "fonts", tmp_path / "fonts")
+    home = tmp_path / "runner home"
+    installed = home / "Library" / "Fonts"
+
+    def install():
+        return subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+                              cwd=source, env={**os.environ, "HOME": str(home)},
+                              capture_output=True, text=True)
+
+    face = source / "Carlito-Regular.ttf"
+    face.write_bytes(b"corrupt")
+    assert install().returncode != 0
+    assert not list(installed.glob("*.ttf"))
+    shutil.copyfile(DEMO / "fonts" / face.name, face)
+    (source / "Unlisted.ttf").write_bytes(b"unverified")
+    result = install()
+    assert result.returncode == 0, result.stdout + result.stderr
+    expected = {p.name for p in (DEMO / "fonts").glob("*.ttf")}
+    assert {p.name for p in installed.iterdir()} == expected
+    for name in expected:
+        assert (installed / name).read_bytes() == (DEMO / "fonts" / name).read_bytes()
 
 
 def test_browser_fonts_without_fontconfig(bridge, browser_fonts):

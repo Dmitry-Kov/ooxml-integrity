@@ -58,12 +58,15 @@ python -m pip install mypy==2.4.1 lxml-stubs==0.5.1
 mypy
 ```
 
-PPTX tests need usable fonts. The [CI workflow](.github/workflows/ci.yml) installs
-Carlito, Caladea and Liberation on Linux/macOS and checks the resolved families;
-Windows runners have Office-compatible system fonts. Use that workflow's font
-checks to diagnose local differences. Report any skipped tests and their reasons;
-a font-dependent skip is not evidence that the layout check passed. Ordinary
-tests and the committed DOCX evidence evaluators do not need Office installed.
+PPTX tests need usable fonts. The [CI workflow](.github/workflows/ci.yml) uses
+Carlito, Caladea and Liberation from the system packages on Linux. On macOS it
+checks the [bundled fonts and license notices](demo/fonts/README.md) against
+`demo/fonts/SHA256SUMS` before copying the listed TTFs to the runner's
+`~/Library/Fonts`. Windows runners have Office-compatible system fonts.
+Use the workflow's font resolution checks to diagnose local differences.
+Report any skipped tests and their reasons. A font-dependent skip does not
+establish a layout result. Ordinary tests and the committed DOCX evidence
+evaluators do not need Office installed.
 
 To work on one area, run its existing tests, for example:
 
