@@ -1,0 +1,269 @@
+{
+  "3eb7355f/unchanged.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": []
+  },
+  "3eb7355f/before.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/inside.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT001",
+      "error:CMT003",
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/after.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "3eb7355f/boundary.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/twice.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT001",
+      "error:CMT003",
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/first.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": []
+  },
+  "3eb7355f/second.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT005"
+    ]
+  },
+  "3eb7355f/point.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/reference.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/span.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT001",
+      "error:CMT003",
+      "error:CMT005",
+      "error:FID001",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ],
+    "FID001_tags": [
+      "commentReference"
+    ]
+  },
+  "3eb7355f/two.docx": {
+    "markers_preserved": false,
+    "exit": 1,
+    "findings": [
+      "error:CMT005",
+      "error:CMT005"
+    ]
+  },
+  "v0.8.13/unchanged.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": []
+  },
+  "v0.8.13/before.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/inside.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/after.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/boundary.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/twice.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/first.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": []
+  },
+  "v0.8.13/second.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": []
+  },
+  "v0.8.13/point.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/reference.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/span.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": [
+      "info:FID014",
+      "info:FID014",
+      "info:FID014"
+    ]
+  },
+  "v0.8.13/two.docx": {
+    "markers_preserved": true,
+    "exit": 0,
+    "findings": []
+  },
+  "v0.8.13/reimport/inside.docx": {
+    "exit": 1,
+    "findings": [
+      "error:FID001",
+      "info:FID002",
+      "info:FID012"
+    ],
+    "FID001_tags": [
+      "rStyle"
+    ]
+  },
+  "v0.8.13/reimport/second.docx": {
+    "exit": 0,
+    "findings": []
+  },
+  "v0.8.13/reimport/point.docx": {
+    "exit": 1,
+    "findings": [
+      "error:FID001",
+      "info:FID002"
+    ],
+    "FID001_tags": [
+      "rStyle"
+    ]
+  },
+  "v0.8.13/reimport/reference.docx": {
+    "exit": 1,
+    "findings": [
+      "error:FID001",
+      "info:FID002"
+    ],
+    "FID001_tags": [
+      "rStyle"
+    ]
+  }
+}

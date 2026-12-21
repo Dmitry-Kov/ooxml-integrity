@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-21",
+  "application": "Microsoft Word for Mac",
+  "version": "16.118",
+  "build": "16.118.26121439",
+  "os": "macOS 27.2.1 (26B131) arm64",
+  "method": "Review > Reviewing and comments UI via macOS accessibility. All listed copies opened without recovery and closed without saving. Visible words are qualitative checks only, one string per message. LF marks a paragraph break. No character offsets or whitespace measured.",
+  "samples": {
+    "3eb7355f/inside.docx": {
+      "sha256": "0e08f4d00ba2de6f94de6bc5d68cbdeb38fe343f0c10fa344f31d0967a94c057",
+      "comments": 0,
+      "messages": []
+    },
+    "3eb7355f/before.docx": {
+      "sha256": "dcfe31ed34780645230abd77ec5e6e1d02e72bd3762b3b3220121e6d5a6376ce",
+      "comments": 0,
+      "messages": []
+    },
+    "3eb7355f/second.docx": {
+      "sha256": "e682ca03070df89c9e7257754ddae757010d38967ee72720c062888a471aa50d",
+      "comments": 0,
+      "messages": []
+    },
+    "v0.8.13/unchanged.docx": {
+      "sha256": "0bd42d877a5cbb7a41324a00ab744c6eb512a2338492bce02ff27f90bb7cfb60",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "insertion": "short"
+    },
+    "v0.8.13/before.docx": {
+      "sha256": "7c504437b210e3fbeb089dbc90e3f0abbbcbe7da8bcb312b8b32579ddbbbba86",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "visible_words": [
+        "final schedule"
+      ],
+      "insertion": "short"
+    },
+    "v0.8.13/inside.docx": {
+      "sha256": "3fcf663c47b875198b0440dcea4e875118eccf0b216190e03cdc6829ed166d70",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "visible_words": [
+        "final\nschedule"
+      ],
+      "insertion": "short"
+    },
+    "v0.8.13/after.docx": {
+      "sha256": "7315d5a34a3d2acbd1f99e5af24df41251a5b3a3d445f18dcbfb6068c6b18845",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "insertion": "short"
+    },
+    "v0.8.13/boundary.docx": {
+      "sha256": "62e8ddd5ec4f534d38c4d05da0891b1425c4a84aa4953e8c93f7fec58889fd1d",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "insertion": "short"
+    },
+    "v0.8.13/twice.docx": {
+      "sha256": "09c1ace07a267ad63058b023ad003ecccbc5d4615b8a5a66b642aab254c11037",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "insertion": "short"
+    },
+    "v0.8.13/first.docx": {
+      "sha256": "87d79bfa90e2774dfbc2fa8b5ffe241ecd0e4419c5d839a900c52797c2b6674c",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Check the room list."
+        ]
+      ]
+    },
+    "v0.8.13/second.docx": {
+      "sha256": "91a66aa9a31e1fc45635f0656f4697b6f6d6de179c5eee4b41b9a980e9fa2f81",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Check the room list."
+        ]
+      ],
+      "visible_words": [
+        "Please send the schedule."
+      ]
+    },
+    "v0.8.13/point.docx": {
+      "sha256": "0f1eaa7f894f70b3cc919173affafb734979f3f37b0b4430b8cb18ae5574dd67",
+      "comments": 2,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "visible_words": [
+        "Friday",
+        ""
+      ],
+      "point_after": "Room 12"
+    },
+    "v0.8.13/reference.docx": {
+      "sha256": "6fed9bbbe12c20c986abb2848d731c7032fa19e3240e794a910489ad121da93d",
+      "comments": 2,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ]
+    },
+    "v0.8.13/span.docx": {
+      "sha256": "5ad8ba234fa55f6df9de76b492f31007ef50453add7a7cc3f84c68b86fc31260",
+      "comments": 2,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ]
+    },
+    "v0.8.13/two.docx": {
+      "sha256": "06a83f2da041d9b9400476e0e3507921703b24e370594cf03751d6fa6b3ef111",
+      "comments": 2,
+      "messages": [
+        [
+          "Reviewer A",
+          "Check the room."
+        ],
+        [
+          "Reviewer B",
+          "Bring mugs."
+        ]
+      ]
+    },
+    "v0.8.13/reimport/inside.docx": {
+      "sha256": "f27871e1d94cb40769cb569920978840166633e264742809597cea1e8eae00d8",
+      "comments": 1,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "visible_words": [
+        "schedule"
+      ],
+      "insertion": "short",
+      "insertion_author": "Author"
+    },
+    "v0.8.13/reimport/point.docx": {
+      "sha256": "37c1492173e7db96e4c3fc6488d7d566c8778e09a24241670c976bd73f5d615e",
+      "comments": 2,
+      "messages": [
+        [
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "visible_words": [
+        "Please confirm Friday",
+        "Room 12"
+      ]
+    }
+  }
+}
