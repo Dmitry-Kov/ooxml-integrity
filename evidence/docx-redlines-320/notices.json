@@ -1,0 +1,142 @@
+{
+  "api-3.0.0": {
+    "engine": "api-3.0.0",
+    "python": "3.12.16",
+    "packages": {
+      "lxml": "6.1.1",
+      "python-docx": "1.2.0",
+      "ooxml-integrity": "0.15.0"
+    },
+    "cases": {},
+    "keyword": "Unknown comparison setting(s): preserve_input_revisions. Supported settings: case_insensitive, conflate_spaces, date_time, detect_format_changes, detect_moves, minimum_anchor_word_count, move_minimum_word_count, move_similarity_threshold."
+  },
+  "api-3.1.1": {
+    "engine": "api-3.1.1",
+    "python": "3.12.16",
+    "packages": {
+      "lxml": "6.1.1",
+      "python-docx": "1.2.0",
+      "ooxml-integrity": "0.15.0"
+    },
+    "cases": {
+      "base-resave-default": {
+        "flags": {},
+        "warnings": [
+          [
+            "PendingRevisionsWarning",
+            "Pending tracked changes found in the original document (word/document.xml) and the modified document (word/document.xml). DocxodusEngine accepts every pending change in both documents before comparing them, so the redline does not carry them over as tracked changes by their original authors. Accept or reject them before comparing if that history matters."
+          ]
+        ],
+        "stderr": ""
+      },
+      "word-resave-default": {
+        "flags": {},
+        "warnings": [
+          [
+            "PendingRevisionsWarning",
+            "Pending tracked changes found in the original document (word/document.xml, word/header1.xml, word/endnotes.xml) and the modified document (word/document.xml, word/header1.xml, word/endnotes.xml). DocxodusEngine accepts every pending change in both documents before comparing them, so the redline does not carry them over as tracked changes by their original authors. Accept or reject them before comparing if that history matters."
+          ]
+        ],
+        "stderr": ""
+      }
+    },
+    "keyword": "Unknown comparison setting(s): preserve_input_revisions. Supported settings: case_insensitive, conflate_spaces, date_time, detect_format_changes, detect_moves, minimum_anchor_word_count, move_minimum_word_count, move_similarity_threshold."
+  },
+  "api-3.2.0": {
+    "engine": "api-3.2.0",
+    "python": "3.12.16",
+    "packages": {
+      "lxml": "6.1.1",
+      "python-docx": "1.2.0",
+      "ooxml-integrity": "0.15.0"
+    },
+    "cases": {
+      "base-same-default": {
+        "flags": {},
+        "warnings": [
+          [
+            "PendingRevisionsWarning",
+            "Pending tracked changes found in the original document (word/document.xml) and the modified document (word/document.xml). DocxodusEngine accepts every pending change in both documents before comparing them, so the redline does not carry them over as tracked changes by their original authors. Accept or reject them before comparing if that history matters, or pass preserve_input_revisions=True to keep those in paragraphs, headers, footers and notes the comparison leaves unchanged."
+          ]
+        ],
+        "stderr": "Note: original: 3 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them.\nNote: modified: 3 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them."
+      },
+      "base-resave": {
+        "flags": {
+          "preserve_input_revisions": true
+        },
+        "warnings": [
+          [
+            "PendingRevisionsWarning",
+            "Pending tracked changes found in the original document (word/document.xml) and the modified document (word/document.xml). With preserve_input_revisions=True, DocxodusEngine keeps them as tracked changes by their original authors only where the comparison leaves a paragraph, header, footer or note unchanged, and in inserted paragraphs. Where the original has pending changes of its own, it keeps only those both documents carry identically. It accepts every other pending change before comparing."
+          ]
+        ],
+        "stderr": ""
+      },
+      "word-same-default": {
+        "flags": {},
+        "warnings": [
+          [
+            "PendingRevisionsWarning",
+            "Pending tracked changes found in the original document (word/document.xml, word/header1.xml, word/endnotes.xml) and the modified document (word/document.xml, word/header1.xml, word/endnotes.xml). DocxodusEngine accepts every pending change in both documents before comparing them, so the redline does not carry them over as tracked changes by their original authors. Accept or reject them before comparing if that history matters, or pass preserve_input_revisions=True to keep those in paragraphs, headers, footers and notes the comparison leaves unchanged."
+          ]
+        ],
+        "stderr": "Note: original: 11 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them.\nNote: modified: 11 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them."
+      },
+      "word-resave": {
+        "flags": {
+          "preserve_input_revisions": true
+        },
+        "warnings": [
+          [
+            "PendingRevisionsWarning",
+            "Pending tracked changes found in the original document (word/document.xml, word/header1.xml, word/endnotes.xml) and the modified document (word/document.xml, word/header1.xml, word/endnotes.xml). With preserve_input_revisions=True, DocxodusEngine keeps them as tracked changes by their original authors only where the comparison leaves a paragraph, header, footer or note unchanged, and in inserted paragraphs. Where the original has pending changes of its own, it keeps only those both documents carry identically. It accepts every other pending change before comparing."
+          ]
+        ],
+        "stderr": ""
+      }
+    }
+  },
+  "cli-17.2.0": {
+    "engine": "cli-17.2.0",
+    "python": "3.12.16",
+    "packages": {
+      "lxml": "6.1.1",
+      "python-docx": "1.2.0",
+      "ooxml-integrity": "0.15.0"
+    },
+    "cases": {
+      "base-same-default": {
+        "flags": {},
+        "warnings": [],
+        "stderr": "Note: original: 3 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them.\nNote: modified: 3 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them."
+      },
+      "word-same-default": {
+        "flags": {},
+        "warnings": [],
+        "stderr": "Note: original: 11 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them.\nNote: modified: 11 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them."
+      }
+    }
+  },
+  "cli-17.3.0": {
+    "engine": "cli-17.3.0",
+    "python": "3.12.16",
+    "packages": {
+      "lxml": "6.1.1",
+      "python-docx": "1.2.0",
+      "ooxml-integrity": "0.15.0"
+    },
+    "cases": {
+      "base-same-default": {
+        "flags": {},
+        "warnings": [],
+        "stderr": "Note: original: 3 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them.\nNote: modified: 3 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them."
+      },
+      "word-same-default": {
+        "flags": {},
+        "warnings": [],
+        "stderr": "Note: original: 11 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them.\nNote: modified: 11 pending tracked change(s) were compared as accepted, so the redline does not keep them; --preserve-input-revisions keeps them."
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "api-3.0.0": {
+    "host": "aaee92b7f49a9722eb422c26c2ec7ddd74c470fbbcadc7d0dad470919a940dbf",
+    "redline.dll": "a5ac4256a4e51d5ab4e22c1f4b32b5ee8721a40507025bfc56f6995c184664e2",
+    "Docxodus.dll": "848a68b68507bcea1efb770f9721e7dc99ed4a6a8e2d9aa1f4e612ef00930651"
+  },
+  "api-3.1.1": {
+    "host": "aaee92b7f49a9722eb422c26c2ec7ddd74c470fbbcadc7d0dad470919a940dbf",
+    "redline.dll": "a5ac4256a4e51d5ab4e22c1f4b32b5ee8721a40507025bfc56f6995c184664e2",
+    "Docxodus.dll": "848a68b68507bcea1efb770f9721e7dc99ed4a6a8e2d9aa1f4e612ef00930651"
+  },
+  "api-3.2.0": {
+    "host": "ff29dd087d4b3ce5a8b6e3be42817c630cd7461639b1464b60368c9697dc43ac",
+    "redline.dll": "e4c0310ded1fc0d89e53dec181da93b4a854005f3517d7590495f58111c9f16c",
+    "Docxodus.dll": "643fb05131450490db5471efd0892df85fbd8ac304a1eab5d0df39b1abb67612"
+  },
+  "cli-17.2.0": {
+    "cli": "197647bd5e97caf0ef3d5b1a665c813bced0293edd22c775632b852c3ca531a6"
+  },
+  "cli-17.3.0": {
+    "cli": "fcfc39a91b363540336fa891216fac7a8350ce5459833a2c42337513ca20cc8f"
+  }
+}
