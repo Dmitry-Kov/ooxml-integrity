@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [External validation and upstream contributions](docs/upstream.md) documents
+  how Adeu and Lawgent use the checker, which fixtures Adeu reused and which
+  upstream fixes were independently retested.
+
 - [Compare 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
   from Pandoc, python-docx, docx-editor and docxcompose. The [saved inputs,
   Word for Mac observations and CLI results](evidence/docx-comment-transfer/README.md)
