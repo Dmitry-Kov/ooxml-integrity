@@ -1,0 +1,1060 @@
+{
+  "unchanged": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          2,
+          66,
+          "end",
+          0
+        ],
+        [
+          2,
+          66,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final schedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          2,
+          66,
+          "end",
+          0
+        ],
+        [
+          2,
+          66,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final schedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "identical_resave": true
+  },
+  "before": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. ",
+        "Please send the final schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          3,
+          16,
+          "start",
+          0
+        ],
+        [
+          3,
+          30,
+          "end",
+          0
+        ],
+        [
+          3,
+          30,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. \n\nPlease send the final schedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. ",
+        "Please send the final schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          3,
+          16,
+          "start",
+          0
+        ],
+        [
+          3,
+          30,
+          "end",
+          0
+        ],
+        [
+          3,
+          30,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. \n\nPlease send the final schedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "identical_resave": true
+  },
+  "inside": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final ",
+        "schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          3,
+          8,
+          "end",
+          0
+        ],
+        [
+          3,
+          8,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final \n\nschedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final ",
+        "schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          3,
+          8,
+          "end",
+          0
+        ],
+        [
+          3,
+          8,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final \n\nschedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "identical_resave": true
+  },
+  "after": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final schedule ",
+        "by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          2,
+          66,
+          "end",
+          0
+        ],
+        [
+          2,
+          66,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final schedule{>>Reviewer A: Does this include the room assignments?<<} \n\nby Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final schedule ",
+        "by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          2,
+          66,
+          "end",
+          0
+        ],
+        [
+          2,
+          66,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final schedule{>>Reviewer A: Does this include the room assignments?<<} \n\nby Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "identical_resave": true
+  },
+  "first": {
+    "edited": {
+      "paragraphs": [
+        "Please send the schedule. "
+      ],
+      "markers": [
+        [
+          1,
+          0,
+          "start",
+          0
+        ],
+        [
+          1,
+          26,
+          "end",
+          0
+        ],
+        [
+          1,
+          26,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Check the room list."
+        ]
+      ],
+      "markdown": "Please send the schedule. {>>Reviewer A: Check the room list.<<}\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Please send the schedule. "
+      ],
+      "markers": [
+        [
+          1,
+          0,
+          "start",
+          0
+        ],
+        [
+          1,
+          26,
+          "end",
+          0
+        ],
+        [
+          1,
+          26,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Check the room list."
+        ]
+      ],
+      "markdown": "Please send the schedule. {>>Reviewer A: Check the room list.<<}\n"
+    },
+    "identical_resave": true
+  },
+  "second": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "Please send the schedule. "
+      ],
+      "markers": [
+        [
+          2,
+          0,
+          "start",
+          0
+        ],
+        [
+          2,
+          26,
+          "end",
+          0
+        ],
+        [
+          2,
+          26,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Check the room list."
+        ]
+      ],
+      "markdown": "Workshop delivery plan\n\nPlease send the schedule. {>>Reviewer A: Check the room list.<<}\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "Please send the schedule. "
+      ],
+      "markers": [
+        [
+          2,
+          0,
+          "start",
+          0
+        ],
+        [
+          2,
+          26,
+          "end",
+          0
+        ],
+        [
+          2,
+          26,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Check the room list."
+        ]
+      ],
+      "markdown": "Workshop delivery plan\n\nPlease send the schedule. {>>Reviewer A: Check the room list.<<}\n"
+    },
+    "identical_resave": true
+  },
+  "boundary": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the ",
+        "final schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          3,
+          0,
+          "start",
+          0
+        ],
+        [
+          3,
+          14,
+          "end",
+          0
+        ],
+        [
+          3,
+          14,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the \n\nfinal schedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the ",
+        "final schedule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          3,
+          0,
+          "start",
+          0
+        ],
+        [
+          3,
+          14,
+          "end",
+          0
+        ],
+        [
+          3,
+          14,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the \n\nfinal schedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "identical_resave": true
+  },
+  "twice": {
+    "edited": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final ",
+        "sch",
+        "edule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          4,
+          5,
+          "end",
+          0
+        ],
+        [
+          4,
+          5,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final \n\nsch\n\nedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Workshop delivery plan",
+        "We will review the draft on Monday. Please send the final ",
+        "sch",
+        "edule by Friday.",
+        "The agenda includes a short practice session.",
+        "Please send the slides to all facilitators."
+      ],
+      "markers": [
+        [
+          2,
+          52,
+          "start",
+          0
+        ],
+        [
+          4,
+          5,
+          "end",
+          0
+        ],
+        [
+          4,
+          5,
+          "ref",
+          0
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does this include the room assignments?"
+        ]
+      ],
+      "markdown": "---\ntitle: Workshop delivery plan\nsubtitle: Synthetic document for testing review edits\nauthor: Review team\nsize: Letter\ntrack_changes: true\n---\n\nWorkshop delivery plan\n\nWe will review the draft on Monday. Please send the final \n\nsch\n\nedule{>>Reviewer A: Does this include the room assignments?<<} by Friday.\n\nThe agenda includes a {++short ++}practice session.\n\nPlease send the slides to all facilitators.\n"
+    },
+    "identical_resave": true
+  },
+  "point": {
+    "edited": {
+      "paragraphs": [
+        "Please confirm Friday.",
+        "Book ",
+        "Room 12 for the team.",
+        "Check capacity today."
+      ],
+      "markers": [
+        [
+          1,
+          15,
+          "start",
+          0
+        ],
+        [
+          1,
+          21,
+          "end",
+          0
+        ],
+        [
+          1,
+          21,
+          "ref",
+          0
+        ],
+        [
+          3,
+          7,
+          "start",
+          1
+        ],
+        [
+          3,
+          7,
+          "end",
+          1
+        ],
+        [
+          3,
+          7,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "markdown": "---\nauthor: Workshop team\nsize: Letter\n---\n\nPlease confirm Friday{>>Reviewer A: Does Friday work?<<}.\n\nBook \n\nRoom 12{>>Reviewer B: Is the room available?<<} for the team.\n\nCheck capacity today.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Please confirm Friday.",
+        "Book ",
+        "Room 12 for the team.",
+        "Check capacity today."
+      ],
+      "markers": [
+        [
+          1,
+          15,
+          "start",
+          0
+        ],
+        [
+          1,
+          21,
+          "end",
+          0
+        ],
+        [
+          1,
+          21,
+          "ref",
+          0
+        ],
+        [
+          3,
+          7,
+          "start",
+          1
+        ],
+        [
+          3,
+          7,
+          "end",
+          1
+        ],
+        [
+          3,
+          7,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "markdown": "---\nauthor: Workshop team\nsize: Letter\n---\n\nPlease confirm Friday{>>Reviewer A: Does Friday work?<<}.\n\nBook \n\nRoom 12{>>Reviewer B: Is the room available?<<} for the team.\n\nCheck capacity today.\n"
+    },
+    "identical_resave": true
+  },
+  "reference": {
+    "edited": {
+      "paragraphs": [
+        "Please confirm Friday.",
+        "Book ",
+        "Room 12 for the team.",
+        "Check capacity today."
+      ],
+      "markers": [
+        [
+          1,
+          15,
+          "start",
+          0
+        ],
+        [
+          1,
+          21,
+          "end",
+          0
+        ],
+        [
+          1,
+          21,
+          "ref",
+          0
+        ],
+        [
+          3,
+          7,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "markdown": "---\nauthor: Workshop team\nsize: Letter\n---\n\nPlease confirm Friday{>>Reviewer A: Does Friday work?<<}.\n\nBook \n\nRoom 12{>>Reviewer B: Is the room available?<<} for the team.\n\nCheck capacity today.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Please confirm Friday.",
+        "Book ",
+        "Room 12 for the team.",
+        "Check capacity today."
+      ],
+      "markers": [
+        [
+          1,
+          15,
+          "start",
+          0
+        ],
+        [
+          1,
+          21,
+          "end",
+          0
+        ],
+        [
+          1,
+          21,
+          "ref",
+          0
+        ],
+        [
+          3,
+          7,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "markdown": "---\nauthor: Workshop team\nsize: Letter\n---\n\nPlease confirm Friday{>>Reviewer A: Does Friday work?<<}.\n\nBook \n\nRoom 12{>>Reviewer B: Is the room available?<<} for the team.\n\nCheck capacity today.\n"
+    },
+    "identical_resave": true
+  },
+  "span": {
+    "edited": {
+      "paragraphs": [
+        "Please confirm Friday.",
+        "Book Room 12 for the team.",
+        "Check ",
+        "capacity today."
+      ],
+      "markers": [
+        [
+          1,
+          15,
+          "start",
+          0
+        ],
+        [
+          1,
+          21,
+          "end",
+          0
+        ],
+        [
+          1,
+          21,
+          "ref",
+          0
+        ],
+        [
+          2,
+          5,
+          "start",
+          1
+        ],
+        [
+          4,
+          8,
+          "end",
+          1
+        ],
+        [
+          4,
+          8,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "markdown": "---\nauthor: Workshop team\nsize: Letter\n---\n\nPlease confirm Friday{>>Reviewer A: Does Friday work?<<}.\n\nBook Room 12 for the team.\n\nCheck \n\ncapacity{>>Reviewer B: Is the room available?<<} today.\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Please confirm Friday.",
+        "Book Room 12 for the team.",
+        "Check ",
+        "capacity today."
+      ],
+      "markers": [
+        [
+          1,
+          15,
+          "start",
+          0
+        ],
+        [
+          1,
+          21,
+          "end",
+          0
+        ],
+        [
+          1,
+          21,
+          "ref",
+          0
+        ],
+        [
+          2,
+          5,
+          "start",
+          1
+        ],
+        [
+          4,
+          8,
+          "end",
+          1
+        ],
+        [
+          4,
+          8,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Does Friday work?"
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Is the room available?"
+        ]
+      ],
+      "markdown": "---\nauthor: Workshop team\nsize: Letter\n---\n\nPlease confirm Friday{>>Reviewer A: Does Friday work?<<}.\n\nBook Room 12 for the team.\n\nCheck \n\ncapacity{>>Reviewer B: Is the room available?<<} today.\n"
+    },
+    "identical_resave": true
+  },
+  "two": {
+    "edited": {
+      "paragraphs": [
+        "Plan",
+        "Room 12 Café ☕"
+      ],
+      "markers": [
+        [
+          2,
+          0,
+          "start",
+          0
+        ],
+        [
+          2,
+          7,
+          "end",
+          0
+        ],
+        [
+          2,
+          7,
+          "ref",
+          0
+        ],
+        [
+          2,
+          7,
+          "start",
+          1
+        ],
+        [
+          2,
+          14,
+          "end",
+          1
+        ],
+        [
+          2,
+          14,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Check the room."
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Bring mugs."
+        ]
+      ],
+      "markdown": "Plan\n\nRoom 12{>>Reviewer A: Check the room.<<} Café ☕{>>Reviewer B: Bring mugs.<<}\n"
+    },
+    "reloaded": {
+      "paragraphs": [
+        "Plan",
+        "Room 12 Café ☕"
+      ],
+      "markers": [
+        [
+          2,
+          0,
+          "start",
+          0
+        ],
+        [
+          2,
+          7,
+          "end",
+          0
+        ],
+        [
+          2,
+          7,
+          "ref",
+          0
+        ],
+        [
+          2,
+          7,
+          "start",
+          1
+        ],
+        [
+          2,
+          14,
+          "end",
+          1
+        ],
+        [
+          2,
+          14,
+          "ref",
+          1
+        ]
+      ],
+      "comments": [
+        [
+          0,
+          "Reviewer A",
+          "Check the room."
+        ],
+        [
+          1,
+          "Reviewer B",
+          "Bring mugs."
+        ]
+      ],
+      "markdown": "Plan\n\nRoom 12{>>Reviewer A: Check the room.<<} Café ☕{>>Reviewer B: Bring mugs.<<}\n"
+    },
+    "identical_resave": true
+  }
+}
