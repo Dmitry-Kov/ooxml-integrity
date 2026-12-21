@@ -69,7 +69,7 @@ PY
 
 ## How to check the public record
 
-[threads.csv](threads.csv) is a dated index of selected GitHub conversations.
+[threads.csv](threads.csv) indexes 53 GitHub discussions across 22 repositories.
 We looked for public issues and pull requests involving `Dmitry-Kov` outside
 this repository, then followed related fixes and checked the projects'
 default branches. Rows include other people's work. Topic labels summarize
@@ -78,11 +78,15 @@ issue or PR. For a contribution in an existing discussion,
 append `#issuecomment-` and one of the space-separated IDs in the last column
 to the URL. Conversation counts include bots and exclude reviews and inline
 code comments. A zero means no ordinary comments were visible on that thread.
+The 85 discussion comments include 24 from `Dmitry-Kov` on 14 threads.
 
 Of the pull requests in this index, eight have `Dmitry-Kov` in `opened_by`.
 Adeu merged four contributions, two for fixtures and two for checker tests.
 Awesome MCP Servers merged a directory listing. The python-docx and Lawgent
 proposals were open. Pandoc closed the remaining PR without merging it.
+Kovalev also opened 18 issues. Of the 27 discussions opened by other
+people or bots, 10 contain comments by Kovalev. The remaining 17 provide
+context for the reports and changes.
 
 To check a status, open the linked conversation and look for later activity.
 The index uses the issue closure reason and the PR's merge status. A PR
@@ -91,3 +95,21 @@ has a merge commit here only if GitHub recorded a merge. An issue closed as
 releases, tests and independent reproductions on the [documentation page](../../../docs/upstream.md)
 to assess the behavior. The selection cannot establish how many people use
 or endorse the checker.
+
+## Check the public index
+
+The [Adoption page](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records)
+contains links to all ten Adeu inputs, every listed discussion and each of
+Kovalev's comments. The role filter groups each thread by who opened it
+first. A comment on one's own issue stays with that issue. The page shows
+the eight proposals first and offers the full index without JavaScript.
+
+From the repository root, run the following offline check with Python 3.9
+or later. It compares the two lists in the HTML with the CSV files.
+
+```sh
+python evidence/external-validation/2026-12-21/render.py
+```
+
+Use `--write` to regenerate those lists when preparing the snapshot.
+The check does not query GitHub or establish any later status.

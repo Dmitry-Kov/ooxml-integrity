@@ -4,13 +4,20 @@
 [Corpus reuse](#reuse-of-the-research-corpus) ·
 [Fixes and retests](#fixes-and-retests) ·
 [Open work](#open-work) ·
+[Search the public record](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records) ·
 [Source records](../evidence/external-validation/2026-12-21/README.md)
 
 Adeu uses `ooxml-integrity` in its [automated tests](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87).
 Lawgent includes its findings in [DOCX edit reports](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/tools/documents.py#L803-L814).
-These are distinct from a maintainer trying a sample document or fixing a
-reported defect. The public code establishes how each integration works.
-Deployment, usage frequency and accuracy on customer documents are unknown.
+The linked code establishes how each integration works. Deployment, usage
+frequency and accuracy on customer documents are unknown.
+
+The [dated index](../evidence/external-validation/2026-12-21/threads.csv)
+also tracks sample reuse, bug reports, proposed changes and other developers'
+work. [Dmitrii Kovalev](https://github.com/Dmitry-Kov) opened 18 issues and
+8 pull requests and wrote 24 comments in this selection. Adeu merged four
+of the pull requests. Awesome MCP Servers merged a directory listing.
+Two proposals were open and Pandoc closed one without a merge.
 
 ## In use upstream
 
@@ -110,6 +117,16 @@ with `preserve_input_revisions=True`. By default the engine still accepts pendin
 changes with a warning. Even with the option, editing the same paragraph can
 accept an earlier change.
 
+**Independent retest.** With `preserve_input_revisions=True`, the
+[date edit in 3.2.0 and 17.3.0](../evidence/docx-redlines-320/README.md)
+kept all three earlier text revisions in `base.docx` and
+all eight in `word-review.docx`. Word for Mac 16.118 showed both move
+entries after saving and reopening. The single line feed no longer
+erased an insertion. Two further [Word checks](../evidence/docx-redlines-320/word-saves.csv)
+show why the counts matter less than the text after rejection. Removing
+`xml:space` from deleted text joined “old” and “fees”. Changing the heading
+after a move source left the clause in the wrong position after Reject All.
+
 ### ibisOffice
 
 On [masanork's report](https://github.com/ibisjp/ibis-office/issues/419),
@@ -122,6 +139,18 @@ reported checking marker positions, Markdown exported after reopening and
 visibility in Word. The [updated writer](https://github.com/ibisjp/ibis-office/blob/8a651269b02cf44772925dcaaadf5a8f4f20ff0e/crates/ibis-formats/src/save/docx.rs#L3924-L3968)
 distinguishes copied markers from new ones. The [earlier local experiment](../evidence/docx-review-examples/README.md#ibisoffice)
 tested the reporter's proposed patch.
+
+**Independent retest.** We [rebuilt both Rust engines](../evidence/docx-ibis-0813/README.md).
+The expected anchors survived 3 of 12 direct saves in the earlier build and
+12 of 12 in 0.8.13, including all three reported failures. Word for Mac
+16.118 displayed the expected messages in all 12 new files. Export after
+reopening kept the comment tokens. A separate import of the exported
+Markdown changed the selected text in three of four cases.
+
+Both December retests used synthetic documents and Word's native controls
+through macOS accessibility. The [Redlines procedure](../evidence/docx-redlines-320/REPLAY.md)
+included Word saves. The [ibisOffice procedure](../evidence/docx-ibis-0813/REPLAY.md)
+checked visibility and selections without a further save in Word.
 
 ### Pandoc
 

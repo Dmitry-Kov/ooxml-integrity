@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="See how Adeu and Lawgent use ooxml-integrity, compare Word retests and search the original pull requests, issues and comments.">
+  <meta property="og:title" content="Adoption and upstream contributions · ooxml-integrity">
+  <meta property="og:description" content="Two package integrations, shared DOCX fixtures and independent checks in Microsoft Word. Browse the dated public record.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://dmitry-kov.github.io/ooxml-integrity/adoption/">
+  <title>Adoption and upstream contributions · ooxml-integrity</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="adoption.css">
+  <script src="adoption.js" defer></script>
+</head>
+<body>
+  <main id="top">
+    <header>
+      <a class="brand" href="../"><span class="mark" aria-hidden="true">[✓]</span> ooxml-integrity</a>
+      <nav aria-label="Project">
+        <a href="../#try">Try it</a>
+        <a href="../review/">DOCX reviews</a>
+        <a href="../benchmark/">Benchmark</a>
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/docs/upstream.md">Full report</a>
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <p class="kicker">External validation <span aria-hidden="true">/</span> <time datetime="2026-12-21">21 December 2026</time></p>
+      <h1 id="title">Adoption and upstream contributions</h1>
+      <p class="lede">Where does the checker run? Which sample documents did other projects reuse?
+        What did Word show after developers fixed a reported problem?</p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#use">Package use</a>
+        <a href="#corpus">Corpus reuse</a>
+        <a href="#retests">Word retests</a>
+        <a href="#records">Search 53 discussions ↓</a>
+      </nav>
+    </section>
+
+    <section id="use" aria-labelledby="use-title">
+      <h2 id="use-title">Who runs the checker?</h2>
+      <div class="integrations">
+        <article>
+          <p class="category">Automated tests</p>
+          <h3>Adeu</h3>
+          <p>Adeu pins <a href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/pyproject.toml#L54-L70">0.13.0 as a development dependency</a>.
+            Its tests compare edited DOCX files with the originals and allow expected changes, such as accepting a revision.</p>
+          <p class="references">
+            <a href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L46-L87">Test code</a>
+            <a href="https://github.com/dealfluence/adeu/actions/runs/47878109614/job/146835179401">CI run</a>
+            <a href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/docs/adoption-report-2026-11-05.md#L149">Adoption report</a>
+          </p>
+        </article>
+        <article>
+          <p class="category">DOCX edit reports</p>
+          <h3>Lawgent</h3>
+          <p>Lawgent declares <a href="https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/pyproject.toml#L12-L43">versions ≥0.5 and &lt;0.6</a>.
+            Its editing tool separates new findings from existing ones and falls back to internal counts if the import fails.</p>
+          <p class="references">
+            <a href="https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/documents/integrity.py#L105-L184">Integration code</a>
+            <a href="https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/tools/documents.py#L455-L467">Edit report</a>
+          </p>
+        </article>
+      </div>
+      <p class="scope">Public source code documents these integrations. Deployment and usage frequency are unknown.
+        The <a href="https://github.com/dealfluence/adeu/pull/216">Adeu update to 0.15.0</a> was still open on the audit date.</p>
+    </section>
+
+    <section id="corpus" aria-labelledby="corpus-title">
+      <div class="split">
+        <div>
+          <h2 id="corpus-title">Ten DOCX inputs in Adeu</h2>
+          <p>Seven match this project's files byte for byte. In the other three, only the revision author labels differ in the unpacked files.
+            Some inputs share the same underlying agreement.</p>
+          <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21/README.md#which-documents-did-adeu-reuse">Reproduce the file comparison</a>
+        </div>
+        <figure class="fixtures">
+          <figcaption>Open an Adeu input by scenario</figcaption>
+          <div id="scenarios">
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/fixtures/base.docx" aria-label="Adeu Base, Exact bytes" title="Exact bytes">Base</a>
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/03_libreoffice_review_comments/input.docx" aria-label="Adeu 03, Exact bytes" title="Exact bytes">03</a>
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/04_word_mac_review_comments/input.docx" aria-label="Adeu 04, Exact bytes" title="Exact bytes">04</a>
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/05_word_windows_review_comments/input.docx" aria-label="Adeu 05, Exact bytes" title="Exact bytes">05</a>
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/06_word_online_contract_edit/input.docx" aria-label="Adeu 06, Exact bytes" title="Exact bytes">06</a>
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/07_word_online_table_edit/input.docx" aria-label="Adeu 07, Exact bytes" title="Exact bytes">07</a>
+            <a class="changed" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/08_agent_nested_revisions/input.docx" aria-label="Adeu 08, 4 author labels changed" title="4 author labels changed">08</a>
+            <a class="changed" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/09_agent_rewrite_revisions/input.docx" aria-label="Adeu 09, 6 author labels changed" title="6 author labels changed">09</a>
+            <a class="exact" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/10_agent_counsel_accept_reject/input.docx" aria-label="Adeu 10, Exact bytes" title="Exact bytes">10</a>
+            <a class="changed" href="https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/shared/cross_platform_tests/11_agent_table_accept_reject/input.docx" aria-label="Adeu 11, 11 author labels changed" title="11 author labels changed">11</a>
+          </div>
+          <div class="legend"><span>Exact bytes</span><span>Author label changed</span></div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="retests" aria-labelledby="retest-title">
+      <h2 id="retest-title">What changed in Word?</h2>
+      <p class="context">We ran these cases independently of the developers. An agent used Word for Mac 16.118 through macOS accessibility on synthetic documents.</p>
+      <article class="result">
+        <div>
+          <h3>Python-Redlines and Docxodus</h3>
+          <p>After a date edit with preservation enabled, Word recognized both ends of a moved clause, even after a save and reopen.
+            Changing the heading after the source still left the clause in the wrong place after Reject All. In another test, rejecting a deletion joined two words.</p>
+          <p class="references">
+            <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7659064800">Original retest</a>
+            <a href="https://github.com/JSv4/Docxodus/pull/1993">Upstream fix</a>
+            <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-redlines-320">New Word results</a>
+          </p>
+        </div>
+        <div class="change">
+          <span>Move entries in Word</span>
+          <strong>0 <span aria-hidden="true">→</span> <span class="sr-only">to</span> 2</strong>
+          <small>Docxodus 17.2.0 to 17.3.0</small>
+        </div>
+      </article>
+      <article class="result">
+        <div>
+          <h3>ibisOffice</h3>
+          <p>After a paragraph break between “final” and “schedule”, one comment still spanned both words.
+            Word displayed the expected comments in all twelve new files. A later Markdown import could change the selection.</p>
+          <p class="references">
+            <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7650262148">Reproductions</a>
+            <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7847447178">Maintainer check</a>
+            <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-ibis-0813">New Word results</a>
+          </p>
+        </div>
+        <div class="change">
+          <span>Files with expected XML markers</span>
+          <strong>3/12 <span aria-hidden="true">→</span> <span class="sr-only">to</span> 12/12</strong>
+          <small>ibisOffice 3eb7355f to 0.8.13</small>
+        </div>
+      </article>
+    </section>
+
+    <section id="records" aria-labelledby="record-title">
+      <h2 id="record-title">Contribution index</h2>
+      <p class="context">This <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21/threads.csv">dated selection</a>
+        covers 22 repositories. <a href="https://github.com/Dmitry-Kov">Dmitrii Kovalev</a> opened 18 issues and 8 pull requests and wrote 24 comments.
+        The index also includes related work by others. Status reflects GitHub on the audit date.</p>
+      <p class="context"><strong>Which changes merged?</strong>
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21/README.md#how-to-check-the-public-record">Adeu merged four contributions</a>.
+        <a href="https://github.com/punkpeye/awesome-mcp-servers/pull/19095">Awesome MCP Servers merged a directory listing</a>.
+        Two proposals were open. John MacFarlane <a href="https://github.com/jgm/pandoc/pull/12240#issuecomment-7679253848">already had a fix</a>
+        when he closed <a href="https://github.com/jgm/pandoc/pull/12240">Kovalev’s PR</a> without merging it.
+        His implementation shipped in <a href="https://github.com/jgm/pandoc/releases/tag/3.15">Pandoc 3.15</a>.</p>
+      <form id="filters" hidden>
+        <label>Find a discussion<input type="search" id="query" placeholder="Project, topic, author or number"></label>
+        <label>Kovalev’s role
+          <select id="role">
+            <option value="">All records</option>
+            <option value="pr">Opened a pull request</option>
+            <option value="issue">Opened an issue</option>
+            <option value="comment">Commented on another thread</option>
+            <option value="related">Related work by others</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="status">
+            <option value="">All statuses</option>
+            <option value="merged">Merged</option>
+            <option value="open">Open</option>
+            <option value="completed">Completed</option>
+            <option value="closed_unmerged">Closed without merge</option>
+            <option value="not_planned">Not planned</option>
+          </select>
+        </label>
+        <button type="reset">Reset</button>
+      </form>
+      <div class="index-heading">
+        <p id="count" role="status" aria-live="polite">53 discussions</p>
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/docs/upstream.md#open-work">Read the open reports</a>
+      </div>
+      <table id="threads" aria-labelledby="record-title">
+        <thead>
+          <tr><th scope="col">Discussion</th><th scope="col">Opened by</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr data-role="pr" data-status="merged">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/pull/138">dealfluence/adeu · PR #138</a><span>LibreOffice and Word comment fixtures</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="pr" data-status="merged">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/pull/140">dealfluence/adeu · PR #140</a><span>Revision fixtures and Windows checker pilot</span><span class="comments">Kovalev comments <a href="https://github.com/dealfluence/adeu/pull/140#issuecomment-5652537618" aria-label="Kovalev comment 1 on dealfluence/adeu #140">1</a> <a href="https://github.com/dealfluence/adeu/pull/140#issuecomment-5669529924" aria-label="Kovalev comment 2 on dealfluence/adeu #140">2</a> <a href="https://github.com/dealfluence/adeu/pull/140#issuecomment-5685633380" aria-label="Kovalev comment 3 on dealfluence/adeu #140">3</a> <a href="https://github.com/dealfluence/adeu/pull/140#issuecomment-5686708041" aria-label="Kovalev comment 4 on dealfluence/adeu #140">4</a> <a href="https://github.com/dealfluence/adeu/pull/140#issuecomment-5766512819" aria-label="Kovalev comment 5 on dealfluence/adeu #140">5</a> <a href="https://github.com/dealfluence/adeu/pull/140#issuecomment-5849013445" aria-label="Kovalev comment 6 on dealfluence/adeu #140">6</a></span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="pr" data-status="merged">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/pull/156">dealfluence/adeu · PR #156</a><span>Checker tests for shared scenarios</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="pr" data-status="merged">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/pull/161">dealfluence/adeu · PR #161</a><span>Expected revision counts in checker tests</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="pr" data-status="closed_unmerged">
+            <th scope="row"><a href="https://github.com/jgm/pandoc/pull/12240">jgm/pandoc · PR #12240</a><span>Proposed warning for unclosed comments</span><span class="comments">Kovalev comments <a href="https://github.com/jgm/pandoc/pull/12240#issuecomment-7689529989" aria-label="Kovalev comment 1 on jgm/pandoc #12240">1</a></span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Closed without merge</span></td>
+          </tr>
+          <tr data-role="pr" data-status="merged">
+            <th scope="row"><a href="https://github.com/punkpeye/awesome-mcp-servers/pull/19095">punkpeye/awesome-mcp-servers · PR #19095</a><span>MCP directory listing</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="pr" data-status="open">
+            <th scope="row"><a href="https://github.com/python-openxml/python-docx/pull/1645">python-openxml/python-docx · PR #1645</a><span>Follow-up proposal to preserve comment anchors</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="pr" data-status="open">
+            <th scope="row"><a href="https://github.com/WenzhuoXu/lawgent/pull/2">WenzhuoXu/lawgent · PR #2</a><span>Proposed upgrade and duplicate suppression</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/4teamwork/docxcompose/issues/101">4teamwork/docxcompose · Issue #101</a><span>Core property namespace after import</span><span class="comments">Kovalev comments <a href="https://github.com/4teamwork/docxcompose/issues/101#issuecomment-7655455171" aria-label="Kovalev comment 1 on 4teamwork/docxcompose #101">1</a></span></th>
+            <td class="author">manuelbastuck</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/4teamwork/docxcompose/issues/65">4teamwork/docxcompose · Issue #65</a><span>Missing comment definition after append</span><span class="comments">Kovalev comments <a href="https://github.com/4teamwork/docxcompose/issues/65#issuecomment-7655773259" aria-label="Kovalev comment 1 on 4teamwork/docxcompose #65">1</a></span></th>
+            <td class="author">deiferni</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/anthropics/skills/issues/1733">anthropics/skills · Issue #1733</a><span>Validator misses a comment without an anchor</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/anthropics/skills/pull/1734">anthropics/skills · PR #1734</a><span>Orphan detection and header comments</span><span class="comments">Kovalev comments <a href="https://github.com/anthropics/skills/pull/1734#issuecomment-5607482934" aria-label="Kovalev comment 1 on anthropics/skills #1734">1</a> <a href="https://github.com/anthropics/skills/pull/1734#issuecomment-5634228585" aria-label="Kovalev comment 2 on anthropics/skills #1734">2</a> <a href="https://github.com/anthropics/skills/pull/1734#issuecomment-5831783561" aria-label="Kovalev comment 3 on anthropics/skills #1734">3</a></span></th>
+            <td class="author">rohitjain25</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="completed">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/issues/137">dealfluence/adeu · Issue #137</a><span>Missing comment style and adoption of base.docx</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="issue" data-status="completed">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/issues/139">dealfluence/adeu · Issue #139</a><span>Namespace differences in cross-platform tests</span><span class="comments">Kovalev comments <a href="https://github.com/dealfluence/adeu/issues/139#issuecomment-5590014326" aria-label="Kovalev comment 1 on dealfluence/adeu #139">1</a></span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="open">
+            <th scope="row"><a href="https://github.com/dealfluence/adeu/pull/216">dealfluence/adeu · PR #216</a><span>Dependency updates including ooxml-integrity</span></th>
+            <td class="author">dependabot[bot]</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="completed">
+            <th scope="row"><a href="https://github.com/ibisjp/ibis-office/issues/419">ibisjp/ibis-office · Issue #419</a><span>Comment markers in copied paragraphs</span><span class="comments">Kovalev comments <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7650262148" aria-label="Kovalev comment 1 on ibisjp/ibis-office #419">1</a></span></th>
+            <td class="author">masanork</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/jandira-tech/jubarte/issues/2510">jandira-tech/jubarte · Issue #2510</a><span>Rejecting insertions with nested comments</span><span class="comments">Kovalev comments <a href="https://github.com/jandira-tech/jubarte/issues/2510#issuecomment-7650384624" aria-label="Kovalev comment 1 on jandira-tech/jubarte #2510">1</a></span></th>
+            <td class="author">arthrod</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="completed">
+            <th scope="row"><a href="https://github.com/jgm/pandoc/issues/12223">jgm/pandoc · Issue #12223</a><span>Unclosed comments in the DOCX writer</span><span class="comments">Kovalev comments <a href="https://github.com/jgm/pandoc/issues/12223#issuecomment-7655772487" aria-label="Kovalev comment 1 on jgm/pandoc #12223">1</a> <a href="https://github.com/jgm/pandoc/issues/12223#issuecomment-7668797627" aria-label="Kovalev comment 2 on jgm/pandoc #12223">2</a></span></th>
+            <td class="author">EwoutH</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="completed">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1895">JSv4/Docxodus · Issue #1895</a><span>Acceptance of pending revisions during comparison</span></th>
+            <td class="author">JSv4</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="completed">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1938">JSv4/Docxodus · Issue #1938</a><span>Pending revisions lost after XML indentation changes</span></th>
+            <td class="author">JSv4</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="completed">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1939">JSv4/Docxodus · Issue #1939</a><span>Spurious list formatting changes</span></th>
+            <td class="author">JSv4</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="completed">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1992">JSv4/Docxodus · Issue #1992</a><span>Move range ends lost after an unrelated edit</span></th>
+            <td class="author">JSv4</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/pull/1897">JSv4/Docxodus · PR #1897</a><span>CLI preservation flag and notice</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/pull/1942">JSv4/Docxodus · PR #1942</a><span>Preserve pending revisions across indentation changes</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/pull/1943">JSv4/Docxodus · PR #1943</a><span>Ignore indentation in numbering and styles</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/pull/1993">JSv4/Docxodus · PR #1993</a><span>Restore move range ends after paragraphs</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="issue" data-status="completed">
+            <th scope="row"><a href="https://github.com/JSv4/Python-Redlines/issues/41">JSv4/Python-Redlines · Issue #41</a><span>Pending revisions and subsequent move retest</span><span class="comments">Kovalev comments <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7473225173" aria-label="Kovalev comment 1 on JSv4/Python-Redlines #41">1</a> <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7659064800" aria-label="Kovalev comment 2 on JSv4/Python-Redlines #41">2</a></span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Python-Redlines/pull/43">JSv4/Python-Redlines · PR #43</a><span>Warning for pending revisions</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Python-Redlines/pull/49">JSv4/Python-Redlines · PR #49</a><span>Python option to preserve pending revisions</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/JSv4/Python-Redlines/pull/50">JSv4/Python-Redlines · PR #50</a><span>Release with Docxodus 17.3.0 and XML retests</span></th>
+            <td class="author">JSv4</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="issue" data-status="completed">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/issues/12">kklimuk/docx-cli · Issue #12</a><span>Literal text in place of numeric character references</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="issue" data-status="completed">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/issues/13">kklimuk/docx-cli · Issue #13</a><span>Tracked replacement inside a pending insertion</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="issue" data-status="completed">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/issues/22">kklimuk/docx-cli · Issue #22</a><span>Wrong replacement span after a nested deletion</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/pull/14">kklimuk/docx-cli · PR #14</a><span>Decode numeric character references</span></th>
+            <td class="author">kklimuk</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/pull/19">kklimuk/docx-cli · PR #19</a><span>Nested revisions in accepted and baseline views</span></th>
+            <td class="author">kklimuk</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/pull/20">kklimuk/docx-cli · PR #20</a><span>Split a pending insertion for tracked replacement</span></th>
+            <td class="author">kklimuk</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="related" data-status="merged">
+            <th scope="row"><a href="https://github.com/kklimuk/docx-cli/pull/21">kklimuk/docx-cli · PR #21</a><span>Untracked replacement across nested content</span></th>
+            <td class="author">kklimuk</td><td><span class="state">Merged</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/knorq-ai/docx-mcp-server/issues/15">knorq-ai/docx-mcp-server · Issue #15</a><span>Missing namespace and reply anchor</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="not_planned">
+            <th scope="row"><a href="https://github.com/openai/codex/issues/53077">openai/codex · Issue #53077</a><span>Wrong content type and missing reply anchor</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Not planned</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/pablospe/docx-editor/issues/112">pablospe/docx-editor · Issue #112</a><span>Existing deletion moves after a cross-run edit</span><span class="comments">Kovalev comments <a href="https://github.com/pablospe/docx-editor/issues/112#issuecomment-7655749831" aria-label="Kovalev comment 1 on pablospe/docx-editor #112">1</a></span></th>
+            <td class="author">cinardoruk</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/python-openxml/python-docx/issues/1604">python-openxml/python-docx · Issue #1604</a><span>Paragraph replacement detaches comments and footnotes</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/python-openxml/python-docx/issues/1609">python-openxml/python-docx · Issue #1609</a><span>Missing comment character style</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="closed_unmerged">
+            <th scope="row"><a href="https://github.com/python-openxml/python-docx/pull/1605">python-openxml/python-docx · PR #1605</a><span>First proposal to preserve comment anchors</span><span class="comments">Kovalev comments <a href="https://github.com/python-openxml/python-docx/pull/1605#issuecomment-5590322325" aria-label="Kovalev comment 1 on python-openxml/python-docx #1605">1</a></span></th>
+            <td class="author">gyanu2507</td><td><span class="state">Closed without merge</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/ruwadgroup/docxengine/issues/1">ruwadgroup/docxengine · Issue #1</a><span>Undeclared namespace in comments</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/ruwadgroup/docxengine/issues/2">ruwadgroup/docxengine · Issue #2</a><span>Missing reply anchor</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/SecurityRonin/docx-mcp/issues/21">SecurityRonin/docx-mcp · Issue #21</a><span>Missing reply anchor</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/sontanon/docx-mcp/issues/4">sontanon/docx-mcp · Issue #4</a><span>Offer of labelled pairs with pending revisions</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="related" data-status="open">
+            <th scope="row"><a href="https://github.com/storytold/wordcraft/issues/10212">storytold/wordcraft · Issue #10212</a><span>Comment reply invisible in Word</span></th>
+            <td class="author">raykennedy777</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/storytold/wordcraft/pull/10248">storytold/wordcraft · PR #10248</a><span>Reply anchors and replies in older files</span><span class="comments">Kovalev comments <a href="https://github.com/storytold/wordcraft/pull/10248#issuecomment-7649995925" aria-label="Kovalev comment 1 on storytold/wordcraft #10248">1</a> <a href="https://github.com/storytold/wordcraft/pull/10248#issuecomment-7656153841" aria-label="Kovalev comment 2 on storytold/wordcraft #10248">2</a></span></th>
+            <td class="author">marlon-agents</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/superdoc/docx-editor/issues/4017">superdoc/docx-editor · Issue #4017</a><span>Proposed pilot on tracked changes</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/WenzhuoXu/lawgent/issues/1">WenzhuoXu/lawgent · Issue #1</a><span>Checker filters for existing findings</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/wjgoarxiv/publisher-docx-skill/issues/1">wjgoarxiv/publisher-docx-skill · Issue #1</a><span>Run clearing loses comment and footnote references</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="comment" data-status="open">
+            <th scope="row"><a href="https://github.com/YIinGit/ReSTAgent/issues/4">YIinGit/ReSTAgent · Issue #4</a><span>Duplicate comment markers on repeated export</span><span class="comments">Kovalev comments <a href="https://github.com/YIinGit/ReSTAgent/issues/4#issuecomment-7655773936" aria-label="Kovalev comment 1 on YIinGit/ReSTAgent #4">1</a></span></th>
+            <td class="author">woowss</td><td><span class="state">Open</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <button id="more" hidden>Show all discussions</button>
+    </section>
+
+    <footer>
+      <div>
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/docs/upstream.md">External validation and upstream contributions</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
