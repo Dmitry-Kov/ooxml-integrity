@@ -1,0 +1,57 @@
+url,topic,opened_by,opened_utc,status,closed_utc,merge_commit,discussion_comments,Dmitry-Kov_comment_ids
+https://github.com/4teamwork/docxcompose/issues/101,Core property namespace after import,manuelbastuck,2024-01-03T15:24:44Z,open,,,2,7655455171
+https://github.com/4teamwork/docxcompose/issues/65,Missing comment definition after append,deiferni,2021-03-25T15:42:25Z,open,,,2,7655773259
+https://github.com/anthropics/skills/issues/1733,Validator misses a comment without an anchor,Dmitry-Kov,2026-09-06T18:07:04Z,open,,,0,
+https://github.com/anthropics/skills/pull/1734,Orphan detection and header comments,rohitjain25,2026-09-06T19:28:13Z,open,,,7,5607482934 5634228585 5831783561
+https://github.com/dealfluence/adeu/issues/137,Missing comment style and adoption of base.docx,Dmitry-Kov,2026-09-07T14:48:39Z,completed,2026-09-08T15:21:19Z,,2,
+https://github.com/dealfluence/adeu/issues/139,Namespace differences in cross-platform tests,Dmitry-Kov,2026-09-08T18:09:16Z,completed,2026-09-09T10:01:12Z,,2,5590014326
+https://github.com/dealfluence/adeu/pull/138,LibreOffice and Word comment fixtures,Dmitry-Kov,2026-09-08T18:09:04Z,merged,2026-09-09T08:41:59Z,e3b77fb224e683e0549db67d1def594b0cc46f1c,1,
+https://github.com/dealfluence/adeu/pull/140,Revision fixtures and Windows checker pilot,Dmitry-Kov,2026-09-09T17:12:48Z,merged,2026-09-10T09:31:09Z,0374c2ea8c46b3ecca5877ca5c7979f37e907d1b,11,5652537618 5669529924 5685633380 5686708041 5766512819 5849013445
+https://github.com/dealfluence/adeu/pull/156,Checker tests for shared scenarios,Dmitry-Kov,2026-09-29T07:58:36Z,merged,2026-09-29T10:03:52Z,965736d2d8ea32f42ed9a2a0a01b3c5a538f7f75,0,
+https://github.com/dealfluence/adeu/pull/161,Expected revision counts in checker tests,Dmitry-Kov,2026-10-04T19:13:51Z,merged,2026-10-05T08:33:14Z,888b47d78da28f0a93ffadf1578813c9a640fa13,1,
+https://github.com/dealfluence/adeu/pull/216,Dependency updates including ooxml-integrity,dependabot[bot],2026-12-20T08:43:04Z,open,,,0,
+https://github.com/ibisjp/ibis-office/issues/419,Comment markers in copied paragraphs,masanork,2026-12-09T10:31:13Z,completed,2026-12-18T17:00:12Z,,3,7650262148 7911362470
+https://github.com/ibisjp/ibis-office/issues/492,Debug assertion on a DOCX footnote separator in ibisOffice 0.8.13,Dmitry-Kov,2026-12-21T12:04:28Z,open,,,0,
+https://github.com/jandira-tech/jubarte/issues/2510,Rejecting insertions with nested comments,arthrod,2026-11-20T23:31:37Z,open,,,2,7650384624
+https://github.com/jgm/pandoc/issues/12223,Unclosed comments in the DOCX writer,EwoutH,2026-12-10T15:57:15Z,completed,2026-12-13T19:56:30Z,,6,7655772487 7668797627
+https://github.com/jgm/pandoc/pull/12240,Proposed warning for unclosed comments,Dmitry-Kov,2026-12-13T19:36:58Z,closed_unmerged,2026-12-13T19:53:55Z,,3,7689529989
+https://github.com/JSv4/Docxodus/issues/1895,Acceptance of pending revisions during comparison,JSv4,2026-12-03T14:34:05Z,completed,2026-12-06T13:54:52Z,,0,
+https://github.com/JSv4/Docxodus/issues/1938,Pending revisions lost after XML indentation changes,JSv4,2026-12-12T19:28:35Z,completed,2026-12-13T05:56:16Z,,2,
+https://github.com/JSv4/Docxodus/issues/1939,Spurious list formatting changes,JSv4,2026-12-12T19:28:43Z,completed,2026-12-13T07:55:17Z,,2,
+https://github.com/JSv4/Docxodus/issues/1992,Move range ends lost after an unrelated edit,JSv4,2026-12-20T07:22:46Z,completed,2026-12-20T07:53:27Z,,0,
+https://github.com/JSv4/Docxodus/issues/1998,Reject All joins words after a deletion loses xml:space,Dmitry-Kov,2026-12-21T12:00:49Z,open,,,0,
+https://github.com/JSv4/Docxodus/issues/1999,Missing move source after an adjacent edit changes the order on Reject All,Dmitry-Kov,2026-12-21T12:02:04Z,open,,,0,
+https://github.com/JSv4/Docxodus/pull/1897,CLI preservation flag and notice,JSv4,2026-12-04T05:11:56Z,merged,2026-12-06T13:54:51Z,85c0209cdf1d5bbd2d9081dec608b0581ac3dc56,3,
+https://github.com/JSv4/Docxodus/pull/1942,Preserve pending revisions across indentation changes,JSv4,2026-12-13T05:04:50Z,merged,2026-12-13T05:56:15Z,a4bb973149b2b906f4ff33dca009ef9f3f77cb1e,1,
+https://github.com/JSv4/Docxodus/pull/1943,Ignore indentation in numbering and styles,JSv4,2026-12-13T05:04:52Z,merged,2026-12-13T07:55:16Z,3955401e608ff1d2071e6f510146674e08fc8a1d,5,
+https://github.com/JSv4/Docxodus/pull/1993,Restore move range ends after paragraphs,JSv4,2026-12-20T07:40:54Z,merged,2026-12-20T07:53:26Z,6788409ec933277eb447d38cbc222f9770bf9a24,1,
+https://github.com/JSv4/Python-Redlines/issues/41,Pending revisions and subsequent move retest,Dmitry-Kov,2026-12-03T04:13:12Z,completed,2026-12-20T14:54:15Z,,5,7473225173 7659064800 7911246051
+https://github.com/JSv4/Python-Redlines/pull/43,Warning for pending revisions,JSv4,2026-12-04T03:36:43Z,merged,2026-12-04T13:23:34Z,d43ddd33ce9439986cef090e76c96f63985ef981,1,
+https://github.com/JSv4/Python-Redlines/pull/49,Python option to preserve pending revisions,JSv4,2026-12-12T19:32:10Z,merged,2026-12-12T22:33:41Z,a16646e15580ee6f56c54a7f4a798dee3b840244,2,
+https://github.com/JSv4/Python-Redlines/pull/50,Release with Docxodus 17.3.0 and XML retests,JSv4,2026-12-20T14:40:12Z,merged,2026-12-20T14:45:14Z,f6514f60375e362a1970c195ab8228066fb7cb38,1,
+https://github.com/kklimuk/docx-cli/issues/12,Literal text in place of numeric character references,Dmitry-Kov,2026-10-01T08:42:45Z,completed,2026-10-08T18:23:23Z,,1,
+https://github.com/kklimuk/docx-cli/issues/13,Tracked replacement inside a pending insertion,Dmitry-Kov,2026-10-01T08:42:46Z,completed,2026-10-08T23:45:17Z,,0,
+https://github.com/kklimuk/docx-cli/issues/22,Wrong replacement span after a nested deletion,Dmitry-Kov,2026-10-11T14:13:11Z,completed,2026-10-11T19:58:26Z,,0,
+https://github.com/kklimuk/docx-cli/pull/14,Decode numeric character references,kklimuk,2026-10-08T17:36:28Z,merged,2026-10-08T18:23:21Z,225e28b8b3bd4027818b8d2b053f6bae274221e8,1,
+https://github.com/kklimuk/docx-cli/pull/19,Nested revisions in accepted and baseline views,kklimuk,2026-10-08T21:44:30Z,merged,2026-10-08T23:44:27Z,16d0ada66e30517e58bff7c99831f6a310f2b279,0,
+https://github.com/kklimuk/docx-cli/pull/20,Split a pending insertion for tracked replacement,kklimuk,2026-10-08T22:15:10Z,merged,2026-10-08T23:45:16Z,4cd0388ceb820324fe2d968e6cd01857999c49f5,0,
+https://github.com/kklimuk/docx-cli/pull/21,Untracked replacement across nested content,kklimuk,2026-10-09T07:20:25Z,merged,2026-10-11T19:58:24Z,89adae7cb9379df688e43e9fb8b94cd17167f25c,1,
+https://github.com/knorq-ai/docx-mcp-server/issues/15,Missing namespace and reply anchor,Dmitry-Kov,2026-12-03T04:13:09Z,open,,,0,
+https://github.com/openai/codex/issues/53077,Wrong content type and missing reply anchor,Dmitry-Kov,2026-10-11T09:25:48Z,not_planned,2026-11-29T05:01:14Z,,1,
+https://github.com/pablospe/docx-editor/issues/112,Existing deletion moves after a cross-run edit,cinardoruk,2026-11-19T14:32:19Z,open,,,1,7655749831
+https://github.com/punkpeye/awesome-mcp-servers/pull/19095,MCP directory listing,Dmitry-Kov,2026-11-10T09:42:27Z,merged,2026-11-26T21:05:01Z,6ebfbba184055f7e3e657581fd6863a678cc4f41,3,
+https://github.com/python-openxml/python-docx/issues/1604,Paragraph replacement detaches comments and footnotes,Dmitry-Kov,2026-09-07T14:43:12Z,open,,,0,
+https://github.com/python-openxml/python-docx/issues/1609,Missing comment character style,Dmitry-Kov,2026-09-09T06:25:13Z,open,,,0,
+https://github.com/python-openxml/python-docx/pull/1605,First proposal to preserve comment anchors,gyanu2507,2026-09-08T06:11:52Z,closed_unmerged,2026-11-09T06:41:30Z,,3,5590322325
+https://github.com/python-openxml/python-docx/pull/1645,Follow-up proposal to preserve comment anchors,Dmitry-Kov,2026-11-10T05:50:12Z,open,,,0,
+https://github.com/ruwadgroup/docxengine/issues/1,Undeclared namespace in comments,Dmitry-Kov,2026-10-01T08:42:48Z,open,,,0,
+https://github.com/ruwadgroup/docxengine/issues/2,Missing reply anchor,Dmitry-Kov,2026-10-02T18:01:40Z,open,,,0,
+https://github.com/SecurityRonin/docx-mcp/issues/21,Missing reply anchor,Dmitry-Kov,2026-10-02T18:01:38Z,open,,,0,
+https://github.com/sontanon/docx-mcp/issues/4,Offer of labelled pairs with pending revisions,Dmitry-Kov,2026-09-06T18:09:52Z,open,,,0,
+https://github.com/storytold/wordcraft/issues/10212,Comment reply invisible in Word,raykennedy777,2026-12-09T03:01:13Z,open,,,1,
+https://github.com/storytold/wordcraft/pull/10248,Reply anchors and replies in older files,marlon-agents,2026-12-09T10:46:36Z,open,,,4,7649995925 7656153841
+https://github.com/superdoc/docx-editor/issues/4017,Proposed pilot on tracked changes,Dmitry-Kov,2026-09-21T20:08:58Z,open,,,3,
+https://github.com/WenzhuoXu/lawgent/issues/1,Checker filters for existing findings,Dmitry-Kov,2026-11-10T09:53:32Z,open,,,0,
+https://github.com/WenzhuoXu/lawgent/pull/2,Proposed upgrade and duplicate suppression,Dmitry-Kov,2026-11-23T08:03:03Z,open,,,0,
+https://github.com/wjgoarxiv/publisher-docx-skill/issues/1,Run clearing loses comment and footnote references,Dmitry-Kov,2026-12-03T04:13:15Z,open,,,1,
+https://github.com/YIinGit/ReSTAgent/issues/4,Duplicate comment markers on repeated export,woowss,2026-11-28T19:28:26Z,open,,,2,7655773936

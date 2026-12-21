@@ -632,7 +632,11 @@ summarised in the README.
   replaced the comparison engine and states the defect no longer applies. Its
   upgrade notes described a gap in the input revision fixtures at the time.
   The [later comparison tests](upstream.md#python-redlines-and-docxodus)
-  used documents with pending revisions.
+  used documents with pending revisions. The [follow-up reports and controls](upstream.md#reports-from-the-december-retests)
+  show how rejecting changes in Word exposed a missing space and a misplaced clause.
+- [ibisOffice](upstream.md#ibisoffice) retained the expected comment anchors in
+  the 0.8.13 retest. The [footnote separator report](https://github.com/ibisjp/ibis-office/issues/492)
+  concerns a separate assertion in the debug build of its DOCX reader.
 - OOXML validators such as the [Open XML SDK validator](https://github.com/dotnet/Open-XML-SDK)
   check package or schema conformance. Source-to-output preservation and
   renderer behaviour need separate measurements. (Office-o-tron, cited in

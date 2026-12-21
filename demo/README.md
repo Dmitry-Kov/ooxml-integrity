@@ -14,6 +14,13 @@ Select a tool operation and an anchor type to compare saved Word observations
 with two checker runs. [Files and reproduction steps](../evidence/docx-comment-transfer/README.md).
 The comparison loads two local JSON records. DOCX downloads are optional.
 
+The [Adoption page](https://dmitry-kov.github.io/ooxml-integrity/adoption/)
+links the two retest replies and the three separate [open reports](https://dmitry-kov.github.io/ooxml-integrity/adoption/#follow-ups)
+to their GitHub discussions. Search and filters run locally. The full index
+works without JavaScript. From the repository root, run
+`python research/render_adoption.py` to check the static lists and totals
+against the [dated records](../evidence/external-validation/2026-12-21T1210Z/README.md).
+
 The [interactive DOCX examples](https://dmitry-kov.github.io/ooxml-integrity/review/)
 also have a [Russian interface](https://dmitry-kov.github.io/ooxml-integrity/review/?lang=ru).
 The illustrations explain [recorded Word observations](../evidence/docx-review-examples/README.md).

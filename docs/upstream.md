@@ -1,23 +1,24 @@
 # External validation and upstream contributions
 
-**21 December 2026** · [Package adoption](#in-use-upstream) ·
+**21 December 2026, 12:10 UTC** · [Package adoption](#in-use-upstream) ·
 [Corpus reuse](#reuse-of-the-research-corpus) ·
 [Fixes and retests](#fixes-and-retests) ·
 [Open work](#open-work) ·
 [Search the public record](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records) ·
-[Source records](../evidence/external-validation/2026-12-21/README.md)
+[Source records](../evidence/external-validation/2026-12-21T1210Z/README.md)
 
 Adeu uses `ooxml-integrity` in its [automated tests](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87).
 Lawgent includes its findings in [DOCX edit reports](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/tools/documents.py#L803-L814).
 The linked code establishes how each integration works. Deployment, usage
 frequency and accuracy on customer documents are unknown.
 
-The [dated index](../evidence/external-validation/2026-12-21/threads.csv)
-also tracks sample reuse, bug reports, proposed changes and other developers'
-work. [Dmitrii Kovalev](https://github.com/Dmitry-Kov) opened 18 issues and
-8 pull requests and wrote 24 comments in this selection. Adeu merged four
-of the pull requests. Awesome MCP Servers merged a directory listing.
-Two proposals were open and Pandoc closed one without a merge.
+The [dated index](../evidence/external-validation/2026-12-21T1210Z/threads.csv)
+covers **56 discussions in 22 repositories**, including related work by others.
+[Dmitrii Kovalev](https://github.com/Dmitry-Kov) opened 21 issues and 8 pull
+requests and wrote 26 comments across 14 discussions. Of his issues, 14 were
+open, 6 were completed and one closed as not planned. Adeu merged four of his
+pull requests. Awesome MCP Servers merged a directory listing. Two proposals
+were open and Pandoc closed one without a merge.
 
 ## In use upstream
 
@@ -122,10 +123,9 @@ accept an earlier change.
 kept all three earlier text revisions in `base.docx` and
 all eight in `word-review.docx`. Word for Mac 16.118 showed both move
 entries after saving and reopening. The single line feed no longer
-erased an insertion. Two further [Word checks](../evidence/docx-redlines-320/word-saves.csv)
-show why the counts matter less than the text after rejection. Removing
-`xml:space` from deleted text joined “old” and “fees”. Changing the heading
-after a move source left the clause in the wrong position after Reject All.
+erased an insertion. Kovalev [confirmed both fixes in the closed Python-Redlines
+issue #41](https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7911246051)
+and linked two [separate reports about Reject All](#reports-from-the-december-retests).
 
 ### ibisOffice
 
@@ -144,8 +144,11 @@ tested the reporter's proposed patch.
 The expected anchors survived 3 of 12 direct saves in the earlier build and
 12 of 12 in 0.8.13, including all three reported failures. Word for Mac
 16.118 displayed the expected messages in all 12 new files. Export after
-reopening kept the comment tokens. A separate import of the exported
-Markdown changed the selected text in three of four cases.
+reopening kept the comment tokens. Kovalev [confirmed the fix in the closed
+issue #419](https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7911362470).
+A separate import of the exported Markdown changed the selected text in
+three of four cases. The [footnote report](#reports-from-the-december-retests)
+reproduces without comments.
 
 Both December retests used synthetic documents and Word's native controls
 through macOS accessibility. The [Redlines procedure](../evidence/docx-redlines-320/REPLAY.md)
@@ -191,10 +194,28 @@ verified specific fixes on the same synthetic contracts used in the benchmark.
 
 ## Open work
 
+### Reports from the December retests
+
+Kovalev opened all three issues with minimal examples. Each was open with
+no public comments at the [time of the check](../evidence/external-validation/2026-12-21T1210Z/README.md).
+The observations below come from his reports. Upstream confirmation is pending.
+
+| Report | What happened | Control and reproduction |
+| --- | --- | --- |
+| [Docxodus #1998](https://github.com/JSv4/Docxodus/issues/1998) | The comparison kept the trailing space in deleted text but dropped `xml:space="preserve"`. Reject All in Word produced “Pay oldfees.” | Restoring only the attribute gave “Pay old fees.” [Deletion ZIP](https://github.com/user-attachments/files/36649167/docxodus-deleted-space-17.3.0.zip) |
+| [Docxodus #1999](https://github.com/JSv4/Docxodus/issues/1999) | A punctuation edit immediately after a move source left only the destination in the comparison. Reject All restored the punctuation but left the clause in the wrong position. | Adding an unchanged paragraph between the source and the edit restored the expected order. [Move ZIP](https://github.com/user-attachments/files/36649237/docxodus-adjacent-move-17.3.0.zip) |
+| [ibisOffice #492](https://github.com/ibisjp/ibis-office/issues/492) | Reading a DOCX with one footnote triggered a debug assertion on a separator in the 0.8.13 Rust reader. | The same test passed on `3eb7355f` and with `--release` on 0.8.13. [Footnote ZIP](https://github.com/user-attachments/files/36649302/ibis-office-v0.8.13-footnote-repro.zip) |
+
+Both Docxodus cases used 17.3.0 and Python-Redlines 3.2.0 with revision
+preservation enabled. The [Word for Mac 16.118 saves](../evidence/docx-redlines-320/word-saves.csv)
+record the results after reopening. The ibisOffice case uses a Rust test.
+[Publication times and ZIP checksums](../evidence/external-validation/2026-12-21T1210Z/publications.csv)
+are available for verification.
+
 ### Reproductions on other people's issues
 
 These reports include comparisons in Word for Mac 16.115.3. Each issue
-remained open without a later reply to Kovalev's comment at the [audit date](../evidence/external-validation/2026-12-21/threads.csv).
+remained open without a later reply to Kovalev's comment at the [audit date](../evidence/external-validation/2026-12-21T1210Z/threads.csv).
 
 | Project and reproduction | What the control showed |
 | --- | --- |
@@ -229,7 +250,7 @@ kept the thread at an empty anchor. The broader issue remains open.
 
 ### Reports without a public reply
 
-These issues remained open with no comments in the [dated index](../evidence/external-validation/2026-12-21/threads.csv).
+These issues remained open with no comments in the [dated index](../evidence/external-validation/2026-12-21T1210Z/threads.csv).
 The observations come from the reports.
 
 | Issue | Reported behavior |

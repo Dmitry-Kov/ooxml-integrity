@@ -5,7 +5,9 @@
 - [External validation and upstream contributions](docs/upstream.md) documents
   how Adeu and Lawgent use the checker, which fixtures Adeu reused and which
   upstream fixes were independently retested. The [searchable index](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records)
-  links to the original issues, comments and pull requests.
+  links to the original issues, comments and pull requests. It includes the
+  [retest replies and three new reports](evidence/external-validation/2026-12-21T1210Z/README.md)
+  on deleted spaces, moved clauses and footnote separators.
 
 - [Compare 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
   from Pandoc, python-docx, docx-editor and docxcompose. The [saved inputs,

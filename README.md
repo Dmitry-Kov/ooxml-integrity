@@ -63,8 +63,9 @@ tests edited DOCX files against their originals.
 includes checker findings in its edit reports.
 [External validation and upstream contributions](docs/upstream.md) covers
 package adoption, reuse of the research corpus, fixes and open reports.
-[Browse the public record](https://dmitry-kov.github.io/ooxml-integrity/adoption/)
-by project, contributor role and status.
+[Browse 56 discussions in 22 repositories](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records)
+by project, contributor role and status, or try the
+[three examples from the Docxodus and ibisOffice reports](docs/upstream.md#reports-from-the-december-retests).
 
 **Next:** [browser demo](https://dmitry-kov.github.io/ooxml-integrity/) ·
 [CI action](#in-ci) · [MCP server for agents](docs/mcp.md) ·
