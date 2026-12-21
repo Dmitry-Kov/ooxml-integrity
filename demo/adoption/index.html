@@ -29,7 +29,7 @@
     </header>
 
     <section class="hero" aria-labelledby="title">
-      <p class="kicker">External validation <span aria-hidden="true">/</span> <time datetime="2026-12-21">21 December 2026</time></p>
+      <p class="kicker">External validation <span aria-hidden="true">/</span> <time datetime="2026-12-21T12:10Z">21 December 2026 · 12:10 UTC</time></p>
       <h1 id="title">Adoption and upstream contributions</h1>
       <p class="lede">Where does the checker run? Which sample documents did other projects reuse?
         What did Word show after developers fixed a reported problem?</p>
@@ -37,7 +37,8 @@
         <a href="#use">Package use</a>
         <a href="#corpus">Corpus reuse</a>
         <a href="#retests">Word retests</a>
-        <a href="#records">Search 53 discussions ↓</a>
+        <a href="#follow-ups">Open reports</a>
+        <a href="#records">Search <span data-total="discussions">56</span> discussions ↓</a>
       </nav>
     </section>
 
@@ -103,12 +104,13 @@
       <article class="result">
         <div>
           <h3>Python-Redlines and Docxodus</h3>
-          <p>After a date edit with preservation enabled, Word recognized both ends of a moved clause, even after a save and reopen.
-            Changing the heading after the source still left the clause in the wrong place after Reject All. In another test, rejecting a deletion joined two words.</p>
+          <p>With revision preservation enabled in Python-Redlines 3.2.0, a date edit kept both ends of a moved clause.
+            Word still showed both after a save and reopen. A line break in the XML no longer erased an insertion.</p>
           <p class="references">
             <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7659064800">Original retest</a>
             <a href="https://github.com/JSv4/Docxodus/pull/1993">Upstream fix</a>
-            <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-redlines-320">New Word results</a>
+            <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7911246051">Retest in #41</a>
+            <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-redlines-320">Word results</a>
           </p>
         </div>
         <div class="change">
@@ -125,7 +127,8 @@
           <p class="references">
             <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7650262148">Reproductions</a>
             <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7847447178">Maintainer check</a>
-            <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-ibis-0813">New Word results</a>
+            <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7911362470">Retest in #419</a>
+            <a href="https://github.com/Dmitry-Kov/ooxml-integrity/tree/main/evidence/docx-ibis-0813">Word results</a>
           </p>
         </div>
         <div class="change">
@@ -136,13 +139,37 @@
       </article>
     </section>
 
+    <section id="follow-ups" aria-labelledby="follow-up-title">
+      <h2 id="follow-up-title">Open reports from the retests</h2>
+      <p class="context">The two original issues were closed. Dmitrii Kovalev reported three separate cases.
+        All three were open without a reply at the time of the <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21T1210Z/README.md">snapshot</a>.</p>
+      <ul class="reports">
+        <li>
+          <a href="https://github.com/JSv4/Docxodus/issues/1998">Docxodus #1998</a>
+          <span>Reject All in Word joined “old” and “fees”. Restoring <code>xml:space</code> on the deleted text kept the space.</span>
+          <a href="https://github.com/user-attachments/files/36649167/docxodus-deleted-space-17.3.0.zip">Deletion ZIP</a>
+        </li>
+        <li>
+          <a href="https://github.com/JSv4/Docxodus/issues/1999">Docxodus #1999</a>
+          <span>A punctuation edit just after the move source left only the destination in the comparison. Reject All kept the clause in the wrong place.</span>
+          <a href="https://github.com/user-attachments/files/36649237/docxodus-adjacent-move-17.3.0.zip">Move ZIP</a>
+        </li>
+        <li>
+          <a href="https://github.com/ibisjp/ibis-office/issues/492">ibisOffice #492</a>
+          <span>Reading a footnote separator triggered an assertion in the 0.8.13 debug build. The release build passed the same test.</span>
+          <a href="https://github.com/user-attachments/files/36649302/ibis-office-v0.8.13-footnote-repro.zip">Footnote ZIP</a>
+        </li>
+      </ul>
+    </section>
+
     <section id="records" aria-labelledby="record-title">
       <h2 id="record-title">Contribution index</h2>
-      <p class="context">This <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21/threads.csv">dated selection</a>
-        covers 22 repositories. <a href="https://github.com/Dmitry-Kov">Dmitrii Kovalev</a> opened 18 issues and 8 pull requests and wrote 24 comments.
-        The index also includes related work by others. Status reflects GitHub on the audit date.</p>
+      <p class="context">This <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21T1210Z/threads.csv">dated selection</a>
+        covers <span data-total="repositories">22</span> repositories. <a href="https://github.com/Dmitry-Kov">Dmitrii Kovalev</a>
+        opened <span data-total="issues">21</span> issues and <span data-total="proposals">8</span> pull requests and wrote <span data-total="comments">26</span> comments.
+        Each discussion appears once, including those with multiple comments. The index also includes related work by others.</p>
       <p class="context"><strong>Which changes merged?</strong>
-        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21/README.md#how-to-check-the-public-record">Adeu merged four contributions</a>.
+        <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/evidence/external-validation/2026-12-21T1210Z/README.md#how-to-count-the-records">Adeu merged four contributions</a>.
         <a href="https://github.com/punkpeye/awesome-mcp-servers/pull/19095">Awesome MCP Servers merged a directory listing</a>.
         Two proposals were open. John MacFarlane <a href="https://github.com/jgm/pandoc/pull/12240#issuecomment-7679253848">already had a fix</a>
         when he closed <a href="https://github.com/jgm/pandoc/pull/12240">Kovalev’s PR</a> without merging it.
@@ -171,7 +198,7 @@
         <button type="reset">Reset</button>
       </form>
       <div class="index-heading">
-        <p id="count" role="status" aria-live="polite">53 discussions</p>
+        <p id="count" role="status" aria-live="polite"><span data-total="discussions">56</span> discussions</p>
         <a href="https://github.com/Dmitry-Kov/ooxml-integrity/blob/main/docs/upstream.md#open-work">Read the open reports</a>
       </div>
       <table id="threads" aria-labelledby="record-title">
@@ -240,8 +267,12 @@
             <td class="author">dependabot[bot]</td><td><span class="state">Open</span></td>
           </tr>
           <tr data-role="comment" data-status="completed">
-            <th scope="row"><a href="https://github.com/ibisjp/ibis-office/issues/419">ibisjp/ibis-office · Issue #419</a><span>Comment markers in copied paragraphs</span><span class="comments">Kovalev comments <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7650262148" aria-label="Kovalev comment 1 on ibisjp/ibis-office #419">1</a></span></th>
+            <th scope="row"><a href="https://github.com/ibisjp/ibis-office/issues/419">ibisjp/ibis-office · Issue #419</a><span>Comment markers in copied paragraphs</span><span class="comments">Kovalev comments <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7650262148" aria-label="Kovalev comment 1 on ibisjp/ibis-office #419">1</a> <a href="https://github.com/ibisjp/ibis-office/issues/419#issuecomment-7911362470" aria-label="Kovalev comment 2 on ibisjp/ibis-office #419">2</a></span></th>
             <td class="author">masanork</td><td><span class="state">Completed</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/ibisjp/ibis-office/issues/492">ibisjp/ibis-office · Issue #492</a><span>Debug assertion on a DOCX footnote separator in ibisOffice 0.8.13</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
           </tr>
           <tr data-role="comment" data-status="open">
             <th scope="row"><a href="https://github.com/jandira-tech/jubarte/issues/2510">jandira-tech/jubarte · Issue #2510</a><span>Rejecting insertions with nested comments</span><span class="comments">Kovalev comments <a href="https://github.com/jandira-tech/jubarte/issues/2510#issuecomment-7650384624" aria-label="Kovalev comment 1 on jandira-tech/jubarte #2510">1</a></span></th>
@@ -267,6 +298,14 @@
             <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1992">JSv4/Docxodus · Issue #1992</a><span>Move range ends lost after an unrelated edit</span></th>
             <td class="author">JSv4</td><td><span class="state">Completed</span></td>
           </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1998">JSv4/Docxodus · Issue #1998</a><span>Reject All joins words after a deletion loses xml:space</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
+          <tr data-role="issue" data-status="open">
+            <th scope="row"><a href="https://github.com/JSv4/Docxodus/issues/1999">JSv4/Docxodus · Issue #1999</a><span>Missing move source after an adjacent edit changes the order on Reject All</span></th>
+            <td class="author">Dmitry-Kov</td><td><span class="state">Open</span></td>
+          </tr>
           <tr data-role="related" data-status="merged">
             <th scope="row"><a href="https://github.com/JSv4/Docxodus/pull/1897">JSv4/Docxodus · PR #1897</a><span>CLI preservation flag and notice</span></th>
             <td class="author">JSv4</td><td><span class="state">Merged</span></td>
@@ -284,7 +323,7 @@
             <td class="author">JSv4</td><td><span class="state">Merged</span></td>
           </tr>
           <tr data-role="issue" data-status="completed">
-            <th scope="row"><a href="https://github.com/JSv4/Python-Redlines/issues/41">JSv4/Python-Redlines · Issue #41</a><span>Pending revisions and subsequent move retest</span><span class="comments">Kovalev comments <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7473225173" aria-label="Kovalev comment 1 on JSv4/Python-Redlines #41">1</a> <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7659064800" aria-label="Kovalev comment 2 on JSv4/Python-Redlines #41">2</a></span></th>
+            <th scope="row"><a href="https://github.com/JSv4/Python-Redlines/issues/41">JSv4/Python-Redlines · Issue #41</a><span>Pending revisions and subsequent move retest</span><span class="comments">Kovalev comments <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7473225173" aria-label="Kovalev comment 1 on JSv4/Python-Redlines #41">1</a> <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7659064800" aria-label="Kovalev comment 2 on JSv4/Python-Redlines #41">2</a> <a href="https://github.com/JSv4/Python-Redlines/issues/41#issuecomment-7911246051" aria-label="Kovalev comment 3 on JSv4/Python-Redlines #41">3</a></span></th>
             <td class="author">Dmitry-Kov</td><td><span class="state">Completed</span></td>
           </tr>
           <tr data-role="related" data-status="merged">
