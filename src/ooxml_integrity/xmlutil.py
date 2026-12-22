@@ -70,7 +70,7 @@ def parser_limit(error: etree.XMLSyntaxError) -> str | None:
     return None
 
 
-def text_contexts(root, tag: str):
+def text_contexts(root, tag: str, *other_tags: str):
     """Yield matching nodes, libxml-style paths and effective xml:space.
 
     getpath() recounts preceding siblings for every node; many warnings in a
@@ -78,6 +78,7 @@ def text_contexts(root, tag: str):
     per parent. libxml paths distinguish lexical prefixes (even aliases), and
     use positional wildcards for elements with a default namespace.
     """
+    tags = (tag, *other_tags)
     xml_space = '{http://www.w3.org/XML/1998/namespace}space'
 
     def name(node):
@@ -87,7 +88,7 @@ def text_contexts(root, tag: str):
 
     def walk(node, path, inherited):
         space = node.get(xml_space, inherited)
-        if node.tag == tag:
+        if node.tag in tags:
             yield node, path, space
         children = [(child, name(child)) for child in node if isinstance(child.tag, str)]
         totals = Counter(key for _, key in children)

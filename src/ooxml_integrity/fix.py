@@ -480,6 +480,10 @@ def _reason(f: Finding) -> str:
                    "the style are both choices"),
         "TXT001": ('no unique repair: adding xml:space="preserve" changes the '
                    "text LibreOffice displays"),
+        "TXT003": "the intended spacing when rejecting the change is unknown",
+        "REV005": "the intended boundaries of the move are unknown",
+        "REV006": "the intended source and destination of the move are unknown",
+        "REV007": "the intended range for the moved content is unknown",
         "CMT001": "no unique repair: where the range ended is not in the file",
         "CMT002": "no unique repair: where the range started is not in the file",
     }.get(f.code, f"fix has no repair for {f.code}; it repairs only CMT005 on "

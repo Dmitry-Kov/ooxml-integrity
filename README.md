@@ -86,6 +86,11 @@ numbering, relationships and tracked changes within one file.
 ooxml-integrity check report.docx
 ```
 
+**In the development checkout**, the checker also flags unprotected
+whitespace in deleted text and broken tracked moves. In one Word example,
+rejecting a deletion produced “Pay oldfees.” even though the space was
+still in the XML. [Examples, controls and corpus results](evidence/docx-revision-integrity/README.md).
+
 **What did the edit lose?** Compare construct counts and text with the source.
 This can find losses even when the edited file has no broken references.
 

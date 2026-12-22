@@ -1,0 +1,52 @@
+{
+  "archived": {
+    "api-3.2.0": {
+      "REV006": 3,
+      "TXT003": 8,
+      "any": 9,
+      "new_exit_1": 2,
+      "outputs": 17
+    },
+    "cli-17.2.0": {
+      "REV005": 1,
+      "TXT003": 2,
+      "any": 2,
+      "new_exit_1": 1,
+      "outputs": 4
+    }
+  },
+  "captures": {
+    "api-3.0.0": {
+      "any": 0,
+      "new_exit_1": 0,
+      "outputs": 9
+    },
+    "api-3.1.1": {
+      "any": 0,
+      "new_exit_1": 0,
+      "outputs": 9
+    },
+    "api-3.2.0": {
+      "REV006": 3,
+      "TXT003": 17,
+      "any": 18,
+      "new_exit_1": 2,
+      "outputs": 54
+    },
+    "cli-17.2.0": {
+      "REV005": 18,
+      "REV006": 3,
+      "TXT003": 14,
+      "any": 20,
+      "new_exit_1": 11,
+      "outputs": 54
+    },
+    "cli-17.3.0": {
+      "REV006": 3,
+      "TXT003": 17,
+      "any": 18,
+      "new_exit_1": 2,
+      "outputs": 54
+    }
+  }
+}

@@ -7,6 +7,14 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased changes since 0.15.0
 
+Check the edited DOCX before saving it in Word. A save can discard an
+unprotected space or rewrite part of a move. [Examples and measurements](../evidence/docx-revision-integrity/README.md)
+show what remains detectable. Broken move ranges, partners and inline
+wrappers (`REV005`–`REV007`) can now cause exit `1` at the default
+threshold. Unprotected deleted text (`TXT003`) can cause exit `1` with
+`--fail-on warn`. Coverage v1 adds two identifiers. Baseline v4 still
+applies. Review the findings before adding any new baseline entries.
+
 A [reversed comment range](../evidence/docx-comment-order/README.md) adds
 a `CMT010` warning in the edited DOCX. The default error threshold is
 unchanged. A job using `--fail-on warn` can fail. Review the original

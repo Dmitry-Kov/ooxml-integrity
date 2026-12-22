@@ -1,0 +1,78 @@
+{
+  "distinct": {
+    "REV005": 1,
+    "REV006": 4,
+    "REV007": 0,
+    "TXT003": 10,
+    "any_new_rule": 12,
+    "files": 1167,
+    "with_deleted_text": 806,
+    "with_move_markup": 346
+  },
+  "distinct_outside_redlines": {
+    "REV005": 0,
+    "REV006": 0,
+    "REV007": 0,
+    "TXT003": 0,
+    "any_new_rule": 0,
+    "files": 1071,
+    "with_deleted_text": 766,
+    "with_move_markup": 320
+  },
+  "findings_per_path": {
+    "examples/docx-redlines-320/api-3.2.0/base-body.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/endnote.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/header.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/heading.docx": {
+      "REV006": 1,
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/move-edit.docx": {
+      "REV006": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/move-target.docx": {
+      "REV006": 1,
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/pay-comment.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/word-body.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/api-3.2.0/word-resave.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/cli-17.2.0/pay-comment.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/cli-17.2.0/word-body.docx": {
+      "REV005": 2,
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/controls/word-ends.docx": {
+      "TXT003": 1
+    },
+    "examples/docx-redlines-320/word/heading-resave.docx": {
+      "REV006": 1
+    }
+  },
+  "paths": {
+    "REV005": 1,
+    "REV006": 4,
+    "REV007": 0,
+    "TXT003": 11,
+    "any_new_rule": 13,
+    "files": 1820,
+    "with_deleted_text": 1379,
+    "with_move_markup": 595
+  },
+  "prior_findings_sha256": "11e3614ebe1d6d802291e0779db05e8cd217df46a4b5c2cd144bea45491cb1e0",
+  "snapshot": "19d4c8ce55cb2f13301eec19b6f084cfc026f16d"
+}
