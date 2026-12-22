@@ -8,6 +8,7 @@ from enum import Enum
 
 from lxml import etree
 
+from . import list_markers
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
     ArchiveLimits,
@@ -747,10 +748,30 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
              "neither file referenced a header or footer story"),
             story_count,
         ))
+        if source_pkg is None and not source_parts:
+            before = list_markers.ListMarkers(problem="source package unavailable")
+        else:
+            before = list_markers.read(
+                source_parts, source_pkg.trees if source_pkg is not None else None,
+                names=source_names,
+                main=source_pkg.main if source_pkg is not None else main_part(source_parts))
+        after = list_markers.read(parts, trees, names=name_set, main=main)
+        problem = before.problem and f"source {before.problem}" or after.problem
+        items.append(_item(
+            "docx.fidelity.list-markers",
+            CoverageStatus.SKIPPED if problem else
+            CoverageStatus.CHECKED if before.defined else CoverageStatus.NOT_PRESENT,
+            problem or (
+                "source list markers were compared for characters escaped again; "
+                "other marker changes are not reported" if before.defined else
+                "the source defines no list markers"),
+            len(before.defined),
+        ))
     else:
         items.extend((
             _item("docx.fidelity.note-bodies", fidelity_status, fidelity_reason),
             _item("docx.fidelity.headers-footers", fidelity_status, fidelity_reason),
+            _item("docx.fidelity.list-markers", fidelity_status, fidelity_reason),
         ))
 
     return _report(items, findings)

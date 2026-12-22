@@ -92,8 +92,9 @@ DOCX reports:
   `docx.strict-wordprocessingml`;
 - `docx.fidelity.main-story`, `docx.fidelity.revision-text`,
   `docx.fidelity.insertion-attribution`,
-  `docx.fidelity.note-revisions`, `docx.fidelity.note-bodies`, and
-  `docx.fidelity.headers-footers`.
+  `docx.fidelity.note-revisions`, `docx.fidelity.note-bodies`,
+  `docx.fidelity.headers-footers`, and `docx.fidelity.list-markers`
+  (unreleased).
 
 The new items count primary-view `w:delText` elements and move markers
 (range starts, ends and inline wrappers) respectively across the main
@@ -187,6 +188,11 @@ When source comparison runs, `docx.fidelity.headers-footers` covers effective
 `default`, `first`, and `even` story slots resolved through section
 relationships. It is `not-present` only when neither input references any such
 story; relationship or part renumbering does not change the status.
+
+`docx.fidelity.list-markers` counts the distinct list markers the source
+defines, compared for characters an edit escaped again (`FID019`). It is
+`not-present` when the source defines none and `skipped`, with the reason, when
+numbering cannot be read in either file.
 
 PPTX reports:
 

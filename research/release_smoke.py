@@ -254,6 +254,12 @@ def main():
         escaped = base["word/numbering.xml"].replace(b'w:val="&#8226;"', b'w:val="&amp;#8226;"')
         assert found(variant("escaped-bullet.docx", {**base, "word/numbering.xml": escaped})) == [
             ("TXT002", "warn")]
+        # After 0.15.0 the source shows that the edit escaped it.
+        report = json.loads(cli("check", variant("escaped-bullet.docx", {
+            **base, "word/numbering.xml": escaped}), "--against", source, "--no-config",
+            "--json", code=1).stdout)
+        assert [(f["code"], f["severity"]) for f in report["files"][0]["findings"]] == [
+            ("TXT002", "warn"), ("FID019", "error")]
         # 0.4.7 FID011: words added inside another author's pending insertion warn.
         pending = b"<w:t>The Supplier shall maintain professional indemnity insurance.</w:t>"
         assert base["word/document.xml"].count(pending) == 1
