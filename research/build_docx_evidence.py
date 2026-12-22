@@ -686,6 +686,15 @@ MUTATIONS: dict[str, Mutation] = {
     ),
 }
 
+#: Labels are history and stay as written. Where the checker has since moved a
+#: labelled finding to another severity on purpose, the pair is listed under
+#: `severity_changes`, apart from failures. It still counts as a miss at the
+#: labelled severity. evidence/docx-story-rewording/README.md has the reason.
+SEVERITY_CHANGES = {
+    ("header-changed", "FID007", "error"): "warn",
+    ("footer-changed", "FID007", "error"): "warn",
+}
+
 CATEGORY_MUTATIONS = {
     "contract": ("orphan-comment", "missing-comment-definition"),
     "report": ("header-changed", "text-loss"),
@@ -837,6 +846,7 @@ def evaluate(manifest_path: Path = MANIFEST, *, verify_hashes: bool = True
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     root = manifest_path.parent
     failures: list[dict[str, object]] = []
+    severity_changes: list[str] = []
     expected_by_rule: collections.Counter[str] = collections.Counter()
     actual_by_rule: collections.Counter[str] = collections.Counter()
     true_by_rule: collections.Counter[str] = collections.Counter()
@@ -895,7 +905,13 @@ def evaluate(manifest_path: Path = MANIFEST, *, verify_hashes: bool = True
                     group["tp"] += matched
                     group["fp"] += actual[key] - matched
                     group["fn"] += expected[key] - matched
-        if actual != expected:
+        moved = collections.Counter({
+            (code, SEVERITY_CHANGES.get((pair["mutation"], code, severity), severity)): count
+            for (code, severity), count in expected.items()
+        })
+        if actual != expected and actual == moved:
+            severity_changes.append(pair["id"])
+        elif actual != expected:
             failures.append({
                 "pair": pair["id"],
                 "expected": [
@@ -968,6 +984,8 @@ def evaluate(manifest_path: Path = MANIFEST, *, verify_hashes: bool = True
         "rules": rules,
         "groups": groups,
         "pair_failures": failures,
+        # Absent when there are none, as in receipts of earlier checkers.
+        **({"severity_changes": severity_changes} if severity_changes else {}),
     }
 
 
@@ -1137,7 +1155,8 @@ def main(argv: list[str] | None = None) -> int:
         f"sources={metrics['sources']} pairs={metrics['pairs']} "
         f"error precision={_percent(error['precision'])} "
         f"recall={_percent(error['recall'])} "
-        f"label mismatches={len(metrics['pair_failures'])}"
+        f"label mismatches={len(metrics['pair_failures'])} "
+        f"severity changes={len(metrics.get('severity_changes', []))}"
     )
     if problems:
         for problem in problems:

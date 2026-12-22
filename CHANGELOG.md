@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A header, footer, footnote or endnote [reworded without tracking](evidence/docx-story-rewording/README.md)
+  is now a warning (`FID005`–`FID007`). It stays an error when fewer than half
+  of its words are left, when words were only taken out, or when a pending
+  revision is gone. The new `change` value, `changed` or `missing`, tells an
+  expectation which it is. In the review-history captures the default gate
+  blocks 56 of 477 completed external attempts instead of 116, and 33 of 69
+  damaged ones instead of 39. `--fail-on warn` and declared edits block the
+  same outputs as before. Reworded comments remain errors.
+
 - DOCX checks now report [deleted spaces and broken tracked moves](evidence/docx-revision-integrity/README.md).
   `TXT003` warns when rejecting a change can lose whitespace in `w:delText`.
   `REV005`–`REV007` report errors for broken range boundaries, missing or

@@ -52,8 +52,8 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `FID001` | The count of a tracked construct fell relative to the source. Tracked constructs include endnote references and section breaks since 0.10.0. |
 | `FID002` | INFO. The count rose relative to the source. Since 0.15.0 this includes the first occurrence in the main document. |
 | `FID003` | Drop in text volume relative to the source. |
-| `FID004-006` | Comment, footnote or endnote text missing from the edited file, allowing for changed IDs. The checker follows the related part for comments (0.4.8), footnotes (0.13.1) and endnotes (0.14.0). Since 0.4.6 it allows tracked edits. |
-| `FID007-008` | header/footer story missing or changed untracked (0.4.6); tracked constructs lost from headers/footers |
+| `FID004-006` | Comment, footnote or endnote text missing from the edited file, allowing for changed IDs. The checker follows the related part for comments (0.4.8), footnotes (0.13.1) and endnotes (0.14.0). Since 0.4.6 it allows tracked edits. Unreleased: a note [reworded without tracking](../evidence/docx-story-rewording/README.md) is a WARN; a comment stays an ERROR. |
+| `FID007-008` | header/footer story missing or changed untracked (0.4.6); tracked constructs lost from headers/footers. Unreleased: `FID007` is a WARN for a story [reworded without tracking](../evidence/docx-story-rewording/README.md) and an ERROR when it is missing or lost text |
 | `FID009` | 0.4.2: missing literal insertion/deletion text with equal wrapper counts in the supported main-document profile; [limits](../evidence/docx-revision-text/README.md) |
 | `FID010` | 0.4.2: fewer notes retain insertion/deletion markup in equally populated footnote/endnote text groups; [limits](../evidence/docx-note-revisions/README.md) |
 | `FID011` | WARN: preserved source insertion text plus additional characters under its old author/date context without a distinct new insertion context; [scope and intent ambiguity](review-edit-warnings.md) |

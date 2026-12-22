@@ -230,7 +230,10 @@ def main():
                f'<w:ins w:id="902" {rev}><w:r><w:t>8</w:t></w:r></w:ins>'.encode(), 0,
              [("FID012", "info", "header/default: 1 new tracked insertion by Editor"),
               ("FID012", "info", "header/default: 1 new tracked deletion by Editor")]),
+            # After 0.15.0 a rewording warns; losing the text is still an error.
             ("header-untracked.docx", b"<w:r><w:t>Reference Agreement - Draft 8</w:t></w:r>",
+             0, [("FID007", "warn", None)]),
+            ("header-emptied.docx", b"<w:r><w:t></w:t></w:r>",
              1, [("FID007", "error", None)]),
         ):
             header = base["word/header1.xml"].replace(header_run, run)

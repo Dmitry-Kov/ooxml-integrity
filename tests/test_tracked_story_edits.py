@@ -3,7 +3,8 @@
 compare() matches comment, note and header/footer texts by content. A text
 whose every change is a tracked revision still accounts for its source: with
 the revisions rejected it is the source text. The same edit made untracked is
-still reported. Items that already had pending revisions keep the strict
+still reported, as a warning while most of the words are still there
+(test_story_rewording.py) and as an error when they are not. Items that already had pending revisions keep the strict
 match, because rejecting one of those revisions leaves the same rejected text.
 """
 from __future__ import annotations
@@ -108,7 +109,7 @@ EDITS = {
         + _ins(902, "Q3") + _run(" 2026."), []),
     "footnote-untracked-replacement": (
         FOOTNOTES, FOOTNOTE_RUN,
-        _run(" Measured across the reference corpus, Q3 2026."), [("FID005", "ERROR")]),
+        _run(" Measured across the reference corpus, Q3 2026."), [("FID005", "WARN")]),
     "footnote-tracked-deletion-of-all-text": (
         FOOTNOTES, FOOTNOTE_RUN, _del(901, FOOTNOTE), []),
     "footnote-text-removed": (
@@ -119,7 +120,7 @@ EDITS = {
         HEADER, HEADER_TEXT,
         _run("Reference Agreement - Draft ") + _del(901, "7") + _ins(902, "8"), []),
     "header-untracked-replacement": (
-        HEADER, HEADER_TEXT, _run("Reference Agreement - Draft 8"), [("FID007", "ERROR")]),
+        HEADER, HEADER_TEXT, _run("Reference Agreement - Draft 8"), [("FID007", "WARN")]),
     "header-tracked-deletion": (
         HEADER, HEADER_TEXT,
         _run("Reference Agreement") + _del(901, " - Draft 7"), []),
