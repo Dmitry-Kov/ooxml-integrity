@@ -42,6 +42,12 @@ a point comment with ordinary marker order. Baseline v4 still applies.
   conventional `word/styles.xml` or `word/numbering.xml` can now report
   `STY001` or `NUM001`; renamed related parts are followed. `docx.styles`
   and `docx.numbering` coverage use the same relationships.
+- `NUM001`–`NUM004` compare list ids and levels as numbers, so false errors for
+  a spelling such as `02` disappear. Codes, severities and messages are
+  unchanged, and baseline v4 still applies. A file that defines one number
+  twice, as `2` and `02`, is now checked against the last definition and can
+  get a `NUM003` or `NUM004` it did not have. So can a list style that points
+  to a list numbered 0 (`NUM004`).
 - XML parts with an `.XML` suffix, an XML content type, or a main-document
   relationship that requires XML are parsed, including when a related part's
   declared content type is wrong. A malformed related part therefore stays an
