@@ -1,0 +1,203 @@
+"""A reworded header, footer or note warns; one that is gone is an error.
+
+Through 0.15.0 FID005-FID007 gave both the same ERROR, so changing "Draft 7"
+to "Draft 8" in a header failed CI like deleting the header did, while the
+same edit in the body was information (FID014). An untracked rewording is now
+a warning when at least half of the source's words are still there, words were
+not merely taken out, and every pending revision survived. A comment is
+someone else's words: rewording one stays an error.
+"""
+from __future__ import annotations
+
+import json
+from collections import Counter
+
+import pytest
+
+from conftest import ROOT, needs_evidence, read_part, repack, run_cli
+from ooxml_integrity import ERROR, Expectation, Policy, compare, expect
+from ooxml_integrity import fidelity
+from ooxml_integrity.fidelity import W, _StoryView, _story_losses, _text_fact, _unmatched
+from ooxml_integrity.policy import apply_baseline, make_baseline
+from ooxml_integrity.xmlutil import fromstring
+
+FOOTNOTES = "word/footnotes.xml"
+HEADER = "word/header1.xml"
+HEADER_RUN = "<w:r><w:t>Reference Agreement - Draft 7</w:t></w:r>"
+NOTE_RUN = ('<w:r><w:t xml:space="preserve"> Measured across the reference corpus, '
+            'Q2 2026.</w:t></w:r>')
+REV = 'w:author="Benchmark Editor" w:date="2026-09-30T10:00:00Z"'
+S2 = ROOT / "evidence" / "review-history-benchmark" / "sources" / "word-review.docx"
+RULES = {HEADER: ("FID007", HEADER_RUN), FOOTNOTES: ("FID005", NOTE_RUN)}
+
+
+def _run(text: str, tag: str = "t") -> str:
+    return f'<w:r><w:{tag} xml:space="preserve">{text}</w:{tag}></w:r>'
+
+
+def _ins(text: str) -> str:
+    return f'<w:ins w:id="902" {REV}>{_run(text)}</w:ins>'
+
+
+def _del(text: str) -> str:
+    return f'<w:del w:id="901" {REV}>{_run(text, "delText")}</w:del>'
+
+
+def _edit(base, path, part, new, old=None):
+    old = old or RULES[part][1]
+    xml = read_part(base, part)
+    assert xml.count(old) == 1, old
+    return repack(base, path, {part: xml.replace(old, new).encode()})
+
+
+def _story(findings, code):
+    return [(f.severity.value, f.extra["change"]) for f in findings if f.code == code]
+
+
+@pytest.mark.parametrize(("part", "new", "expected"), [
+    (HEADER, _run("Reference Agreement - Draft 8"), ("warn", "changed")),
+    (HEADER, _run("Reference Agreement - Draft 7 (final)"), ("warn", "changed")),
+    (HEADER, _run("Reference Agreement: Draft 7"), ("warn", "changed")),
+    # Two of the four words are left, and two new ones stand in for the rest.
+    (HEADER, _run("Reference Agreement, final version"), ("warn", "changed")),
+    (HEADER, _run("Reference copy"), ("error", "missing")),
+    (HEADER, _run("Template header"), ("error", "missing")),
+    # Words taken out untracked are lost, however many are left.
+    (HEADER, _run("Reference Agreement - Draft"), ("error", "missing")),
+    (HEADER, "", ("error", "missing")),
+    # The insertion is tracked, the removal of "7" is not: rejecting the
+    # revision does not bring it back.
+    (HEADER, _run("Reference Agreement - Draft ") + _ins("8"), ("error", "missing")),
+    # A tracked deletion keeps its words; only "Agreement" changed untracked.
+    (HEADER, _run("Reference Contract - ") + _del("Draft 7"), ("warn", "changed")),
+    (FOOTNOTES, _run(" Measured across the reference corpus, Q3 2026."), ("warn", "changed")),
+    (FOOTNOTES, _run(" See the pricing schedule."), ("error", "missing")),
+    (FOOTNOTES, _run(" Measured across the reference corpus."), ("error", "missing")),
+    (FOOTNOTES, "", ("error", "missing")),
+])
+def test_severity_follows_what_is_left_of_the_text(base_docx, tmp_path, part, new, expected):
+    findings = compare(base_docx, _edit(base_docx, tmp_path / "edited.docx", part, new))
+    assert _story(findings, RULES[part][0]) == [expected]
+
+
+def test_a_story_no_section_shows_any_more_is_an_error(base_docx, tmp_path):
+    """The header part stays in the package; the section stops using it."""
+    document = read_part(base_docx, "word/document.xml")
+    start = document.index("<w:headerReference")
+    end = document.index("/>", start) + 2
+    edited = repack(base_docx, tmp_path / "edited.docx",
+                    {"word/document.xml": (document[:start] + document[end:]).encode()})
+    assert _story(compare(base_docx, edited), "FID007") == [("error", "missing")]
+
+
+def test_a_reworded_comment_stays_an_error(base_docx, tmp_path):
+    old = "Confirm this figure against the source table before circulation."
+    edited = _edit(base_docx, tmp_path / "edited.docx", "word/comments.xml",
+                   old.replace("source", "target"), old)
+    found, = [f for f in compare(base_docx, edited) if f.code == "FID004"]
+    assert found.severity is ERROR
+    assert "change" not in found.extra
+
+
+@needs_evidence
+def test_a_rewording_beside_a_kept_pending_revision_warns(tmp_path):
+    """Dropping or re-dating that revision is an error (test_tracked_story_edits.py)."""
+    old = "Consulting Services Agreement - Draft "
+    edited = _edit(S2, tmp_path / "edited.docx", HEADER,
+                   old.replace("Consulting", "Consultancy"), old)
+    assert _story(compare(S2, edited), "FID007") == [("warn", "changed")]
+
+
+def _slots(*texts):
+    texts = [("header", "default", text) for text in texts]
+    return _StoryView([(t, t, None) for t in texts], Counter(), {t: HEADER for t in texts})
+
+
+@pytest.mark.parametrize(("edited", "expected"), [
+    (("Draft 8", "Draft 8"), [("warn", 2)]),
+    # One slot is reworded and the other shows nothing: the loss decides.
+    (("Draft 8", ""), [("error", 2)]),
+    (("Draft 7", "Draft 8"), [("warn", 1)]),
+])
+def test_every_lost_occurrence_must_be_reworded_to_warn(edited, expected):
+    found = _story_losses(_slots("Draft 7", "Draft 7"), _slots(*edited))
+    assert [(f.severity.value, f.extra["lost"]) for f in found] == expected
+
+
+def _notes(*texts):
+    return [_text_fact(fromstring(
+        f'<w:footnote xmlns:w="{W[1:-1]}"><w:p>{_run(t)}</w:p></w:footnote>'.encode()))
+        for t in texts]
+
+
+def _reworded(source, edited):
+    out = Counter()
+    lost = _unmatched(_notes(*source), _notes(*edited), reworded=out)
+    return dict(lost), dict(out)
+
+
+def test_one_edited_note_accounts_for_one_source_note():
+    # Both source notes resemble the edited one. The closer takes it.
+    assert _reworded(["See Smith 2019, page 4", "See Smith 2019, page 5, note 2"],
+                     ["See Smith 2019, page 6, note 2"]) == (
+        {"See Smith 2019, page 4": 1, "See Smith 2019, page 5, note 2": 1},
+        {"See Smith 2019, page 5, note 2": 1})
+
+
+def test_a_kept_note_cannot_stand_in_for_a_removed_one():
+    assert _reworded(["See Smith 2019, page 4", "See Smith 2019, page 5"],
+                     ["See Smith 2019, page 5"]) == ({"See Smith 2019, page 4": 1}, {})
+
+
+def test_scripts_without_spaces_are_compared_by_character():
+    assert _reworded(["業務委託契約書 第7版"], ["業務委託契約書 第8版"])[1] == {
+        "業務委託契約書 第7版": 1}
+    assert _reworded(["業務委託契約書 第7版"], ["請求書"])[1] == {}
+
+
+def test_a_wholesale_rewrite_past_the_limit_stays_a_loss(monkeypatch):
+    source, edited = ["alpha beta 1", "gamma delta 1"], ["alpha beta 2", "gamma delta 2"]
+    assert len(_reworded(source, edited)[1]) == 2
+    monkeypatch.setattr(fidelity, "_MAX_REWORDED_PAIRS", 3)
+    lost, reworded = _reworded(source, edited)
+    assert (len(lost), reworded) == (2, {})
+
+
+def test_the_default_gate_passes_a_rewording_and_warn_blocks_it(base_docx, tmp_path):
+    edited = _edit(base_docx, tmp_path / "edited.docx", HEADER,
+                   _run("Reference Agreement - Draft 8"))
+    args = ("check", str(edited), "--against", str(base_docx), "--no-config", "--json")
+    result = run_cli(*args)
+    assert result.returncode == 0
+    findings = json.loads(result.stdout)["files"][0]["findings"]
+    # The new text is in FID014, next to the warning.
+    assert {(f["code"], f["severity"]) for f in findings} == {("FID007", "warn"), ("FID014", "info")}
+    assert run_cli(*args, "--fail-on", "warn").returncode == 1
+
+
+def test_an_expectation_accepts_either_severity_and_can_name_the_change(base_docx, tmp_path):
+    slot = {"story_kind": "header", "variant": "default"}
+    reworded = compare(base_docx, _edit(base_docx, tmp_path / "reworded.docx", HEADER,
+                                        _run("Reference Agreement - Draft 8")))
+    emptied = compare(base_docx, _edit(base_docx, tmp_path / "emptied.docx", HEADER, ""))
+
+    def codes(findings, match):
+        kept, _ = expect(findings, [Expectation("FID007", match, reason="new draft number")])
+        return {f.code for f in kept} & {"FID007", "EXP001"}
+
+    assert codes(reworded, slot) == codes(emptied, slot) == set()
+    assert codes(reworded, {**slot, "change": "changed"}) == set()
+    assert codes(emptied, {**slot, "change": "changed"}) == {"FID007", "EXP001"}
+
+
+def test_an_accepted_rewording_does_not_hide_a_later_loss(base_docx, tmp_path):
+    def found(name, new):
+        return [f for f in compare(base_docx, _edit(base_docx, tmp_path / name, HEADER, new))
+                if f.code == "FID007"]
+
+    reworded = found("reworded.docx", _run("Reference Agreement - Draft 8"))
+    emptied = found("emptied.docx", "")
+    allowance = make_baseline({"edited.docx": reworded})["findings"]
+    assert apply_baseline("edited.docx", reworded, allowance)[0] == []
+    assert apply_baseline("edited.docx", emptied, allowance)[0] == emptied
+    assert Policy(severity={"FID007": "error"}).apply("edited.docx", reworded)[0][0].severity is ERROR

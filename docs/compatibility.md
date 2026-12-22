@@ -7,6 +7,15 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased changes since 0.15.0
 
+An untracked rewording of a header, footer, footnote or endnote
+(`FID005`–`FID007`) is now a WARN and no longer fails the default gate. Losing the
+text stays an ERROR. **If a header or note must not change**, use
+`--fail-on warn` or set the rule's severity to `error`. Expectations that name
+these rules keep matching either severity. A baseline v4 entry recorded for such
+an edit no longer matches, because the key holds the severity: with
+`--fail-on warn`, review the finding and record it again.
+[Cases and measurements](../evidence/docx-story-rewording/README.md).
+
 Check the edited DOCX before saving it in Word. A save can discard an
 unprotected space or rewrite part of a move. [Examples and measurements](../evidence/docx-revision-integrity/README.md)
 show what remains detectable. Broken move ranges, partners and inline

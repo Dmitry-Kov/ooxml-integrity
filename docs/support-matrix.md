@@ -236,6 +236,15 @@ revisions (kind, author, date) and paragraph marks. A tracked edit next to a
 pending revision is therefore not reported; accepting, rejecting or re-dating a
 pending revision, or an untracked change, still is.
 
+After 0.15.0, an untracked change to a footnote, endnote, header or footer is a
+WARN when an edited item of the same kind (and, for headers and footers, the same
+slot) keeps at least half of the source's words and every pending revision, and
+the edit did not only take words out. Anything less is an ERROR. Words are
+counted without their order, a CJK character counts as a word, and the edit's own
+tracked changes are read as rejected. When a repeated text is lost in several
+places, one that is missing makes the finding an ERROR. A comment always stays an
+ERROR. [Measurements and limits](../evidence/docx-story-rewording/README.md).
+
 ## PPTX layout
 
 The PPTX reader currently models slide-level `p:sp` shapes with a `p:txBody`.

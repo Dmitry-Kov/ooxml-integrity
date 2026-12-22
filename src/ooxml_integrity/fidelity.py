@@ -425,8 +425,80 @@ def _bodies(parts: dict[str, bytes], part: str, tag: str, *,
     return out, authors
 
 
+#: A CJK character is a word of its own: those scripts write no spaces.
+_CJK = "\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff"
+_WORDS = re.compile(rf"[{_CJK}]|[^\W{_CJK}]+")
+#: Lost items times unclaimed edited items to compare before giving up. Past
+#: it the notes were rewritten wholesale, and every one stays a loss.
+_MAX_REWORDED_PAIRS = 10_000
+
+
+def _wording(item: _Text, known: set | None = None) -> tuple[collections.Counter, collections.Counter]:
+    """An item's words, and the characters each pending revision covers.
+
+    `known` holds the source item's revisions: any other revision in an edited
+    item belongs to the edit and is read as rejected.
+    """
+    current, _, record = item
+    if record is None:
+        text = current if isinstance(current, str) else current[-1]
+        return collections.Counter(_WORDS.findall(text)), collections.Counter()
+    if known is not None:
+        record = _without_new_revisions(record, known)
+    # Paragraph marks count too: a pending mark is a pending revision.
+    pending = collections.Counter((char == "\n", wrapper) for char, state in record
+                                  if char == "\n" or not char.isspace() for wrapper in state)
+    return collections.Counter(_WORDS.findall("".join(char for char, _ in record))), pending
+
+
+def _reworded(before: tuple[collections.Counter, collections.Counter],
+              after: tuple[collections.Counter, collections.Counter]) -> int:
+    """How many source words an untracked rewording kept, or 0 for a loss.
+
+    A rewording keeps at least half of the source's words and every pending
+    revision. Text that only had words taken out is a loss, not a rewording.
+    """
+    words, pending = before
+    new_words, new_pending = after
+    kept = sum((words & new_words).values())
+    total = sum(words.values())
+    if not kept or kept * 2 < total or pending - new_pending:
+        return 0
+    if kept < total and kept == sum(new_words.values()):
+        return 0
+    return kept
+
+
+def _count_reworded(source: list[_Text], edited: list[_Text]) -> collections.Counter:
+    """Current texts of lost source items that an unclaimed edited item rewords.
+
+    Each edited item accounts for at most one source item, the closest first.
+    """
+    out: collections.Counter = collections.Counter()
+    if len(source) * len(edited) > _MAX_REWORDED_PAIRS:
+        return out
+    pairs = []
+    plain = [_wording(item) if item[2] is None else None for item in edited]
+    for i, item in enumerate(source):
+        before = _wording(item)
+        known = {w for _, state in item[2] or () for w in state}
+        for j, other in enumerate(edited):
+            kept = _reworded(before, plain[j] or _wording(other, known))
+            if kept:
+                pairs.append((-kept, i, j))
+    taken_source: set[int] = set()
+    taken_edited: set[int] = set()
+    for _, i, j in sorted(pairs):
+        if i not in taken_source and j not in taken_edited:
+            taken_source.add(i)
+            taken_edited.add(j)
+            out[source[i][0]] += 1
+    return out
+
+
 def _unmatched(source: list[_Text], edited: list[_Text], *,
-               review_losses: list[_ReviewLoss] | None = None) -> collections.Counter:
+               review_losses: list[_ReviewLoss] | None = None,
+               reworded: collections.Counter | None = None) -> collections.Counter:
     """Current texts of source items that no edited item accounts for.
 
     An item is kept when an edited item has the same current text. A source
@@ -439,6 +511,9 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
     change is a new tracked revision. Each edited item accounts for at most
     one source item. FID018 separately checks the revision record of unique
     current-text matches, after all reassignments.
+
+    `reworded`, when given, receives how many of the returned items still stand
+    in the edited file with their text changed (see `_reworded`).
     """
     by_current: dict = collections.defaultdict(list)
     by_original: dict = collections.defaultdict(list)
@@ -507,9 +582,14 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
         return False
 
     lost: collections.Counter = collections.Counter()
+    lost_items = []
     for i in remaining:
         if len(owner) == len(edited) or not reassign(i):
             lost[source[i][0]] += 1
+            lost_items.append(source[i])
+    if reworded is not None and lost_items:
+        reworded.update(_count_reworded(
+            lost_items, [item for j, item in enumerate(edited) if j not in owner]))
     if review_losses is not None:
         occurrences = collections.Counter(current for current, _, _ in source)
         edited_contexts: set | None = None
@@ -1142,11 +1222,12 @@ def _story_losses(source: _StoryView, edited: _StoryView) -> list[Finding]:
     # A revision record contains characters and their revisions. Only a story
     # of the same kind and variant can witness that those characters survived.
     unmatched: collections.Counter = collections.Counter()
+    reworded: collections.Counter = collections.Counter()
     review_losses: list[_ReviewLoss] = []
     for slot in sorted({identity[:2] for identity, _, _ in source.texts}):
         unmatched.update(_unmatched([s for s in source.texts if s[0][:2] == slot],
                                     [e for e in edited.texts if e[0][:2] == slot],
-                                    review_losses=review_losses))
+                                    review_losses=review_losses, reworded=reworded))
     in_source = collections.Counter(
         identity for identity, _, _ in source.texts)
     for (kind, variant, body), n in in_source.items():
@@ -1164,16 +1245,20 @@ def _story_losses(source: _StoryView, edited: _StoryView) -> list[Finding]:
                 " It was an explicitly referenced empty story; preserving it "
                 "matters because it can suppress an inherited story."
             )
+        changed = reworded[(kind, variant, body)] == lost
         out.append(Finding(
-            "FID007", ERROR,
-            f"a source {variant} {kind} story is missing or changed in the "
-            f"edited file{occurrences}.{content}",
+            "FID007", WARN if changed else ERROR,
+            f"the text of a source {variant} {kind} story was changed without "
+            f"tracking{occurrences}.{content}" if changed else
+            f"a source {variant} {kind} story is missing from the edited file or "
+            f"lost text or a pending revision{occurrences}.{content}",
             where=f"{kind}/{variant}",
             part=source.parts[(kind, variant, body)],
             extra={
                 "story_kind": kind,
                 "variant": variant,
                 "body": body,
+                "change": "changed" if changed else "missing",
                 "lost": lost,
                 "in_source": n,
             },
@@ -1272,8 +1357,11 @@ def compare(source: PackageSource | LoadedPackage,
         # A source item whose current text is empty has nothing to lose here.
         src_bodies = [item for item in source_snapshot.bodies[part] if item[0]]
         changed_records: list[_ReviewLoss] = []
+        # A comment is someone else's words: rewording one is always a loss.
+        reworded: collections.Counter | None = (
+            None if tag == "comment" else collections.Counter())
         unmatched = _unmatched(src_bodies, edited_snapshot.bodies[part],
-                               review_losses=changed_records)
+                               review_losses=changed_records, reworded=reworded)
         location = source_snapshot.body_locations.get(part, part)
         in_source = collections.Counter(body for body, _, _ in src_bodies)
         for body, n in in_source.items():
@@ -1283,6 +1371,18 @@ def compare(source: PackageSource | LoadedPackage,
             who = source_snapshot.authors.get((part, body), "")
             snippet = body if len(body) <= 60 else body[:57] + "..."
             times = "" if lost == 1 and n == 1 else f" ({lost} of {n})"
+            extra = {"body": body, "author": who, "lost": lost, "in_source": n}
+            if reworded is not None:
+                changed = reworded[body] == lost
+                extra["change"] = "changed" if changed else "missing"
+                if changed:
+                    out.append(Finding(
+                        code, WARN,
+                        f"the text of a {label} was changed without tracking{times}. "
+                        f'Its text in the source was: "{snippet}"',
+                        part=source_snapshot.body_locations.get(part, part), extra=extra,
+                    ))
+                    continue
             out.append(Finding(
                 code, ERROR,
                 f"a {label} present in the source is gone from the edited "
@@ -1291,9 +1391,7 @@ def compare(source: PackageSource | LoadedPackage,
                 + (f". {label.capitalize()} by {who}: " if who
                    else f". {label.capitalize()}: ")
                 + f'"{snippet}"',
-                part=source_snapshot.body_locations.get(part, part),
-                extra={"body": body, "author": who, "lost": lost,
-                       "in_source": n},
+                part=source_snapshot.body_locations.get(part, part), extra=extra,
             ))
 
         source_fallback = [item for item in source_snapshot.fallback_bodies[part] if item[0]]

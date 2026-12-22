@@ -58,8 +58,12 @@ def text_box(*texts: str) -> str:
             '</v:shape></w:pict></w:r><w:r><w:t>Office</w:t></w:r></w:p>')
 
 
-def errors(findings):
-    return [(f.code, f.extra.get("body")) for f in findings if f.severity is Severity.ERROR]
+def errors(findings, severity=Severity.ERROR):
+    return [(f.code, f.extra.get("body")) for f in findings if f.severity is severity]
+
+
+def warnings(findings):
+    return errors(findings, Severity.WARN)
 
 
 def test_a_two_paragraph_comment_reflowed_into_one_is_not_lost(tmp_docx, tmp_path):
@@ -101,12 +105,13 @@ def test_a_two_paragraph_footnote_reflowed_into_one_is_not_lost(tmp_docx, tmp_pa
     assert {(f.code, f.severity) for f in findings} == {("FID014", Severity.INFO)}
 
 
-def test_a_changed_word_in_a_reflowed_footnote_is_still_a_loss(tmp_docx, tmp_path):
+def test_a_changed_word_in_a_reflowed_footnote_is_still_reported(tmp_docx, tmp_path):
     source = with_footnote(tmp_docx, tmp_path / "source.docx",
                            "Measured across the reference corpus,", "Q2 2026.")
     changed = with_footnote(tmp_docx, tmp_path / "changed.docx",
                             "Measured across the reference corpus, Q3 2026.")
-    assert errors(compare(source, changed)) == [
+    assert errors(compare(source, changed)) == []
+    assert warnings(compare(source, changed)) == [
         ("FID005", "Measured across the reference corpus, Q2 2026.")]
 
 
@@ -118,7 +123,8 @@ def test_a_two_paragraph_header_reflowed_into_one_is_not_a_changed_story(tmp_doc
     changed = with_header(tmp_docx, tmp_path / "changed.docx",
                           paragraphs("Reference Agreement Draft 8"))
     assert errors(compare(source, reflowed)) == []
-    assert errors(compare(source, changed)) == [("FID007", "Reference Agreement Draft 7")]
+    assert errors(compare(source, changed)) == []
+    assert warnings(compare(source, changed)) == [("FID007", "Reference Agreement Draft 7")]
 
 
 def test_a_text_box_in_a_header_is_read_once_apart_from_its_paragraph(tmp_docx, tmp_path):
@@ -130,7 +136,8 @@ def test_a_text_box_in_a_header_is_read_once_apart_from_its_paragraph(tmp_docx, 
     assert _story_text(etree.fromstring(read_part(source, HEADER).encode())) == (
         "Letterhead Line 1 Line 2 Office")
     assert errors(compare(source, reflowed)) == []
-    assert errors(compare(source, changed)) == [("FID007", "Letterhead Line 1 Line 2 Office")]
+    assert errors(compare(source, changed)) == []
+    assert warnings(compare(source, changed)) == [("FID007", "Letterhead Line 1 Line 2 Office")]
 
 
 def _part(kind: str, body: str) -> bytes:

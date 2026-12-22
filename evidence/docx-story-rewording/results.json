@@ -1,0 +1,132 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "lxml": "6.2.1",
+    "python": "3.12.16"
+  },
+  "labelled_corpus": {
+    "error_level": {
+      "fn": 16,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8558558558558559,
+      "tp": 95
+    },
+    "pair_failures": [],
+    "pairs": 220,
+    "severity_changes": [
+      "report-01--header-changed",
+      "report-02--header-changed",
+      "report-03--header-changed",
+      "report-04--header-changed",
+      "report-05--header-changed",
+      "multi-section-01--footer-changed",
+      "multi-section-02--footer-changed",
+      "multi-section-03--footer-changed",
+      "multi-section-04--footer-changed",
+      "multi-section-05--footer-changed",
+      "windows-report-01--header-changed",
+      "windows-multi-section-01--footer-changed",
+      "windows-multi-section-02--footer-changed",
+      "online-report-01--header-changed",
+      "online-multi-section-01--footer-changed",
+      "online-multi-section-02--footer-changed"
+    ]
+  },
+  "public_corpora": {
+    "docx_files": 1887,
+    "edits": {
+      "header or footer, 1 word: all text removed": {
+        "error": 91
+      },
+      "header or footer, 1 word: one word replaced": {
+        "error": 91
+      },
+      "header or footer, 2 or more words: all text removed": {
+        "error": 186
+      },
+      "header or footer, 2 or more words: one word replaced": {
+        "warn": 186
+      },
+      "note, 1 word: all text removed": {
+        "error": 20
+      },
+      "note, 1 word: one word replaced": {
+        "error": 20
+      },
+      "note, 2 or more words: all text removed": {
+        "error": 44
+      },
+      "note, 2 or more words: one word replaced": {
+        "warn": 44
+      },
+      "unchanged file": {
+        "files": 1811,
+        "flagged": 0
+      }
+    },
+    "skipped": {
+      "duplicate": 36,
+      "not comparable": 40
+    }
+  },
+  "review_history": {
+    "completed_external_blocked_by_default": {
+      "CMT005": 3,
+      "CMT005+PKG010": 5,
+      "FID001": 32,
+      "FID009": 12,
+      "REV001": 4
+    },
+    "groups": {
+      "completed_control": {
+        "attempts": 60,
+        "default_error": 6,
+        "default_warn": 14,
+        "distinct_outputs": 30,
+        "planned_error": 0,
+        "planned_warn": 0
+      },
+      "completed_preserved_external": {
+        "attempts": 477,
+        "default_error": 56,
+        "default_warn": 116,
+        "distinct_outputs": 296,
+        "planned_error": 12,
+        "planned_warn": 12
+      },
+      "damaged": {
+        "attempts": 69,
+        "default_error": 33,
+        "default_warn": 61,
+        "distinct_outputs": 39,
+        "planned_error": 41,
+        "planned_warn": 69
+      },
+      "incomplete_preserved": {
+        "attempts": 30,
+        "default_error": 4,
+        "default_warn": 8,
+        "distinct_outputs": 13,
+        "planned_error": 22,
+        "planned_warn": 26
+      }
+    },
+    "sha256": "79cc71f3f5d10eb42bf3106d00d55307c8a260dea8ac7f0be982043fd51e450e",
+    "story_and_note_findings": {
+      "completed_control": {
+        "FID005 warn": 4,
+        "FID007 warn": 4
+      },
+      "completed_preserved_external": {
+        "FID005 warn": 28,
+        "FID007 warn": 32
+      },
+      "damaged": {
+        "FID005 warn": 2,
+        "FID007 error": 6,
+        "FID007 warn": 4
+      }
+    }
+  }
+}

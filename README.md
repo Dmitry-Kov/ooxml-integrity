@@ -51,6 +51,11 @@ Both thresholds with declared edits also blocked 12 of 477 completed
 external attempts labelled as preserving history. In earlier Word for Mac
 checks, five of those files failed to open and three hid a reply.
 
+Without declared edits, the default threshold also blocked 116 of those 477
+attempts. In 60 of them the task was to edit a header or footnote. In the
+development checkout such a rewording is a warning: 56 are blocked, and 33 of
+the 69 damaged attempts. [What changed and what it costs](evidence/docx-story-rewording/README.md).
+
 A block can have an unrelated cause. We developed rules on these examples,
 so the counts cannot predict accuracy on new documents.
 [Compare thresholds and review the 12 blocks](evidence/docx-ci-thresholds/README.md) ·
@@ -274,7 +279,8 @@ and `.pptx`, and how `--coverage` reports what was checked, are in
   five producers: 120 clean controls and 100 seeded-defect pairs, with 111
   error-level true positives and zero false positives or negatives
   ([recorded result](evidence/docx-beta/RESULTS.md)). The 100% precision and
-  recall apply to that corpus and the 14 rules it labels. **Accuracy on customer
+  recall apply to that corpus and the 14 rules it labels. The development
+  checkout reports [16 of those 111 errors as warnings](evidence/docx-story-rewording/README.md#labelled-corpus). **Accuracy on customer
   documents has not been measured.**
 - The [review-history benchmark](evidence/review-history-benchmark/README.md)
   used two contracts written for it, one version of each tool and agent, and one

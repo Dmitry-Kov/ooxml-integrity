@@ -52,10 +52,16 @@ def test_every_label_and_hash_is_a_regression_gate(metrics):
     assert metrics["clean_pairs"] == 120
     assert metrics["seeded_defect_pairs"] == 100
     assert metrics["pair_failures"] == []
-    assert metrics["error_level"]["precision"] >= 0.95
-    assert metrics["error_level"]["recall"] == 1.0
-    assert metrics["error_level"] == {"tp": 111, "fp": 0, "fn": 0,
-                                      "precision": 1.0, "recall": 1.0}
+    # The labels stand: these 16 count as misses at their labelled severity.
+    assert metrics["error_level"] == {"tp": 95, "fp": 0, "fn": 16,
+                                      "precision": 1.0, "recall": 95 / 111}
+
+
+def test_only_the_reworded_headers_and_footers_moved_to_a_warning(manifest, metrics):
+    seeded = [p for p in manifest["pairs"] if p["mutation"] in ("header-changed", "footer-changed")]
+    assert len(seeded) == 16
+    assert all(p["expected_findings"] == [{"code": "FID007", "severity": "error", "count": 1}] for p in seeded)
+    assert sorted(metrics["severity_changes"]) == sorted(p["id"] for p in seeded)
 
 
 def test_rule_metrics_are_explicit_about_measured_scope(metrics):
@@ -113,16 +119,18 @@ def test_entire_pre_web_corpus_records_and_hashes_are_immutable(manifest):
 
 def test_group_denominators_and_legacy_error_results_are_preserved(metrics):
     groups = metrics["groups"]
-    for producer, tp in (("python-docx", 23), ("libreoffice", 21), ("word-mac", 21)):
+    # `reworded`: header and footer edits labelled ERROR that now warn.
+    for producer, labelled, reworded in (
+            ("python-docx", 23, 4), ("libreoffice", 21, 2), ("word-mac", 21, 4)):
         assert groups[f"producer:{producer}"] == {
-            "pairs": 40, "clean_pairs": 20, "tp": tp, "fp": 0, "fn": 0,
-            "precision": 1.0, "recall": 1.0,
+            "pairs": 40, "clean_pairs": 20, "tp": labelled - reworded, "fp": 0, "fn": reworded,
+            "precision": 1.0, "recall": (labelled - reworded) / labelled,
         }
-    assert groups["producer:word-windows"]["tp"] == 23
+    assert groups["producer:word-windows"]["tp"] == 23 - 3
     assert groups["producer:word-windows"]["pairs"] == 50
     assert groups["producer:word-online"] == {
-        "pairs": 50, "clean_pairs": 30, "tp": 23, "fp": 0, "fn": 0,
-        "precision": 1.0, "recall": 1.0,
+        "pairs": 50, "clean_pairs": 30, "tp": 23 - 3, "fp": 0, "fn": 3,
+        "precision": 1.0, "recall": 20 / 23,
     }
     assert groups["kind:word-online-edit"] == {
         "pairs": 10, "clean_pairs": 10, "tp": 0, "fp": 0, "fn": 0,
