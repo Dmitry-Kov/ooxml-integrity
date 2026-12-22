@@ -15,6 +15,7 @@ import posixpath
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -433,67 +434,132 @@ _WORDS = re.compile(rf"[{_CJK}]|[^\W{_CJK}]+")
 #: Lost items times unclaimed edited items to compare before giving up. Past
 #: it the notes were rewritten wholesale, and every one stays a loss.
 _MAX_REWORDED_PAIRS = 10_000
+#: Characters of revised items to read for those comparisons, likewise.
+_MAX_REWORDED_CHARACTERS = 10_000_000
+_HIDDEN = {W + "del", W + "moveFrom"}
 
 
-def _wording(item: _Text, known: set | None = None) -> tuple[collections.Counter, collections.Counter]:
-    """An item's words, and the characters each pending revision covers.
+@dataclass(frozen=True)
+class _Wording:
+    """What a reader sees of an item, and what its pending revisions hold."""
+    #: words in the text with the pending revisions accepted
+    words: collections.Counter
+    #: (character, the revisions covering it), in order. A run of whitespace
+    #: is one space, as in every text rule, but a missing one is a change.
+    pending: tuple[tuple[str, frozenset[tuple]], ...] = ()
+    #: positions in `pending` that text outside every revision comes before
+    breaks: frozenset[int] = frozenset()
 
-    `known` holds the source item's revisions: any other revision in an edited
-    item belongs to the edit and is read as rejected.
+
+def _wording(item: _Text, known: frozenset[tuple] | None = None) -> _Wording:
+    """Read an item with the revisions in `known` pending and any other rejected.
+
+    `known` holds the source item's revisions, so the edit's own tracked
+    changes neither add to an edited item nor take anything from it.
     """
     current, _, record = item
     if record is None:
         text = current if isinstance(current, str) else current[-1]
-        return collections.Counter(_WORDS.findall(text)), collections.Counter()
-    if known is not None:
-        record = _without_new_revisions(record, known)
-    # Paragraph marks count too: a pending mark is a pending revision.
-    pending = collections.Counter((char == "\n", wrapper) for char, state in record
-                                  if char == "\n" or not char.isspace() for wrapper in state)
-    return collections.Counter(_WORDS.findall("".join(char for char, _ in record))), pending
+        return _Wording(collections.Counter(_WORDS.findall(text)))
+    visible: list[str] = []
+    pending: list[tuple[str, frozenset[tuple]]] = []
+    breaks: set[int] = set()
+    for char, state in record:
+        wrappers = frozenset(state)
+        if known is not None:
+            if any(w[0] in _INSERTED for w in wrappers - known):
+                continue
+            wrappers &= known
+        hidden = any(w[0] in _HIDDEN for w in wrappers)
+        # A paragraph mark separates words whatever happens to it.
+        if not hidden or char == "\n":
+            visible.append(char)
+        if not wrappers:
+            breaks.add(len(pending))
+            continue
+        unit = (" " if char.isspace() else char, wrappers)
+        if unit[0] != " " or not pending or pending[-1] != unit or len(pending) in breaks:
+            pending.append(unit)
+    return _Wording(collections.Counter(_WORDS.findall("".join(visible))), tuple(pending),
+                    frozenset(breaks - {0, len(pending)}))
 
 
-def _reworded(before: tuple[collections.Counter, collections.Counter],
-              after: tuple[collections.Counter, collections.Counter]) -> int:
-    """How many source words an untracked rewording kept, or 0 for a loss.
+def _reworded(before: _Wording, after: _Wording) -> Fraction | None:
+    """How much of its visible text a rewording has in common, or None for a loss.
 
-    A rewording keeps at least half of the source's words and every pending
-    revision. Text that only had words taken out is a loss, not a rewording.
+    A rewording keeps at least half of the source's visible words, and every
+    pending revision with the characters it covers, in order. Splitting a
+    revision into runs, or adding or removing text beside it, changes neither.
+    Text that only had words taken out is a loss, not a rewording.
     """
-    words, pending = before
-    new_words, new_pending = after
-    kept = sum((words & new_words).values())
-    total = sum(words.values())
-    if not kept or kept * 2 < total or pending - new_pending:
-        return 0
-    if kept < total and kept == sum(new_words.values()):
-        return 0
-    return kept
+    kept = sum((before.words & after.words).values())
+    total, now = sum(before.words.values()), sum(after.words.values())
+    if not kept or kept * 2 < total or (kept < total and kept == now):
+        return None
+    if before.pending != after.pending:
+        return None
+    # Both gaining and losing a break moves text from one revision to another.
+    if not (before.breaks <= after.breaks or after.breaks <= before.breaks):
+        return None
+    return Fraction(2 * kept, total + now)
 
 
 def _count_reworded(source: list[_Text], edited: list[_Text]) -> collections.Counter:
     """Current texts of lost source items that an unclaimed edited item rewords.
 
-    Each edited item accounts for at most one source item, the closest first.
+    Each edited item accounts for at most one source item. As many source
+    items as possible are accounted for. When not all can be, those that kept
+    most of their text come first, then by their text, so the order of the
+    items in the part never decides which one is reported as lost.
     """
     out: collections.Counter = collections.Counter()
     if len(source) * len(edited) > _MAX_REWORDED_PAIRS:
         return out
-    pairs = []
-    plain = [_wording(item) if item[2] is None else None for item in edited]
+    plain = {j: _wording(item) for j, item in enumerate(edited) if item[2] is None}
+    revised = {j: frozenset(w for _, state in item[2] for w in state)
+               for j, item in enumerate(edited) if item[2] is not None}
+    read: dict[frozenset[tuple], dict[int, _Wording]] = {}
+    characters = 0
+    candidates: dict[int, dict[int, Fraction]] = {}
     for i, item in enumerate(source):
         before = _wording(item)
-        known = {w for _, state in item[2] or () for w in state}
-        for j, other in enumerate(edited):
-            kept = _reworded(before, plain[j] or _wording(other, known))
-            if kept:
-                pairs.append((-kept, i, j))
-    taken_source: set[int] = set()
-    taken_edited: set[int] = set()
-    for _, i, j in sorted(pairs):
-        if i not in taken_source and j not in taken_edited:
-            taken_source.add(i)
-            taken_edited.add(j)
+        known = frozenset(w for _, state in item[2] or () for w in state)
+        if known not in read:
+            # An item without one of the source's revisions has lost it.
+            wanted = [j for j, contexts in revised.items() if known <= contexts]
+            characters += sum(len(edited[j][2]) for j in wanted)
+            if characters > _MAX_REWORDED_CHARACTERS:
+                return collections.Counter()
+            read[known] = {j: _wording(edited[j], known) for j in wanted}
+        after = {**({} if known else plain), **read[known]}
+        found = {j: share for j, wording in after.items()
+                 if (share := _reworded(before, wording)) is not None}
+        if found:
+            candidates[i] = found
+
+    owner: dict[int, int] = {}  # edited index -> source index
+
+    def assign(start: int) -> bool:
+        # An augmenting path keeps every source item matched so far, so the
+        # result depends on the order of the calls, not on the path taken.
+        queue, previous = collections.deque([start]), {start: (start, -1)}
+        while queue:
+            i = queue.popleft()
+            for j in candidates[i]:
+                holder = owner.get(j)
+                if holder is None:
+                    while j >= 0:
+                        owner[j] = i
+                        i, j = previous[i]
+                    return True
+                if holder not in previous:
+                    previous[holder] = (i, j)
+                    queue.append(holder)
+        return False
+
+    for i in sorted(candidates, key=lambda i: (-max(candidates[i].values()), source[i][0],
+                                               repr(source[i][2]))):
+        if assign(i):
             out[source[i][0]] += 1
     return out
 
@@ -539,13 +605,21 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
             if record is None or (other is not None and _without_new_revisions(other, known) == record):
                 yield j
 
-    # Keep existing current-text assignments first, including their tie-break.
-    pending = []
+    # Current-text assignments come first: with the same rejected text, then by
+    # content, so the order in the part never decides which items stay free.
+    unassigned = []
     for i, (current, original, _) in enumerate(source):
-        available = [j for j in by_current.get(current, ()) if j not in owner]
+        same = next((j for j in by_current.get(current, ())
+                     if j not in owner and edited[j][1] == original), None)
+        if same is None:
+            unassigned.append(i)
+        else:
+            owner[same] = i
+    pending = []
+    for i in unassigned:
+        available = [j for j in by_current.get(source[i][0], ()) if j not in owner]
         if available:
-            j = next((j for j in available if edited[j][1] == original), available[0])
-            owner[j] = i
+            owner[min(available, key=lambda j: (edited[j][1], repr(edited[j][2])))] = i
         else:
             pending.append(i)
 
@@ -603,35 +677,53 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
                 continue
             # A tracked edit may preserve this record in another item while
             # a different item takes on its old text. Identity is ambiguous then.
-            before = _pending_characters(record)
-            missing = before - _pending_characters(after)
+            before, now = _pending_text(record), _pending_text(after)
+            missing = {context: gone for context, text in before.items()
+                       if (gone := _lost_characters(text, now.get(context, "")))}
             if not missing:
                 continue
             if edited_contexts is None:
                 # If a whole review pass was re-attributed, do not scan every
                 # revised item for every author/date absent from the output.
-                edited_contexts = {c for idx in revised for c in _pending_characters(edited[idx][2])}
+                edited_contexts = {c for idx in revised for c in _pending_text(edited[idx][2])}
             if edited_contexts.issuperset(missing) and next(tracked_matches(i), None) is not None:
                 continue
             full = _norm("".join(char for char, _ in record))
             for context, count in missing.items():
                 tag, author, date = context
                 review_losses.append(_ReviewLoss(current, full, tag, author, date,
-                                                 count, before[context]))
+                                                 count, len(before[context])))
     return lost
 
 
-def _pending_characters(record: tuple | None) -> collections.Counter:
-    """Count non-space characters per pending revision kind, author and effective date.
+def _pending_text(record: tuple | None) -> dict[tuple[str, str, str], str]:
+    """The non-space characters per revision kind, author and effective date, in order.
 
     Splitting a run, coalescing wrappers, reflowing or renumbering does not
-    change these counts. Paragraph marks alone do not identify a review.
+    change them. Paragraph marks alone do not identify a review.
     """
-    return collections.Counter(
-        (tag[len(W):], author or "", utc or date or "")
-        for char, state in record or () if not char.isspace()
-        for tag, author, date, utc in state
-    )
+    out: dict[tuple[str, str, str], list[str]] = {}
+    for char, state in record or ():
+        if not char.isspace():
+            for tag, author, date, utc in state:
+                out.setdefault((tag[len(W):], author or "", utc or date or ""), []).append(char)
+    return {context: "".join(characters) for context, characters in out.items()}
+
+
+def _lost_characters(before: str, after: str) -> int:
+    """How many characters of a pending revision are no longer there.
+
+    Characters added to it are not a loss here. Among as many or more, the
+    ones between the common start and end were replaced.
+    """
+    if len(after) < len(before):
+        return len(before) - len(after)
+    rest = iter(after)
+    if all(char in rest for char in before):
+        return 0
+    start = len(posixpath.commonprefix((before, after)))
+    end = len(posixpath.commonprefix((before[start:][::-1], after[start:][::-1])))
+    return len(before) - start - end
 
 
 @dataclass(frozen=True)
@@ -1413,8 +1505,10 @@ def compare(source: PackageSource | LoadedPackage,
         source_fallback = [item for item in source_snapshot.fallback_bodies[part] if item[0]]
         fallback_counts = collections.Counter(body for body, _, _ in source_fallback)
         changed_backups: list[_ReviewLoss] = []
+        reworded_backups: collections.Counter | None = (
+            None if tag == "comment" else collections.Counter())
         missing = _unmatched(source_fallback, edited_snapshot.fallback_bodies[part],
-                             review_losses=changed_backups)
+                             review_losses=changed_backups, reworded=reworded_backups)
         for fallback, changes in ((False, changed_records), (True, changed_backups)):
             for loss in changes:
                 if (location, loss.with_deletions, loss.tag, fallback) in note_losses:
@@ -1422,10 +1516,16 @@ def compare(source: PackageSource | LoadedPackage,
                 finding = loss.finding(loss.current, location, tag + "s")
                 out.append(_fallback_warning(finding) if fallback else finding)
         for body, lost in missing.items():
+            extra = {"body": body, "lost": lost, "in_source": fallback_counts[body]}
+            what = "is missing or changed in the edited file"
+            if reworded_backups is not None:
+                changed = reworded_backups[body] == lost
+                extra["change"] = "changed" if changed else "missing"
+                what = ("was changed without tracking" if changed else
+                        "is missing from the edited file or lost text or a pending revision")
             out.append(_fallback_warning(Finding(
-                code, WARN, f"text of a source {label} is missing or changed in the edited file",
-                part=source_snapshot.body_locations.get(part, part),
-                extra={"body": body, "lost": lost, "in_source": fallback_counts[body]},
+                code, WARN, f"text of a source {label} {what}",
+                part=source_snapshot.body_locations.get(part, part), extra=extra,
             )))
 
     out.extend(_story_losses(source_snapshot.stories.primary, edited_snapshot.stories.primary))

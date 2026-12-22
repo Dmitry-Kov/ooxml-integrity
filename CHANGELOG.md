@@ -18,6 +18,14 @@
   blocks 56 of 477 completed external attempts instead of 116, and 33 of 69
   damaged ones instead of 39. `--fail-on warn` and declared edits block the
   same outputs as before. Reworded comments remain errors.
+  [Only visible text counts towards that half](evidence/docx-rewording-history/README.md),
+  and each pending revision must keep its characters, kind, author and date. The
+  order of the notes in the file does not affect the result.
+- `FID018` also reports a pending revision whose text was replaced while the
+  visible text stayed the same. This is an error and can fail the default gate.
+- A lost backup copy of a text box in a header, footer or note has its own
+  baseline v4 key, so an accepted rewording cannot hide it. An entry recorded for
+  such a loss with 0.15.0 is reported once more, as a warning.
 
 - DOCX checks now report [deleted spaces and broken tracked moves](evidence/docx-revision-integrity/README.md).
   `TXT003` warns when rejecting a change can lose whitespace in `w:delText`.

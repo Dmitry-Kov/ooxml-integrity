@@ -23,6 +23,13 @@ an edit no longer matches, because the key holds the severity: with
 `--fail-on warn`, review the finding and record it again.
 [Cases and measurements](../evidence/docx-story-rewording/README.md).
 
+`FID018` now also fails when the text of a pending revision was replaced and the
+visible text stayed the same. A lost backup copy of a text box (`FID005`–`FID007`
+with `extra.branch = "fallback"`) has `change=missing` in its baseline v4 key. An
+entry 0.15.0 recorded for such a loss no longer matches and the warning returns.
+An entry recorded for a rewording still matches, and no longer hides a loss.
+[Details](../evidence/docx-rewording-history/README.md).
+
 Check the edited DOCX before saving it in Word. A save can discard an
 unprotected space or rewrite part of a move. [Examples and measurements](../evidence/docx-revision-integrity/README.md)
 show what remains detectable. Broken move ranges, partners and inline

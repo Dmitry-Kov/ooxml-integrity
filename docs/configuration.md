@@ -100,6 +100,9 @@ identical comments still leaves a finding visible if both vanish. The key
 also includes the rule's severity before project overrides. Exact counts
 stay out of the key. A drop from 2 to 1 can match a drop from 200 to 199, but
 neither matches a drop to zero. Use an expectation when the count matters.
+A backup copy of a text box is a warning both when it was reworded and when it
+is gone, so after 0.15.0 the key of a lost backup in a header, footer or note
+ends in `change=missing`.
 
 For tracked changes, `FID009` and `FID010` keep the number lost in the key.
 They also distinguish partial from total loss. If the source changes, a
@@ -220,7 +223,7 @@ expectation usually names carry these:
 | --- | --- | --- |
 | `FID001`, `FID002` | `tag`, `before`, `after` | `tag` is the counted element: `commentReference`, `footnoteReference`, `endnoteReference` and `sectPr` (both 0.10.0), `ins`, `del`, `sdt`, `drawing`, `tbl`, `hyperlink`, `pStyle`, `rStyle`, `numPr`, `tblHeader`; the counts are numbers |
 | `FID003` | `before`, `after`, `tracked_deleted` | main-document text lengths in characters; `tracked_deleted`, when present, the text the edit kept as new tracked deletions |
-| `FID004`-`FID006` | `body`, `author`, `lost`, `in_source` | `body` is the comment, footnote or endnote text, whitespace-normalised; for notes also `change` (unreleased), as for `FID007` |
+| `FID004`-`FID006` | `body`, `author`, `lost`, `in_source` | `body` is the comment, footnote or endnote text, whitespace-normalised; for notes also `change` (unreleased), as for `FID007`, in a backup copy of a text box too |
 | `FID007` | `story_kind`, `variant`, `body`, `change`, `lost`, `in_source` | `header` or `footer`; `default`, `first` or `even`; `change` (unreleased) is `changed` for a rewording, a WARN, and `missing` for a loss, an ERROR |
 | `FID008` | `story_kind`, `variant`, `tag`, `before`, `after` | as `FID007`, with a `tag` as for `FID001` |
 | `FID009`, `FID010` | `tag`, `body`, `lost`, `in_source` | `tag` is `ins` or `del`; `body` the revision text |
@@ -244,7 +247,8 @@ returns the kept findings, with any `EXP001`, and the expected ones.
 
 An expectation states which change is allowed, not what the result must look
 like: `FID007` for a header accepts any change to that header's text, or only a
-rewording with `change = "changed"` (unreleased). Combined
+rewording with `change = "changed"` (unreleased). Prefer that form: without it the
+expectation also accepts a header that is gone. Combined
 with the other checks it still caught, in the
 [review-history benchmark](../evidence/review-history-benchmark/expectations/README.md),
 tools that edited the document title instead of the requested header.
