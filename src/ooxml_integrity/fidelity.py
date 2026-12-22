@@ -20,7 +20,7 @@ from urllib.parse import unquote, urlsplit
 
 from lxml import etree
 
-from . import comment_anchors
+from . import comment_anchors, list_markers
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
     ArchiveLimits,
@@ -42,7 +42,9 @@ from .comments import (
     footnote_part_tree,
     main_document,
     main_part,
+    numbering_part,
     relationships_part,
+    styles_part,
 )
 from .package import LoadedPackage
 from .revision_text import (
@@ -1034,6 +1036,7 @@ class _Snapshot:
     paragraphs: dict[str, list[ParagraphText]]
     #: bookmarks, fields and internal links of every story
     references: References
+    markers: list_markers.ListMarkers
     anchors: dict[comment_anchors.Comment, comment_anchors.Anchor]
 
 
@@ -1085,6 +1088,13 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
     if not isinstance(path, LoadedPackage):
         story_parts = {part for _, _, part in story_references}
         story_parts.update(part for part in (comments, footnotes, endnotes) if part is not None)
+        for find in (numbering_part, styles_part):
+            try:
+                listed = find(parts, names=names, main=main)
+            except (ValueError, etree.XMLSyntaxError):
+                continue  # list_markers.read() says what is broken
+            if listed is not None:
+                story_parts.add(listed)
         if story_parts:
             parts.update(read_package(path, limits, members=story_parts))
     if comments is not None:
@@ -1134,6 +1144,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
     paragraphs = {"document": paragraph_views(doc), **stories.paragraphs}
     references = References()
     references.read("document", doc)
+    shown_in: dict[str, Any] = {main: doc}  # each part once, however many slots show it
     # Once per slot, as the constructs of headers and footers are counted: two
     # sections showing one footer part and two showing two identical parts
     # hold the same fields.
@@ -1144,6 +1155,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             else parse_xml(parts[part])
         )
         references.read(f"{kind}/{variant}", story_tree)
+        shown_in.setdefault(part, story_tree)
     for note_part, story in ((footnotes, "footnotes"), (endnotes, "endnotes")):
         if note_part is not None and note_part in parts:
             if pkg is not None and note_part in pkg.trees:
@@ -1154,6 +1166,9 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             replacements[story] = replacement_inventory(notes)
             paragraphs[story] = paragraph_views(notes)
             references.read(story, notes)
+            shown_in[note_part] = notes
+    markers = list_markers.read(parts, cached_trees, names=names, main=main,
+                                stories=shown_in.values())
     return _Snapshot(
         _body_counts(doc), _body_counts(fallback), bodies, fallback_bodies, authors,
         stories,
@@ -1166,6 +1181,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         replacements,
         paragraphs,
         references,
+        markers,
         comment_anchors.inventory(doc, comments_root, paragraphs["document"]),
     )
 
@@ -1418,6 +1434,7 @@ def compare(source: PackageSource | LoadedPackage,
     out.extend(assess_references(
         source_snapshot.references, edited_snapshot.references,
     ))
+    out.extend(list_markers.assess(source_snapshot.markers, edited_snapshot.markers))
     out.extend(assess_revision_text_views(
         source_snapshot.inline_revision_text, edited_snapshot.inline_revision_text,
         part=source_snapshot.main,

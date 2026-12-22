@@ -41,6 +41,7 @@ DOCX_COVERAGE_IDS = (
     "docx.fidelity.note-revisions",
     "docx.fidelity.note-bodies",
     "docx.fidelity.headers-footers",
+    "docx.fidelity.list-markers",
 )
 
 PPTX_COVERAGE_IDS = (

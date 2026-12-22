@@ -118,6 +118,7 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
     "FID016": (ERROR, "Fields present in the source document were lost."),
     "FID017": (ERROR, "Two review comments exchanged the passages they annotate."),
     "FID018": (ERROR, "A pending tracked edit disappeared or its review metadata changed."),
+    "FID019": (ERROR, "A list marker became the literal text of a character reference."),
     "PPT000": (ERROR, "Presentation text measurement could not run (missing fonttools or fonts)."),
     "PPT001": (ERROR, "Presentation text overflows the height of its shape beyond tolerance."),
     "PPT002": (WARN, "Presentation text borderline overflows its shape height (up to 5%)."),

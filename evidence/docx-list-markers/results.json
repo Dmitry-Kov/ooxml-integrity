@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "lxml": "6.2.1",
+    "python": "3.12.16",
+    "python-docx": "1.2.0"
+  },
+  "public_corpora": {
+    "compared with itself": 1811,
+    "compared with itself, FID019": 0,
+    "escaped copy": 327,
+    "escaped copy, FID019": 89,
+    "escaped copy, FID019 without TXT002": 69,
+    "escaped copy, a body paragraph names the marker": 61,
+    "escaped copy, a body paragraph names the marker, no FID019": 0,
+    "not comparable": 40,
+    "not saved by python-docx or not comparable afterwards": 24,
+    "python-docx copy": 1787,
+    "python-docx copy, FID019": 0
+  },
+  "review_history": {
+    "FID019": {
+      "damaged: docx-cli": 28
+    },
+    "FID019 is the only error": {
+      "damaged: docx-cli": 24
+    },
+    "groups": {
+      "completed_control": {
+        "attempts": 60,
+        "default_error": 6,
+        "default_warn": 14,
+        "distinct_outputs": 30,
+        "planned_error": 0,
+        "planned_warn": 0
+      },
+      "completed_preserved_external": {
+        "attempts": 477,
+        "default_error": 56,
+        "default_warn": 116,
+        "distinct_outputs": 296,
+        "planned_error": 12,
+        "planned_warn": 12
+      },
+      "damaged": {
+        "attempts": 69,
+        "default_error": 57,
+        "default_warn": 61,
+        "distinct_outputs": 39,
+        "planned_error": 67,
+        "planned_warn": 69
+      },
+      "incomplete_preserved": {
+        "attempts": 30,
+        "default_error": 4,
+        "default_warn": 8,
+        "distinct_outputs": 13,
+        "planned_error": 22,
+        "planned_warn": 26
+      }
+    },
+    "sha256": "826a69c540afbb9033b6a66ed38784cf016aadd3adac1cfe4ab0add60372cc89"
+  }
+}

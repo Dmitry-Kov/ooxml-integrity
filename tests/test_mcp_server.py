@@ -208,7 +208,7 @@ def test_self_check_never_says_clean(base_docx):
     text = tool("check", {"path": BASE})["content"][0]["text"]
     assert text == (
         f"{Path(BASE)}: 0 error(s), 0 warning(s), 0 info - no findings in checked "
-        "surfaces; not fully checked: 6 skipped, 2 unsupported (see coverage)")
+        "surfaces; not fully checked: 7 skipped, 2 unsupported (see coverage)")
 
 
 def test_clean_only_when_every_surface_was_checked(tmp_path):

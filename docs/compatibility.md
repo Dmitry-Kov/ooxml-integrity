@@ -7,6 +7,13 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased changes since 0.15.0
 
+`FID019` (ERROR when a comparison finds a list marker escaped a second time) can
+fail the default gate on output that passed before. The document is damaged:
+Word prints `&#8226;` in place of the bullet. Fix the writer, or
+[accept the finding](configuration.md#changes-the-edit-was-asked-to-make) while
+it is being fixed. Coverage v1 adds `docx.fidelity.list-markers`, and baseline v4
+still applies. [Cases and measurements](../evidence/docx-list-markers/README.md).
+
 An untracked rewording of a header, footer, footnote or endnote
 (`FID005`–`FID007`) is now a WARN and no longer fails the default gate. Losing the
 text stays an ERROR. **If a header or note must not change**, use
