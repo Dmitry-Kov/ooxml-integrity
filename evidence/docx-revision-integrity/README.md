@@ -100,9 +100,29 @@ The counts overlap.
   exercise orphan, overlapping and split wrappers, as well as clean
   cross-paragraph, inherited-space and alternate-representation controls.
 
-These files include deliberate damage and many variants of the same
-source. Most files have no independent label for these new conditions.
-The screen cannot estimate a population false-positive rate.
+## Paired controls and mutations
+
+We also ran [in-memory variations](controls.py) of the documents outside
+the Redlines series. The script selects the first directly protected
+`w:delText` with an XML space character at an edge in each eligible
+document. For moves it uses the intact single-move examples. Each series
+starts from the original. All controls and mutations check the exact
+codes, severities, counts and part names for the four new rules.
+
+| Change from the preceding state in each series | Files | Expected result |
+| --- | ---: | --- |
+| Move `xml:space="preserve"` up to the run | 716 | No new finding |
+| Override it with `default` on the text | 716 | `TXT003` |
+| Rename both sides and use `+000201` and `201` on the source boundaries | 320 | No new finding |
+| Remove the source end | 320 | `REV005` |
+| Also remove the source start, keeping the moved run | 320 | `REV006` and `REV007` |
+| Also remove the source wrappers and paragraph mark | 320 | `REV006` |
+
+The [recorded run](controls.json) had no false alarms on 1,036 controls
+and no mismatches on 1,676 mutations. These are tests of XML structure.
+The files include deliberate damage elsewhere and many variants of the
+same source. Most unmodified files have no independent label for these
+new conditions. Neither exercise estimates a population false-positive rate.
 
 ## Replay of saved comparisons
 
@@ -135,6 +155,7 @@ outputs, the saved Word files and the controls.
 ```sh
 kit=evidence/docx-revision-integrity
 python "$kit/corpus.py" | diff -u "$kit/corpus.json" -
+python "$kit/controls.py" | diff -u "$kit/controls.json" -
 python "$kit/replay.py"
 python -m pytest tests/test_revision_integrity.py tests/test_docx_redlines_retest.py
 ```

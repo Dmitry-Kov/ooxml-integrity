@@ -1,0 +1,17 @@
+{
+  "control_count": 1036,
+  "controls": {
+    "inherited": 716,
+    "renamed": 320
+  },
+  "distinct_screened": 1071,
+  "mismatches": [],
+  "mutation_count": 1676,
+  "mutations": {
+    "no_boundaries": 320,
+    "no_end": 320,
+    "no_source": 320,
+    "override": 716
+  },
+  "snapshot": "19d4c8ce55cb2f13301eec19b6f084cfc026f16d"
+}
