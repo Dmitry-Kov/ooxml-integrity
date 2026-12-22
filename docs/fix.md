@@ -138,6 +138,8 @@ with `--against`, of the comparison with the source) is listed too, with why
 | `[Content_Types].xml` compressed with a method other than stored or deflate | `fix` writes only those two methods |
 | `STY001` | removing the reference and defining the style are both choices |
 | `TXT001` | adding `xml:space="preserve"` changes the text LibreOffice displays |
+| `TXT003` (unreleased) | only the author or source can establish which spaces should return on rejection |
+| `REV005`–`REV007` (unreleased) | the file cannot establish the intended boundaries, partners and placement of the moved text |
 | `CMT001`, `CMT002` | where the range ended or started is not in the file |
 | every `FID` finding | a difference from the source; fix never restores lost content or changes what an edit did |
 | any other finding | no repair is defined for it |

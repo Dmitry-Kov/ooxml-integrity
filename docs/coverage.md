@@ -84,6 +84,8 @@ DOCX reports:
   `docx.comments`,
   `docx.revisions`, `docx.tables`, `docx.content-controls`, and
   `docx.text-whitespace`;
+- `docx.deleted-whitespace` and `docx.move-ranges` (unreleased) for
+  [deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
 - `docx.literal-entities` for the scoped numeric punctuation/symbol spelling
   heuristic; [limitations](review-edit-warnings.md);
 - `docx.header-footer-semantics`, `docx.media-content`, and
@@ -92,6 +94,14 @@ DOCX reports:
   `docx.fidelity.insertion-attribution`,
   `docx.fidelity.note-revisions`, `docx.fidelity.note-bodies`, and
   `docx.fidelity.headers-footers`.
+
+The new items count primary-view `w:delText` elements and move markers
+(range starts, ends and inline wrappers) respectively across the main
+document and related headers, footers, footnotes and endnotes. A paragraph
+mark in `w:rPr` is excluded from the move count. A range crossing paragraphs
+still has two boundaries. An unreadable story makes both items `skipped`.
+Existing `docx.revisions` and `docx.text-whitespace` counts keep their
+main-document scope.
 
 `package.xml` counts every member the loader parsed or attempted to parse as
 XML, including a main-document related part whose declared content type is

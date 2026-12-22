@@ -29,6 +29,8 @@ DOCX_COVERAGE_IDS = (
     "docx.tables",
     "docx.content-controls",
     "docx.text-whitespace",
+    "docx.deleted-whitespace",
+    "docx.move-ranges",
     "docx.literal-entities",
     "docx.header-footer-semantics",
     "docx.media-content",

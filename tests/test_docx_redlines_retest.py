@@ -37,7 +37,11 @@ def paragraphs(sample, name=MAIN):
 
 
 def test_offline_archive_and_line_break_matrix(probe):
-    probe["replay"]([])
+    # The frozen evaluator expects the published 0.15.0 findings. Check the
+    # same archive and all fields plus the deltas predicted by its XML records.
+    checkout = runpy.run_path(str(KIT.parent / "docx-revision-integrity/replay.py"))
+    stats = checkout["replay"]()["archived"]
+    assert sum(group["outputs"] for group in stats.values()) == 21
     rows = probe["read_csv"]("observations.csv")
     assert Counter(r["engine"] for r in rows) == {
         "api-3.0.0": 9,

@@ -3,6 +3,14 @@
 This page describes [0.15.0](releases/0.15.0.md), including its changes from `0.14.2`.
 The browser footer identifies its installed version.
 
+**Unreleased** — [Deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
+have partial coverage in the primary view of the main document and related
+headers, footers, footnotes and endnotes. `TXT003` checks XML edge whitespace
+in `w:delText`, including inherited preservation. `REV005`–`REV007` check
+ordered boundaries by direction and ID, partners by name and inline wrapper
+placement. They allow different source and destination text. They cannot
+recover whitespace or a whole move if all traces have disappeared.
+
 **Unreleased** — [`CMT010`](../evidence/docx-comment-order/README.md) warns
 on a reversed comment range. It requires a unique definition and one start,
 end and reference for that ID in the story part. The markers may span

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- DOCX checks now report [deleted spaces and broken tracked moves](evidence/docx-revision-integrity/README.md).
+  `TXT003` warns when rejecting a change can lose whitespace in `w:delText`.
+  `REV005`–`REV007` report errors for broken range boundaries, missing or
+  ambiguous move partners and misplaced inline moves. These errors can
+  fail the default gate. The warning can fail `--fail-on warn`.
+  Coverage gains `docx.deleted-whitespace` and `docx.move-ranges`.
+
 - [External validation and upstream contributions](docs/upstream.md) documents
   how Adeu and Lawgent use the checker, which fixtures Adeu reused and which
   upstream fixes were independently retested. The [searchable index](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records)

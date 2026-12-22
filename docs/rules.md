@@ -5,7 +5,8 @@ where one can be identified. Losses that hide content or its audit trail are
 errors. Losses that affect only appearance are warnings.
 Undefined paragraph and table styles remain errors because they can carry
 numbering and structure; undefined character styles are warnings.
-These tables describe [0.15.0](releases/0.15.0.md). Version `0.4.0` treated undefined character styles
+These tables describe [0.15.0](releases/0.15.0.md) and additions marked unreleased.
+Version `0.4.0` treated undefined character styles
 as errors; use `--fail-on warn` to keep them failing after upgrading.
 
 The [README](../README.md) shows the two questions and how to run the checker;
@@ -39,10 +40,14 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `CMT010` | Unreleased, WARN. A unique comment range ends before it starts in the same text flow, with one matching reference and definition. Word may keep the message at a point. [Word observations and limits](../evidence/docx-comment-order/README.md). |
 | `REV001-003` | revision-ID collisions outside the verified paragraph-mark/content pair; `w:del` carries `w:delText`, respecting legal `w:ins > w:del` nesting |
 | `REV004` | ERROR. A primary main-document insertion, deletion or move has a missing or non-decimal `w:id`. Comment and revision ID checks regard `1`, `01` and `+1` as the same number. |
+| `REV005` | Unreleased, ERROR. A move boundary has no decimal ID or a range lacks exactly one start followed by one end for its direction and ID. |
+| `REV006` | Unreleased, ERROR. A move start lacks a usable `w:name`, or that name fails to link exactly one source and one destination. Their IDs may differ. |
+| `REV007` | Unreleased, ERROR. An inline `w:moveFrom` or `w:moveTo` lies outside a range of its kind, overlaps several or straddles a boundary. [Move checks and limits](../evidence/docx-revision-integrity/README.md#what-the-checker-reads). |
 | `TBL001-002` | `tblGrid` present; cells per row vs grid columns, accounting for `gridSpan` |
 | `SDT001-002` | content-control integrity |
-| `TXT001` | XML edge whitespace in runs without effective `xml:space="preserve"` |
+| `TXT001` | XML edge whitespace in main-document `w:t` without effective `xml:space="preserve"` |
 | `TXT002` | WARN: literal numeric punctuation/symbol spellings after XML decoding, suggesting double escaping; [scope and intent ambiguity](review-edit-warnings.md) |
+| `TXT003` | Unreleased, WARN. Leading or trailing XML whitespace in `w:delText` lacks effective `xml:space="preserve"`. Rejecting the change may join words. [Word examples and controls](../evidence/docx-revision-integrity/README.md). |
 | `FID000` | requested source comparison could not run |
 | `FID001` | The count of a tracked construct fell relative to the source. Tracked constructs include endnote references and section breaks since 0.10.0. |
 | `FID002` | INFO. The count rose relative to the source. Since 0.15.0 this includes the first occurrence in the main document. |

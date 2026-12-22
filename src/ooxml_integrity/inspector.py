@@ -52,6 +52,7 @@ from .xmlutil import (
     alternative_branch, text_contexts,
 )
 from .review_ids import decimal_id
+from .revision_integrity import deleted_whitespace, move_findings
 from .literal_entities import surfaces as entity_surfaces, spellings as entity_spellings
 
 NS = {
@@ -207,6 +208,7 @@ class Inspector:
         self.parts: dict[str, bytes] = {}
         self.trees: dict[str, etree._Element] = {}
         self.main = MAIN_DOCUMENT
+        self.stories: tuple[str, ...] = ()
         self.readable = True
 
     # ------------------------------------------------------------------ util
@@ -258,6 +260,7 @@ class Inspector:
         self.names = pkg.names
         self.parts = pkg.parts
         self.main = pkg.main
+        self.stories = pkg.stories
         self.trees = pkg.trees
         failed = list(pkg.xml_errors.items())
         # Word 16.113 for Mac opened a package with an unreferenced text dump
@@ -1104,6 +1107,21 @@ class Inspector:
                           "w:delText inside w:ins with no nested w:del",
                           self._xpath(t))
 
+    def _story_trees(self) -> Iterable[tuple[str, etree._Element]]:
+        if self._document() is not None:
+            for part in self.stories:
+                root = self._tree(part)
+                if root is not None:  # Unreadable parts already have XML001.
+                    yield part, root
+
+    def check_moves(self) -> None:
+        for part, root in self._story_trees():
+            self.findings.extend(move_findings(root, part))
+
+    def check_deleted_whitespace(self) -> None:
+        for part, root in self._story_trees():
+            self.findings.extend(deleted_whitespace(root, part))
+
     def check_tables(self) -> None:
         doc = self._document()
         if doc is None:
@@ -1206,8 +1224,8 @@ class Inspector:
     CHECKS: tuple[Callable[[Inspector], None], ...] = (
         check_content_types, check_related_content_types, check_relationships,
         check_styles, check_numbering,
-        check_footnotes, check_endnotes, check_comments, check_revisions, check_tables,
-        check_sdt, check_whitespace, check_literal_entities,
+        check_footnotes, check_endnotes, check_comments, check_revisions, check_moves,
+        check_tables, check_sdt, check_whitespace, check_deleted_whitespace, check_literal_entities,
     )
 
     # ------------------------------------------------------------------- run
