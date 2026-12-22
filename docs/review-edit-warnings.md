@@ -30,7 +30,8 @@ coverage counts the inspected text/numbering values and names unreadable parts.
 A source removes the doubt for list markers. After 0.15.0, `compare()` reports
 `FID019` ERROR when a marker of the source became the text of its own reference
 and a paragraph shows it. It also covers private-use characters such as Word's
-bullet U+F0B7, which TXT002 leaves out. [Cases and limits](../evidence/docx-list-markers/README.md).
+bullet U+F0B7, which TXT002 leaves out. [Cases and limits](../evidence/docx-list-markers/README.md),
+[how the marker is found](../evidence/docx-list-marker-resolution/README.md).
 
 ## FID011: surplus text under an existing insertion context
 

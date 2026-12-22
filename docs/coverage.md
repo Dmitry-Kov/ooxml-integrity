@@ -191,8 +191,11 @@ story; relationship or part renumbering does not change the status.
 
 `docx.fidelity.list-markers` counts the distinct list markers the source
 defines, compared for characters an edit escaped again (`FID019`). It is
-`not-present` when the source defines none and `skipped`, with the reason, when
-numbering cannot be read in either file.
+`not-present` when the source defines none. It is `skipped`, with the reason, when
+the source's numbering cannot be read, or the source defines markers and the
+edited file's numbering or styles cannot be read. The comparison then also
+reports `FID000` with `extra.surface` set to this item, whether or not coverage
+was requested. Other fidelity items keep their own status.
 
 PPTX reports:
 

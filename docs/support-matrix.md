@@ -215,6 +215,16 @@ with `extra.branch = "fallback"`. Accepting one of these warnings in a
 baseline leaves the corresponding primary loss visible. Construct counts
 and the main-document text-volume threshold apply within each representation.
 
+After 0.15.0, `FID019` finds the list of a paragraph as Word for Mac does: by
+numeric id, through the paragraph's `w:numPr`, its style chain, the default
+style, `w:docDefaults` and the table style, with `w:lvlOverride`, list style
+links and the branch of `mc:AlternateContent` that Word reads. A level belongs to
+one paragraph style. A note counts only when the text refers to it. If the
+source's numbering part, or the edited file's numbering or styles, cannot be
+read, the comparison reports `FID000` ERROR beside its other findings.
+Conditional formats of table styles are not read.
+[Word's answers and limits](../evidence/docx-list-marker-resolution/README.md).
+
 In 0.4.5, `FID003` adds the edit's new tracked-deletion text
 (`w:delText` beyond the source's amount) to the edited length, so a tracked
 replacement that shortens the main text is not reported as lost. Deletions

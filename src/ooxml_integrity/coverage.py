@@ -521,7 +521,8 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     ))
 
     source_pkg = source if isinstance(source, LoadedPackage) else None
-    comparison_failure = next((f for f in findings if f.code == "FID000"), None)
+    # A failure that names a surface concerns that surface alone.
+    comparison_failure = next((f for f in findings if f.code == "FID000" and "surface" not in f.extra), None)
     if source is None:
         fidelity_status = CoverageStatus.SKIPPED
         fidelity_reason = "source comparison was not requested"
@@ -756,9 +757,9 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                 names=source_names,
                 main=source_pkg.main if source_pkg is not None else main_part(source_parts))
         after = list_markers.read(parts, trees, names=name_set, main=main)
-        problem = before.problem and f"source {before.problem}" or after.problem
+        problem = list_markers.incomplete(before, after)
         items.append(_item(
-            "docx.fidelity.list-markers",
+            list_markers.SURFACE,
             CoverageStatus.SKIPPED if problem else
             CoverageStatus.CHECKED if before.defined else CoverageStatus.NOT_PRESENT,
             problem or (
