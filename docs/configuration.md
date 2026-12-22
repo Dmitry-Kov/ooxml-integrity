@@ -104,6 +104,10 @@ A backup copy of a text box is a warning both when it was reworded and when it
 is gone, so after 0.15.0 the key of a lost backup in a header, footer or note
 ends in `change=missing`.
 
+For `FID018`, the key of a revision that is gone is the one 0.15.0 wrote. When
+something is left of it, that text and its place are part of the key. Accepting
+one change of a revision accepts neither another change nor its loss.
+
 For tracked changes, `FID009` and `FID010` keep the number lost in the key.
 They also distinguish partial from total loss. If the source changes, a
 recorded loss of one of two identical insertions cannot hide the loss of
@@ -233,6 +237,7 @@ expectation usually names carry these:
 | `FID014` (0.8.0) | `story`, `change`, `before`, `after`, `before_original`, `after_original` | `story` as for `FID012`; `change` is `changed`, `added` or `removed`; the texts are the paragraph with tracked changes accepted (`before`, `after`) and rejected (`*_original`), whitespace normalised |
 | `FID015` (0.10.0) | `referenced`, `lost`, `references`, `names` | `referenced` is `fields`, `links` or `nothing`, what in the edited file still points at the lost bookmarks; `names` lists them; `references` is absent when nothing points at them |
 | `FID016` (0.10.0) | `story`, `kind`, `before`, `after`, `lost`, `targets` | `story` as for `FID012`; `kind` is the field's kind, such as `REF`, `TOC` or `PAGE`; `targets` lists the bookmarks the lost fields pointed at |
+| `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (unreleased) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
 | `FID019` (unreleased) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
 
 Values compare as text. `path` is a glob as for `ignore`, `reason` is required,

@@ -243,6 +243,28 @@ def main():
             assert [(f["code"], f["severity"], f["message"] if f["code"] == "FID012" else None)
                     for f in report["files"][0]["findings"] if f["code"] != "FID014"] == expected
 
+        # After 0.15.0 accepting other text in a pending deletion does not accept its loss.
+        note_run = b" Measured across the reference corpus, Q2 2026."
+        assert base["word/footnotes.xml"].count(note_run) == 1
+
+        def deletion(name, text):
+            deleted = (b'</w:t></w:r><w:del w:id="904" w:author="Amy" w:date="2026-10-01T13:00:00Z"><w:r><w:delText>'
+                       + text + b"</w:delText></w:r></w:del><w:r><w:t>") if text else b""
+            return variant(name, {**base, "word/footnotes.xml": base["word/footnotes.xml"].replace(
+                note_run, note_run + deleted)})
+
+        original, accepted = deletion("deletion.docx", b"1234"), work / "deletion-baseline.json"
+        edited_note = deletion("deletion-edited.docx", b"9235")
+        gate = ("check", edited_note, "--against", original, "--no-config", "--json")
+        report = json.loads(cli(*gate, code=1).stdout)["files"][0]
+        assert [(f["extra"]["revision"], f["extra"]["lost"]) for f in report["findings"]
+                if f["code"] == "FID018"] == [("altered", 2)]
+        cli(*gate, "--write-baseline", accepted)
+        cli(*gate, "--baseline", accepted)
+        deletion("deletion-edited.docx", b"")
+        report = json.loads(cli(*gate, "--baseline", accepted, code=1).stdout)["files"][0]
+        assert "FID018" in {f["code"] for f in report["findings"]}
+
         # 0.4.7: a tracked header edit next to a pending revision is not a loss.
         bench = root / "evidence/review-history-benchmark"
         report = json.loads(cli("check", bench / "captures/reference-1/K7h-S2-tracked.docx",
