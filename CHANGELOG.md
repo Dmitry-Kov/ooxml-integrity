@@ -71,6 +71,9 @@
   `00` is now `0`, which means no list. Ids that are not defined are reported
   as before, spelled as in the file. Of two definitions with one number the
   last counts, and a list defined with the number 0 is never used.
+  [A list, a definition or a level inside `mc:AlternateContent`](evidence/docx-numbering-branches/README.md)
+  is found in the branch Word reads, so it no longer gives a false `NUM002`,
+  `NUM003` or `NUM004`. One that stands only in a branch Word skips is reported.
 - XML parts are parsed by their declared content type and by an
   ASCII-case-insensitive `.xml`/`.rels` suffix, so a related styles or
   numbering part with a `.XML`, `.data` or other XML-content name is no

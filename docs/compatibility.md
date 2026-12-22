@@ -48,6 +48,11 @@ a point comment with ordinary marker order. Baseline v4 still applies.
   twice, as `2` and `02`, is now checked against the last definition and can
   get a `NUM003` or `NUM004` it did not have. So can a list style that points
   to a list numbered 0 (`NUM004`).
+- `NUM002`–`NUM004` read the branch of `mc:AlternateContent` that Word reads: the
+  first `mc:Choice` whose namespaces it knows, else the `mc:Fallback`. Errors for
+  a definition inside such a group disappear. A paragraph's list that stands only
+  in a skipped branch is no longer checked or counted in coverage, and a
+  definition there no longer counts as defined.
 - XML parts with an `.XML` suffix, an XML content type, or a main-document
   relationship that requires XML are parsed, including when a related part's
   declared content type is wrong. A malformed related part therefore stays an

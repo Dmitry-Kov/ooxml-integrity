@@ -124,6 +124,61 @@ def alternative_branch(el) -> bool:
     return False
 
 
+#: Namespaces Word reads. Any other makes an mc:Choice one it skips.
+_KNOWN_TO_WORD = ("http://schemas.microsoft.com/office/", "http://schemas.openxmlformats.org/",
+                  "urn:schemas-microsoft-com:")
+
+
+def word_branch(group):
+    """The branch of an mc:AlternateContent that Word reads, or None.
+
+    That is the first mc:Choice whose required namespaces it knows, else the
+    mc:Fallback. `alternative_branch` takes the first branch whatever it
+    requires; where the choice decides what a reference resolves to, follow
+    Word instead (evidence/docx-list-marker-resolution/word).
+    """
+    namespace = ALTERNATE_CONTENT.rpartition("}")[0] + "}"
+    for branch in group:
+        if branch.tag == namespace + "Fallback":
+            return branch
+        if branch.tag == namespace + "Choice":
+            required = (branch.get("Requires") or "").split()
+            if required and all((branch.nsmap.get(prefix) or "").startswith(_KNOWN_TO_WORD)
+                                for prefix in required):
+                return branch
+    return None
+
+
+def word_children(node, tag: str):
+    """Children of `node` with this tag, also those in a branch Word reads."""
+    for child in node:
+        if child.tag == tag:
+            yield child
+        elif child.tag == ALTERNATE_CONTENT:
+            branch = word_branch(child)
+            if branch is not None:
+                yield from word_children(branch, tag)
+
+
+def word_find(node, *tags: str):
+    """The first descendant along a path of tags, as `word_children` finds them."""
+    for tag in tags:
+        if node is None:
+            return None
+        node = next(word_children(node, tag), None)
+    return node
+
+
+def word_reads(node) -> bool:
+    """Whether Word reads `node`: no ancestor is a branch it skips."""
+    child, parent = node, node.getparent()
+    while parent is not None:
+        if parent.tag == ALTERNATE_CONTENT and word_branch(parent) is not child:
+            return False
+        child, parent = parent, parent.getparent()
+    return True
+
+
 def extract_fallback(root):
     """Detach later representations into a separate tree, or return None.
 

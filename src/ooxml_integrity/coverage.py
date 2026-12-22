@@ -49,7 +49,7 @@ from .fidelity import (
 )
 from .fonts import resolve_face
 from .pptx_layout import Deck, layout_shape, read_deck
-from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
+from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback, word_reads
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -369,7 +369,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     except (ValueError, etree.XMLSyntaxError) as e:
         number_error = str(e)
     number_tree = trees.get(number_part) if number_part is not None else None
-    number_refs = (sum(1 for _ in document.iter(W + "numPr"))
+    number_refs = (sum(1 for node in document.iter(W + "numPr") if word_reads(node))
                    if document is not None else 0)
     if document is None:
         numbering = _item("docx.numbering", CoverageStatus.SKIPPED, gap)

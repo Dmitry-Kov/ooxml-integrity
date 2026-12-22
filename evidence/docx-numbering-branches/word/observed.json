@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-22",
+  "files": {
+    "OOBranches-abstract-skipped.docx": {
+      "content_sha256": "c34cd671eaaffdee4cb744fb93496a5c13bc9d85484cba1224a20c343d26e9a4",
+      "expected": {
+        "Invoices are payable within 30 days.": ""
+      },
+      "sha256": "68532ff79404d5cb288da98dc0d010235dd125c1c29153f35c307a4ec3504206",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "1."
+      }
+    },
+    "OOBranches-abstract.docx": {
+      "content_sha256": "ae45216a7c5d4821b8c4f881ab2ea00a0fe76560b7124df6569e3fb593933195",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "fc34839834d7daba0d3e30cea2af48a5970c84f0cfa270a7ea3c051b99c08265",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-level-of-override.docx": {
+      "content_sha256": "447ecb163ab7c6ffbce658688b66588fcd28609300ef5cf214e1ba56d81f5e07",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "52be54ddac7b1d4ece028ee2d139e8958421b067943c39d70c483f7ec593d7e7",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-level-skipped.docx": {
+      "content_sha256": "c2e9bad7dba10651079b61585e5047ae5743126a08e1b1a1dcab4aeaab2f0f94",
+      "expected": {
+        "Invoices are payable within 30 days.": ""
+      },
+      "sha256": "e4339235f10056a29a1c72f9b7c03b734ca830abda4bf44b4bfbb081e79ca26d",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": ""
+      }
+    },
+    "OOBranches-level.docx": {
+      "content_sha256": "062c3de170644db08e4e4d98ef8b83dcb8c382b188d4541dc3e234a206fbd4e1",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "bf7deed6db47398e49a01373852490e69a580b4bf3602a4cff44efd9eb0e70a4",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-list-style.docx": {
+      "content_sha256": "c877adb493a39621e43eced27f9c21762517ed2ce9ba6d4c1bafa13d2e1901b3",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "42a045ab6108b41f7e81838d4704d622a570abfbff012703abb132a686351eb1",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-num-skipped.docx": {
+      "content_sha256": "eceae2d52e23906dae3337af561cc2ccae391bfac26f6499e1942fc04a7b18fb",
+      "expected": {
+        "Invoices are payable within 30 days.": ""
+      },
+      "sha256": "83d142f16760d736cebc8622930b5612442a06f16b3a9efd7165254abdabb34c",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "1."
+      }
+    },
+    "OOBranches-num.docx": {
+      "content_sha256": "842cee669f992f89b6663dca7ca61ea20e3a2cc4deba90e8d2f784be2f3a8b8d",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "bc9a179d101f881aabc93819e185f95a2eac4e7a55ba72223f512094ecfb0130",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-override-skipped.docx": {
+      "content_sha256": "45a6e863a03dc00fdb1bee2e857acc435f3d5c463bcc32c38e3a2271e281fd04",
+      "expected": {
+        "Invoices are payable within 30 days.": ""
+      },
+      "sha256": "8713ff46eb08e06ce60c3af82ca5eca844a4104862bfab68e523e0aa623b93b4",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": ""
+      }
+    },
+    "OOBranches-override.docx": {
+      "content_sha256": "75ac13133ce3c69c3db0231843fbb6623e7729e979304a6391c54268d70cdefb",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "584767a9dbec0badad0718cbff7a7e8cf577b5d5f404bd9bdf2fccea61ba717e",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-plain.docx": {
+      "content_sha256": "d7dbcc9c3f760b71d0d84c5435d75db3f024050da102a4da4c9f8bb994d61678",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "025b0db5e2322e680b9e14cc9873b07dbd9c89a3006989d811a8f57c9ffd034b",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-style-link.docx": {
+      "content_sha256": "bae041e75bde9d2878bc938dc3bc9af3790aa815413b835933d95bcf66305c37",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "352290fb10456efb9910f5015d68f986492791773baa98c5c86d621711103de3",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-style-use.docx": {
+      "content_sha256": "34094de7ced3c946a4c731603ff2f740f5819d86e42f9e1c87599b6433a74d70",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "26a486cc1e0939d37964ba0b728feb9b4a9fe82a39ef7edf1dc5de1548f1a157",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-target-skipped.docx": {
+      "content_sha256": "e3cfb7aed400df39d129c259c526258c320d9100db3a1fa0a0c95644dfd09909",
+      "expected": {
+        "Invoices are payable within 30 days.": ""
+      },
+      "sha256": "88c1a459a8997435efec8cf999b2b926c766919b2996c72a982e8f959b26ffd6",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "1."
+      }
+    },
+    "OOBranches-target.docx": {
+      "content_sha256": "9e338d5dbfb6bab8e99e9dca1f444c5526741186606f6f2405fba5c7a4553200",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "91f4e81354a39ef8c1a87d426337e653196dd9e64c5b7cef2921e4021c312ca1",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-twice-target.docx": {
+      "content_sha256": "818f2450c8b644b74cc998dd691fcc570dfc8012747fa3c3b81f6ea34e8fa6c1",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "263a64ebfd62c250df7a81cb4958d2e35afe1a255481f3bc4827d5b16edbd66b",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    },
+    "OOBranches-twice.docx": {
+      "content_sha256": "e08ff5a0e3db655a3abb6bbc1237585eb350e830580012d750b9efe883a096ae",
+      "expected": {
+        "Invoices are payable within 30 days.": "-"
+      },
+      "sha256": "428daa6e20998513942f75a78bc337131bd1d53ff332feda1fa317aa53117d22",
+      "unchanged_on_disk": true,
+      "word": {
+        "Invoices are payable within 30 days.": "-"
+      }
+    }
+  },
+  "macos": "27.3",
+  "word": "16.118"
+}

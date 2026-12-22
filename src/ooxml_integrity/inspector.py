@@ -49,7 +49,7 @@ from .comments import (
 )
 from .content_types import covered, media_type, part_key, related as related_content_types
 from .xmlutil import (
-    alternative_branch, text_contexts,
+    alternative_branch, text_contexts, word_children, word_find, word_reads,
 )
 from .review_ids import decimal_id
 from .revision_integrity import deleted_whitespace, move_findings
@@ -786,30 +786,32 @@ class Inspector:
                       part=part or "")
             return
         # Keyed by number, so of two definitions with one number the last counts.
-        # The values of `nums` and all messages keep the ids as written.
+        # The values of `nums` and all messages keep the ids as written. Every
+        # part of a list may stand in mc:AlternateContent; FID019 resolves lists
+        # through the same functions.
         nums: dict[str | None, str | None] = {}
         abstracts: dict[str | None, set] = {}
         overrides: dict[str | None, set] = {}
         if num is not None:
-            for n in num.findall(_w("num")):
-                a = n.find(_w("abstractNumId"))
+            for n in word_children(num, _w("num")):
+                a = word_find(n, _w("abstractNumId"))
                 number = _number(n.get(_w("numId")))
                 nums[number] = a.get(_w("val")) if a is not None else None
                 # a w:lvlOverride may carry a complete w:lvl for this instance
                 overrides[number] = {
-                    _number(o.get(_w("ilvl"))) for o in n.findall(_w("lvlOverride"))
-                    if o.find(_w("lvl")) is not None
+                    _number(o.get(_w("ilvl"))) for o in word_children(n, _w("lvlOverride"))
+                    if word_find(o, _w("lvl")) is not None
                 }
             nums.pop("0", None)  # numId 0 is no list, even if one is defined
-            for a in num.findall(_w("abstractNum")):
+            for a in word_children(num, _w("abstractNum")):
                 abstracts[_number(a.get(_w("abstractNumId")))] = {
-                    _number(lv.get(_w("ilvl"))) for lv in a.findall(_w("lvl"))
+                    _number(lv.get(_w("ilvl"))) for lv in word_children(a, _w("lvl"))
                 }
             self._inherit_numbering_style_levels(num, nums, abstracts, styles)
 
         for npr in doc.iter(_w("numPr")):
-            nid_el = npr.find(_w("numId"))
-            if nid_el is None:
+            nid_el = word_find(npr, _w("numId"))
+            if nid_el is None or not word_reads(npr):
                 continue
             nid = nid_el.get(_w("val"))
             number = _number(nid)
@@ -834,7 +836,7 @@ class Inspector:
                           f"numId={nid} -> abstractNumId={aid}, which does not exist",
                           where)
                 continue
-            ilvl_el = npr.find(_w("ilvl"))
+            ilvl_el = word_find(npr, _w("ilvl"))
             lvl = ilvl_el.get(_w("val")) if ilvl_el is not None else "0"
             if _number(lvl) not in abstracts[_number(aid)] | overrides.get(number, set()):
                 self._add("NUM004", WARN,
@@ -850,23 +852,23 @@ class Inspector:
         numbering style's own numId in styles.xml.
         """
         definitions = {_number(a.get(_w("abstractNumId"))): a
-                       for a in num.findall(_w("abstractNum"))}
+                       for a in word_children(num, _w("abstractNum"))}
         by_style: dict[str, set] = {}
         for aid, a in definitions.items():
-            link = a.find(_w("styleLink"))
+            link = word_find(a, _w("styleLink"))
             if link is not None and link.get(_w("val")):
                 by_style[link.get(_w("val"))] = abstracts.get(aid, set())
         for aid, a in definitions.items():
-            link = a.find(_w("numStyleLink"))
+            link = word_find(a, _w("numStyleLink"))
             if link is None or not link.get(_w("val")):
                 continue
             name = link.get(_w("val"))
             levels = by_style.get(name)
             if levels is None and styles is not None:
-                for style in styles.findall(_w("style")):
+                for style in word_children(styles, _w("style")):
                     if style.get(_w("styleId")) != name:
                         continue
-                    nid = style.find(f'{_w("pPr")}/{_w("numPr")}/{_w("numId")}')
+                    nid = word_find(style, _w("pPr"), _w("numPr"), _w("numId"))
                     target = (_number(nums.get(_number(nid.get(_w("val")))))
                               if nid is not None else None)
                     if target is not None and target != aid:

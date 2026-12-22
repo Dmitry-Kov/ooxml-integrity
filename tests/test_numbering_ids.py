@@ -1,14 +1,17 @@
 """NUM001-NUM004 compare list ids and levels as numbers: "02", "+2" and "2" are one id."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import zipfile
 
 import pytest
 
-from conftest import read_part, repack, run_cli
-from ooxml_integrity import check
+from conftest import ROOT, read_part, repack, run_cli
+from ooxml_integrity import LoadedPackage, check
+from ooxml_integrity.list_markers import _Numbering
+from ooxml_integrity.xmlutil import word_branch, word_children, word_find, word_reads, fromstring
 
 DOC, NUMBERING, STYLES = "word/document.xml", "word/numbering.xml", "word/styles.xml"
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -167,6 +170,159 @@ NO_LEVEL = ("NUM004", "warn", "level ilvl=0 undefined in abstractNum 1")
 def test_the_last_of_two_definitions_with_one_number_counts(base_docx, tmp_path, definitions, expected):
     path = _document(base_docx, tmp_path / "twice.docx", definitions)
     assert _numbering_findings(path) == expected
+
+
+# --- mc:AlternateContent ------------------------------------------------------------
+
+NAMESPACES = ('xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+              'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:unk="urn:example:unknown"')
+
+
+def _branches(first, second, requires="w14"):
+    fallback = f"<mc:Fallback>{second}</mc:Fallback>" if second is not None else ""
+    return (f'<mc:AlternateContent {NAMESPACES}><mc:Choice Requires="{requires}">{first}</mc:Choice>'
+            f"{fallback}</mc:AlternateContent>")
+
+
+def _both(xml):
+    return _branches(xml, xml)
+
+
+TARGET, LEVEL_0 = '<w:abstractNumId w:val="1"/>', _level("0")
+WHOLE = _abstract("1", "0") + _num("2", "1", _override("3"))
+LINKED = (_abstract("1", link=LINK) + _abstract("3", "0", link=HOUSE) + _num("2", "1"))
+
+
+@pytest.mark.parametrize("definitions, part, use", [
+    (WHOLE, TARGET, {}), (WHOLE, LEVEL_0, {}), (WHOLE, _num("2", "1", _override("3")), {}),
+    (WHOLE, _abstract("1", "0"), {}), (WHOLE, _override("3"), {"level": "3"}), (WHOLE, _level("3"), {"level": "3"}),
+    (LINKED, LINK, {}), (LINKED, HOUSE, {}),
+], ids=["target", "level", "num", "abstract", "override", "level-of-override", "style-use", "style-link"])
+def test_every_part_of_a_definition_may_have_branches(base_docx, tmp_path, definitions, part, use):
+    assert definitions.count(part) == 1
+    path = _document(base_docx, tmp_path / "both.docx", definitions.replace(part, _both(part)), **use)
+    assert _numbering_findings(path) == []
+    # Without the part the list is not defined, so the check still sees what is missing.
+    path = _document(base_docx, tmp_path / "without.docx", definitions.replace(part, _branches("", "")), **use)
+    assert [code for code, _, _ in _numbering_findings(path)] in (["NUM002"], ["NUM003"], ["NUM004"])
+
+
+def test_a_numbering_style_may_have_branches(base_docx, tmp_path):
+    definitions = _abstract("1", link=LINK) + _abstract("3", "0") + _num("2", "1") + _num("4", "3")
+    for part in ('<w:numId w:val="4"/>', '<w:numPr><w:numId w:val="4"/></w:numPr>'):
+        style = _house("4").replace(part, _both(part))
+        assert "AlternateContent" in style
+        assert _numbering_findings(_document(base_docx, tmp_path / "style.docx", definitions, style=style)) == []
+
+
+@pytest.mark.parametrize("order", ["last", "first"])
+@pytest.mark.parametrize("target, expected", [("1", []), ("9", ["NUM003"])])
+def test_two_definitions_of_one_id_with_branches(base_docx, tmp_path, order, target, expected):
+    """The last definition counts, also when its target stands in branches."""
+    plain = _num("2", "1")
+    branched = _num("02", target).replace(f'<w:abstractNumId w:val="{target}"/>',
+                                          _both(f'<w:abstractNumId w:val="{target}"/>'))
+    definitions = _abstract("1", "0") + (plain + branched if order == "last" else branched + plain)
+    for number in ("2", "02"):
+        path = _document(base_docx, tmp_path / f"{number}.docx", definitions, number=number)
+        assert [code for code, _, _ in _numbering_findings(path)] == (expected if order == "last" else [])
+
+
+def _use(path, xml):
+    """Replace the one w:numPr of the document `_document` wrote."""
+    document = read_part(path, DOC)
+    old, = re.findall(r"<w:numPr>.*?</w:numPr>", document, re.S)
+    return repack(path, path.with_suffix(".used.docx"), {DOC: document.replace(old, xml).encode()})
+
+
+GOOD, BAD = (f"<w:numPr>{PARAGRAPH.format(level='0', number=number)}</w:numPr>" for number in ("2", "77"))
+
+
+@pytest.mark.parametrize("use, expected", [
+    (_both(GOOD), []),
+    (_branches(GOOD, BAD), []),                       # Word does not read the fallback
+    (_branches(BAD, GOOD), ["NUM002"]),
+    (_branches(BAD, GOOD, requires="unk"), []),       # nor a choice it does not know
+    (_branches(GOOD, BAD, requires="unk"), ["NUM002"]),
+    (_branches(GOOD, BAD, requires="w14 unk"), ["NUM002"]),
+    (_branches(BAD, None, requires="unk"), []),
+    ("<w:numPr>" + _both('<w:ilvl w:val="0"/>') + _both('<w:numId w:val="2"/>') + "</w:numPr>", []),
+    ("<w:numPr>" + _branches('<w:numId w:val="77"/>', '<w:numId w:val="2"/>') + "</w:numPr>", ["NUM002"]),
+    ("<w:numPr>" + _both('<w:ilvl w:val="7"/>') + '<w:numId w:val="2"/></w:numPr>', ["NUM004"]),
+], ids=["both", "bad-fallback", "bad-choice", "bad-unknown", "bad-behind-unknown", "one-of-two-unknown",
+        "nothing-read", "inside", "inside-bad", "inside-level"])
+def test_a_paragraph_is_checked_as_word_reads_it(base_docx, tmp_path, use, expected):
+    path = _use(_document(base_docx, tmp_path / "paragraph.docx", PLAIN), use)
+    assert [code for code, _, _ in _numbering_findings(path)] == expected
+
+
+def test_coverage_counts_the_lists_that_were_checked(base_docx, tmp_path):
+    path = _use(_document(base_docx, tmp_path / "paragraph.docx", PLAIN), _branches(GOOD, BAD))
+    result = run_cli("check", str(path), "--no-config", "--json", "--coverage")
+    items = {i["id"]: i for i in json.loads(result.stdout)["files"][0]["coverage"]["items"]}
+    assert (items["docx.numbering"]["status"], items["docx.numbering"]["count"]) == ("checked", 1)
+
+
+def test_the_branch_word_reads():
+    def group(*branches):
+        return fromstring(f"<mc:AlternateContent {NAMESPACES}>" + "".join(
+            f'<mc:Choice Requires="{requires}"><{name}/></mc:Choice>' if requires is not None
+            else f"<mc:Fallback><{name}/></mc:Fallback>" for requires, name in branches)
+            + "</mc:AlternateContent>")
+
+    for branches, read in [
+            ([("w14", "a"), (None, "b")], "a"), ([("unk", "a"), (None, "b")], "b"),
+            ([("unk", "a"), ("w14", "b"), (None, "c")], "b"), ([("w14 unk", "a"), (None, "b")], "b"),
+            ([("", "a"), (None, "b")], "b"), ([("undeclared", "a"), (None, "b")], "b"),
+            ([("unk", "a")], None), ([], None)]:
+        element = group(*branches)
+        branch = word_branch(element)
+        assert (None if branch is None else branch[0].tag) == read
+        root = fromstring(b"<root/>")
+        root.append(element)
+        assert [child.tag for child in word_children(root, "a")] == (["a"] if read == "a" else [])
+        assert word_find(root, "b", "c") is None
+        assert [node.tag for node in root.iter("a", "b", "c") if word_reads(node)] == ([read] if read else [])
+
+
+WORD = ROOT / "evidence" / "docx-list-marker-resolution" / "word"
+
+
+@pytest.mark.skipif(not (WORD / "observed.json").exists(), reason="the answers of Word are not in this checkout")
+def test_num_findings_fid019_and_word_agree_on_what_a_paragraph_shows(tmp_path):
+    """Every paragraph that names a list itself: Word shows a marker, or NUM says why not."""
+    spec = importlib.util.spec_from_file_location("list_marker_cases", WORD / "cases.py")
+    cases = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cases)
+    observed = json.loads((WORD / "observed.json").read_text(encoding="utf-8"))["files"]
+    different, paragraphs = {}, 0
+    for name in cases.DOCUMENTS:
+        path, _ = cases.write(tmp_path, name)
+        package = LoadedPackage.open(path)
+        found = [f for f in check(package) if f.code.startswith("NUM")]
+        numbering = _Numbering(package.trees[NUMBERING], package.trees[STYLES])
+        root = package.trees[DOC]
+        for paragraph in root.iter(f"{{{W_NS}}}p"):
+            label = "".join(t.text for t in paragraph.iter(f"{{{W_NS}}}t"))
+            number = next((n.get(f"{{{W_NS}}}val") for n in paragraph.iter(f"{{{W_NS}}}numId") if word_reads(n)), None)
+            if not label or number is None or not number.strip("+0"):
+                continue
+            paragraphs += 1
+            inside = root.getroottree().getpath(paragraph) + "/"
+            codes = [f.code for f in found if f.where.startswith(inside)]
+            word, checker = observed[path.name]["word"][label], numbering.marker(paragraph) or ""
+            assert checker == word or label == "undefined-list"
+            if bool(word) == bool(codes):
+                different[f"{name}/{label}"] = codes
+    # Word makes up "1." for a list that is not defined, and says nothing about it.
+    assert different.pop("ids-and-styles/undefined-list") == ["NUM002"]
+    # Word shows nothing here, and no NUM rule covers it: the level is there, but
+    # without a text, for another index, or reached only through a style's own list.
+    assert different == dict.fromkeys([
+        "alternate-none-known/no-fallback", "override-without-text/level-0", "override-id-differs/level-0",
+        "ids-and-styles/list-style-without-stylelink", "list-style-to-plain-abstract/level-0",
+        "list-style-to-plain-abstract/level-1"], [])
+    assert paragraphs > 40
 
 
 @pytest.mark.parametrize("number, exit_code, codes", [("02", 0, []), ("099", 1, ["NUM002"] * 2)])
