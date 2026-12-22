@@ -10,7 +10,10 @@
   [Which marker a paragraph shows](evidence/docx-list-marker-resolution/README.md)
   follows what Word for Mac showed for 128 synthetic paragraphs. If the source's
   numbering, or the edited file's numbering or styles, cannot be read, the
-  comparison ends in `FID000` ERROR and its other findings are kept.
+  comparison ends in `FID000` ERROR and its other findings are kept. When the
+  source already defined both the bullet and its spelled-out text,
+  [what the same paragraphs showed before](evidence/docx-list-marker-matching/README.md)
+  decides, not how many levels define each.
   Together with the change below, the default gate blocks 57 of 69 damaged
   review-history captures. The 28 outputs with this damage come from one tool
   version.

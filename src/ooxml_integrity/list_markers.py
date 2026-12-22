@@ -10,9 +10,13 @@ the edit escaped it.
 
 Reported once per marker, and only when a paragraph of the edited file shows
 it. Word stores nine levels for a list that uses one, and a level nothing uses
-prints nothing. Lists are not matched by id: producers renumber them. A marker
-the source already had in this form, and one the source never had, are left to
-TXT002.
+prints nothing. A marker the source never had is left to TXT002.
+
+The source may define both the marker and its reference spelled out. Then what
+counts is what the reader saw: the paragraphs at a level of the edited file are
+found again in the source, by their text and then by their place, and the marker
+they had there decides. Producers renumber lists, so ids are asked only when no
+paragraph of the level was there before.
 
 Which marker a paragraph shows follows Word for Mac 16.118, asked with synthetic
 documents (evidence/docx-list-marker-resolution/word):
@@ -36,6 +40,7 @@ A part that cannot be read makes the comparison incomplete, which is an error
 from __future__ import annotations
 
 import collections
+import difflib
 import re
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
@@ -45,17 +50,13 @@ from lxml import etree
 
 from .comments import numbering_part, styles_part
 from .finding import ERROR, Finding
+from .paragraphs import paragraph_text
 from .review_ids import decimal_id
-from .xmlutil import ALTERNATE_CONTENT, fromstring as parse_xml
+from .xmlutil import fromstring as parse_xml, word_children, word_find, word_reads
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 #: The coverage surface of this comparison, also named by its FID000.
 SURFACE = "docx.fidelity.list-markers"
-#: Namespaces Word reads. Any other makes an mc:Choice one it skips.
-_KNOWN = ("http://schemas.microsoft.com/office/", "http://schemas.openxmlformats.org/",
-          "urn:schemas-microsoft-com:")
-
 _REFERENCE = re.compile(r"&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));")
 _NAMED = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'"}
 
@@ -78,6 +79,19 @@ def decoded(text: str) -> str:
     return _REFERENCE.sub(character, text)
 
 
+class _Level(NamedTuple):
+    """A level as defined: one w:lvl, however many lists and paragraphs use it."""
+    marker: str
+    definition: int
+
+
+class _Shown(NamedTuple):
+    text: str
+    level: _Level | None = None
+    #: list id and level, as the document numbers them
+    place: tuple[str | None, str | None] = (None, None)
+
+
 @dataclass
 class ListMarkers:
     part: str = ""
@@ -85,41 +99,20 @@ class ListMarkers:
     defined: collections.Counter = field(default_factory=collections.Counter)
     #: marker text -> paragraphs that show it
     shown: collections.Counter = field(default_factory=collections.Counter)
+    #: story -> its paragraphs, only when a marker here spells out a reference
+    paragraphs: dict[str, list[_Shown]] = field(default_factory=dict)
+    #: (list id, level) -> marker text, likewise
+    levels: dict[tuple[str | None, str | None], str] = field(default_factory=dict)
     #: why the markers could not be read; check() reports the broken part
     problem: str = ""
 
 
-# --- the XML Word reads -------------------------------------------------------------
-
-def _branch(group):
-    """The branch of an mc:AlternateContent that Word reads, or None."""
-    for branch in group:
-        if branch.tag == MC + "Fallback":
-            return branch
-        if branch.tag == MC + "Choice":
-            required = (branch.get("Requires") or "").split()
-            if required and all((branch.nsmap.get(prefix) or "").startswith(_KNOWN) for prefix in required):
-                return branch
-    return None
-
-
 def _children(node, tag: str) -> Iterator[Any]:
-    """Children of `node` with a WordprocessingML tag, through mc:AlternateContent."""
-    for child in node:
-        if child.tag == W + tag:
-            yield child
-        elif child.tag == ALTERNATE_CONTENT:
-            branch = _branch(child)
-            if branch is not None:
-                yield from _children(branch, tag)
+    return word_children(node, W + tag)
 
 
 def _find(node, *path: str):
-    for tag in path:
-        if node is None:
-            return None
-        node = next(_children(node, tag), None)
-    return node
+    return word_find(node, *(W + tag for tag in path))
 
 
 def _value(node, *path: str) -> str | None:
@@ -132,23 +125,13 @@ def _number(value: str | None) -> str | None:
     return decimal_id(value) or value
 
 
-def is_read(node) -> bool:
-    """Whether Word reads `node`: no ancestor is a branch it skips."""
-    child, parent = node, node.getparent()
-    while parent is not None:
-        if parent.tag == ALTERNATE_CONTENT and _branch(parent) is not child:
-            return False
-        child, parent = parent, parent.getparent()
-    return True
-
-
 # --- which level a paragraph uses ---------------------------------------------------
 
 @dataclass
 class _List:
     #: the w:abstractNum the list names, before any list style
     abstract: str | None
-    levels: dict[str | None, str]
+    levels: dict[str | None, _Level]
     #: level -> the paragraph style it names
     styles: dict[str | None, str | None]
 
@@ -207,6 +190,11 @@ class _Numbering:
         # A list style keeps its levels in one abstractNum. The others that
         # use the style only name it.
         linked = {_value(a, "styleLink"): a for a in abstracts.values() if _value(a, "styleLink")}
+        definitions: dict[Any, int] = {}
+
+        def read_level(level, marker: str | None) -> _Level:
+            return _Level(marker or "", definitions.setdefault(level, len(definitions)))
+
         lists = {}
         for num in _children(numbering, "num"):
             target = _number(_value(num, "abstractNumId"))
@@ -216,7 +204,7 @@ class _Numbering:
             found = _List(target, {}, {})
             for level in _children(linked.get(_value(abstract, "numStyleLink"), abstract), "lvl"):
                 index = _number(level.get(W + "ilvl"))
-                found.levels[index] = _value(level, "lvlText") or ""
+                found.levels[index] = read_level(level, _value(level, "lvlText"))
                 found.styles[index] = _value(level, "pStyle")
             for override in _children(num, "lvlOverride"):
                 index, level = _number(override.get(W + "ilvl")), _find(override, "lvl")
@@ -224,7 +212,7 @@ class _Numbering:
                     continue
                 # A level for another index leaves this one without a marker.
                 own = _number(level.get(W + "ilvl")) in (None, index)
-                found.levels[index] = (_value(level, "lvlText") or "") if own else ""
+                found.levels[index] = read_level(level, _value(level, "lvlText") if own else "")
                 found.styles[index] = _value(level, "pStyle") if own else None
             lists[_number(num.get(W + "numId"))] = found
         lists.pop("0", None)  # numId 0 removes a list; one with that id is never used
@@ -272,14 +260,20 @@ class _Numbering:
             self._table_uses[style] = use
         return self._table_uses[style]
 
-    def marker(self, paragraph) -> str | None:
+    def shown(self, paragraph) -> tuple[_Level | None, tuple[str | None, str | None]]:
+        """The level a paragraph uses, and its list id and level number."""
         properties = _find(paragraph, "pPr")
         style = _value(properties, "pStyle")
         use = _use(properties).over(self._style_use(style if style in self.styles else self.default))
         if use.number is None:
             use = use.over(self._table_use(paragraph))
         found = self.lists.get(use.number)
-        return None if found is None else found.levels.get(use.level or "0")
+        place = use.number, use.level or "0"
+        return None if found is None else found.levels.get(place[1]), place
+
+    def marker(self, paragraph) -> str | None:
+        level, _ = self.shown(paragraph)
+        return None if level is None else level.marker
 
 
 def noted(document, notes, kind: str) -> Iterator[Any]:
@@ -287,11 +281,16 @@ def noted(document, notes, kind: str) -> Iterator[Any]:
 
     Word shows no other note. `document` and `notes` are parts as stored.
     """
-    used = {decimal_id(reference.get(W + "id")) for reference in document.iter(W + kind + "Reference")
-            if is_read(reference)} - {None}
+    used = dict.fromkeys(decimal_id(reference.get(W + "id")) for reference in document.iter(W + kind + "Reference")
+                         if word_reads(reference))
+    found: dict[str | None, list[Any]] = {}
     for note in notes.iter(W + kind):
-        if decimal_id(note.get(W + "id")) in used and is_read(note):
-            yield note
+        number = decimal_id(note.get(W + "id"))
+        if number is not None and number in used and word_reads(note):
+            found.setdefault(number, []).append(note)
+    # In the order of the text: the order in the part is the producer's.
+    for number in used:
+        yield from found.get(number, ())
 
 
 # --- comparison ---------------------------------------------------------------------
@@ -301,7 +300,8 @@ def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
     """The markers a document defines, and those the paragraphs of `stories` show.
 
     `stories` are elements of the parts as stored, with every branch of
-    mc:AlternateContent.
+    mc:AlternateContent. Those with one tag, such as all footnotes, are one
+    story when the paragraphs of two files are compared.
     """
     try:
         part = numbering_part(parts, names=names, main=main)
@@ -319,15 +319,25 @@ def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
         # Lists that paragraphs name themselves are still read.
         problem = f"styles that can name a list could not be read: {e}"
     numbering = _Numbering(root, styles)
-    shown: collections.Counter = collections.Counter()
-    for story in stories:
-        for paragraph in story.iter(W + "p"):
-            marker = numbering.marker(paragraph) if is_read(paragraph) else None
-            if marker:
-                shown[marker] += 1
-    defined = collections.Counter(
-        text for level in root.iter(W + "lvlText") if is_read(level) and (text := level.get(W + "val")))
-    return ListMarkers(part, defined, shown, problem)
+    out = ListMarkers(part, problem=problem)
+    out.defined.update(text for level in root.iter(W + "lvlText")
+                       if word_reads(level) and (text := level.get(W + "val")))
+    # Few documents have such a marker. Only they need to be read paragraph by paragraph.
+    spelled_out = any(decoded(marker) != marker for marker in out.defined)
+    for element in stories:
+        for paragraph in element.iter(W + "p"):
+            if not word_reads(paragraph):
+                continue
+            level, place = numbering.shown(paragraph)
+            if level is not None and level.marker:
+                out.shown[level.marker] += 1
+            if spelled_out:
+                out.paragraphs.setdefault(element.tag, []).append(
+                    _Shown(paragraph_text(paragraph, "current"), level, place))
+    if spelled_out:
+        out.levels = {(number, index): level.marker for number, found in numbering.lists.items()
+                      for index, level in found.levels.items()}
+    return out
 
 
 def _root(parts: dict[str, bytes], trees: Mapping[str, Any] | None, part: str, kind: str):
@@ -341,11 +351,103 @@ def _root(parts: dict[str, bytes], trees: Mapping[str, Any] | None, part: str, k
 
 def incomplete(source: ListMarkers, edited: ListMarkers) -> str:
     """Why the markers of two documents were not all compared, or ""."""
-    # The source's styles do not matter: only what it defines is compared.
     if source.problem and not source.part:
         return f"source {source.problem}"
     # Without a marker in the source, none can have been escaped.
-    return f"edited {edited.problem}" if edited.problem and source.defined else ""
+    if edited.problem and source.defined:
+        return f"edited {edited.problem}"
+    # The source's styles matter only when it has to be asked what its paragraphs showed.
+    if source.problem and any(decoded(m) != m and decoded(m) in source.defined and m in source.defined
+                              for m in edited.shown):
+        return f"source {source.problem}"
+    return ""
+
+
+#: Pairs of equal paragraphs to consider when a story is aligned. Past it the
+#: paragraphs say nothing, and the definitions decide.
+_MAX_EQUAL_PAIRS = 5_000_000
+
+
+def _found_again(source: list[_Shown], edited: list[_Shown]) -> Iterator[tuple[_Shown, _Shown | None, bool]]:
+    """Each paragraph of an edited story, the source's for it, and whether both read the same.
+
+    Aligned as FID014 aligns paragraphs: equal ones in order, and a block of
+    others that has the same length one for one. Empty ones have no text to
+    find them by.
+    """
+    old, new = ([p for p in side if p.text] for side in (source, edited))
+    yield from ((p, None, False) for p in edited if not p.text)
+    start, end = 0, min(len(old), len(new))
+    while start < end and old[start].text == new[start].text:
+        yield new[start], old[start], True
+        start += 1
+    old, new = old[start:], new[start:]
+    counts = collections.Counter(p.text for p in old)
+    if sum(counts[p.text] for p in new) > _MAX_EQUAL_PAIRS:
+        yield from ((p, None, False) for p in new)
+        return
+    matcher = difflib.SequenceMatcher(None, [p.text for p in old], [p.text for p in new], autojunk=False)
+    for kind, i1, i2, j1, j2 in matcher.get_opcodes():
+        paired = kind == "equal" or i2 - i1 == j2 - j1
+        for n in range(j2 - j1):
+            yield new[j1 + n], old[i1 + n] if paired else None, kind == "equal"
+
+
+@dataclass
+class _Evidence:
+    """What the source showed where the edited file shows a spelled-out marker."""
+    paragraphs: int = 0
+    #: [the character, the text already] for paragraphs that read the same, and
+    #: for others that stand in the same place
+    by_text: list[int] = field(default_factory=lambda: [0, 0])
+    by_place: list[int] = field(default_factory=lambda: [0, 0])
+    places: set[tuple[str | None, str | None]] = field(default_factory=set)
+
+
+def _turned(source: ListMarkers, edited: ListMarkers) -> collections.Counter:
+    """Spelled-out markers -> the paragraphs of the edited file that show one in
+    place of its character, when the source defines the spelled-out text too."""
+    found: dict[_Level, _Evidence] = {}
+    renumbered = False
+    for story, paragraphs in edited.paragraphs.items():
+        for now, before, same in _found_again(source.paragraphs.get(story, []), paragraphs):
+            level = now.level
+            if same and level is not None and before is not None and before.level is not None:
+                renumbered |= before.place[0] != now.place[0]
+            if level is None or level.marker not in source.defined or decoded(level.marker) == level.marker:
+                continue
+            evidence = found.setdefault(level, _Evidence())
+            evidence.paragraphs += 1
+            evidence.places.add(now.place)
+            had = before.level.marker if before is not None and before.level is not None else None
+            row = evidence.by_text if same else evidence.by_place
+            if had == decoded(level.marker):
+                row[0] += 1
+            elif had == level.marker:
+                row[1] += 1
+    out: collections.Counter = collections.Counter()
+    escaped: collections.Counter = collections.Counter()  # levels, by marker
+    unknown = []
+    for level, evidence in found.items():
+        # The same words say more about a paragraph than the same place.
+        turned, already = evidence.by_text if any(evidence.by_text) else evidence.by_place
+        if turned:
+            # Beside items that always read so, only those that did not are damaged.
+            out[level.marker] += turned if already else evidence.paragraphs
+            escaped[level.marker] += not already
+        elif not already:
+            unknown.append((level.marker, evidence))
+    # No earlier paragraph used these levels. Ask how they were defined: by the
+    # list id and level, unless other lists got new ids. Otherwise one more
+    # level than those found above reads so, and one less has the character.
+    for marker, evidence in unknown:
+        character = decoded(marker)
+        earlier = set() if renumbered else {source.levels.get(place) for place in evidence.places} & {character, marker}
+        if character in earlier or not earlier and (
+                edited.defined[marker] - source.defined[marker] > escaped[marker]
+                and edited.defined[character] < source.defined[character]):
+            out[marker] += evidence.paragraphs
+    return out
 
 
 def assess(source: ListMarkers, edited: ListMarkers) -> list[Finding]:
@@ -357,18 +459,19 @@ def assess(source: ListMarkers, edited: ListMarkers) -> list[Finding]:
             f"comparison was NOT completed: list markers were not all compared, because the {problem}",
             extra={"surface": SURFACE},
         ))
+    turned = _turned(source, edited)
     for marker, count in sorted(edited.shown.items()):
         before = decoded(marker)
         if before == marker or before not in source.defined:
             continue
-        if marker in source.defined and not (
-                edited.defined[marker] > source.defined[marker]
-                and edited.defined[before] < source.defined[before]):
-            continue  # the source had this text, and nothing else turned into it
+        if marker in source.defined:
+            count = turned[marker]
+        if not count:
+            continue
         out.append(Finding(
             "FID019", ERROR,
-            f"the list marker {before!r} now reads {marker!r}: its character reference was "
-            f"escaped again, and Word prints that text in front of {count} "
+            f"the list marker {before!r} now reads {marker!r}, its character reference spelled "
+            f"out, and Word prints that text in front of {count} "
             f"paragraph{'' if count == 1 else 's'}",
             part=edited.part,
             extra={"before": before, "after": marker, "paragraphs": count,

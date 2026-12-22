@@ -757,7 +757,9 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                 names=source_names,
                 main=source_pkg.main if source_pkg is not None else main_part(source_parts))
         after = list_markers.read(parts, trees, names=name_set, main=main)
-        problem = list_markers.incomplete(before, after)
+        # The comparison knows more: which paragraphs show a marker.
+        problem = next((f.message for f in findings if f.code == "FID000"
+                        and f.extra.get("surface") == list_markers.SURFACE), "") or list_markers.incomplete(before, after)
         items.append(_item(
             list_markers.SURFACE,
             CoverageStatus.SKIPPED if problem else

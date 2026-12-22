@@ -219,8 +219,12 @@ After 0.15.0, `FID019` finds the list of a paragraph as Word for Mac does: by
 numeric id, through the paragraph's `w:numPr`, its style chain, the default
 style, `w:docDefaults` and the table style, with `w:lvlOverride`, list style
 links and the branch of `mc:AlternateContent` that Word reads. A level belongs to
-one paragraph style. A note counts only when the text refers to it. If the
-source's numbering part, or the edited file's numbering or styles, cannot be
+one paragraph style. A note counts only when the text refers to it. When the
+source defines both a marker and its spelled-out text, the paragraphs of the
+edited file are found again in the source, by their text and then by their place,
+and the marker they had there decides. Lists may be renumbered, and items may be
+added or removed. [Rules and limits](../evidence/docx-list-marker-matching/README.md).
+If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.
 Conditional formats of table styles are not read.
 [Word's answers and limits](../evidence/docx-list-marker-resolution/README.md).

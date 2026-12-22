@@ -9,12 +9,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+from collections import Counter
 
 import pytest
 
 from conftest import ROOT, needs_evidence, read_part, repack, run_cli
 from ooxml_integrity import ERROR, WARN, Expectation, LoadedPackage, check, compare, expect, verify
-from ooxml_integrity.list_markers import W, ListMarkers, _Numbering, assess
+from ooxml_integrity import list_markers
+from ooxml_integrity.list_markers import W, ListMarkers, _Level, _Numbering, _Shown, assess
 from ooxml_integrity.policy import apply_baseline, make_baseline
 from ooxml_integrity.xmlutil import fromstring
 
@@ -296,27 +298,189 @@ def test_an_unreadable_copy_matters_only_if_the_source_has_markers(base_docx, tm
 
 # --- text the source already had ----------------------------------------------------
 
-def markers(defined, shown=()):
-    return ListMarkers(NUMBERING, defined=_counter(defined), shown=_counter(shown))
+BODY = ("Invoices are payable within 30 days.", "Late payment attracts statutory interest.")
+GOOD, BAD = "&#8226;", "&amp;#8226;"
 
 
-def _counter(items):
-    from collections import Counter
-    return Counter(items)
+def listed(text, number, level=0):
+    run = f"<w:r><w:t>{text}</w:t></w:r>" if text else ""
+    return (f'<w:p><w:pPr><w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{number}"/></w:numPr></w:pPr>{run}</w:p>')
 
 
-@pytest.mark.parametrize(("source", "edited", "shown", "reported"), [
-    # An unused level already read "&#8226;". A second one does now, and a bullet is gone.
-    (["\u2022", "\u2022", "&#8226;"], ["\u2022", "&#8226;", "&#8226;"], ["&#8226;"], True),
-    # A paragraph started to use the level that always read so.
-    (["\u2022", "&#8226;"], ["\u2022", "&#8226;"], ["&#8226;"], False),
-    # A list with that text was added. No bullet turned into it.
-    (["\u2022", "&#8226;"], ["\u2022", "&#8226;", "&#8226;"], ["&#8226;"], False),
-    # An unused bullet was removed.
-    (["\u2022", "\u2022", "&#8226;"], ["\u2022", "&#8226;"], ["&#8226;"], False),
+def lists(base, path, definitions, *paragraphs, notes=None):
+    """The sample with its last two items replaced by `paragraphs` and with these
+    lists: number -> the marker of each level."""
+    document = read_part(base, DOCUMENT)
+    items = re.findall(r"<w:p>(?:(?!</w:p>).)*?" + re.escape(LIST) + r".*?</w:p>", document, re.S)
+    assert len(items) == 2
+    document = document.replace(items[0], "").replace(items[1], "".join(paragraphs))
+    numbering = "".join(
+        f'<w:abstractNum w:abstractNumId="{n}">' + "".join(
+            f'<w:lvl w:ilvl="{i}"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="{marker}"/></w:lvl>'
+            for i, marker in enumerate(markers)) + "</w:abstractNum>" for n, markers in definitions.items())
+    numbering += "".join(f'<w:num w:numId="{n}"><w:abstractNumId w:val="{n}"/></w:num>' for n in definitions)
+    parts = {DOCUMENT: document.replace('<w:numId w:val="1"/>', '<w:numId w:val="0"/>').encode(),
+             NUMBERING: f'<w:numbering xmlns:w="{W[1:-1]}">{numbering}</w:numbering>'.encode()}
+    if notes is not None:
+        parts[FOOTNOTES] = read_part(base, FOOTNOTES).replace("</w:footnotes>", notes + "</w:footnotes>").encode()
+    return repack(base, path, parts)
+
+
+@pytest.fixture
+def damaged(base_docx, tmp_path):
+    def count(source, edited):
+        """Paragraphs FID019 names. Each side is (definitions, paragraphs)."""
+        paths = [lists(base_docx, tmp_path / f"{n}.docx", side[0], *side[1]) for n, side in enumerate((source, edited))]
+        for pair in (paths, [LoadedPackage.open(p) for p in paths]):
+            found = [f for f in compare(*pair) if f.code in ("FID000", "FID019")]
+            assert [f.code for f in found] in ([], ["FID019"])
+        return found[0].extra["paragraphs"] if found else 0
+    return count
+
+
+def items(number, *texts, level=0):
+    return [listed(text, number, level) for text in texts]
+
+
+A, B = BODY
+
+
+@pytest.mark.parametrize(("source", "edited", "expected"), [
+    # Level 0 is shown, level 1 is not.
+    (({2: [BAD, GOOD]}, items(2, A, B)), ({2: [BAD, BAD]}, items(2, A, B)), 0),
+    (({2: [GOOD, BAD]}, items(2, A, B)), ({2: [BAD, BAD]}, items(2, A, B)), 2),
+    (({2: [GOOD, GOOD]}, items(2, A, B)), ({2: [GOOD, BAD]}, items(2, A, B)), 0),
+    (({2: [GOOD, BAD]}, items(2, A, B)), ({2: [BAD, GOOD]}, items(2, A, B)), 2),
+    (({2: [BAD, BAD]}, items(2, A, B)), ({2: [BAD, BAD]}, items(2, A, B)), 0),
+    (({2: [BAD, GOOD]}, items(2, A, B)), ({2: [GOOD, BAD]}, items(2, A, B)), 0),
+], ids=["inactive-only", "active-only", "unused-control", "switched", "same", "repaired"])
+def test_what_the_reader_saw_decides(damaged, source, edited, expected):
+    assert damaged(source, edited) == expected
+
+
+@pytest.mark.parametrize("numbers", [(2, 3), (3, 2), (7, 9)])
+@pytest.mark.parametrize(("before", "after", "expected"), [
+    # first list, second list -> the markers after the edit
+    ((GOOD, BAD), (GOOD, BAD), 0), ((GOOD, BAD), (BAD, BAD), 1), ((GOOD, BAD), (BAD, GOOD), 1),
+    ((GOOD, GOOD), (BAD, GOOD), 1), ((GOOD, GOOD), (BAD, BAD), 2), ((BAD, BAD), (BAD, BAD), 0),
 ])
-def test_an_older_literal_marker_neither_hides_nor_causes_a_finding(source, edited, shown, reported):
-    assert [f.code for f in assess(markers(source), markers(edited, shown))] == (["FID019"] if reported else [])
+def test_lists_may_be_renumbered(damaged, numbers, before, after, expected):
+    """One item in each of two lists. The edited file numbers them another way."""
+    first, second = numbers
+    source = ({2: [before[0]], 3: [before[1]]}, items(2, A) + items(3, B))
+    edited = ({first: [after[0]], second: [after[1]]}, items(first, A) + items(second, B))
+    assert damaged(source, edited) == expected
+
+
+OLD = ({2: [GOOD], 3: [BAD]}, items(2, "one", "two") + items(3, "three", "four"))
+
+
+@pytest.mark.parametrize(("paragraphs", "expected"), [
+    # Items added to and removed from the list that always read so.
+    (items(2, "one", "two") + items(3, "three", "new", "four", "newer"), 0),
+    (items(2, "one", "two") + items(3, "four"), 0),
+    (items(2, "one") + items(3, "new", "three", "four"), 0),
+    (items(3, "new"), 0),
+    ([], 0),
+    # Its text is edited, or all of it is new.
+    (items(2, "one", "two") + items(3, "third", "fourth"), 0),
+    (items(2, "one", "two") + items(3, "a", "b", "c", "d", "e"), 0),
+    # A bulleted item was given the other list. The reader now sees the text.
+    (items(2, "one") + items(3, "two", "three", "four"), 1),
+], ids=["added", "removed", "added-where-a-bullet-was", "only-new", "none", "edited", "all-new", "restyled"])
+def test_items_come_and_go_in_a_list_that_always_read_so(damaged, paragraphs, expected):
+    assert damaged(OLD, (OLD[0], paragraphs)) == expected
+
+
+@pytest.mark.parametrize(("paragraphs", "expected"), [
+    (items(2, "one", "two") + items(3, "three", "four"), 2),
+    # New items of the damaged list count: Word prints the text there as well.
+    (items(2, "one", "new", "two", "newer") + items(3, "three", "four"), 4),
+    (items(2, "first", "second") + items(3, "three", "four"), 2),
+    (items(2, "a", "b", "c", "d", "e") + items(3, "three", "four"), 5),
+    (items(2, "two") + items(3, "four"), 1),
+    (items(2, "one", "", "two") + items(3, "three", "four"), 3),
+], ids=["same", "added", "edited", "all-new", "removed", "empty-item"])
+def test_every_item_of_an_escaped_list_counts_beside_an_old_one(damaged, paragraphs, expected):
+    assert damaged(OLD, ({2: [BAD], 3: [BAD]}, paragraphs)) == expected
+
+
+def test_a_list_that_only_new_paragraphs_use_is_judged_by_its_definition(damaged):
+    unused = ({2: ["-"], 3: [GOOD], 4: [BAD]}, items(2, A, B))
+    use = items(2, A, B)
+    assert damaged(unused, (unused[0], use + items(4, "new"))) == 0
+    assert damaged(unused, ({2: ["-"], 3: [BAD], 4: [BAD]}, use + items(3, "new"))) == 1
+    assert damaged(unused, ({2: ["-"], 3: [BAD], 4: [GOOD]}, use + items(3, "new"))) == 1
+    # Renumbered, so that only the number of definitions is left to compare.
+    assert damaged(unused, ({2: ["-"], 8: [BAD], 9: [BAD]}, use + items(8, "new"))) == 1
+    assert damaged(unused, ({2: ["-"], 8: [GOOD], 9: [BAD]}, use + items(9, "new"))) == 0
+
+
+def test_a_reused_list_id_says_nothing_when_lists_were_renumbered(damaged):
+    """List 2 is now the one that always read so, and none of its words is left."""
+    source = ({2: [GOOD], 3: [BAD]}, items(2, "one") + items(3, "two"))
+    edited = ({6: [GOOD], 2: [BAD]}, items(6, "one", "new") + items(2, "two edited", "newer"))
+    assert damaged(source, edited) == 0
+
+
+def test_an_escaped_list_is_not_blamed_on_a_new_one_beside_it(damaged):
+    """One list was escaped, and its item shows it. Nothing is left of the other list's
+    words, but it is not needed to explain the one definition that changed."""
+    source = ({2: [GOOD], 3: [GOOD], 4: [BAD]}, items(2, "one") + items(3, "two") + items(4, "three", "four"))
+    edited = ({7: [BAD], 8: [GOOD], 9: [BAD]}, items(7, "one") + items(8, "two") + items(9, "x", "y", "z"))
+    assert damaged(source, edited) == 1
+
+
+def test_repeated_texts_are_found_in_order(damaged):
+    same = ["N/A"] * 6
+    source = ({2: [GOOD], 3: [BAD]}, items(2, *same) + items(3, *same))
+    assert damaged(source, source) == 0
+    assert damaged(source, ({2: [BAD], 3: [BAD]}, source[1])) == 6
+
+
+def test_notes_and_headers_are_compared_apart_from_the_text(base_docx, tmp_path):
+    """Only the footnote's list was escaped. The text has the same words in a list that always read so."""
+    note = ('<w:footnote w:id="98">' + listed("Item", 2) + "</w:footnote>")
+    reference = '<w:p><w:r><w:footnoteReference w:id="98"/></w:r></w:p>'
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", {2: [marker], 3: [BAD]},
+                            *items(3, "Item"), reference, notes=note) for n, marker in enumerate((GOOD, BAD)))
+    assert [f.extra["paragraphs"] for f in compare(source, edited) if f.code == "FID019"] == [1]
+    assert codes(compare(edited, edited), "FID019") == []
+
+
+def test_the_order_of_the_notes_in_their_part_does_not_matter(base_docx, tmp_path):
+    """Both notes read "Item". One list always read so, the other was escaped."""
+    first, second = (f'<w:footnote w:id="{n}">{listed("Item", number)}</w:footnote>' for n, number in ((98, 2), (99, 3)))
+    references = "".join(f'<w:p><w:r><w:footnoteReference w:id="{n}"/></w:r></w:p>' for n in (98, 99))
+    source = lists(base_docx, tmp_path / "source.docx", {2: [GOOD], 3: [BAD]}, references, notes=first + second)
+    for n, notes in enumerate((first + second, second + first)):
+        edited = lists(base_docx, tmp_path / f"{n}.docx", {2: [BAD], 3: [BAD]}, references, notes=notes)
+        assert [f.extra["paragraphs"] for f in compare(source, edited) if f.code == "FID019"] == [1]
+        healthy = lists(base_docx, tmp_path / f"{n}-same.docx", {2: [GOOD], 3: [BAD]}, references, notes=notes)
+        assert codes(compare(source, healthy), "FID019") == []
+
+
+def test_many_equal_paragraphs_do_not_stall_the_comparison(monkeypatch):
+    monkeypatch.setattr(list_markers, "_MAX_EQUAL_PAIRS", 10_000)
+    good, bad = _Level("\u2022", 0), _Level("&#8226;", 1)
+    defined = Counter({"\u2022": 1, "&#8226;": 1})
+    old = [_Shown("first", good, ("2", "0"))] + [_Shown("x", good, ("2", "0"))] * 50_000
+    new = [_Shown("other", bad, ("2", "0"))] + [_Shown("x", bad, ("2", "0"))] * 49_999
+    source = ListMarkers(NUMBERING, defined, paragraphs={"document": old}, levels={("2", "0"): "\u2022"})
+    edited = ListMarkers(NUMBERING, defined, Counter({"&#8226;": 50_000}), {"document": new})
+    found, = assess(source, edited)  # by the list id: list 2 had the character
+    assert found.extra["paragraphs"] == 50_000
+
+
+def test_unreadable_source_styles_matter_when_the_source_has_to_be_asked(base_docx, tmp_path):
+    """Which marker its paragraphs showed is then unknown. That is not a clean result."""
+    source = lists(base_docx, tmp_path / "source.docx", {2: [GOOD, BAD]}, *items(2, A, B))
+    edited = lists(base_docx, tmp_path / "edited.docx", {2: [BAD, GOOD]}, *items(2, A, B))
+    broken = repack(source, tmp_path / "broken.docx", {STYLES: b"<w:styles"})
+    assert codes(compare(broken, edited), "FID000", "FID019") == [("FID000", "error"), ("FID019", "error")]
+    report = verify(edited, against=broken)
+    item, = [i for i in report.coverage.items if i.id == SURFACE]
+    assert item.status.value == "skipped" and "source styles" in item.reason
 
 
 def test_txt002_is_unchanged(pair):
