@@ -256,11 +256,57 @@ def test_a_paragraph_is_checked_as_word_reads_it(base_docx, tmp_path, use, expec
     assert [code for code, _, _ in _numbering_findings(path)] == expected
 
 
-def test_coverage_counts_the_lists_that_were_checked(base_docx, tmp_path):
-    path = _use(_document(base_docx, tmp_path / "paragraph.docx", PLAIN), _branches(GOOD, BAD))
+SHAPES = "http://schemas.microsoft.com/office/word/{}/wordprocessingShape"
+NAMES = {SHAPES.format("2010"): "choice", SHAPES.format("2008/6/28"): "fallback",
+         "http://schemas.microsoft.com/office/mac/drawingml/2008/main": "fallback"}
+
+
+@pytest.mark.parametrize("namespace, read", NAMES.items(), ids=["shapes-2010", "shapes-2008", "mac-2008"])
+@pytest.mark.parametrize("bad", ["choice", "fallback"])
+@pytest.mark.parametrize("definitions, part, broken, use, code", [
+    (PLAIN, None, None, {}, "NUM002"),
+    (WHOLE, _num("2", "1", _override("3")), _num("7", "1"), {}, "NUM002"),
+    (WHOLE, TARGET, '<w:abstractNumId w:val="99"/>', {}, "NUM003"),
+    (WHOLE, _abstract("1", "0"), _abstract("8", "0"), {}, "NUM003"),
+    (WHOLE, LEVEL_0, _level("5"), {}, "NUM004"),
+    (WHOLE, _override("3"), _override("5"), {"level": "3"}, "NUM004"),
+], ids=["paragraph", "num", "target", "abstract", "level", "override"])
+def test_the_whole_namespace_decides_which_branch_is_checked(
+        base_docx, tmp_path, definitions, part, broken, use, code, bad, namespace, read):
+    """What Word reads is reported when it is broken, and only that."""
+    good = GOOD if part is None else part
+    damaged = BAD if part is None else broken
+    branches = _branches(*((damaged, good) if bad == "choice" else (good, damaged)), requires="unk").replace(
+        "urn:example:unknown", namespace)
+    if part is None:
+        path = _use(_document(base_docx, tmp_path / "branches.docx", definitions), branches)
+    else:
+        assert definitions.count(part) == 1
+        path = _document(base_docx, tmp_path / "branches.docx", definitions.replace(part, branches), **use)
+    assert [found for found, _, _ in _numbering_findings(path)] == ([code] if bad == read else [])
+
+
+UNREAD = _branches('<w:numId w:val="2"/>', None, requires="unk")
+
+
+@pytest.mark.parametrize("use, count", [
+    (_branches(GOOD, BAD), 1), (GOOD, 1), (_branches(BAD, None, requires="unk"), 0),
+    # A list that is named only where Word does not read it, or not at all.
+    (f'<w:numPr><w:ilvl w:val="0"/>{UNREAD}</w:numPr>', 0), ('<w:numPr><w:ilvl w:val="0"/></w:numPr>', 0),
+    (f"<w:numPr>{_both(UNREAD)}</w:numPr>", 0), ("", 0),
+], ids=["branches", "plain", "unread-list", "unread-id", "no-id", "unread-inside-read", "nothing"])
+@pytest.mark.parametrize("related", [True, False], ids=["with-numbering", "without"])
+def test_coverage_counts_the_lists_that_were_checked(base_docx, tmp_path, use, count, related):
+    path = _use(_document(base_docx, tmp_path / "paragraph.docx", PLAIN), use)
+    if not related:
+        relationships = read_part(path, "word/_rels/document.xml.rels")
+        path = repack(path, tmp_path / "unrelated.docx", {"word/_rels/document.xml.rels": re.sub(
+            r'<Relationship [^>]*relationships/numbering"[^>]*/>', "", relationships).encode()})
+        assert [code for code, _, _ in _numbering_findings(path)] == ["NUM001"] * count
     result = run_cli("check", str(path), "--no-config", "--json", "--coverage")
     items = {i["id"]: i for i in json.loads(result.stdout)["files"][0]["coverage"]["items"]}
-    assert (items["docx.numbering"]["status"], items["docx.numbering"]["count"]) == ("checked", 1)
+    item = items["docx.numbering"]
+    assert (item["status"], item["count"]) == ("checked" if count else "not-present", count)
 
 
 def test_the_branch_word_reads():

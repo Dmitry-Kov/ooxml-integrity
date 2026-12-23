@@ -52,7 +52,9 @@ a point comment with ordinary marker order. Baseline v4 still applies.
   first `mc:Choice` whose namespaces it knows, else the `mc:Fallback`. Errors for
   a definition inside such a group disappear. A paragraph's list that stands only
   in a skipped branch is no longer checked or counted in coverage, and a
-  definition there no longer counts as defined.
+  definition there no longer counts as defined. A namespace is known when
+  [Word was seen to know it](../evidence/word-choice-namespaces/README.md).
+  `docx.numbering` coverage no longer counts list properties that name no list.
 - XML parts with an `.XML` suffix, an XML content type, or a main-document
   relationship that requires XML are parsed, including when a related part's
   declared content type is wrong. A malformed related part therefore stays an
