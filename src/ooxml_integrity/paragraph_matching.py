@@ -71,15 +71,17 @@ _CAME_OR_WENT = _MOVED = _REWORDED = 1.0
 _RETYPED = 3.0
 #: So is an id on another paragraph, but it is a rare one. It counts once when several
 #: in a row did that and none after them is in its place: the file may have been
-#: numbered again. It counts most when that cannot be. A tool that gives out new ids
-#: while saving gives the first ones to the first paragraphs, so one file begins with
-#: all ids of the other. When it counts, that is easy to see. Otherwise the same ids
-#: in the same order are the old ones, unless a paragraph came or went: then every id
-#: after it may name the next one.
-_ID_REUSED, _ID_COUNTED_AGAIN, _ID_KEPT = 2.0, 1.0, 3.0
-#: One text that is the same by chance is little to explain. When all of them are,
-#: only in another order, the paragraphs did trade places.
-_CHANCE, _ALL_BY_CHANCE = 0.25, 1.0
+#: numbered again. When that cannot be, it counts a little more than other words under
+#: the old id, so in a longer row the ids win. A tool that gives out new ids while
+#: saving gives the first ones to the first paragraphs. When it counts, that is easy to
+#: see. Otherwise one file begins with all ids of the other, and an id is gone or new
+#: where a paragraph came or went. Two that traded their texts can as well be two that
+#: moved: there the weight is the usual one.
+_ID_REUSED, _ID_COUNTED_AGAIN, _ID_KEPT = 2.0, 1.0, 3.25
+#: Texts that are the same by chance are little to explain. In one disagreement they
+#: hang together: when all labels of a list move on by one, that is one thing that
+#: happened, however long the list is.
+_CHANCE = 0.25
 
 
 def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[int, int]:
@@ -92,7 +94,10 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
     if counted and len(written[0]) != len(written[1]):
         by_id = {}  # counted again while saving: such an id is a place
     shorter = min(map(len, written))
-    pairs, signs, wrong = _settled(source, edited, by_text, by_id, counted, written[0][:shorter] == written[1][:shorter])
+    named = set(ids[0].values()), set(ids[1].values())
+    between = _between(by_id, named, (len(source), len(edited)))
+    pairs, signs, wrong = _settled(source, edited, by_text, by_id, between, named, counted,
+                                   written[0][:shorter] == written[1][:shorter])
     # An id alone is believed unless the texts nearest to it speak against the ids.
     taken = set(pairs.values())
     for n, m in by_id.items():
@@ -103,19 +108,37 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
     return _in_place(source, edited, pairs, {n for n, m in pairs.items() if by_id.get(n) == m})
 
 
-def _settled(source: Sequence[Paragraph], edited: Sequence[Paragraph], by_text: dict[int, int],
-             by_id: dict[int, int], counted: bool, alike: bool) -> tuple[dict[int, int], list[int], set[int]]:
+def _between(by_id: dict[int, int], named: tuple[set[int], set[int]], lengths: tuple[int, int]) -> dict[int, int]:
+    """Edited position -> source position of paragraphs without an id of their own that
+    stand between the same two with one, or at the same end, and are as many as before."""
+    out: dict[int, int] = {}
+    last = -1, -1
+    for n, m in [*sorted(by_id.items()), lengths[::-1]]:
+        if m - last[1] == n - last[0] > 1:
+            new, old = range(last[0] + 1, n), range(last[1] + 1, m)
+            if named[1].isdisjoint(new) and named[0].isdisjoint(old):
+                out.update(zip(new, old))
+        last = n, m
+    return out
+
+
+def _settled(source: Sequence[Paragraph], edited: Sequence[Paragraph], by_text: dict[int, int], by_id: dict[int, int],
+             between: dict[int, int], named: tuple[set[int], set[int]], counted: bool, alike: bool,
+             ) -> tuple[dict[int, int], list[int], set[int]]:
     """The pairs by text, or by id where that explains a disagreement with fewer changes.
 
     Also the edited positions where both signs can be compared, in order, and those
     where the ids turned out to name other paragraphs. A disagreement can go on from
-    one paragraph to the next, so all that hang together are settled at once. The ids
-    are `counted` ones, or `alike` in both files as far as the shorter one goes.
+    one paragraph to the next, so all that hang together are settled at once. One
+    without an id is `between` two that have one, and goes with them. Ids that occur
+    once are at the positions `named` in the source and in the edited story. They are
+    `counted` ones, or `alike` in both files as far as the shorter one goes.
     """
     agreed = sorted(n for n, m in by_text.items() if by_id.get(n) == m)
     line = _in_order({n: by_text[n] for n in agreed})
     places = [n for n, _ in line], [m for _, m in line]
-    text_of, id_of = ({m: n for n, m in pairs.items()} for pairs in (by_text, by_id))
+    stay = {**between, **by_id}
+    text_of, id_of = ({m: n for n, m in pairs.items()} for pairs in (by_text, stay))
     pairs, signs, wrong = dict(by_text), list(agreed), set()
     done: set[int] = set(agreed)
 
@@ -125,36 +148,44 @@ def _settled(source: Sequence[Paragraph], edited: Sequence[Paragraph], by_text: 
         return len(some) - len(_in_order(kept))
 
     for start in sorted(by_text):
-        if start in done or start not in by_id and by_text[start] not in id_of:
+        if start in done or start not in stay and by_text[start] not in id_of:
             continue
         found, waiting = {start}, [start]
         while waiting:
             n = waiting.pop()
-            for pair, back in ((by_id, text_of), (by_text, id_of)):
+            for pair, back in ((stay, text_of), (by_text, id_of)):
                 other = back.get(pair[n]) if n in pair else None
                 if other is not None and other not in found:
                     found.add(other)
                     waiting.append(other)
         done |= found
-        texts, ids = ({n: pair[n] for n in found if n in pair} for pair in (by_text, by_id))
-        everyone = found, {*texts.values(), *ids.values()}
+        texts, stays = ({n: pair[n] for n in found if n in pair} for pair in (by_text, stay))
+        ids = {n: m for n, m in stays.items() if n in by_id}
+        if not ids:
+            continue
+        before = {*texts.values(), *stays.values()}
 
         def left(some: dict[int, int]) -> int:
-            return len(everyone[0]) - len(some) + len(everyone[1]) - len(some)
+            return len(found) - len(some) + len(before) - len(some)
 
-        in_a_row = len(ids) > 1 and not (agreed and agreed[-1] > min(found))
-        # When every text is still there the paragraphs can have traded places.
-        old_ids = left(texts) > 0 and not counted and not (alike and left(ids))
-        reused = _ID_KEPT if old_ids else _ID_COUNTED_AGAIN if in_a_row else _ID_REUSED
-        cost_of_texts = _CAME_OR_WENT * left(texts) + _MOVED * moved(texts) + reused * len(ids)
-        chance = _CHANCE if left(texts) else _ALL_BY_CHANCE
-        cost_of_ids = _CAME_OR_WENT * left(ids) + _MOVED * moved(ids) + chance * len(texts) + sum(
+        traded = not left(texts)
+        # Has a paragraph after them kept its id? Is an id of theirs gone, or new?
+        later = bool(agreed) and agreed[-1] > min(found)
+        lost = not named[1].isdisjoint(found - stays.keys()) or not named[0].isdisjoint(before - set(stays.values()))
+        if not counted and (later or not alike or not lost):
+            wrong_ids = (_ID_REUSED if traded and len(found) == 2 else _ID_KEPT) * len(ids)
+        elif traded:
+            wrong_ids = _ID_REUSED  # none came or went, so they were counted once more
+        else:
+            wrong_ids = (_ID_REUSED if later or len(ids) == 1 else _ID_COUNTED_AGAIN) * len(ids)
+        cost_of_texts = _CAME_OR_WENT * left(texts) + _MOVED * moved(texts) + wrong_ids
+        cost_of_ids = _CAME_OR_WENT * left(stays) + _MOVED * moved(stays) + _CHANCE + sum(
             0 if source[m].text == edited[n].text else
             _REWORDED if _reworded(_words(source[m].text), _words(edited[n].text)) else _RETYPED for n, m in ids.items())
         if cost_of_ids < cost_of_texts:
             for n in texts:
                 del pairs[n]
-            pairs.update(ids)
+            pairs.update(stays)
         else:
             wrong |= found
         signs += found
@@ -197,8 +228,7 @@ def _in_place(source: Sequence[Paragraph], edited: Sequence[Paragraph], pairs: d
 
         _, moving = _cheapest(*rest, cost)
         in_place, staying = _cheapest(new, old, cost)
-        chance = sum(1 for n, m in crossed.items() if in_place.get(n) != m)
-        if staying + _CHANCE * chance < moving + _MOVED * len(moved):
+        if staying + _CHANCE < moving + _MOVED * len(moved):
             for n in crossed:
                 del out[n]
             # Repeated texts are aligned later, with their lists.

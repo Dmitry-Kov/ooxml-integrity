@@ -533,6 +533,37 @@ def test_items_side_by_side_that_take_the_next_label_stay_where_they_are(
         assert report.exit_code == bool(expected)
 
 
+@pytest.mark.parametrize("label", [lambda n: "ABCDEFGHIJKLMN"[n] * 3, lambda n: f"Plan {n}"], ids=["names", "sentences"])
+@pytest.mark.parametrize("length", [2, 8, 9, 10, 13])
+def test_the_damaged_item_is_found_at_every_place_of_a_row(label, length):
+    """One item always read so. After the labels moved on, another one does as well, or none."""
+    def side(texts, escaped):
+        story = [_Shown(text, _Level("&#8226;" if n in escaped else "\u2022", int(n in escaped)), (str(2 + (n in escaped)), "0"),
+                        f"{7919 * (n * n + 5):08X}") for n, text in enumerate(texts)]
+        return ListMarkers(NUMBERING, Counter({"\u2022": 1, "&#8226;": 1}), Counter(p.level.marker for p in story),
+                           {"document": story}, {("2", "0"): "\u2022", ("3", "0"): "&#8226;"})
+
+    before, after = ([label(n + later) for n in range(length)] for later in (0, 1))
+    for always in range(length):
+        for another in range(length):
+            found = assess(side(before, {always}), side(after, {always, another}))
+            assert [f.extra["paragraphs"] for f in found] == [1] * (always != another), (always, another)
+
+
+@pytest.mark.parametrize("length", [9, 10])
+@pytest.mark.parametrize("damage", [False, True], ids=["clean", "loss"])
+def test_a_long_row_of_short_labels_through_the_whole_comparison(base_docx, tmp_path, length, damage):
+    names = "Spring Humid Yellow Box Quartz Lemon Hut Draft Mill Onyx Fjord".split()
+    numbers = [2] * (length - 1) + [3]
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", {2: [GOOD], 3: [BAD]}, *(
+        listed(names[k + n], 3 if n and damage and k == length - 2 else number, id=f"{7919 * (k * k + 5):08X}")
+        for k, number in enumerate(numbers))) for n in (0, 1))
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [1] * damage
+        assert report.exit_code == damage
+
+
 @pytest.mark.parametrize("texts", [("Price", "Tax"), ("N/A", "N/A")], ids=["two-texts", "one-text"])
 @pytest.mark.parametrize("number", [2, 7])
 @pytest.mark.parametrize("ids", ["kept", "none", "new"])

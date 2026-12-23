@@ -227,12 +227,14 @@ item. Lists and the levels of a list may be renumbered, ids may be missing or ne
 and items may be added, removed or take over the text of another one. Without ids,
 repeated texts and names that move on side by side can stay ambiguous. Short labels
 such as `2025` and `2026` can also stay so with ids, when those count from 1 or were
-given out again after a paragraph came or went. The result can then be a false ERROR
-or a miss.
+given out again after a paragraph came or went. So can two items that trade texts with
+nothing in common. The result can then be a false ERROR or a miss. How long a list is
+makes no difference.
 [Rules](../evidence/docx-list-marker-matching/README.md),
 [items](../evidence/docx-list-marker-items/README.md),
 [names](../evidence/docx-list-marker-names/README.md),
-[short labels and limits](../evidence/docx-list-marker-labels/README.md). Which branch Word
+[short labels](../evidence/docx-list-marker-labels/README.md),
+[long rows and limits](../evidence/docx-list-marker-rows/README.md). Which branch Word
 reads depends on [the namespaces it was asked about](../evidence/word-choice-branches/README.md).
 If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.

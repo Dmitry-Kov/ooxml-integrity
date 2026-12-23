@@ -1,0 +1,499 @@
+{
+  "python": "3.12.16",
+  "lengths": [
+    2,
+    14
+  ],
+  "outcomes": {
+    "ids counted from 1: go round: names": {
+      "2 to 8 items": {
+        "false error": 35,
+        "right": 35,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids counted from 1: go round: numbers": {
+      "2 to 8 items": {
+        "false error": 35,
+        "right": 35,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids counted from 1: go round: sentences": {
+      "2 to 8 items": {
+        "right": 37,
+        "false error": 33,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids counted from 1: go round: years": {
+      "2 to 8 items": {
+        "right": 37,
+        "false error": 33,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids counted from 1: move on: names": {
+      "2 to 8 items": {
+        "false error": 28,
+        "right": 77,
+        "missed": 7,
+        "wrong count": 91
+      },
+      "9 to 14 items": {
+        "false error": 63,
+        "wrong count": 559,
+        "right": 183,
+        "missed": 6
+      }
+    },
+    "ids counted from 1: move on: numbers": {
+      "2 to 8 items": {
+        "false error": 28,
+        "right": 77,
+        "missed": 7,
+        "wrong count": 91
+      },
+      "9 to 14 items": {
+        "false error": 63,
+        "wrong count": 559,
+        "right": 183,
+        "missed": 6
+      }
+    },
+    "ids counted from 1: move on: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids counted from 1: move on: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "false error": 63,
+        "wrong count": 559,
+        "right": 183,
+        "missed": 6
+      }
+    },
+    "ids counted from 1: two trade: names": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids counted from 1: two trade: numbers": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids counted from 1: two trade: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids counted from 1: two trade: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: go round: names": {
+      "2 to 8 items": {
+        "false error": 2,
+        "right": 201
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: go round: numbers": {
+      "2 to 8 items": {
+        "false error": 2,
+        "right": 201
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: go round: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: go round: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: move on: names": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: move on: numbers": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: move on: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: move on: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: two trade: names": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids kept: two trade: numbers": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids kept: two trade: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids kept: two trade: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids none, apart: go round: names": {
+      "2 to 8 items": {
+        "false error": 35,
+        "right": 35,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids none, apart: go round: numbers": {
+      "2 to 8 items": {
+        "false error": 35,
+        "right": 35,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids none, apart: go round: sentences": {
+      "2 to 8 items": {
+        "false error": 35,
+        "right": 35,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids none, apart: go round: years": {
+      "2 to 8 items": {
+        "false error": 35,
+        "right": 35,
+        "wrong count": 133
+      },
+      "9 to 14 items": {
+        "false error": 69,
+        "wrong count": 673,
+        "right": 69
+      }
+    },
+    "ids none, apart: move on: names": {
+      "2 to 8 items": {
+        "false error": 28,
+        "right": 77,
+        "missed": 7,
+        "wrong count": 91
+      },
+      "9 to 14 items": {
+        "false error": 63,
+        "wrong count": 559,
+        "right": 183,
+        "missed": 6
+      }
+    },
+    "ids none, apart: move on: numbers": {
+      "2 to 8 items": {
+        "false error": 28,
+        "right": 77,
+        "missed": 7,
+        "wrong count": 91
+      },
+      "9 to 14 items": {
+        "false error": 63,
+        "wrong count": 559,
+        "right": 183,
+        "missed": 6
+      }
+    },
+    "ids none, apart: move on: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids none, apart: move on: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "false error": 63,
+        "wrong count": 559,
+        "right": 183,
+        "missed": 6
+      }
+    },
+    "ids none, apart: two trade: names": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids none, apart: two trade: numbers": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids none, apart: two trade: sentences": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids none, apart: two trade: years": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids one without: go round: names": {
+      "2 to 8 items": {
+        "false error": 2,
+        "right": 201
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: go round: numbers": {
+      "2 to 8 items": {
+        "false error": 2,
+        "right": 201
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: go round: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: go round: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: move on: names": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: move on: numbers": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: move on: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: move on: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: two trade: names": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids one without: two trade: numbers": {
+      "2 to 8 items": {
+        "false error": 14,
+        "right": 147,
+        "wrong count": 42
+      },
+      "9 to 14 items": {
+        "false error": 12,
+        "right": 685,
+        "wrong count": 114
+      }
+    },
+    "ids one without: two trade: sentences": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    },
+    "ids one without: two trade: years": {
+      "2 to 8 items": {
+        "right": 203
+      },
+      "9 to 14 items": {
+        "right": 811
+      }
+    }
+  }
+}

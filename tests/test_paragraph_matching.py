@@ -143,6 +143,100 @@ def test_ids_beside_short_labels_are_not_believed_blindly(source, edited, expect
     assert paired(source, edited)[0] == expected
 
 
+LABELS = {"years": lambda n: str(2003 + n), "numbers": lambda n: str(n + 1), "names": lambda n: chr(97 + n) * 4,
+          "sentences": lambda n: f"fees for the year {2003 + n}"}
+
+
+def _row(label, length, step, ids):
+    """A row before and after every label moved on by `step`."""
+    return [[Paragraph(label(n + 2 + later), id) for n, id in enumerate(ids[:length])] for later in (0, step)]
+
+
+def _whole(source, edited):
+    reliable, by_place = match(source, edited, certain(source, edited), [0] * len(source), [0] * len(edited))
+    return {**by_place, **reliable}
+
+
+@pytest.mark.parametrize("length", [2, 3, 5, 8, 9, 10, 11, 20])
+@pytest.mark.parametrize("step", [1, -1, 2])
+@pytest.mark.parametrize("label", LABELS)
+def test_a_row_of_labels_moves_on_whatever_its_length(label, step, length):
+    """Each equal text used to count against the ids, so from nine labels on they lost.
+    One step of the whole row is one thing that happened."""
+    rng = random.Random(length)
+    ids = [f"{rng.randrange(1 << 31):08X}" for _ in range(length + 2)]
+    source, edited = _row(LABELS[label], length, step, ids)
+    same = {n: n for n in range(length)}
+    assert certain(source, edited) == same
+    # Beside other paragraphs, one of which went, or with one more at the end.
+    first, last, new = (Paragraph(f"{word} paragraph", id) for word, id in zip(("first", "last", "new"), (*ids[-2:], "5EED")))
+    assert certain([first, *source, last], [first, *edited, last]) == {n: n for n in range(length + 2)}
+    assert certain([first, *source, last], [*edited, last]) == {n: n + 1 for n in range(length + 1)}
+    assert certain(source, [*edited, new]) == same
+
+
+@pytest.mark.parametrize("length", [3, 9, 12])
+@pytest.mark.parametrize("id", ["", "0000AAAA"], ids=["without-an-id", "one-id-for-two"])
+def test_a_paragraph_without_an_id_of_its_own_keeps_its_place_in_a_row(length, id):
+    rng = random.Random(length)
+    for label in LABELS.values():
+        for unnamed in range(length):
+            ids = [f"{rng.randrange(1 << 31):08X}" for _ in range(length)]
+            ids[unnamed] = id
+            source, edited = _row(label, length, 1, ids)
+            if id:  # the other paragraph with it
+                source, edited = ([*side, Paragraph("end", id)] for side in (source, edited))
+            assert _whole(source, edited) == {n: n for n in range(len(source))}, (source, edited)
+
+
+@pytest.mark.parametrize("length", [3, 9, 12])
+@pytest.mark.parametrize("label", LABELS)
+def test_labels_that_go_round_stay_in_their_places(label, length):
+    """December takes the place of January. All texts are still there, and so are the ids."""
+    ids = [f"{7919 * (n * n + 3):08X}" for n in range(length)]
+    texts = [LABELS[label](n + 1) for n in range(length)]
+    for round_ in ([*texts[1:], texts[0]], [texts[-1], *texts[:-1]]):
+        assert certain(*([Paragraph(*item) for item in zip(side, ids)] for side in (texts, round_))) == {
+            n: n for n in range(length)}
+
+
+@pytest.mark.parametrize("length", [3, 9, 12])
+@pytest.mark.parametrize("label", LABELS)
+def test_ids_given_out_again_are_not_believed_in_a_long_row(label, length):
+    """The first item went, or a new one came before it, and every id names the next one."""
+    counted = [f"{n + 1:08X}" for n in range(length + 1)]
+    others = [f"{7919 * (n * n + 3):08X}" for n in range(length + 1)]
+    texts = [LABELS[label](n + 1) for n in range(length)]
+    for ids in (counted, others):
+        whole, short, long = ([Paragraph(*item) for item in zip(side, ids)] for side in (texts, texts[1:], ["new one", *texts]))
+        assert certain(whole, short) == {n: n + 1 for n in range(length - 1)}
+        assert certain(whole, long) == {n + 1: n for n in range(length)}
+    # They count, and one item went from the top to the end.
+    moved = [*texts[1:], texts[0]]
+    assert certain(*([Paragraph(*item) for item in zip(side, counted)] for side in (texts, moved))) == {
+        n: (n + 1) % length for n in range(length)}
+
+
+@pytest.mark.parametrize("after", ["", " end", " end#e7"], ids=["nothing", "no-id", "id"])
+def test_what_follows_two_names_does_not_decide_which_is_which(after):
+    """Similar names that trade places were reworded. Others moved. The paragraph after
+    them stays as it is, and whether it has an id tells nothing about them."""
+    last = {2: 2} if after else {}
+    for one, two in (("Year_2025", "Year_2026"), ("fees_for_2025", "fees_for_2026"), ("FY2025", "FY2026")):
+        assert paired(f"{one}#a7 {two}#d1{after}", f"{two}#a7 {one}#d1{after}")[0] == {0: 0, 1: 1, **last}
+        assert paired(f"{one}#a7 {two}#d1{after}", f"{two}#d1 {one}#a7{after}")[0] == {0: 1, 1: 0, **last}
+    assert paired(f"Spring#a7 Humid#d1{after}", f"Humid#a7 Spring#d1{after}")[0] == {0: 1, 1: 0, **last}
+
+
+@pytest.mark.parametrize("step", [1, -1])
+def test_a_long_row_apart_keeps_its_places_without_ids(step):
+    """Each label crosses the paragraph beside it. Rewording them all explains it better."""
+    for length in range(2, 16):
+        before, after = ([Paragraph(text, "") for n in range(length) for text in (
+            f"fees for the year {2010 + n + later}", f"plain text {n}")] for later in (0, step))
+        assert _whole(before, after) == {n: n for n in range(2 * length)}, length
+
+
 @pytest.mark.parametrize(("before", "now", "same"), [
     ("2025", "2026", True), ("FY2025", "FY2026", True), ("Box", "Boxes", True), ("Q3-2025", "Q4-2025", True),
     ("Spring", "Humid", False), ("7", "8", False), ("a1", "a2", False), ("2025", "1999", False),
