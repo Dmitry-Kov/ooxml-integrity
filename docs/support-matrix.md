@@ -248,8 +248,10 @@ their order, its kind, author and date are the same, and so are the borders of
 words around and inside it. A space may stand inside the revision or beside it.
 It is lost when two words it kept apart run together for a reader who accepts or
 who rejects the revisions. The same holds for an ordinary space beside a revision,
-also when one of the words was replaced, unless the reader sees the words joined
-without rejecting anything. A whole revision that moved to another place is still a
+also when one or both of the words were replaced or a new word was typed there,
+unless the reader sees the words joined without rejecting anything. So `sales` typed
+onto a deleted `original` is an ERROR, and typed onto an inserted word it is a
+rewording. A whole revision that moved to another place is still a
 rewording, but not when a pending space did and two other words now run together or
 part. Runs and revision
 ids may differ, and ordinary text may come and go between two revisions or inside
@@ -263,7 +265,8 @@ Measurements and limits: [the split](../evidence/docx-story-rewording/README.md)
 [visible text and revisions](../evidence/docx-rewording-history/README.md),
 [places of revisions](../evidence/docx-revision-places/README.md),
 [spaces at their edges](../evidence/docx-revision-borders/README.md),
-[every joint of a revision](../evidence/docx-revision-joints/README.md).
+[every joint of a revision](../evidence/docx-revision-joints/README.md),
+[new words beside one](../evidence/docx-revision-neighbours/README.md).
 
 ## PPTX layout
 

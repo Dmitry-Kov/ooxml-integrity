@@ -15,6 +15,7 @@ import itertools
 import random
 import re
 from collections import Counter
+from typing import NamedTuple
 
 import pytest
 
@@ -357,6 +358,55 @@ def test_two_deleted_numbers_do_not_become_one(compared, story):
     before = run("From ") + one + run(" to ") + two + run(" days of notice")
     assert compared(story, before, run("From ") + one + two + end) == MISSING
     assert compared(story, before, run("From ") + one + run(" ") + two + end) == CHANGED
+
+
+def beside(name, before, after, control):
+    end = run(" before the deadline specified in the agreement")
+    return pytest.param(*(text + end for text in (before, after, control)), id=name)
+
+
+ORIGINAL, FINAL = deleted("original", number=3, author="A"), ins(" final ", number=3, author="A")
+
+
+@every_story
+@pytest.mark.parametrize(("before", "after", "control"), [
+    # A new word typed onto deleted text. Accepting shows two words, rejecting one.
+    beside("after-a-deletion", run("Review the ") + ORIGINAL + run(" contract"),
+           run("Review the ") + ORIGINAL + run("sales contract"), run("Review the ") + ORIGINAL + run(" sales contract")),
+    beside("before-a-deletion", run("Review the ") + ORIGINAL + run(" contract"),
+           run("Review the signed") + ORIGINAL + run(" contract"), run("Review the signed ") + ORIGINAL + run(" contract")),
+    beside("into-a-deletion", run("Review the ") + deleted("first draft") + run(" contract"),
+           run("Review the ") + deleted("first") + run("signed") + deleted(" draft", number=9) + run(" contract"),
+           run("Review the ") + deleted("first") + run(" signed") + deleted(" draft", number=9) + run(" contract")),
+    beside("at-the-start", deleted("Draft", number=3) + run(" of the sales contract"),
+           run("Final") + deleted("Draft", number=3) + run(" of the lease contract"),
+           run("Final ") + deleted("Draft", number=3) + run(" of the lease contract")),
+    # Both words around a revision are new, and what it separates goes with one of them.
+    beside("both-words-of-an-insertion", run("Approve the ") + FINAL + run("invoice"),
+           run("Approve our") + FINAL + run("estimate"), run("Approve our ") + FINAL + run("estimate")),
+    beside("both-words-of-a-space", run("Confirm the payment ") + SPACE + run("date"),
+           run("Confirm the") + SPACE + run("invoice"), run("Confirm the ") + SPACE + run("invoice")),
+    beside("both-words-of-a-deletion", run("Review the ") + ORIGINAL + run(" contract"),
+           run("Review our") + ORIGINAL + run(" lease"), run("Review our ") + ORIGINAL + run(" lease")),
+])
+def test_new_words_beside_a_revision_stand_apart_from_it(compared, story, before, after, control):
+    assert compared(story, before, after) == MISSING
+    assert compared(story, before, control) == CHANGED
+    # How the ordinary text is divided into runs says nothing.
+    cut = "</w:t></w:r>" + '<w:r><w:t xml:space="preserve">'
+    for text, expected in ((after, MISSING), (control, CHANGED)):
+        assert compared(story, before, text.replace("the deadline", "the" + cut + " deadline").replace(
+            "Review ", "Rev" + cut + "iew ").replace("Approve ", "Approve" + cut + " ")) == expected
+
+
+@every_story
+def test_a_new_word_the_reader_sees_joined_is_part_of_the_rewording(compared, story):
+    """Typed onto an insertion or into it, it shows without rejecting anything."""
+    end = run(" before the deadline specified in the agreement")
+    before = run("Approve the ") + ins("final", number=3) + run(" invoice") + end
+    assert compared(story, before, run("Approve the ") + ins("final", number=3) + run("sales invoice") + end) == CHANGED
+    assert compared(story, before, run("Approve the ") + ins("fin", number=3) + run("x") + ins("al", number=4) + (
+        run(" invoice")) + end) == CHANGED
 
 
 @every_story
@@ -774,8 +824,8 @@ def _spaces_changed(before, after):
 
 
 def test_no_edit_beside_a_revision_looks_like_a_change_of_it():
-    """Words are typed beside the revisions and into them, not onto another word, or
-    replaced by others with the same spaces around them.
+    """Words are typed beside the revisions and into them with a space on either side,
+    or replaced by others with the same spaces around them.
 
     Not typed and replaced at once: with the word between two revisions gone and a
     new one typed before the space of the second, a space went from one side of a
@@ -789,15 +839,14 @@ def test_no_edit_beside_a_revision_looks_like_a_change_of_it():
         after = list(before)
         for _ in range(rng.randint(1, 3)):
             at = rng.randrange(len(after) + 1)
-            kind, author, text = after[at] if at < len(after) else ("p", "", "")
+            kind, author, text = after[at] if at < len(after) else ("p", "", "  ")
             word = _word(rng, "uvw")
             if index % 2 and kind == "p":
                 after[at:at + 1] = [("p", "", text[:text.startswith(" ")] + word.strip() + (" " if text.endswith(" ") else ""))]
             elif index % 2 == 0 and kind != "p" and len(text) > 1:
-                after[at:at + 1] = [(kind, author, text[:1]), ("p", "", word), (kind, author, text[1:])]
+                after[at:at + 1] = [(kind, author, text[:1]), ("p", "", f" {word} "), (kind, author, text[1:])]
             elif index % 2 == 0:
-                sides = [side[0] == "p" for side in (after[at - 1:at] or [("",)]) + (after[at:at + 1] or [("",)])]
-                after.insert(at, ("p", "", " " * sides[0] + word + " " * sides[1]))
+                after.insert(at, ("p", "", f" {word} "))
         assert not _spaces_changed(before, after), (before, after)
 
 
@@ -815,7 +864,9 @@ def _joined(before, after):
     """Whether a reader who rejects everything finds two characters side by side, or
     apart, that were not, and one who accepts everything does not see it there.
 
-    Every character occurs once, so it is clear which one is which.
+    Every character occurs once, so it is clear which one is which. Words typed onto
+    another one are not covered: see `_met`. evidence/docx-revision-joints/measure.py
+    counts with this one.
     """
     def read(pieces, rejected):
         """{character: (its number, whether a space comes before it)}, and what belongs to a revision."""
@@ -856,30 +907,160 @@ def _joined(before, after):
                for lost, span in differences(True))
 
 
+class _Told(NamedTuple):
+    """A character of a reading, and what stands between it and the one before."""
+    name: str
+    pending: bool
+    apart: bool
+    #: revised characters and spaces that are left out there, or a pending space
+    crossed: frozenset
+    #: places of the whole text between the two, and those with an ordinary space
+    places: frozenset
+    spaces: frozenset
+
+
+def _told(pieces, rejected):
+    """A text with every revision accepted or rejected. Each character has a name of its
+    own, and so has a revision that is only a space: its fourth entry."""
+    out, crossed, spaces, apart, place, last = [], set(), set(), False, 0, -1
+    for kind, _, text, name in pieces:
+        shown = kind == "p" or (kind == "ins") != rejected
+        if kind != "p" and not text.strip():
+            crossed.add(name)
+        for char in text:
+            if char == " ":
+                apart = apart or shown
+                spaces |= {place} if kind == "p" else set()
+                continue
+            if shown:
+                out.append(_Told(char, kind != "p", apart, frozenset(crossed), frozenset(range(last + 1, place + 1)),
+                                 frozenset(spaces)))
+                crossed, spaces, apart, last = set(), set(), False, place
+            else:
+                crossed.add(char)
+            place += 1
+    return out
+
+
+def _met(before, after):
+    """Whether two characters stand together after an edit, or one space apart, where
+    only a reader who rejects everything finds that out.
+
+    An independent reading of what `revision_borders` does. It needs no matching:
+    every character has a name.
+    """
+    def changes(rejected):
+        """(lost or gained, for the same two characters, places of the edited text)"""
+        old, new = _told(before, rejected), _told(after, rejected)
+        at = {told.name: n for n, told in enumerate(old)}
+        across = {name: n for n, told in enumerate(old) for name in told.crossed}
+        ends = lambda n: 0 < n < len(old)  # noqa: E731
+        for x, y in zip(new, new[1:]):
+            were = []  # was there a space where each of the two, or what is left out, stood?
+            for told, step in ((x, 1), (y, 0)):
+                if told.name in at:
+                    n = at[told.name] + step
+                    if ends(n) or told.pending:
+                        were.append(not ends(n) or old[n].apart)
+            beside = list(were)
+            for name in y.crossed:
+                n = across.get(name, 0)
+                were.append(not ends(n) or old[n].apart)
+            alike = x.name in at and at.get(y.name) == at[x.name] + 1
+            if any(were) and not y.apart:
+                yield True, alike, y.places
+            elif were and not any(beside or were) and y.apart:
+                yield False, alike, y.spaces
+
+    seen = {(lost, place) for lost, _, places in changes(False) for place in places}
+    return any((lost or alike) and not any((lost, place) in seen for place in places)
+               for lost, alike, places in changes(True))
+
+
+def _named(rng):
+    """Random pieces whose letters occur once. Some revisions are only a space."""
+    letters = iter(rng.sample("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 62))
+    out = []
+    for n, (kind, author, text) in enumerate(_pieces(rng)):
+        if kind != "p" and rng.random() < 0.25:
+            text = " "
+        text = re.sub("[^ ]", lambda _: next(letters), text)
+        if out and out[-1][:2] == (kind, author):  # one text between two revisions, and one revision
+            out[-1] = kind, author, out[-1][2] + text, out[-1][3]
+        else:
+            out.append((kind, author, text, f"piece {n}"))
+    return out, letters
+
+
+def _edited_beside_revisions(rng, pieces, letters):
+    """Words and spaces outside the revisions are typed, replaced and taken out, and
+    words are typed into the revisions."""
+    out = []
+
+    def word():
+        text = "".join(itertools.islice(letters, rng.randint(1, 2)))
+        return rng.choice((text, f"{text} ", f" {text}", f" {text} "))
+
+    for kind, author, text, name in pieces:
+        chance = rng.random()
+        if kind == "p":
+            if chance < 0.15:
+                continue
+            if chance < 0.4:
+                text = rng.choice((text.strip(), text.strip() + " ", " " + text.strip(), f" {text.strip()} "))
+            elif chance < 0.6:
+                text = word()
+        elif chance < 0.1 and len(text.strip()) > 1:
+            cut = rng.randint(1, len(text) - 1)
+            if text[:cut].strip() and text[cut:].strip():
+                out += [(kind, author, text[:cut], name), ("p", "", word(), "")]
+                text = text[cut:]
+        out.append((kind, author, text, name))
+        if kind != "p" and rng.random() < 0.1:
+            out.append(("p", "", word(), ""))
+    return out
+
+
 def test_words_run_together_only_where_the_checker_says_so():
-    """Ordinary words and spaces come and go in random texts of letters that occur once."""
     rng = random.Random(1808)
     seen = Counter()
     for _ in range(12_000):
-        letters = iter(rng.sample("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", 52))
-        before = [(kind, author, re.sub("[^ ]", lambda _: next(letters), text)) for kind, author, text in _one_text_between_revisions(_pieces(rng))]
-        if _note_of(before)[2] is None:
+        before, letters = _named(rng)
+        after = _edited_beside_revisions(rng, before, letters)
+        plain = [[piece[:3] for piece in side] for side in (before, after)]
+        if _note_of(plain[0])[2] is None:
             continue
-        after = []
-        typed = rng.random() < 0.5  # or taken out
-        for kind, author, text in before:
-            chance = rng.random()
-            if kind == "p" and chance < 0.2 and not typed:
-                continue
-            if kind == "p" and chance < 0.5:
-                text = rng.choice((text.strip(), text.strip() + " ", " " + text.strip()))
-            after.append((kind, author, text))
-            if chance > 0.9 and typed:
-                after.append(("p", "", rng.choice((" ", f" {next(letters)} "))))
-        expected = _joined(before, after)
-        assert _spaces_changed(before, after) is expected, (before, after)
+        expected = _met(before, after)
+        assert _spaces_changed(*plain) is expected, (before, after)
         seen[expected] += 1
     assert seen[True] > 300 < seen[False]
+
+
+def test_what_the_reader_sees_at_one_joint_excuses_no_other_one():
+    """ "Paylater" and "assoon" show at once. "firstas" does only when the deletion of
+    "first" is rejected."""
+    before = [("p", "", "Pay "), ("del", "A", "now "), ("del", "B", "first"), ("ins", "A", "soon ")]
+    for typed, lost in (("as", True), (" as", False)):
+        after = [("p", "", "Pay"), ("del", "A", "now "), ("p", "", "later "), ("del", "B", "first"), ("p", "", typed),
+                 ("ins", "A", "soon ")]
+        assert _spaces_changed(before, after) is lost
+
+
+def test_a_long_revision_is_not_read_again_for_every_letter(monkeypatch):
+    """Eight thousand deleted letters took 4.6 seconds: each looked at all the others."""
+    joint, read = revision_borders._Reading.joint, []
+
+    def counted(reading, place):
+        found = joint(reading, place)
+        read.append(1 + sum(right - left for left, right in found.spans))
+        return found
+
+    monkeypatch.setattr(revision_borders._Reading, "joint", counted)
+    text = "word " * 400
+    before = [("p", "", "Report now "), ("del", "A", text), ("p", "", "here on Tuesday")]
+    assert not _spaces_changed(before, [*before[:2], ("p", "", "here on Friday")])
+    assert _spaces_changed(before, [*before[:1], ("del", "A", text.strip()), ("p", "", "here on Friday")])
+    assert sum(read) < 20 * len(text)
 
 
 @every_story

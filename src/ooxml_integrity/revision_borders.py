@@ -7,10 +7,15 @@ may change, so its spaces are compared by what they do.
 
 Both texts are read twice, with every revision accepted and with every one
 rejected. A joint is where two characters stand next to each other in a reading
-and a revision ends there, begins there or was left out between them. The same
-characters are found again in the edited text: those of a revision by their
-number, ordinary ones by the words a reader sees once every revision is accepted.
-Then each joint has to separate what it separated:
+and a revision ends there, begins there or was left out between them. It is found
+again in the edited text in every way there is:
+
+- by the characters of the revisions, which are the same in both texts: the one it
+  stands beside, or the ones that were left out in it;
+- by a pending space without any characters: the one between the same characters;
+- by the ordinary characters beside it, matched by the words a reader sees.
+
+Then it has to separate what it separated:
 
 - A space that a revision holds may go to the text beside it, or come from there.
   It may not be lost or gained: two characters that it separates stay apart.
@@ -18,19 +23,20 @@ Then each joint has to separate what it separated:
   characters it may not come or go where only the reader who rejects the revisions
   would find out, and reworded or not, two words may not run together there. FID018
   reports that when nothing was reworded, and a new word elsewhere does not make it
-  harmless.
+  harmless. A new word next to a revision counts as well: "sales" typed onto a
+  deleted "original" reads "originalsales" once the deletion is rejected.
 
-Words typed between two characters, or taken from between them, leave several joints
-where there was one or one where there were several. Those are compared together.
+A reader who accepts everything finds out when two words run together at the same
+place in that reading, too.
 """
 from __future__ import annotations
 
 from bisect import bisect_left
 from collections import Counter
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
-from itertools import accumulate
+from itertools import accumulate, groupby
 from os.path import commonprefix
 from typing import NamedTuple
 
@@ -59,12 +65,16 @@ class Joint(NamedTuple):
     held: bool
     #: whether a letter or digit stands on both sides
     tight: bool
-    #: positions of the two characters in the text
-    span: tuple[int, int]
+    #: positions of the two characters in the text, or of the two at either end of a word
+    spans: tuple[tuple[int, int], ...]
 
     @property
     def apart(self) -> bool:
         return self.plain or self.held
+
+
+#: The start or the end of a text: whatever stands there has nothing beside it.
+_EDGE = Joint(True, False, False, ())
 
 
 @dataclass
@@ -161,8 +171,11 @@ def _common(old: Sequence[str], new: Sequence[str], start: tuple[int, int], end:
     return pairs + tail[::-1]
 
 
-def same_characters(before: Text, after: Text) -> dict[int, int]:
-    """Position in `before` -> position in `after`. Both hold the same pending characters."""
+def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int]]:
+    """Position in `before` -> position in `after`. Both hold the same pending characters.
+
+    Also the positions in `before` of words that went to another place among them.
+    """
     pairs = dict(zip(before.pending, after.pending))
 
     def gaps(old: list[list[int]], new: list[list[int]]) -> Iterable[tuple[range, range]]:
@@ -190,11 +203,11 @@ def same_characters(before: Text, after: Text) -> dict[int, int]:
                 letters = [p for n in a for p in old[n]], [p for m in b for p in new[m]]
                 for i, j in _alike([before.spelled(old[n]) for n in a], [after.spelled(new[m]) for m in b]):
                     pairs[letters[0][i]] = letters[1][j]
-    taken = set(pairs.values())
-    left = [word for word in whole[0] if pairs.keys().isdisjoint(word)], [word for word in whole[1] if taken.isdisjoint(word)]
+    taken, stayed = set(pairs.values()), set(pairs)
+    left = [word for word in whole[0] if stayed.isdisjoint(word)], [word for word in whole[1] if taken.isdisjoint(word)]
     for _ in gaps(*left):
         pass
-    return pairs
+    return pairs, pairs.keys() - stayed
 
 
 def _alike(old: list[str], new: list[str]) -> Iterable[tuple[int, int]]:
@@ -249,78 +262,172 @@ class _Reading:
                     self._stays[holders] = stays(holders)
         self.place = {position: n for n, position in enumerate(self.shown)}
 
-    def joint(self, first: int, last: int | None = None) -> Joint:
-        """What stands between the characters at places `first` and `last`, by default the next.
+    def joint(self, n: int) -> Joint:
+        """What stands between the characters at places n and n + 1, or at an end of the text."""
+        if not 0 <= n < len(self.shown) - 1:
+            return _EDGE
+        left, right = self.shown[n], self.shown[n + 1]
+        spaces = self._text.spaces[left + 1:right + 1]
+        ends = [self._text.characters[position][0] for position in (left, right)]
+        # A paragraph mark separates whatever stands beside it.
+        return Joint(self._mark in ends or any(space.plain for space in spaces),
+                     any(self._stays[h] for space in spaces for h in space.holders),
+                     all(char.isalnum() for char in ends), ((left, right),))
 
-        Of ordinary words between the two only the spaces at their ends count.
-        """
-        last = first + 1 if last is None else last
-        plain = held = False
-        tight = True
-        for n in range(first, last):
-            left, right = self.shown[n], self.shown[n + 1]
-            spaces = self._text.spaces[left + 1:right + 1]
-            held = held or any(self._stays[h] for space in spaces for h in space.holders)
-            if n in (first, last - 1):
-                ends = [self._text.characters[position][0] for position in (left, right)]
-                # A paragraph mark separates whatever stands beside it.
-                plain = plain or self._mark in ends or any(space.plain for space in spaces)
-                tight = tight and all(char.isalnum() for char in ends)
-        return Joint(plain, held, tight, (self.shown[first], self.shown[last]))
+    def around(self, first: int, last: int) -> Joint:
+        """The joints from place `first` to place `last` with the words between them as
+        one: apart when a space at either end is, or one that a revision holds."""
+        joints = [self.joint(n) for n in range(first, last)]
+        return Joint(joints[0].plain or joints[-1].plain, any(joint.held for joint in joints), False,
+                     joints[0].spans + joints[-1].spans)
+
+    def holds(self, n: int, step: int, known: dict[int, int]) -> bool:
+        """Whether a revision holds a space between the character at place n and the
+        next one in a direction that the other text has as well."""
+        while True:
+            here = self.shown[n]
+            n += step
+            inside = 0 <= n < len(self.shown)
+            other = self.shown[n] if inside else -1 if step < 0 else len(self._text.characters)
+            if any(self._stays[h] for space in self._text.spaces[min(here, other) + 1:max(here, other) + 1]
+                   for h in space.holders):
+                return True
+            if not inside or other in known:
+                return False
+
+    def across(self, position: int) -> int:
+        """The joint in which the character at a position of the text was left out, or
+        that holds the whitespace before it."""
+        return bisect_left(self.shown, position) - 1
 
 
-def _compared(before: _Reading, after: _Reading, same: dict[int, int],
-              back: dict[int, int]) -> Iterable[tuple[Joint, Joint, bool]]:
-    """Joints of the two readings that have to do the same, and whether they stand
-    between the same two characters. One of each two has to do with a revision."""
-    def ends(reading: _Reading, n: int, known: dict[int, int], other: _Reading) -> tuple[int | None, int | None]:
-        """Where the two characters of a joint stand in the other reading."""
-        left, right = (other.place.get(known[p]) if p in known else None for p in reading.shown[n:n + 2])
-        return left, right
+class _Pair(NamedTuple):
+    was: Joint
+    now: Joint
+    #: whether the same two characters stand on both sides
+    alike: bool = False
+    #: only whether two words ran together: other characters stand here than before,
+    #: and a space of a revision can be on the other side of them
+    beside: bool = False
 
-    def between(reading: _Reading, first: int, last: int, known: dict[int, int]) -> bool:
-        """Only characters the other text does not have stand between two places."""
-        return first < last and not any(reading.shown[n] in known for n in range(first + 1, last))
 
-    old = set(before.borders)
-    for m in after.borders:
-        left, right = ends(after, m, back, before)
-        old.update(n for n in (left, None if right is None else right - 1)
-                   if n is not None and 0 <= n < len(before.shown) - 1)
-    #: joints of `before` -> which of their ends still needs a joint of `after`
+def _compared(old: Text, new: Text, before: _Reading, after: _Reading, same: dict[int, int],
+              back: dict[int, int], moved: set[int]) -> Iterator[_Pair]:
+    """Joints of the two readings that have to do the same. One of each two has to do
+    with a revision. `moved` words stand at other joints than before."""
+    def known(first: int, last: int, places: list[int], other: dict[int, int]) -> bool:
+        return any(places[n] in other for n in range(first, last))
+
+    # By the ordinary characters beside a joint, and those of revisions.
+    n_joints, m_joints = set(before.borders), set(after.borders)
+    for joints, reading, others, other, match in ((m_joints, after, n_joints, before, back),
+                                                  (n_joints, before, m_joints, after, same)):
+        for n in tuple(joints):
+            for position, step in zip(reading.shown[n:n + 2], (0, -1)):
+                if position in match and match[position] in other.place:
+                    others.add(other.place[match[position]] + step)
     open_ends: dict[int, list[int | None]] = {}
-    new = set(after.borders)
-    for n in sorted(old):
-        left, right = ends(before, n, same, after)
+    for n in sorted(n_joints):
+        if not 0 <= n < len(before.shown) - 1:
+            continue
+        left, right = (after.place.get(same[p]) if p in same else None for p in before.shown[n:n + 2])
         open_ends[n] = [left, right]
-        new.update(m for m in (left, None if right is None else right - 1)
-                   if m is not None and 0 <= m < len(after.shown) - 1)
-        if left is not None and right is not None and between(after, left, right, back):
-            # With more than one step, something was typed between them.
-            yield before.joint(n), after.joint(left, right), right == left + 1
-            open_ends[n] = [None, None]
-    for m in sorted(new):
-        left, right = ends(after, m, back, before)
-        if left is not None and right is not None and right > left + 1 and between(before, left, right, same):
-            # What stood between them was taken out.
-            yield before.joint(left, right), after.joint(m), False
-            if left in open_ends:
-                open_ends[left][0] = None
-            if right - 1 in open_ends:
-                open_ends[right - 1][1] = None
+        if left is None or right is None or left >= right or known(left + 1, right, after.shown, back):
+            continue
+        was = before.joint(n)
+        if right == left + 1:
+            yield _Pair(was, after.joint(left), alike=True)
+        else:  # something was typed between them
+            yield _Pair(was, after.around(left, right))
+            yield _Pair(was, after.joint(left), beside=True)
+            yield _Pair(was, after.joint(right - 1), beside=True)
+        open_ends[n] = [None, None]
+    for m in sorted(m_joints):
+        if not 0 <= m < len(after.shown) - 1:
+            continue
+        left, right = (before.place.get(back[p]) if p in back else None for p in after.shown[m:m + 2])
+        if left is None or right is None or left + 1 >= right or known(left + 1, right, before.shown, same):
+            continue
+        yield _Pair(before.around(left, right), after.joint(m))  # what stood between them was taken out
+        open_ends.setdefault(left, [None, None])[0] = None
+        open_ends.setdefault(right - 1, [None, None])[1] = None
     for n, (left, right) in open_ends.items():  # beside another word than before
-        if left is not None and left < len(after.shown) - 1:
-            yield before.joint(n), after.joint(left), False
-        if right is not None and right > 0:
-            yield before.joint(n), after.joint(right - 1), False
+        for position, place, step in ((before.shown[n], left, 1), (before.shown[n + 1], right, -1)):
+            if place is None or position in moved:
+                continue
+            was, now = before.joint(n), after.joint(place if step == 1 else place - 1)
+            if was.held and not now.apart and after.holds(place, step, back):
+                yield _Pair(was, now, beside=True)  # the space is on the other side of a new word
+            elif now.held and not was.apart and before.holds(before.place[position], step, same):
+                yield _Pair(was, now._replace(plain=True, held=False))
+            else:
+                yield _Pair(was, now)
+
+    # By the characters of a revision, whatever words stand around it now.
+    last = None
+    for was_at, now_at in zip(old.pending, new.pending):
+        if was_at not in before.place:
+            here = before.across(was_at), after.across(now_at)
+            if here != last:  # a long revision is left out in one joint
+                yield _Pair(before.joint(here[0]), after.joint(here[1]), beside=True)
+                last = here
+            continue
+        n, m = before.place[was_at], after.place[now_at]
+        for step in (0, -1):
+            if before.joint(n + step) is _EDGE:
+                yield _Pair(_EDGE, after.joint(m + step), beside=True)
 
 
-def _strangers(text: Text, reading: _Reading, known: dict[int, int]) -> list[Joint]:
-    """Joints where a revision holds nothing but a space, between two words the other
-    text does not have."""
-    return [reading.joint(n) for n in reading.borders
-            if (left := reading.shown[n]) not in known and left + 1 not in known and reading.shown[n + 1] == left + 1
-            and text.spaces[left + 1].holders]
+def _held_spaces(text: Text, alone: bool) -> dict[Holders, list[int]]:
+    """The places where a revision holds a space, or only those without a character of
+    the same revision beside it."""
+    out: dict[Holders, list[int]] = {}
+    for position, space in enumerate(text.spaces):
+        for holders in space.holders:
+            if not alone or all(text.characters[p][1] != holders for p in (position - 1, position)
+                                if 0 <= p < len(text.characters)):
+                out.setdefault(holders, []).append(position)
+    return out
+
+
+def _same_spaces(old: Text, new: Text, same: dict[int, int], moved: set[int]) -> list[tuple[int, int]] | None:
+    """The lone spaces of the revisions in both texts. None when one is gone.
+
+    A space is the one that stands between the nearest characters both texts have. It
+    can have come together with another one of its revision, or with a character of
+    it, when the word between them was taken out. One that is not there went to
+    another place: they stay in order.
+    """
+    before = _held_spaces(old, alone=True)
+    if not before:
+        return []
+    # The nearest characters around each place, as positions in `new`.
+    size = len(old.characters)
+    since, until = [-1] * (size + 1), [len(new.characters)] * (size + 1)
+    for place in range(1, size + 1):
+        since[place] = since[place - 1] if place - 1 not in same or place - 1 in moved else same[place - 1]
+    for place in range(size - 1, -1, -1):
+        until[place] = until[place + 1] if place not in same or place in moved else same[place]
+    every, alone = (_held_spaces(new, alone=only) for only in (False, True))
+    pairs: list[tuple[int, int]] = []
+    for holders, places in before.items():
+        left: list[int] = []
+        taken: set[int] = set()
+        for (first, last), group in groupby(places, key=lambda place: (since[place] + 1, until[place])):
+            here = list(group)
+            found, held = ([other for other in some.get(holders, []) if first <= other <= last] for some in (alone, every))
+            # As many as before are the same ones. Of fewer, two came together.
+            others = found or held
+            if others:
+                pairs += zip(here, others + others[-1:] * (len(here) - len(others)))
+                taken.update(others)
+            else:
+                left += here
+        free = [other for other in alone.get(holders, []) if other not in taken]
+        if len(left) > len(free):
+            return None
+        pairs += zip(left, free)
+    return pairs
 
 
 def changed(old: Text, new: Text, *, mark: str, accepting: Callable[[Holders], bool],
@@ -329,26 +436,28 @@ def changed(old: Text, new: Text, *, mark: str, accepting: Callable[[Holders], b
 
     Both texts hold the same pending characters under the same revisions.
     """
-    same = same_characters(old, new)
+    same, moved = same_characters(old, new)
+    spaces = _same_spaces(old, new, same, moved)
+    if spaces is None:
+        return True
     back = {after: before for before, after in same.items()}
-    #: places of `old` where a reader who accepts everything finds two words joined
+    #: places of `new` where a reader who accepts everything finds two words joined
     #: (True) or a new space
     seen: dict[bool, set[int]] = {True: set(), False: set()}
     for stays in (accepting, rejecting):
         before, after = _Reading(old, stays, mark), _Reading(new, stays, mark)
-        strangers = _strangers(old, before, same), _strangers(new, after, back)
-        if len(strangers[0]) > len(strangers[1]):
-            return True  # a revision that is nothing but a space, with the words around it
-        pairs = [*_compared(before, after, same, back),
-                 *((a, b, False) for a, b in zip(*strangers))]
-        for was, now, alike in pairs:
-            if was.apart == now.apart:
+        pairs = [*_compared(old, new, before, after, same, back, moved), *(
+            _Pair(before.joint(before.across(a)), after.joint(after.across(b)), beside=True) for a, b in spaces)]
+        for was, now, alike, beside in pairs:
+            lost = was.apart
+            if lost == now.apart or beside and not lost:
                 continue
-            if (was if was.apart else now).held:
+            if not beside and (was if lost else now).held:
                 return True
-            places = range(was.span[0] + 1, was.span[1] + 1)
+            places = [place for left, right in now.spans for place in range(left + 1, right + 1)
+                      if lost or new.spaces[place].plain]
             if stays is accepting:
-                seen[was.apart].update(places)
-            elif (alike or was.apart and now.tight) and seen[was.apart].isdisjoint(places):
+                seen[lost].update(places)
+            elif (alike or lost and now.tight) and seen[lost].isdisjoint(places):
                 return True
     return False

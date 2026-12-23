@@ -25,7 +25,8 @@
   may go to the text beside it, but two words it kept apart must stay apart
   whether the revisions are accepted or rejected. That holds for an ordinary
   space beside a revision too, when only a reader who rejects the revisions would
-  miss it. The order of the notes in the file does not affect the result, also
+  miss it, and for [a new word typed next to one](evidence/docx-revision-neighbours/README.md).
+  The order of the notes in the file does not affect the result, also
   when some notes were edited with tracking and others without.
 - `FID018` also reports a pending revision that [holds other text or stands in
   another place](evidence/docx-revision-places/README.md) while the visible text
