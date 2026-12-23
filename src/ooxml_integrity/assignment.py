@@ -115,7 +115,8 @@ class Assignment:
         """Add as many reworded pairs as the kept ones allow.
 
         `compare` gets the source and the edited items that can be in one, and
-        returns how alike each acceptable pair is.
+        returns how alike each acceptable pair is. Source items may share one
+        answer: it is searched once for all of them.
         """
         even_source, even_edited = self._even("source"), self._even("edited")
         lost = [i for i in range(len(self._keys["source"])) if i not in self.edited_of]
@@ -139,19 +140,34 @@ class Assignment:
 
         owner = {j: (i, True) for i, j in self.edited_of.items()}
         exhausted: set[int] = set()
+        # An answer -> its items, the most alike first, and how many of the first
+        # ones are taken. A taken item never becomes free again.
+        ranked = {id(alike): sorted(alike, key=lambda j: (-alike[j], j)) for alike in {
+            id(alike): alike for alike in candidates.values()}.values()}
+        taken = dict.fromkeys(ranked, 0)
+        no_way_out: set[int] = set()  # answers with only exhausted owners
         # The items that kept most of their text ask first, then by number.
-        best = {i: max(candidates[i].values()) for i in lost if candidates.get(i)}
+        best = {i: candidates[i][ranked[id(candidates[i])][0]] for i in lost if candidates.get(i)}
         asking = sorted(lost, key=lambda i: (-best.get(i, Fraction(0)), i))
         for start in asking:
             previous: dict[int, tuple[int, int, bool] | None] = {start: None}
             queue = deque([start])
             seen: set[Any] = set()
+            searched: set[int] = set()
             found = False
             while queue and not found:
                 i = queue.popleft()
-                alike = candidates.get(i, {})
-                pairs = [(j, False) for j in sorted(alike, key=lambda j: (-alike[j], j))]
-                pairs += [(j, True) for j in kept_neighbours(i, seen)]
+                pairs: list[tuple[int, bool]] = []
+                answer = id(candidates[i]) if i in candidates else None
+                if answer is not None and answer not in searched and answer not in no_way_out:
+                    searched.add(answer)
+                    order = ranked[answer]
+                    while taken[answer] < len(order) and order[taken[answer]] in owner:
+                        taken[answer] += 1
+                    free = order[taken[answer]:taken[answer] + 1]
+                    pairs = [(j, False) for j in free or order]
+                if not (pairs and pairs[0][0] not in owner):
+                    pairs += [(j, True) for j in kept_neighbours(i, seen)]
                 for j, kept in pairs:
                     holder = owner.get(j)
                     if holder is None:
@@ -167,6 +183,7 @@ class Assignment:
                         queue.append(holder[0])
             if not found:
                 exhausted.update(previous)
+                no_way_out |= searched
         self.edited_of = {i: j for j, (i, kept) in owner.items() if kept}
         self.source_of = {j: i for i, j in self.edited_of.items()}
         self.reworded = {i: j for j, (i, kept) in owner.items() if not kept}

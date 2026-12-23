@@ -21,7 +21,7 @@ from urllib.parse import unquote, urlsplit
 
 from lxml import etree
 
-from . import comment_anchors, list_markers
+from . import comment_anchors, list_markers, revision_borders
 from .assignment import Assignment
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
@@ -459,6 +459,8 @@ _WORDS = re.compile(rf"[{_CJK}]|[^\W{_CJK}]+")
 #: Lost items times unclaimed edited items to compare before giving up. Past
 #: it the notes were rewritten wholesale, and every one stays a loss.
 _MAX_REWORDED_PAIRS = 10_000
+#: Edited items that all of them together may match, equal ones counted each.
+_MAX_REWORDED_CANDIDATES = 1_000_000
 #: Characters of revised items to read for those comparisons, likewise.
 _MAX_REWORDED_CHARACTERS = 10_000_000
 #: Characters of a pending revision times those that replaced it to compare.
@@ -476,13 +478,26 @@ class _Wording:
     words: collections.Counter
     #: (character or paragraph mark, the revisions covering it), in order
     pending: tuple[tuple[str, frozenset[tuple]], ...] = ()
-    #: positions in `pending` that whitespace of a revision comes before: how
-    #: much of it, and on which side of text beside the revision, does not matter
-    spaces: frozenset[int] = frozenset()
     #: positions in `pending` that text outside every revision comes before
     breaks: frozenset[int] = frozenset()
     #: positions in `pending` where another w:ins or w:del begins
     joints: frozenset[int] = frozenset()
+    #: every character with the revisions covering it, whitespace included
+    text: tuple[tuple[str, frozenset[tuple]], ...] = ()
+
+    @functools.cached_property
+    def borders(self) -> revision_borders.Borders:
+        """The whitespace between the revisions and the text beside them."""
+        return revision_borders.read(self.text, mark=_MARK, words=_WORDS, accepting=_accepting, rejecting=_rejecting)
+
+
+def _accepting(wrappers: frozenset[tuple]) -> bool:
+    """Whether a character is left once the revisions covering it are accepted."""
+    return not any(w[0] in _HIDDEN for w in wrappers)
+
+
+def _rejecting(wrappers: frozenset[tuple]) -> bool:
+    return not any(w[0] in _INSERTED for w in wrappers)
 
 
 def _wording(item: _Text, known: frozenset[tuple] | None = None) -> _Wording:
@@ -497,37 +512,40 @@ def _wording(item: _Text, known: frozenset[tuple] | None = None) -> _Wording:
         return _Wording(collections.Counter(_WORDS.findall(text)))
     visible: list[str] = []
     pending: list[tuple[str, frozenset[tuple]]] = []
-    spaces: set[int] = set()
+    pieces: list[tuple[str, frozenset[tuple]]] = []
     breaks: set[int] = set()
     joints: set[int] = set()
     chains = dict(record.chains)
     chain: tuple[int, ...] = ()
     last: list[int] = []
+    #: revisions of a character -> those in `known`, None when it goes with the others
+    read: dict[tuple, frozenset[tuple] | None] = {}
     for position, (char, state) in enumerate(record):
         chain = chains.get(position, chain)
-        wrappers = frozenset(state)
-        if known is not None:
-            if any(w[0] in _INSERTED for w in wrappers - known):
-                continue
-            wrappers &= known
-        hidden = any(w[0] in _HIDDEN for w in wrappers)
+        if state not in read:
+            own = frozenset(state)
+            read[state] = own if known is None else own & known if _rejecting(own - known) else None
+        wrappers = read[state]
+        if wrappers is None:
+            continue
+        piece = (char, wrappers)
+        pieces.append(piece)
         # A paragraph mark separates words whatever happens to it.
-        if not hidden or char == _MARK:
+        if char == _MARK or not wrappers or _accepting(wrappers):
             visible.append(char)
         if not wrappers:
             breaks.add(len(pending))
             continue
         if char.isspace() and char != _MARK:
-            spaces.add(len(pending))
             continue
         elements = [number for number, w in zip(chain, state) if w in wrappers]
         if elements != last:
             joints.add(len(pending))
             last = elements
-        pending.append((char, wrappers))
+        pending.append(piece)
     ends = {0, len(pending)}
     return _Wording(collections.Counter(_WORDS.findall("".join(visible))), tuple(pending),
-                    frozenset(spaces), frozenset(breaks - ends), frozenset(joints - ends))
+                    frozenset(breaks - ends), frozenset(joints - ends), tuple(pieces))
 
 
 def _moved_between(before: _Wording, after: _Wording) -> bool:
@@ -565,7 +583,8 @@ def _reworded(before: _Wording, after: _Wording) -> Fraction | None:
     total, now = sum(before.words.values()), sum(after.words.values())
     if not kept or kept * 2 < total or (kept < total and kept == now):
         return None
-    if (before.pending, before.spaces) != (after.pending, after.spaces) or _moved_between(before, after):
+    if before.pending != after.pending or _moved_between(before, after) or revision_borders.changed(
+            before.borders, after.borders, accepting=_accepting, rejecting=_rejecting):
         return None
     return Fraction(2 * kept, total + now)
 
@@ -573,8 +592,8 @@ def _reworded(before: _Wording, after: _Wording) -> Fraction | None:
 def _reworded_pairs(source: list[_Text], edited: list[_Text]) -> dict[int, dict[int, Fraction]]:
     """Which edited items reword which source items, and how alike they are.
 
-    Equal items are compared once. Past either limit there is no answer, and
-    every lost item stays a loss.
+    Equal items are compared once, and equal source items share one answer. Past
+    any of the limits there is none, and every lost item stays a loss.
     """
     kinds: list[dict[Any, list[int]]] = [{}, {}]
     for found, items in zip(kinds, (source, edited)):
@@ -589,7 +608,7 @@ def _reworded_pairs(source: list[_Text], edited: list[_Text]) -> dict[int, dict[
                for j in texts if edited[j][2] is not None}
     equal = {members[0]: members for members in kinds[1].values()}
     read: dict[frozenset[tuple], dict[int, _Wording]] = {}
-    characters = 0
+    characters = found_pairs = 0
     out: dict[int, dict[int, Fraction]] = {}
     for members in kinds[0].values():
         item = source[members[0]]
@@ -605,6 +624,9 @@ def _reworded_pairs(source: list[_Text], edited: list[_Text]) -> dict[int, dict[
         after = {**({} if known else plain), **read[known]}
         shares = {j: share for j, wording in after.items()
                   if (share := _reworded(before, wording)) is not None}
+        found_pairs += sum(len(equal[j]) for j in shares)
+        if found_pairs > _MAX_REWORDED_CANDIDATES:
+            return {}
         alike = {twin: share for j, share in shares.items() for twin in equal[j]}
         if alike:
             out.update(dict.fromkeys(members, alike))
@@ -652,7 +674,9 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
     if reworded is not None and lost:
         def compare_texts(left, right):
             found = _reworded_pairs([source[i] for i in left], [edited[j] for j in right])
-            return {left[a]: {right[b]: share for b, share in alike.items()} for a, alike in found.items()}
+            # Equal source items share one answer, however many there are.
+            shared = {id(alike): {right[b]: share for b, share in alike.items()} for alike in found.values()}
+            return {left[a]: shared[id(alike)] for a, alike in found.items()}
 
         assignment.reword(compare_texts)
         lost = collections.Counter(item[0] for i, item in enumerate(source) if i not in assignment.edited_of)
@@ -745,7 +769,8 @@ def _held(record: tuple | None) -> dict[_Context, list[_Held]]:
     """The non-space characters per revision kind, author and effective date, in order.
 
     Splitting a run, coalescing wrappers, reflowing or renumbering does not
-    change them. Paragraph marks alone do not identify a review.
+    change them. A revision that holds only spaces has none. Paragraph marks
+    alone do not identify a review.
     """
     out: dict[_Context, list[_Held]] = {}
     group: list[tuple[list[_Held], int]] = []
@@ -766,6 +791,9 @@ def _held(record: tuple | None) -> dict[_Context, list[_Held]]:
         inside = bool(state)
         if char.isspace():
             space += not any(w[0] in _INSERTED for w in state)
+            if char != _MARK:
+                for context in _contexts(state):
+                    out.setdefault(context, [])
             continue
         hidden = any(w[0] in _HIDDEN for w in state)
         for context in sorted(_contexts(state)):
@@ -815,34 +843,53 @@ class _Rejected(NamedTuple):
     next_to: bool
     #: deleted characters between it and the last one that is not deleted
     offset: int
+    #: which character it is: its number in the visible text, or in its deletions
+    identity: tuple[frozenset[_Context], int]
+    #: what insertions, and deletions of nothing but spaces, hold between it and
+    #: the one before, with each run of whitespace read as one space
+    between: dict[_Context, list[str]]
 
 
 def _rejected(record: tuple, only: frozenset[_Context] | None = None) -> list[_Rejected]:
     """The text once every revision is rejected, without deletions outside `only`."""
     out: list[_Rejected] = []
     spaced, next_to, offset = False, True, 0
+    numbers: dict[frozenset[_Context], int] = {}
+    between: dict[_Context, list[str]] = {}
     for char, state in record:
-        if any(w[0] in _INSERTED for w in state):
-            continue
         contexts = _contexts(state)
+        inserted, space = not _rejecting(state), char.isspace()
+        if (inserted or space) and char != _MARK:
+            for context in contexts:
+                held = between.setdefault(context, [])
+                if not (space and held and held[-1] == " "):
+                    held.append(" " if space else char)
+        # A character of the visible text has the same number in both files.
+        holders = frozenset() if _accepting(state) else contexts
+        number = numbers.get(holders, 0)
+        if not space:
+            numbers[holders] = number + 1
+        if inserted:
+            continue
         if only is not None and contexts:
             contexts &= only
             next_to &= bool(contexts)
-        if char.isspace():
+        if space:
             spaced = True
         elif contexts or not state:
-            out.append(_Rejected(char, contexts, spaced and bool(out), next_to, offset))
-            spaced, next_to, offset = False, True, offset + 1 if contexts else 0
+            out.append(_Rejected(char, contexts, spaced and bool(out), next_to, offset, (holders, number), between))
+            spaced, next_to, offset, between = False, True, offset + 1 if contexts else 0, {}
     return out
 
 
 def _rearranged(record: tuple, now: tuple, same: frozenset[_Context]) -> tuple[set[_Context], set[_Context]]:
-    """Deletions that hold what they held, in another order or with other spaces around them.
+    """Revisions that hold what they held, in another order or with other spaces around them.
 
     `same` are the revisions that kept their characters and places. Two
     deletions in one place can still have changed their order. And rejecting
-    them must leave the same spaces: "old" and a deleted " fee" become
-    "oldfee" without its space.
+    all revisions must leave the same spaces: "old" and a deleted " fee" become
+    "oldfee" without its space, and "now" and "here" become "nowhere" when the
+    insertion between them takes the space before it.
     """
     before, after = _rejected(record, same), _rejected(now, same)
     order: set[_Context] = set()
@@ -851,11 +898,19 @@ def _rearranged(record: tuple, now: tuple, same: frozenset[_Context]) -> tuple[s
         # Of two equal characters nobody can tell which one is whose.
         if old.char != new.char:
             order |= old.contexts | new.contexts
-    if not order and [entry.char for entry in before] == [entry.char for entry in after]:
-        for n, (old, new) in enumerate(zip(before, after)):
-            if n and old.spaced != new.spaced and old.next_to and new.next_to:
-                spaces |= old.contexts | before[n - 1].contexts
-    return order, spaces
+    if order:
+        return order, spaces
+    alike = [entry.char for entry in before] == [entry.char for entry in after]
+    # When a revision outside `same` left other text, only what stands between
+    # the same two characters can be compared.
+    pairs = {(first.identity, second.identity): second for first, second in zip(after, after[1:])}
+    for n, (first, old) in enumerate(zip(before, before[1:]), 1):
+        new = after[n] if alike else pairs.get((first.identity, old.identity))
+        if new is None or old.spaced == new.spaced or not (old.next_to and new.next_to):
+            continue
+        blamed = {c for c, held in old.between.items() if held != new.between.get(c)} | old.contexts | first.contexts
+        spaces |= blamed or old.between.keys()
+    return order, spaces & same
 
 
 def _altered_revisions(current: Any, record: tuple, now: tuple | None) -> list[_ReviewLoss]:
@@ -892,10 +947,13 @@ def _altered_revisions(current: Any, record: tuple, now: tuple | None) -> list[_
         rest = after.get(context, [])
         kept = (_common_length(*("".join(h.char for h in side) for side in (characters, rest)))
                 if state == "altered" else len(rest))
-        # What is left now, where, and the spaces a reviewer gets back around it.
+        # What is left now, where, and the spaces a reviewer gets back around it,
+        # or in its place when it is an insertion.
         left = [[h.char, h.place, h.spaced] for h in rest]
-        around = [[entry.offset, entry.spaced, rejected[n + 1].spaced if n + 1 < len(rejected) else False]
-                  for n, entry in enumerate(rejected) if context in entry.contexts]
+        around: list[Any] = [
+            [entry.offset, entry.spaced, rejected[n + 1].spaced if n + 1 < len(rejected) else False]
+            for n, entry in enumerate(rejected) if context in entry.contexts]
+        around += [entry.spaced for n, entry in enumerate(rejected) if n and context in entry.between]
         text = "".join(entry.char for entry in _rejected(now, same)) if context in order else ""
         out.append(_ReviewLoss(current, full, *context, state, kept, len(characters), (left, around, text)))
     return out

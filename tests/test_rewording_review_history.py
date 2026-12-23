@@ -19,7 +19,7 @@ import pytest
 
 from conftest import ROOT, needs_evidence, read_part, repack
 from ooxml_integrity import ERROR, INFO, WARN, Expectation, compare, expect, verify
-from ooxml_integrity import fidelity
+from ooxml_integrity import fidelity, revision_borders
 from ooxml_integrity.fidelity import W, _text_fact, _unmatched
 from ooxml_integrity.policy import apply_baseline, fingerprint, make_baseline
 from ooxml_integrity.xmlutil import fromstring
@@ -231,6 +231,77 @@ def test_words_in_a_text_box_are_not_glued_to_the_text_around_it(compared, story
     assert compared(story, inside, inside.replace("March", "April").replace("previous", "earlier")) == MISSING
 
 
+# Pieces of a text with pending revisions: deletions of A and B, an insertion of A.
+NOW, HERE, ON = deleted("now ", number=1, author="A"), run("here"), deleted(" on", number=2, author="B")
+RIGHT = ins("right ", number=3, author="A")
+
+
+def of(author, revision_xml):
+    return revision_xml.replace('w:author="B"', f'w:author="{author}"')
+
+
+#: name -> (before, after without a space or with it elsewhere, whether a reviewer gets the same words back)
+SPACES = {
+    "of-one-deletion": (NOW + HERE + ON, NOW.replace("now ", "now") + HERE + ON, False),
+    "of-the-other-deletion": (NOW + HERE + ON, NOW + HERE + ON.replace(" on", "on"), False),
+    "of-one-deletion-one-author": (NOW + HERE + of("A", ON), NOW.replace("now ", "now") + HERE + of("A", ON), False),
+    "from-one-deletion-to-the-other": (NOW + HERE + deleted("on", number=2, author="A"),
+                                       NOW.replace("now ", "now") + HERE + of("A", ON), False),
+    "beside-a-deletion": (deleted("now", number=1) + run(" here"), deleted("now", number=1) + run("here"), False),
+    "out-of-a-deletion": (NOW + HERE, NOW.replace("now ", "now") + run(" here"), True),
+    "into-a-deletion": (deleted("now", number=1) + run(" here"), deleted("now ", number=1) + run("here"), True),
+    "doubled-in-a-deletion": (NOW + HERE, NOW.replace("now ", "now  ") + HERE, True),
+    "before-an-insertion": (run("now ") + RIGHT + HERE, run("now") + RIGHT.replace("right ", " right ") + HERE, False),
+    "after-an-insertion": (run("now ") + RIGHT + HERE, run("now ") + RIGHT.replace("right ", "right") + run(" here"), True),
+}
+
+
+@every_story
+@pytest.mark.parametrize("name", SPACES)
+def test_a_reworded_day_does_not_excuse_a_lost_space(base_docx, tmp_path, compared, story, name):
+    """The same change is an error (FID018) when nothing was reworded."""
+    before, after, same = SPACES[name]
+    start, tuesday, friday = run("Report "), run(" as agreed on Tuesday"), run(" as agreed on Friday")
+    assert compared(story, start + before + tuesday, start + before + friday) == CHANGED
+    assert compared(story, start + before + tuesday, start + after + friday) == (CHANGED if same else MISSING)
+    found, = histories(base_docx, tmp_path, story, start + before + tuesday, start + after + tuesday)
+    assert {(f.code, f.severity, f.extra["revision"]) for f in found} == (
+        set() if same else {("FID018", ERROR, "altered")})
+
+
+@every_story
+def test_a_lost_space_is_an_error_beside_a_reworded_word(compared, story):
+    end = run(" as agreed on Tuesday")
+    assert compared(story, run("Report ") + NOW + HERE + ON + end,
+                    run("Report ") + NOW.replace("now ", "now") + run("there") + ON + end) == MISSING
+    # Rejecting the insertion gave "now here" and gives "thenhere".
+    assert compared(story, run("now ") + RIGHT + HERE + end,
+                    run("then") + RIGHT.replace("right ", " right ") + HERE + end) == MISSING
+
+
+@every_story
+def test_a_space_the_reader_sees_go_is_part_of_the_rewording(compared, story):
+    """ "report here on" reads "report hereon" with or without the deletion."""
+    old, end = deleted("now", number=1), run("on the agreed Tuesday")
+    assert compared(story, run("Report here ") + old + end, run("Report here") + old + end) == CHANGED
+
+
+@every_story
+def test_a_revision_of_nothing_but_a_space_is_kept_or_lost(base_docx, tmp_path, story):
+    """Two revisions of one reviewer. The one that holds a space is accepted or dropped."""
+    fee = run("the ") + ins("net", number=6, author="A") + run(" fee on ")
+    lost = {"inserted": (run("now") + ins(" ", number=5, author="A") + run("here "), run("now here ")),
+            "deleted": (run("now") + deleted(" ", number=5, author="A") + run("here ") + deleted("x", number=7, author="A"),
+                        run("nowhere ") + deleted("x", number=7, author="A"))}
+    for before, after in lost.values():
+        source, output = (text + fee + run("Tuesday") for text in (before, after))
+        found, = histories(base_docx, tmp_path, story, source, output)
+        assert "FID018" in {f.code for f in found} and {f.severity for f in found} == {ERROR}
+        reworded_too = [output.replace("Tuesday", "Friday"), source.replace("Tuesday", "Friday")]
+        damaged, whole = histories(base_docx, tmp_path, story, source, *reworded_too)
+        assert ERROR in {f.severity for f in damaged} and {f.severity for f in whole} == {WARN}
+
+
 @every_story
 def test_several_changes_in_one_text_are_judged_together(compared, story):
     """Two separate places of one text, each with a harmless change of its own."""
@@ -335,6 +406,46 @@ def test_a_complete_loss_keeps_the_key_of_the_last_release(base_docx, tmp_path):
         prefix + "48ee09bf6ab184680db9818bad8f3a22b49d9ff47eddd118070a89d664599f06")
 
 
+def border(insertion, before=" ", after=""):
+    """ "now right here" with an insertion that holds "right" and perhaps more."""
+    return run("now" + before) + ins(insertion, number=5) + (run(after) if after else "")
+
+
+#: What a reviewer gets back differs: "now", "now here" with one space or two, "nowhere".
+CUTS = {"whole": border("right here"), "shorter": border("right ", after="here"),
+        "fused": border(" right ", before="", after="here"), "apart": border("right", after=" here")}
+
+
+@every_story
+def test_no_accepted_cut_of_an_insertion_hides_two_words_run_together(base_docx, tmp_path, story):
+    whole, shorter, fused, apart = CUTS.values()
+    (one,), (two,), (three,) = histories(base_docx, tmp_path, story, whole, shorter, fused, apart)
+    assert [f.extra["revision"] for f in (one, two, three)] == ["shortened"] * 3
+    for known, new, hidden in ((one, one, True), (one, two, False), (two, one, False), (two, two, True),
+                               (one, three, True)):  # one space or two: the same words
+        allowance = make_baseline({"edited.docx": [known]})["findings"]
+        assert (apply_baseline("edited.docx", [new], allowance)[0] == []) is hidden
+    # And from the shorter one, each change is judged by what it gives back.
+    (fusing,), same = histories(base_docx, tmp_path, story, shorter, fused, apart)
+    assert (fusing.code, fusing.severity, fusing.extra["tag"], fusing.extra["revision"]) == (
+        "FID018", ERROR, "ins", "altered")
+    assert same == []
+
+
+@every_story
+def test_only_the_insertion_that_took_the_space_is_named(base_docx, tmp_path, story):
+    def text(first, second, between=" "):
+        return run("now" + between) + ins(first, number=5, author="A") + ins(second, number=6, author="B") + run("here")
+
+    found, = histories(base_docx, tmp_path, story, text("a ", "b "), text(" a ", "b ", between=""))
+    assert [(f.code, f.extra["author"], f.extra["tag"]) for f in found] == [("FID018", "A", "ins")]
+    # A lost space is also seen when another insertion was shortened.
+    more = run(" at the ") + ins("net fee", number=7, author="C")
+    less = run(" at the ") + ins("net", number=7, author="C") + run(" fee")
+    found, = histories(base_docx, tmp_path, story, text("a ", "b ") + more, text(" a ", "b ", between="") + less)
+    assert sorted((f.extra["author"], f.extra["revision"]) for f in found) == [("A", "altered"), ("C", "shortened")]
+
+
 @every_story
 def test_a_lost_space_is_seen_beside_another_changed_revision(base_docx, tmp_path, story):
     def text(first, second):
@@ -345,9 +456,11 @@ def test_a_lost_space_is_seen_beside_another_changed_revision(base_docx, tmp_pat
     assert sorted((f.extra["author"], f.extra["revision"]) for f in found) == [("A", "altered"), ("B", "altered")]
 
 
-def test_what_a_baseline_accepts_means_the_same_to_a_reviewer():
+@pytest.mark.parametrize("change", ["revisions", "borders"])
+def test_what_a_baseline_accepts_means_the_same_to_a_reviewer(change):
     """Two random changes of one text. If accepting the first leaves nothing of the second, they are alike."""
     rng = random.Random(1813)
+    rewritten = _rewritten if change == "revisions" else _borders_moved
 
     def keys(source, output):
         return Counter(fingerprint("edited.docx", loss.finding("body", "part", "story"))
@@ -357,7 +470,7 @@ def test_what_a_baseline_accepts_means_the_same_to_a_reviewer():
     for _ in range(8000):
         before = _pieces(rng)
         source = _note_of(before)
-        one, two = (_rewritten(rng, before) for _ in range(2))
+        one, two = (rewritten(rng, before) for _ in range(2))
         if source[2] is None or len({_decided(pieces, ()) for pieces in (before, one, two)}) > 1:
             continue
         accepted, later = keys(source, _note_of(one)), keys(source, _note_of(two))
@@ -365,6 +478,8 @@ def test_what_a_baseline_accepts_means_the_same_to_a_reviewer():
             continue
         hidden += 1
         reviewers = sorted({piece[:2] for piece in before + one + two if piece[0] != "p"})
+        if change == "borders":  # no revision is gone here
+            assert _decided(one, reviewers) == _decided(two, reviewers), (before, one, two)
         # Whitespace is all that may differ: a deletion that is gone has the key of 0.15.0.
         assert _decided(one, reviewers).replace(" ", "") == _decided(two, reviewers).replace(" ", ""), (before, one, two)
     assert hidden > 50
@@ -497,13 +612,33 @@ def _rewritten(rng, pieces):
     return out
 
 
-def test_fid018_reports_what_changes_the_outcome_of_a_review():
+def _borders_moved(rng, pieces):
+    """The same characters, with one or two spaces moved over a border, or lost."""
+    out = list(pieces)
+    for _ in range(rng.randint(1, 2)):
+        if len(out) < 2:
+            break
+        at = rng.randrange(len(out) - 1)
+        (kind, author, text), (next_kind, next_author, next_text) = out[at:at + 2]
+        lost = rng.random() < 0.4
+        if text.endswith(" "):
+            out[at] = (kind, author, text[:-1])
+            next_text = next_text if lost else " " + next_text
+        elif next_text.startswith(" "):
+            next_text = next_text[1:]
+            out[at] = (kind, author, text if lost else text + " ")
+        out[at + 1] = (next_kind, next_author, next_text)
+    return [piece for piece in out if piece[2]]
+
+
+@pytest.mark.parametrize("change", ["revisions", "borders"])
+def test_fid018_reports_what_changes_the_outcome_of_a_review(change):
     """Against the texts that accepting and rejecting give, in random documents."""
     rng = random.Random(1812)
     seen = Counter()
     for _ in range(6000):
         before = _pieces(rng)
-        after = _rewritten(rng, before)
+        after = (_rewritten if change == "revisions" else _borders_moved)(rng, before)
         source, output = _note_of(before), _note_of(after)
         if source[2] is None or _decided(before, ()) != _decided(after, ()):
             continue
@@ -520,12 +655,44 @@ def test_fid018_reports_what_changes_the_outcome_of_a_review():
             assert any(len(now.get(c, ())) > len(h) for c, h in held.items()) or (
                 _decided(before, reviewers) == _decided(after, reviewers)), (before, after)
         seen[equal, bool(found)] += 1
-    assert seen[True, False] > 1000 < seen[False, True]
+    assert seen[True, False] > 1000
+    assert seen[False, True] > (1000 if change == "revisions" else 300)
+
+
+def _reads_as_reworded(before, after):
+    source, output = _note_of(before), _note_of(after)
+    known = frozenset(w for _, state in source[2] for w in state)
+    return fidelity._reworded(fidelity._wording(source), fidelity._wording(output, known)) is not None
+
+
+def test_a_reworded_word_elsewhere_never_changes_the_answer():
+    """Spaces move over the borders of revisions. With the same visible text FID018
+    decides. With a word reworded far away it is a rewording or a loss, likewise."""
+    rng = random.Random(1815)
+    seen = Counter()
+    for _ in range(8000):
+        before = _pieces(rng)
+        after = _borders_moved(rng, before)
+        source, output = _note_of(before), _note_of(after)
+        if source[2] is None or output[2] is None or _decided(before, ()) != _decided(after, ()):
+            continue
+        found = bool(fidelity._altered_revisions(source[0], source[2], output[2]))
+        ends = [("p", "", f" as agreed with the client on {day}") for day in ("Tuesday", "Friday")]
+        assert _reads_as_reworded([*before, ends[0]], [*after, ends[1]]) is not found, (before, after)
+        seen[found] += 1
+    assert seen[False] > 1000 and seen[True] > 300
 
 
 def test_no_edit_beside_a_revision_looks_like_a_change_of_it():
+    """Words come, go and are replaced around the revisions, or come inside them.
+
+    Not both at once: with the word between two revisions gone and a new one typed
+    before the space of the second, a space went from one side of a word to the
+    other. That reads as a space the first one lost, and is an error.
+    """
     rng = random.Random(1807)
-    for _ in range(4000):
+    for index in range(6000):
+        inside = index % 2 == 0
         before = _pieces(rng)
         source = _note_of(before)
         if source[2] is None:
@@ -534,16 +701,22 @@ def test_no_edit_beside_a_revision_looks_like_a_change_of_it():
         for _ in range(rng.randint(1, 3)):
             at = rng.randrange(len(after) + 1)
             kind, author, text = after[at] if at < len(after) else ("p", "", "")
+            if inside and kind == "p":
+                continue
+            # New words are unlike the old ones: between the same two words a
+            # space may not go unseen (see SPACES).
             if kind == "p":
-                after[at:at + 1] = [("p", "", _word(rng, "xyz"))] * rng.randint(0, 2)
-            elif len(text) > 1 and rng.random() < 0.5:  # typed into the revision
-                after[at:at + 1] = [(kind, author, text[:1]), ("p", "", _word(rng, "xyz")), (kind, author, text[1:])]
+                after[at:at + 1] = [("p", "", _word(rng, "uvw"))] * rng.randint(0, 2)
+            elif inside and len(text) > 1:
+                after[at:at + 1] = [(kind, author, text[:1]), ("p", "", _word(rng, "uvw")), (kind, author, text[1:])]
             else:
-                after.insert(at, ("p", "", _word(rng, "xyz")))
+                after.insert(at, ("p", "", _word(rng, "uvw")))
         known = frozenset(w for _, state in source[2] for w in state)
         old, new = fidelity._wording(source), fidelity._wording(_note_of(after), known)
-        assert (old.pending, old.spaces) == (new.pending, new.spaces), (before, after)
+        assert old.pending == new.pending, (before, after)
         assert not fidelity._moved_between(old, new), (before, after)
+        assert not revision_borders.changed(old.borders, new.borders, accepting=fidelity._accepting,
+                                            rejecting=fidelity._rejecting), (before, after)
 
 
 @every_story
@@ -710,6 +883,24 @@ def test_the_work_is_bounded_and_past_the_bound_every_note_is_a_loss(monkeypatch
     monkeypatch.undo()
     monkeypatch.setattr(fidelity, "_MAX_REWORDED_PAIRS", 8)
     assert matched(source, output)[1] == Counter()
+
+
+def test_equal_notes_are_compared_and_kept_once():
+    """Eight hundred notes with one text took a dictionary each."""
+    source, output = [note(run("Payment due in March"))] * 800, [note(run("Payment due in April"))] * 799
+    answers = {id(alike) for alike in fidelity._reworded_pairs(source, output).values()}
+    assert len(answers) == 1
+    lost, counts = matched(source, output)
+    assert (sum(lost.values()), sum(counts.values())) == (800, 799)
+
+
+def test_the_number_of_possible_pairs_is_bounded_too(monkeypatch):
+    source = [note(run(f"Fee {n} due in March")) for n in range(3)]
+    output = [note(run(f"Fee {n} due in April")) for n in range(3)] * 2
+    assert sum(matched(source, output)[1].values()) == 3
+    monkeypatch.setattr(fidelity, "_MAX_REWORDED_CANDIDATES", 17)
+    lost, counts = matched(source, output)
+    assert sum(lost.values()) == 3 and counts == Counter()
 
 
 # --- expectations, baselines and the backup copy of a text box ----------------------

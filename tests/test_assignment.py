@@ -78,3 +78,30 @@ def test_many_equal_items_are_one_key():
     count = 20_000
     result = assign([("same",)] * count, [("same",)] * (count - 1), {})
     assert len(result.edited_of) == count - 1
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_items_that_share_an_answer_get_what_separate_answers_give(seed):
+    """Equal source items may pass one dictionary. It is searched once for all of them."""
+    rng = random.Random(seed)
+    for _ in range(1000):
+        edits, kinds = rng.randint(1, 8), rng.randint(1, 3)
+        answers = [{j: Fraction(rng.randint(1, 4), 4) for j in range(edits) if rng.random() < 0.6} for _ in range(kinds)]
+        owners = [rng.randrange(kinds) for _ in range(rng.randint(1, 9))]
+        keys = [("k", kind) if rng.random() < 0.3 else () for kind in owners]
+        edited_keys = [("k", rng.randrange(kinds)) if rng.random() < 0.3 else () for _ in range(edits)]
+        results = []
+        for answer in (lambda kind: answers[kind], lambda kind: dict(answers[kind])):
+            result = Assignment(keys, edited_keys)
+            result.reword(lambda left, right: {i: answer(owners[i]) for i in left if answers[owners[i]]})  # noqa: B023
+            results.append((result.edited_of, result.reworded))
+        assert results[0] == results[1]
+
+
+def test_many_equal_items_with_one_answer_take_one_search():
+    """Quadratic before: 20,000 items looked at the same 19,999 candidates each."""
+    count = 20_000
+    result = Assignment([()] * count, [()] * (count - 1))
+    answer = dict.fromkeys(range(count - 1), HALF)
+    result.reword(lambda left, right: dict.fromkeys(left, answer))
+    assert len(result.reworded) == count - 1
