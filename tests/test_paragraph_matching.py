@@ -110,6 +110,79 @@ def test_a_text_that_moved_is_the_same_paragraph(source, edited, expected):
     assert paired(source, edited)[0] == expected
 
 
+@pytest.mark.parametrize(("source", "edited", "expected"), [
+    # Side by side, up and down, and with nothing in common.
+    ("2025#a7 2026#d1", "2026#a7 2027#d1", {0: 0, 1: 1}),
+    ("FY26#a7 FY25#d1", "FY25#a7 FY24#d1", {0: 0, 1: 1}),
+    ("7#a7 8#d1 9#e4", "8#a7 9#d1 10#e4", {0: 0, 1: 1, 2: 2}),
+    ("Spring#a7 Humid#d1", "Humid#a7 Yellow#d1", {0: 0, 1: 1}),
+    ("a#1 Spring#a7 Humid#d1 b#2", "a#1 Humid#a7 Yellow#d1 b#2", {n: n for n in range(4)}),
+    # Another paragraph came at the end, or went before them or behind them.
+    ("Spring#a7 Humid#d1", "Humid#a7 Yellow#d1 more#f5", {0: 0, 1: 1}),
+    ("a#1 Spring#a7 Humid#d1 b#2", "Humid#a7 Yellow#d1 b#2", {0: 1, 1: 2, 2: 3}),
+    ("a#1 Spring#a7 Humid#d1 b#2 c#5", "a#1 Humid#a7 Yellow#d1 c#5", {0: 0, 1: 1, 2: 2, 3: 4}),
+], ids=["years", "down", "digits", "names", "names-between", "one-more", "one-less-before", "one-less-after"])
+def test_a_short_label_that_its_neighbour_takes_over_is_not_the_same_paragraph(source, edited, expected):
+    """One text is the same by chance. Two ids that kept their order are not."""
+    assert paired(source, edited)[0] == expected
+
+
+@pytest.mark.parametrize(("source", "edited", "expected"), [
+    # Given out again while saving, after one went or came: the ids name the places.
+    ("Spring#a7 Humid#d1 Box#c2", "Humid#a7 Box#d1", {0: 1, 1: 2}),
+    ("Spring#a7 Humid#d1 Box#c2", "new#a7 Spring#d1 Humid#c2 Box#f9", {1: 0, 2: 1, 3: 2}),
+    # Counted: the same two ids are in any file with two paragraphs.
+    ("Spring#1 Humid#2", "Humid#1 Yellow#2", {0: 1}),
+    # One id for both names neither.
+    ("Spring#a7 Humid#a7", "Humid#a7 Yellow#a7", {0: 1}),
+    # They traded places, whether or not their ids went along.
+    ("Spring#a7 Humid#d1", "Humid#d1 Spring#a7", {0: 1, 1: 0}),
+    ("Spring#a7 Humid#d1", "Humid#a7 Spring#d1", {0: 1, 1: 0}),
+], ids=["again-one-less", "again-one-more", "counted", "twice", "moved", "texts-traded"])
+def test_ids_beside_short_labels_are_not_believed_blindly(source, edited, expected):
+    assert paired(source, edited)[0] == expected
+
+
+@pytest.mark.parametrize(("before", "now", "same"), [
+    ("2025", "2026", True), ("FY2025", "FY2026", True), ("Box", "Boxes", True), ("Q3-2025", "Q4-2025", True),
+    ("Spring", "Humid", False), ("7", "8", False), ("a1", "a2", False), ("2025", "1999", False),
+    ("Tax", "Tax and duties for all goods", True), ("Tax", "Taxes and duties", False), ("", "2026", False),
+])
+def test_a_single_word_can_be_reworded_in_part(before, now, same):
+    assert bool(paragraph_matching._reworded(*map(paragraph_matching._words, (before, now)))) is same
+
+
+@pytest.mark.parametrize("label", [
+    lambda n: str(2020 + n), lambda n: f"FY{2020 + n}", lambda n: "123456789"[n], lambda n: "abcdefghi"[n] * 5,
+    lambda n: f"fees for the year {2020 + n}"], ids=["years", "FY", "digits", "names", "sentences"])
+def test_labels_that_move_on_keep_their_ids_in_random_stories(label):
+    """A row of items, each with the name of the next one, side by side or apart.
+    Other paragraphs come, go and move at the same time. The ids are the truth."""
+    rng = random.Random(5195)
+    for _ in range(400):
+        others = [f"plain text {n}" for n in range(rng.randint(2, 8))]
+        row = rng.randint(2, 4)
+        places = [rng.randrange(len(others) + 1)] * row if rng.random() < 0.6 else sorted(
+            rng.choices(range(len(others) + 1), k=row))
+        first = rng.randrange(9 - row)
+        before = []
+        for n in range(len(others) + 1):
+            before += [(first + number, None) for number, place in enumerate(places) if place == n]
+            before += [(None, text) for text in others[n:n + 1]]
+        ids = [f"{rng.randrange(1 << 31):08X}" for _ in before]
+        after = [(label(number + 1) if text is None else text, id) for (number, text), id in zip(before, ids)]
+        for item in rng.sample([item for item in after if item[0] in others], rng.randint(0, 2)):
+            after.remove(item)
+            if rng.random() < 0.5:
+                after.insert(rng.randint(0, len(after)), item)
+        if rng.random() < 0.5:
+            after.insert(rng.randint(0, len(after)), ("a new paragraph", f"{rng.randrange(1 << 31):08X}"))
+        source = [Paragraph(label(number) if text is None else text, id) for (number, text), id in zip(before, ids)]
+        edited = [Paragraph(*item) for item in after]
+        known = match(source, edited, certain(source, edited), [0] * len(source), [0] * len(edited))[0]
+        assert known == {n: ids.index(id) for n, (_, id) in enumerate(after) if id in ids}, (source, edited)
+
+
 def test_names_that_move_on_in_long_random_stories():
     """Some items take the name of the next one of their kind. All keep their places."""
     rng = random.Random(1954)

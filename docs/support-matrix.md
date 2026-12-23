@@ -225,10 +225,14 @@ edited file are found again in the source, by their text, their `w14:paraId`,
 their list and then their place, and the marker they had there decides, item by
 item. Lists and the levels of a list may be renumbered, ids may be missing or new,
 and items may be added, removed or take over the text of another one. Without ids,
-repeated texts and names that move on side by side can stay ambiguous.
+repeated texts and names that move on side by side can stay ambiguous. Short labels
+such as `2025` and `2026` can also stay so with ids, when those count from 1 or were
+given out again after a paragraph came or went. The result can then be a false ERROR
+or a miss.
 [Rules](../evidence/docx-list-marker-matching/README.md),
 [items](../evidence/docx-list-marker-items/README.md),
-[names and limits](../evidence/docx-list-marker-names/README.md). Which branch Word
+[names](../evidence/docx-list-marker-names/README.md),
+[short labels and limits](../evidence/docx-list-marker-labels/README.md). Which branch Word
 reads depends on [the namespaces it was asked about](../evidence/word-choice-branches/README.md).
 If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.

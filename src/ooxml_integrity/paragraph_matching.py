@@ -25,6 +25,7 @@ import collections
 import re
 from bisect import bisect_left
 from collections.abc import Callable, Hashable, Iterator, Sequence
+from os.path import commonprefix
 from typing import NamedTuple
 
 #: Pairs of paragraphs to align with texts and lists weighed together, between two
@@ -70,10 +71,15 @@ _CAME_OR_WENT = _MOVED = _REWORDED = 1.0
 _RETYPED = 3.0
 #: So is an id on another paragraph, but it is a rare one. It counts once when several
 #: in a row did that and none after them is in its place: the file may have been
-#: numbered again.
-_ID_REUSED, _ID_COUNTED_AGAIN = 2.0, 1.0
-#: Two texts that are the same by chance are little to explain.
-_CHANCE = 0.25
+#: numbered again. It counts most when that cannot be. A tool that gives out new ids
+#: while saving gives the first ones to the first paragraphs, so one file begins with
+#: all ids of the other. When it counts, that is easy to see. Otherwise the same ids
+#: in the same order are the old ones, unless a paragraph came or went: then every id
+#: after it may name the next one.
+_ID_REUSED, _ID_COUNTED_AGAIN, _ID_KEPT = 2.0, 1.0, 3.0
+#: One text that is the same by chance is little to explain. When all of them are,
+#: only in another order, the paragraphs did trade places.
+_CHANCE, _ALL_BY_CHANCE = 0.25, 1.0
 
 
 def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[int, int]:
@@ -82,9 +88,11 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
     by_text = {n: texts[0][text] for text, n in texts[1].items() if text in texts[0]}
     by_id = {n: ids[0][value] for value, n in ids[1].items() if value in ids[0]}
     written = [[p.id for p in side if p.id] for side in (source, edited)]
-    if len(written[0]) != len(written[1]) and all(map(_counted, written)):
+    counted = all(map(_counted, written))
+    if counted and len(written[0]) != len(written[1]):
         by_id = {}  # counted again while saving: such an id is a place
-    pairs, signs, wrong = _settled(source, edited, by_text, by_id)
+    shorter = min(map(len, written))
+    pairs, signs, wrong = _settled(source, edited, by_text, by_id, counted, written[0][:shorter] == written[1][:shorter])
     # An id alone is believed unless the texts nearest to it speak against the ids.
     taken = set(pairs.values())
     for n, m in by_id.items():
@@ -96,12 +104,13 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
 
 
 def _settled(source: Sequence[Paragraph], edited: Sequence[Paragraph], by_text: dict[int, int],
-             by_id: dict[int, int]) -> tuple[dict[int, int], list[int], set[int]]:
+             by_id: dict[int, int], counted: bool, alike: bool) -> tuple[dict[int, int], list[int], set[int]]:
     """The pairs by text, or by id where that explains a disagreement with fewer changes.
 
     Also the edited positions where both signs can be compared, in order, and those
     where the ids turned out to name other paragraphs. A disagreement can go on from
-    one paragraph to the next, so all that hang together are settled at once.
+    one paragraph to the next, so all that hang together are settled at once. The ids
+    are `counted` ones, or `alike` in both files as far as the shorter one goes.
     """
     agreed = sorted(n for n, m in by_text.items() if by_id.get(n) == m)
     line = _in_order({n: by_text[n] for n in agreed})
@@ -134,9 +143,12 @@ def _settled(source: Sequence[Paragraph], edited: Sequence[Paragraph], by_text: 
             return len(everyone[0]) - len(some) + len(everyone[1]) - len(some)
 
         in_a_row = len(ids) > 1 and not (agreed and agreed[-1] > min(found))
-        reused = _ID_COUNTED_AGAIN if in_a_row else _ID_REUSED
+        # When every text is still there the paragraphs can have traded places.
+        old_ids = left(texts) > 0 and not counted and not (alike and left(ids))
+        reused = _ID_KEPT if old_ids else _ID_COUNTED_AGAIN if in_a_row else _ID_REUSED
         cost_of_texts = _CAME_OR_WENT * left(texts) + _MOVED * moved(texts) + reused * len(ids)
-        cost_of_ids = _CAME_OR_WENT * left(ids) + _MOVED * moved(ids) + _CHANCE * len(texts) + sum(
+        chance = _CHANCE if left(texts) else _ALL_BY_CHANCE
+        cost_of_ids = _CAME_OR_WENT * left(ids) + _MOVED * moved(ids) + chance * len(texts) + sum(
             0 if source[m].text == edited[n].text else
             _REWORDED if _reworded(_words(source[m].text), _words(edited[n].text)) else _RETYPED for n, m in ids.items())
         if cost_of_ids < cost_of_texts:
@@ -236,14 +248,32 @@ def _in_order(pairs: dict[int, int]) -> list[tuple[int, int]]:
     return out[::-1]
 
 
-def _words(text: str) -> collections.Counter:
-    return collections.Counter(_WORDS.findall(text))
+class _Words(NamedTuple):
+    text: str
+    counts: collections.Counter
+    total: int
 
 
-def _reworded(before: collections.Counter, now: collections.Counter) -> int:
-    """How many words two texts share, if that is half of the first one's."""
-    kept = sum((before & now).values())
-    return kept if kept * 2 >= sum(before.values()) else 0
+def _words(text: str) -> _Words:
+    counts = collections.Counter(_WORDS.findall(text))
+    return _Words(text, counts, sum(counts.values()))
+
+
+def _reworded(before: _Words, now: _Words) -> int:
+    """How many words two texts share, if that is half of the first one's.
+
+    A label can be a single word, and part of it changes: "FY2025" and "FY2026". It
+    shares one when the two begin and end alike for half of the longer one.
+    """
+    kept = sum((before.counts & now.counts).values())
+    if kept * 2 >= before.total and kept:
+        return kept
+    if before.total == now.total == 1:
+        shorter, longer = sorted((before.text, now.text), key=len)
+        start = len(commonprefix([shorter, longer]))
+        end = len(commonprefix([shorter[start:][::-1], longer[start:][::-1]]))
+        return int(start + end >= 3 and (start + end) * 2 >= len(longer))
+    return 0
 
 
 def _gaps(known: list[tuple[int, int]], length: int, source_length: int) -> Iterator[tuple[range, range]]:

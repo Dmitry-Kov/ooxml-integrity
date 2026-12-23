@@ -515,6 +515,24 @@ def test_the_name_of_another_item_is_no_sign_of_the_item(damaged, after, expecte
     assert damaged((lists, source), (lists, edited)) == expected
 
 
+@pytest.mark.parametrize("labels", [("2025", "2026", "2027"), ("FY2025", "FY2026", "FY2027"), ("9", "8", "7"),
+                                    ("Spring", "Humid", "Yellow")], ids="/".join)
+@pytest.mark.parametrize(("before", "after", "expected"), [
+    # The second item always read so, and now the first one does. Or nothing changed.
+    ((2, 3), (3, 3), 1), ((3, 2), (3, 2), 0), ((2, 3), (2, 3), 0), ((2, 2), (2, 3), 1), ((3, 3), (3, 3), 0),
+], ids=["loss", "clean", "clean-second", "loss-second", "clean-both"])
+def test_items_side_by_side_that_take_the_next_label_stay_where_they_are(
+        base_docx, tmp_path, labels, before, after, expected):
+    known = {2: [GOOD], 3: [BAD]}
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", known, *(
+        listed(text, number, id=id) for text, number, id in zip(texts, numbers, ("000003A2", "00000334"))))
+        for n, (texts, numbers) in enumerate(((labels[:2], before), (labels[1:], after))))
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
+        assert report.exit_code == bool(expected)
+
+
 @pytest.mark.parametrize("texts", [("Price", "Tax"), ("N/A", "N/A")], ids=["two-texts", "one-text"])
 @pytest.mark.parametrize("number", [2, 7])
 @pytest.mark.parametrize("ids", ["kept", "none", "new"])
