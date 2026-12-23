@@ -221,9 +221,13 @@ style, `w:docDefaults` and the table style, with `w:lvlOverride`, list style
 links and the branch of `mc:AlternateContent` that Word reads. A level belongs to
 one paragraph style. A note counts only when the text refers to it. When the
 source defines both a marker and its spelled-out text, the paragraphs of the
-edited file are found again in the source, by their text and then by their place,
-and the marker they had there decides. Lists may be renumbered, and items may be
-added or removed. [Rules and limits](../evidence/docx-list-marker-matching/README.md).
+edited file are found again in the source, by their text, their `w14:paraId`,
+their list and then their place, and the marker they had there decides, item by
+item. Lists may be renumbered, ids may be missing or new, and items may be
+added or removed. Repeated texts without ids can stay ambiguous.
+[Rules](../evidence/docx-list-marker-matching/README.md),
+[items and limits](../evidence/docx-list-marker-items/README.md). Which branch Word
+reads depends on [namespaces it was seen to know](../evidence/word-choice-namespaces/README.md).
 If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.
 Conditional formats of table styles are not read.

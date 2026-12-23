@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import random
 import re
 from collections import Counter
 
@@ -15,7 +16,7 @@ import pytest
 
 from conftest import ROOT, needs_evidence, read_part, repack, run_cli
 from ooxml_integrity import ERROR, WARN, Expectation, LoadedPackage, check, compare, expect, verify
-from ooxml_integrity import list_markers
+from ooxml_integrity import paragraph_matching
 from ooxml_integrity.list_markers import W, ListMarkers, _Level, _Numbering, _Shown, assess
 from ooxml_integrity.policy import apply_baseline, make_baseline
 from ooxml_integrity.xmlutil import fromstring
@@ -136,6 +137,25 @@ def test_the_escaped_bullet_is_found_however_the_list_is_written(pair, parts):
 ], ids=["zero", "zero-padded", "last-definition", "text-in-unread-fallback", "text-in-unknown-choice"])
 def test_a_marker_word_does_not_show_is_not_reported(pair, parts):
     assert codes(compare(*pair(**parts)), "FID019", "FID000") == []
+
+
+SHAPES = "http://schemas.microsoft.com/office/word/{}/wordprocessingShape"
+
+
+@pytest.mark.parametrize(("namespace", "read"), [
+    (SHAPES.format("2010"), "choice"), (SHAPES.format("2008/6/28"), "fallback"),
+    ("http://schemas.microsoft.com/office/mac/drawingml/2008/main", "fallback"),
+], ids=["shapes-2010", "shapes-2008", "mac-2008"])
+@pytest.mark.parametrize("bulleted", ["choice", "fallback"])
+def test_only_the_marker_in_the_branch_word_reads_can_be_damaged(pair, namespace, read, bulleted):
+    """Every list exists. One branch names the bulleted one, the other the numbered one."""
+    numbered = LIST.replace('"2"', '"1"')
+    choice, fallback = (LIST, numbered) if bulleted == "choice" else (numbered, LIST)
+    group = alternate(choice, fallback, requires="s").replace("urn:example:unknown", namespace).replace(
+        "xmlns:unk", "xmlns:s")
+    source, edited = pair(document=[(LIST, group)])
+    assert [f.extra["paragraphs"] for f in compare(source, edited) if f.code == "FID019"] == (
+        [2] if bulleted == read else [])
 
 
 NOTE = f'<w:footnote w:id="98"><w:p><w:pPr>{LIST}</w:pPr><w:r><w:t>Item</w:t></w:r></w:p></w:footnote></w:footnotes>'
@@ -300,11 +320,14 @@ def test_an_unreadable_copy_matters_only_if_the_source_has_markers(base_docx, tm
 
 BODY = ("Invoices are payable within 30 days.", "Late payment attracts statutory interest.")
 GOOD, BAD = "&#8226;", "&amp;#8226;"
+W14 = "http://schemas.microsoft.com/office/word/2010/wordml"
+MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
 
 
-def listed(text, number, level=0):
+def listed(text, number, level=0, id=""):
     run = f"<w:r><w:t>{text}</w:t></w:r>" if text else ""
-    return (f'<w:p><w:pPr><w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{number}"/></w:numPr></w:pPr>{run}</w:p>')
+    known = f' xmlns:w14="{W14}" w14:paraId="{id}"' if id else ""
+    return (f'<w:p{known}><w:pPr><w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{number}"/></w:numPr></w:pPr>{run}</w:p>')
 
 
 def lists(base, path, definitions, *paragraphs, notes=None):
@@ -438,6 +461,145 @@ def test_repeated_texts_are_found_in_order(damaged):
     assert damaged(source, ({2: [BAD], 3: [BAD]}, source[1])) == 6
 
 
+# --- which item is which --------------------------------------------------------------
+
+#: An item is (text, list, the paragraph it is). List 2 has the bullet, list 3 always read so.
+SMALL = [("Scope", 2, "A1"), ("Price", 2, "B2"), ("Tax", 3, "C3")]
+REPEATED = [("N/A", 3, "A1"), ("N/A", 2, "B2")]
+THREE = [("Deposit", 3, "A1"), ("N/A", 3, "B2"), ("N/A", 2, "C3")]
+ITEMS = {
+    # An item came between two with its text. The others show what they showed.
+    "inserted": (REPEATED, [("N/A", 3, "A1"), ("N/A", 3, "D4"), ("N/A", 2, "B2")], (GOOD, BAD), 0),
+    "inserted-first": (REPEATED, [("N/A", 3, "D4"), *REPEATED], (GOOD, BAD), 0),
+    "removed": (THREE, [THREE[0], THREE[2]], (GOOD, BAD), 0),
+    # The item with the bullet is left of the two, and its list was escaped.
+    "removed-and-escaped": (THREE, [THREE[0], THREE[2], ("new", 2, "D4")], (BAD, BAD), 2),
+    # Price went to the other list, was reworded, or both. Its neighbours stay.
+    "list": (SMALL, [SMALL[0], ("Price", 3, "B2"), SMALL[2]], (GOOD, BAD), 1),
+    "words": (SMALL, [SMALL[0], ("Price (USD)", 2, "B2"), SMALL[2]], (GOOD, BAD), 0),
+    "list-and-words": (SMALL, [SMALL[0], ("Price (USD)", 3, "B2"), SMALL[2]], (GOOD, BAD), 1),
+    "list-and-words-beside-a-new-one": (
+        SMALL, [SMALL[0], ("Price (USD)", 3, "B2"), ("new", 3, "D4"), SMALL[2]], (GOOD, BAD), 1),
+}
+#: How the ids of the source and of the edited file are written.
+IDS = {
+    "kept": (lambda n, id: f"{id:0>8}", lambda n, id: f"{id:0>8}"),
+    "lower-case": (lambda n, id: f"{id:0>8}", lambda n, id: f"{id:0>8}".lower()),
+    "none": (lambda n, id: "", lambda n, id: ""),
+    "dropped": (lambda n, id: f"{id:0>8}", lambda n, id: ""),
+    "one-for-all": (lambda n, id: "0000000A", lambda n, id: "0000000A"),
+    "new": (lambda n, id: f"{id:0>8}", lambda n, id: f"5E{7919 * (n + 3):06X}"),
+    "counted": (lambda n, id: f"{n + 1:08X}", lambda n, id: f"{n + 1:08X}"),
+}
+
+
+@pytest.mark.parametrize("ids", IDS)
+@pytest.mark.parametrize("numbers", [(2, 3), (3, 2), (7, 9)], ids=["same-lists", "traded-ids", "new-list-ids"])
+@pytest.mark.parametrize("change", ITEMS)
+def test_each_item_is_compared_with_the_one_it_was(damaged, change, numbers, ids):
+    before, after, markers, expected = ITEMS[change]
+    new = dict(zip((2, 3), numbers))
+    source, edited = ([listed(text, lists[number], id=write(n, id)) for n, (text, number, id) in enumerate(story)]
+                      for story, lists, write in ((before, {2: 2, 3: 3}, IDS[ids][0]), (after, new, IDS[ids][1])))
+    found = damaged(({2: [GOOD], 3: [BAD]}, source), ({new[2]: [markers[0]], new[3]: [markers[1]]}, edited))
+    if (change, ids) == ("removed-and-escaped", "counted") and numbers != (2, 3):
+        # One item went and one came: the counted ids name the places, and nothing
+        # tells. By them only one item showed the bullet before.
+        assert found in (1, expected)
+    else:
+        assert found == expected
+
+
+def test_only_an_id_tells_an_item_with_other_words_from_a_new_one(damaged):
+    source = [listed(*item[:2], id=f"0000{item[2]:0>4}") for item in SMALL]
+    lists_as_before = {2: [GOOD], 3: [BAD]}
+    same, other = (damaged((lists_as_before, source), (lists_as_before, [
+        source[0], listed("Rate", 3, id=id), source[2]])) for id in ("000000B2", "7A5C10D4"))
+    assert (same, other) == (1, 0)
+
+
+def test_random_edits_with_ids_are_counted_item_by_item():
+    """Items repeat, move, come, go and are reworded, lists are numbered again and
+    escaped. Every list that is shown keeps an item, so the damage is known."""
+    rng = random.Random(1951)
+    documents = wrong = 0
+
+    def side(markers, items):
+        levels = {number: _Level(marker, n) for n, (number, marker) in enumerate(markers.items())}
+        story = [_Shown(text, levels[number], (str(number), "0"), id) for text, number, id in items]
+        return ListMarkers(NUMBERING, Counter(markers.values()), Counter(p.level.marker for p in story),
+                           {"document": story}, {(str(number), "0"): m for number, m in markers.items()})
+
+    while documents < 2000:
+        lists = {n: rng.random() < 0.4 for n in range(2, 2 + rng.randint(2, 4))}  # does it always read so?
+        new_id = lambda: f"{rng.randrange(1 << 31):08X}"  # noqa: E731
+        before = [(rng.choice(("N/A", "N/A", "yes", f"text number {n}")), rng.choice(list(lists)), new_id())
+                  for n in range(rng.randint(2, 9))]
+        escaped = {n for n, always in lists.items() if not always and rng.random() < 0.35}
+        numbers = dict(zip(lists, rng.sample(range(2, 20), len(lists)))) if rng.random() < 0.5 else {n: n for n in lists}
+        after, had = [], []
+        for text, number, id in before:
+            chance = rng.random()
+            if chance < 0.1:
+                continue
+            to = rng.choice(list(lists)) if chance < 0.2 else number
+            after.append((text + (" (USD)" if chance > 0.9 else ""), to, id))
+            had.append(not lists[number])
+            if rng.random() < 0.15:
+                after.append((f"new {rng.random()}", rng.choice(list(lists)), new_id()))
+                had.append(False)
+        kept = {number for item in after for number in [item[1]] if any(i[1:] == item[1:] for i in before)}
+        if {number for _, number, _ in after} - kept or len(set(lists.values())) == 1:
+            continue
+        documents += 1
+        want = sum(number in escaped or (lists[number] and bullet) for (_, number, _), bullet in zip(after, had))
+        found = assess(side({n: "&#8226;" if always else "\u2022" for n, always in lists.items()}, before),
+                       side({numbers[n]: "&#8226;" if always or n in escaped else "\u2022" for n, always in lists.items()},
+                            [(text, numbers[number], id) for text, number, id in after]))
+        got = sum(f.extra["paragraphs"] for f in found)
+        assert bool(got) is bool(want), (lists, escaped, numbers, before, after)
+        wrong += got != want
+    assert wrong <= 20
+
+
+def _alternate(prefix, choice, fallback):
+    return (f'<mc:AlternateContent {MC} xmlns:w14="{W14}" xmlns:next="urn:example:next"><mc:Choice Requires="{prefix}">'
+            f"{choice}</mc:Choice><mc:Fallback>{fallback}</mc:Fallback></mc:AlternateContent>")
+
+
+@pytest.mark.parametrize("prefix", ["w14", "next"])
+@pytest.mark.parametrize("wrapped", ["paragraphs", "runs", "part of a text"])
+def test_the_text_of_an_item_comes_from_the_branch_word_reads(damaged, prefix, wrapped):
+    """Lists 2 and 3 trade their ids: harmless. Trading only their markers is not."""
+    def story(first, second):
+        both = [listed("one", first), listed("two", second)]
+        if wrapped == "paragraphs":
+            return [_alternate(prefix, "".join(both), "".join(both))]
+        whole = wrapped == "runs"
+        return [re.sub(r"<w:r><w:t>(\w)(\w+)</w:t></w:r>", lambda m: (
+            "" if whole else f"<w:r><w:t>{m[1]}</w:t></w:r>") + _alternate(
+            prefix, *2 * [f"<w:r><w:t>{m[0][10:-12] if whole else m[2]}</w:t></w:r>"]), item) for item in both]
+
+    source = ({2: [GOOD], 3: [BAD]}, story(2, 3))
+    assert damaged(source, ({2: [BAD], 3: [GOOD]}, story(3, 2))) == 0
+    assert damaged(source, ({2: [BAD], 3: [GOOD]}, story(2, 3))) == 1
+
+
+@pytest.mark.parametrize(("last", "expected"), [("99", 0), ("1", 2)])
+def test_a_last_definition_that_leads_nowhere_leaves_no_marker(base_docx, tmp_path, last, expected):
+    """Word makes up "1." and "2." then. The marker of the earlier definition is not shown."""
+    paths = []
+    for name, marker in (("source", BULLET), ("edited", ESCAPED)):
+        numbering = read_part(base_docx, NUMBERING)
+        assert '<w:num w:numId="2">' in numbering and BULLET in numbering
+        abstract = re.search(r'<w:num w:numId="2"><w:abstractNumId w:val="(\d+)"/>', numbering)[1]
+        target = abstract if last == "1" else last
+        twice = f'<w:num w:numId="02"><w:abstractNumId w:val="{target}"/></w:num></w:numbering>'
+        paths.append(repack(base_docx, tmp_path / f"{name}.docx", {
+            NUMBERING: numbering.replace("</w:numbering>", twice).replace(BULLET, marker).encode()}))
+    assert sum(f.extra["paragraphs"] for f in compare(*paths) if f.code == "FID019") == expected
+
+
 def test_notes_and_headers_are_compared_apart_from_the_text(base_docx, tmp_path):
     """Only the footnote's list was escaped. The text has the same words in a list that always read so."""
     note = ('<w:footnote w:id="98">' + listed("Item", 2) + "</w:footnote>")
@@ -461,7 +623,7 @@ def test_the_order_of_the_notes_in_their_part_does_not_matter(base_docx, tmp_pat
 
 
 def test_many_equal_paragraphs_do_not_stall_the_comparison(monkeypatch):
-    monkeypatch.setattr(list_markers, "_MAX_EQUAL_PAIRS", 10_000)
+    monkeypatch.setattr(paragraph_matching, "MAX_DIFFERENCES", 100)
     good, bad = _Level("\u2022", 0), _Level("&#8226;", 1)
     defined = Counter({"\u2022": 1, "&#8226;": 1})
     old = [_Shown("first", good, ("2", "0"))] + [_Shown("x", good, ("2", "0"))] * 50_000

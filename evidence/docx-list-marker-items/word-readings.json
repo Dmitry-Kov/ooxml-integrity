@@ -1,0 +1,554 @@
+{
+ "duplicate-last/after": {
+  "content_sha256": "5223e2cac015595300583c63eccc3b64b24a73b284a3be566fa7f3931591f005",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "duplicate-last/before": {
+  "content_sha256": "bf874347024488ca6c95f272fab61c186b4d8a836acfcb513f4a22e089f31104",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ids-delete-fill/after": {
+  "content_sha256": "52fa177175124f8e398790e2a601225361edc47cb44189b644f6e045fb43ad15",
+  "items": [
+   [
+    "&#8226;",
+    "A"
+   ],
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "&#8226;",
+    "new"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ids-delete-fill/before": {
+  "content_sha256": "34b95be33b7323285a1143b604ec8d63b0e75a65516376f3c2bd2aee2dca411c",
+  "items": [
+   [
+    "&#8226;",
+    "A"
+   ],
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "•",
+    "N/A"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ids-insert/after": {
+  "content_sha256": "5e39a1ffe84ed7be6d24cd696dbf9ca15418b2e06890fb953c17ab12949f0695",
+  "items": [
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "•",
+    "N/A"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ids-insert/before": {
+  "content_sha256": "c8e9c47cbddc4fe4214faeb87f4fdc70c0120347c65901e7d44135755d9605e0",
+  "items": [
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "•",
+    "N/A"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ma08-declared/after": {
+  "content_sha256": "a64cffd8ea53967e5a9f9d85e95c57a91fb4c999883497e5d95b2c35fb47c24b",
+  "items": [
+   [
+    "&#61623;",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "&#61623;",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ma08-declared/before": {
+  "content_sha256": "6ed49d5d405bdde973f81d05f679f1aeb8ea557bbf3c689cb53f689e8cfb10de",
+  "items": [
+   [
+    "",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ma08-other/after": {
+  "content_sha256": "be84a894fb0ec39f064a607a11a4cb154d6d2f6a26eef232ef3c69fdd7a74115",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "ma08-other/before": {
+  "content_sha256": "fb0b2d18a063d1718ade0c2e72aed2918b46371edbacf4282acb8a705518558d",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-choice-damaged/after": {
+  "content_sha256": "6163d6f2d8ae3c42941a63e1cda4943903bcec663598cf5db355d17c68df1cc0",
+  "items": [
+   [
+    "&#8226;",
+    "one"
+   ],
+   [
+    "•",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-choice-damaged/before": {
+  "content_sha256": "06d6555930258de5bf742115ed42b4528dd32a1ed3ab9ec6cac553c22b3ce9c7",
+  "items": [
+   [
+    "•",
+    "one"
+   ],
+   [
+    "&#8226;",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-choice-healthy/after": {
+  "content_sha256": "d32c96c41c2e948a239a98696c7ae1e1ae5a989d53a06444b19b592593c3d4ee",
+  "items": [
+   [
+    "•",
+    "one"
+   ],
+   [
+    "&#8226;",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-choice-healthy/before": {
+  "content_sha256": "06d6555930258de5bf742115ed42b4528dd32a1ed3ab9ec6cac553c22b3ce9c7",
+  "items": [
+   [
+    "•",
+    "one"
+   ],
+   [
+    "&#8226;",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-fallback-damaged/after": {
+  "content_sha256": "7488cfb5efd23066673c656791e6627ce7f40c86522c1bc8de30b14c2380351d",
+  "items": [
+   [
+    "&#8226;",
+    "one"
+   ],
+   [
+    "•",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-fallback-damaged/before": {
+  "content_sha256": "e2468f9c7d71b02f4f130632678929f5bec5025a1d698bbd133caf4aa53776d8",
+  "items": [
+   [
+    "•",
+    "one"
+   ],
+   [
+    "&#8226;",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-fallback-healthy/after": {
+  "content_sha256": "eca1f097037c9340edab15566aa97997fbe5829ed4a91dc5b766f271d667dc2a",
+  "items": [
+   [
+    "•",
+    "one"
+   ],
+   [
+    "&#8226;",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "mc-fallback-healthy/before": {
+  "content_sha256": "e2468f9c7d71b02f4f130632678929f5bec5025a1d698bbd133caf4aa53776d8",
+  "items": [
+   [
+    "•",
+    "one"
+   ],
+   [
+    "&#8226;",
+    "two"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "price-both/after": {
+  "content_sha256": "c4031e3552c5c792020f0f92782a894e7066664898a0edb3a08e5bd68f4aab8a",
+  "items": [
+   [
+    "•",
+    "Scope"
+   ],
+   [
+    "&#8226;",
+    "Price (USD)"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "price-both/before": {
+  "content_sha256": "1a70f793cf99280d5337d1a41647c5edbedd186617927304551f91eecde1a014",
+  "items": [
+   [
+    "•",
+    "Scope"
+   ],
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "price-list/after": {
+  "content_sha256": "8a58fae335b68d946bbd45a1c8fd09b35d189b3a7ee5a8b9348f735137bc43e0",
+  "items": [
+   [
+    "•",
+    "Scope"
+   ],
+   [
+    "&#8226;",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "price-list/before": {
+  "content_sha256": "1a70f793cf99280d5337d1a41647c5edbedd186617927304551f91eecde1a014",
+  "items": [
+   [
+    "•",
+    "Scope"
+   ],
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "price-text/after": {
+  "content_sha256": "ffc01ad88fba1bbf749cf6b19610fb81026a167450e5a29c0fd9df816c80248a",
+  "items": [
+   [
+    "•",
+    "Scope"
+   ],
+   [
+    "•",
+    "Price (USD)"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "price-text/before": {
+  "content_sha256": "1a70f793cf99280d5337d1a41647c5edbedd186617927304551f91eecde1a014",
+  "items": [
+   [
+    "•",
+    "Scope"
+   ],
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "unique-delete-fill/after": {
+  "content_sha256": "fbbd04ab83ebf5bd449388b1b996cc6fc4551bee98963473192950179abf3855",
+  "items": [
+   [
+    "&#8226;",
+    "A"
+   ],
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "&#8226;",
+    "new"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "unique-delete-fill/before": {
+  "content_sha256": "76980eb5949bc2c8b27e3a230a3d843480f52dbbf23e75e96b1a8181d2d244ad",
+  "items": [
+   [
+    "&#8226;",
+    "A"
+   ],
+   [
+    "&#8226;",
+    "old"
+   ],
+   [
+    "•",
+    "N/A"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "unique-insert/after": {
+  "content_sha256": "578ebf53d2edf70661b2f615cb798339c903ec8e45fb03ab971606fb778d9a9d",
+  "items": [
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "&#8226;",
+    "new"
+   ],
+   [
+    "•",
+    "N/A"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "unique-insert/before": {
+  "content_sha256": "ed13c4455c90828f8127658501cc9cc9d60d3801a754071bf6c268acd8e455e7",
+  "items": [
+   [
+    "&#8226;",
+    "N/A"
+   ],
+   [
+    "•",
+    "N/A"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps08-declared/after": {
+  "content_sha256": "dc5172f721cc1d8e21fd5f008ff5d52f922efe77bb12c545710db3f6b73b7455",
+  "items": [
+   [
+    "&#61623;",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "&#61623;",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps08-declared/before": {
+  "content_sha256": "9faf99a7b18f271f3da960edafa77ba9dee0ee5d069ef966a85972b3c1ac9f44",
+  "items": [
+   [
+    "",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps08-other/after": {
+  "content_sha256": "caa209a85e2904036a603c2a6338b74e42538d724ac39baf7127e851efb3a9dc",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps08-other/before": {
+  "content_sha256": "9ec0dff4270ae1c9545cee3d4a1c1336c5b0133f5dc59f7d6761384b75753b79",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps10-declared/after": {
+  "content_sha256": "630a3e1bec7dad3f6daf2eb465e84cd3d7f0fcb66d130f760d61744daf96aee3",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps10-declared/before": {
+  "content_sha256": "b9a69bb46bc1eae6725030aaf10147149b3d802c1ad50a3ee3327c77bf06c53c",
+  "items": [
+   [
+    "1.",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "2.",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps10-other/after": {
+  "content_sha256": "d110d7cfe0953814a7fc291d023a815c4312dc7296169b8ed3e727b04eb15bfe",
+  "items": [
+   [
+    "&#61623;",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "&#61623;",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "wps10-other/before": {
+  "content_sha256": "0b2e111b7076dfde9ca7ef28abc9a8c91289e7007edb1b0290bb47a399b4b559",
+  "items": [
+   [
+    "",
+    "Invoices are payable within 30 days."
+   ],
+   [
+    "",
+    "Late payment attracts statutory interest."
+   ]
+  ],
+  "word": "16.118"
+ }
+}

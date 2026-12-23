@@ -13,10 +13,10 @@ it. Word stores nine levels for a list that uses one, and a level nothing uses
 prints nothing. A marker the source never had is left to TXT002.
 
 The source may define both the marker and its reference spelled out. Then what
-counts is what the reader saw: the paragraphs at a level of the edited file are
-found again in the source, by their text and then by their place, and the marker
-they had there decides. Producers renumber lists, so ids are asked only when no
-paragraph of the level was there before.
+counts is what the reader saw: each paragraph of the edited file is found again in
+the source (see `paragraph_matching`), and the marker it had there decides.
+Producers renumber lists, so which list is which follows from its items as well.
+Only when no paragraph of a level was there before does its definition decide.
 
 Which marker a paragraph shows follows Word for Mac 16.118, asked with synthetic
 documents (evidence/docx-list-marker-resolution/word):
@@ -40,9 +40,8 @@ A part that cannot be read makes the comparison incomplete, which is an error
 from __future__ import annotations
 
 import collections
-import difflib
 import re
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Hashable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
@@ -50,11 +49,13 @@ from lxml import etree
 
 from .comments import numbering_part, styles_part
 from .finding import ERROR, Finding
+from .paragraph_matching import Paragraph, certain, match
 from .paragraphs import paragraph_text
 from .review_ids import decimal_id
 from .xmlutil import fromstring as parse_xml, word_children, word_find, word_reads
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+PARAGRAPH_ID = "{http://schemas.microsoft.com/office/word/2010/wordml}paraId"
 #: The coverage surface of this comparison, also named by its FID000.
 SURFACE = "docx.fidelity.list-markers"
 _REFERENCE = re.compile(r"&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));")
@@ -90,6 +91,8 @@ class _Shown(NamedTuple):
     level: _Level | None = None
     #: list id and level, as the document numbers them
     place: tuple[str | None, str | None] = (None, None)
+    #: w14:paraId
+    id: str = ""
 
 
 @dataclass
@@ -195,10 +198,12 @@ class _Numbering:
         def read_level(level, marker: str | None) -> _Level:
             return _Level(marker or "", definitions.setdefault(level, len(definitions)))
 
-        lists = {}
+        lists: dict[str | None, _List] = {}
         for num in _children(numbering, "num"):
-            target = _number(_value(num, "abstractNumId"))
+            target, number = _number(_value(num, "abstractNumId")), _number(num.get(W + "numId"))
             if target not in abstracts:
+                # The last definition of a list counts, also when it leads nowhere.
+                lists.pop(number, None)
                 continue
             abstract = abstracts[target]
             found = _List(target, {}, {})
@@ -214,7 +219,7 @@ class _Numbering:
                 own = _number(level.get(W + "ilvl")) in (None, index)
                 found.levels[index] = read_level(level, _value(level, "lvlText") if own else "")
                 found.styles[index] = _value(level, "pStyle") if own else None
-            lists[_number(num.get(W + "numId"))] = found
+            lists[number] = found
         lists.pop("0", None)  # numId 0 removes a list; one with that id is never used
         return lists
 
@@ -333,11 +338,16 @@ def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
                 out.shown[level.marker] += 1
             if spelled_out:
                 out.paragraphs.setdefault(element.tag, []).append(
-                    _Shown(paragraph_text(paragraph, "current"), level, place))
+                    _Shown(paragraph_text(paragraph, "current", _skipped), level, place,
+                           (paragraph.get(PARAGRAPH_ID) or "").upper()))
     if spelled_out:
         out.levels = {(number, index): level.marker for number, found in numbering.lists.items()
                       for index, level in found.levels.items()}
     return out
+
+
+def _skipped(node) -> bool:
+    return not word_reads(node)
 
 
 def _root(parts: dict[str, bytes], trees: Mapping[str, Any] | None, part: str, kind: str):
@@ -363,86 +373,167 @@ def incomplete(source: ListMarkers, edited: ListMarkers) -> str:
     return ""
 
 
-#: Pairs of equal paragraphs to consider when a story is aligned. Past it the
-#: paragraphs say nothing, and the definitions decide.
-_MAX_EQUAL_PAIRS = 5_000_000
-
-
-def _found_again(source: list[_Shown], edited: list[_Shown]) -> Iterator[tuple[_Shown, _Shown | None, bool]]:
-    """Each paragraph of an edited story, the source's for it, and whether both read the same.
-
-    Aligned as FID014 aligns paragraphs: equal ones in order, and a block of
-    others that has the same length one for one. Empty ones have no text to
-    find them by.
-    """
-    old, new = ([p for p in side if p.text] for side in (source, edited))
-    yield from ((p, None, False) for p in edited if not p.text)
-    start, end = 0, min(len(old), len(new))
-    while start < end and old[start].text == new[start].text:
-        yield new[start], old[start], True
-        start += 1
-    old, new = old[start:], new[start:]
-    counts = collections.Counter(p.text for p in old)
-    if sum(counts[p.text] for p in new) > _MAX_EQUAL_PAIRS:
-        yield from ((p, None, False) for p in new)
-        return
-    matcher = difflib.SequenceMatcher(None, [p.text for p in old], [p.text for p in new], autojunk=False)
-    for kind, i1, i2, j1, j2 in matcher.get_opcodes():
-        paired = kind == "equal" or i2 - i1 == j2 - j1
-        for n in range(j2 - j1):
-            yield new[j1 + n], old[i1 + n] if paired else None, kind == "equal"
-
-
 @dataclass
 class _Evidence:
     """What the source showed where the edited file shows a spelled-out marker."""
     paragraphs: int = 0
-    #: [the character, the text already] for paragraphs that read the same, and
-    #: for others that stand in the same place
-    by_text: list[int] = field(default_factory=lambda: [0, 0])
+    #: [the character, the text already] for paragraphs that were there before, and
+    #: for others that only stand in the same place
+    known: list[int] = field(default_factory=lambda: [0, 0])
     by_place: list[int] = field(default_factory=lambda: [0, 0])
     places: set[tuple[str | None, str | None]] = field(default_factory=set)
+
+
+class _Lists:
+    """Which list of the source a list of the edited file is.
+
+    Producers number lists again, and an item can move to another list. Of three
+    explanations the one is taken that leaves the fewest items moved, definitions
+    changed and lists gone: every list kept its id, it is where most of its items
+    are, or it is the one with the same markers.
+    """
+    def __init__(self, source: ListMarkers, edited: ListMarkers,
+                 pairs: Iterable[tuple[_Shown, _Shown]]) -> None:
+        old_lists, new_lists = (self._markers(side) for side in (source, edited))
+        went: collections.Counter = collections.Counter(
+            (before.place[0], now.place[0]) for before, now in pairs
+            if before.place[0] in old_lists and now.place[0] in new_lists)
+
+        def alike(old: str | None, new: str | None) -> bool:
+            return old_lists[old] == new_lists[new]
+
+        def explanation(claims: Iterable[tuple[str | None, str | None]]) -> dict[str | None, str | None]:
+            found: dict[str | None, str | None] = {}
+            taken = set()
+            for old, new in claims:
+                if old not in found and new not in taken:
+                    found[old] = new
+                    taken.add(new)
+            for number in old_lists:
+                if number in new_lists and number not in found and number not in taken:
+                    found[number] = number
+                    taken.add(number)
+            # One list is gone and one is new: it has another id.
+            gone, came = [n for n in old_lists if n not in found], [n for n in new_lists if n not in taken]
+            if len(gone) == len(came) == 1:
+                found[gone[0]] = came[0]
+            return found
+
+        def cost(found: dict[str | None, str | None]) -> int:
+            return sum(count for (old, new), count in went.items() if found.get(old) != new) + sum(
+                not alike(old, new) for old, new in found.items()) + len(old_lists) - len(found)
+
+        by_items = sorted(went, key=lambda pair: (-went[pair], pair[0] != pair[1], not alike(*pair), str(pair)))
+        same: dict[tuple, list[str | None]] = {}
+        for number, markers in new_lists.items():
+            same.setdefault(markers, []).append(number)
+        by_markers = [pair for pair in by_items if alike(*pair)] + [
+            (number, number) for number in old_lists if number in new_lists and alike(number, number)] + [
+            (number, twin) for number, markers in old_lists.items() if len(same.get(markers, ())) == 1
+            for twin in same[markers]]
+        #: source id -> edited id
+        self.new = min(map(explanation, ((), by_items, by_markers)), key=cost)
+        self.old = {new: old for old, new in self.new.items()}
+        #: edited ids of lists that keep an item, or their id and markers
+        self.sure = {new for old, new in self.new.items() if went[old, new] or old == new and alike(old, new)}
+
+    def moved(self, before: _Shown, now: _Shown) -> bool:
+        """Whether an item surely came from another list or level."""
+        return now.place[0] in self.sure and self.key(before, False) != self.key(now, True)
+
+    @staticmethod
+    def _markers(side: ListMarkers) -> dict[str | None, tuple]:
+        found: dict[str | None, list] = {}
+        for (number, level), marker in side.levels.items():
+            found.setdefault(number, []).append((level or "", marker))
+        return {number: tuple(sorted(levels)) for number, levels in found.items()}
+
+    def key(self, item: _Shown, edited: bool) -> Hashable:
+        """The list and level of an item, the same for the same list in both files."""
+        number, level = item.place
+        if item.level is None:
+            return None
+        if number in (self.old if edited else self.new):
+            return "list", number if edited else self.new[number], level
+        return "new" if edited else "gone", number, level
+
+    def before(self, place: tuple[str | None, str | None]) -> set[tuple[str | None, str | None]]:
+        """Where a level of the edited file can have been defined in the source."""
+        found = {(self.old[place[0]], place[1])} if place[0] in self.old else set()
+        # Without an item nothing but its markers says that it has another id.
+        return found if place[0] in self.sure else {*found, place}
 
 
 def _turned(source: ListMarkers, edited: ListMarkers) -> collections.Counter:
     """Spelled-out markers -> the paragraphs of the edited file that show one in
     place of its character, when the source defines the spelled-out text too."""
+    out: collections.Counter = collections.Counter()
+    doubtful = {marker for marker in edited.shown
+                if decoded(marker) != marker and marker in source.defined and decoded(marker) in source.defined}
+    if not doubtful:
+        return out
+    stories = [(source.paragraphs.get(story, []), items) for story, items in edited.paragraphs.items()]
+    lines = [tuple([Paragraph(p.text, p.id) for p in side] for side in story) for story in stories]
+    sure = [certain(*story) for story in lines]
+
+    def lists_by(paired: Iterable[dict[int, int]]) -> _Lists:
+        return _Lists(source, edited, [(old[m], new[n]) for (old, new), pairs in zip(stories, paired)
+                                       for n, m in pairs.items()])
+
+    lists = lists_by(sure)
+    matched = [match(old_lines, new_lines, pairs, [lists.key(p, False) for p in old], [lists.key(p, True) for p in new])
+               for (old, new), (old_lines, new_lines), pairs in zip(stories, lines, sure)]
+    lists = lists_by(known for known, _ in matched)  # there are more witnesses now
+    ids_used = any(old[m].id == new[n].id != "" for (old, new), pairs in zip(stories, sure) for n, m in pairs.items())
     found: dict[_Level, _Evidence] = {}
-    renumbered = False
-    for story, paragraphs in edited.paragraphs.items():
-        for now, before, same in _found_again(source.paragraphs.get(story, []), paragraphs):
+    for (old, new), (known, by_place) in zip(stories, matched):
+        for n, now in enumerate(new):
             level = now.level
-            if same and level is not None and before is not None and before.level is not None:
-                renumbered |= before.place[0] != now.place[0]
-            if level is None or level.marker not in source.defined or decoded(level.marker) == level.marker:
+            if level is None or level.marker not in doubtful:
                 continue
             evidence = found.setdefault(level, _Evidence())
             evidence.paragraphs += 1
             evidence.places.add(now.place)
-            had = before.level.marker if before is not None and before.level is not None else None
-            row = evidence.by_text if same else evidence.by_place
-            if had == decoded(level.marker):
-                row[0] += 1
-            elif had == level.marker:
-                row[1] += 1
-    out: collections.Counter = collections.Counter()
+            at = known.get(n, by_place.get(n))
+            before = None if at is None else old[at].level
+            if at is None or before is None or before.marker not in (decoded(level.marker), level.marker):
+                continue
+            already = before.marker == level.marker
+            # That an item read so does not tell that this list always did when it
+            # came from another list, or when their ids name two paragraphs that
+            # happen to have one text.
+            others = lists.moved(old[at], now) or ids_used and "" != old[at].id != now.id != ""
+            row = evidence.known if n in known and not (already and others) else evidence.by_place
+            row[already] += 1
     escaped: collections.Counter = collections.Counter()  # levels, by marker
     unknown = []
     for level, evidence in found.items():
-        # The same words say more about a paragraph than the same place.
-        turned, already = evidence.by_text if any(evidence.by_text) else evidence.by_place
-        if turned:
+        character = decoded(level.marker)
+        earlier = {source.levels.get(before) for place in evidence.places
+                   if place[0] in lists.sure for before in lists.before(place)}
+        if earlier == {character} or earlier == {level.marker}:
+            # The list is known, and its definition tells.
+            turned, stayed = evidence.known[0], int(earlier == {level.marker})
+        else:
+            # A paragraph that was there before says more than one in the same place.
+            turned, stayed = evidence.known if any(evidence.known) else evidence.by_place
+            if not turned and not evidence.known[1] and character in {
+                    source.levels.get(before) for place in evidence.places for before in lists.before(place)}:
+                stayed = 0
+        if turned or earlier == {character}:
             # Beside items that always read so, only those that did not are damaged.
-            out[level.marker] += turned if already else evidence.paragraphs
-            escaped[level.marker] += not already
-        elif not already:
+            out[level.marker] += turned if stayed else evidence.paragraphs
+            escaped[level.marker] += not stayed
+        elif not stayed:
             unknown.append((level.marker, evidence))
     # No earlier paragraph used these levels. Ask how they were defined: by the
-    # list id and level, unless other lists got new ids. Otherwise one more
-    # level than those found above reads so, and one less has the character.
+    # list and level, unless the lists got new ids and nothing tells which.
+    # Otherwise one more level than those found above reads so, and one less has
+    # the character.
     for marker, evidence in unknown:
         character = decoded(marker)
-        earlier = set() if renumbered else {source.levels.get(place) for place in evidence.places} & {character, marker}
+        earlier = {source.levels.get(before) for place in evidence.places
+                   for before in lists.before(place)} & {character, marker}
         if character in earlier or not earlier and (
                 edited.defined[marker] - source.defined[marker] > escaped[marker]
                 and edited.defined[character] < source.defined[character]):
