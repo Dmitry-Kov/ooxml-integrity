@@ -573,6 +573,31 @@ def test_an_item_that_lost_its_id_is_counted_in_its_row(
         assert report.exit_code == bool(expected)
 
 
+@pytest.mark.parametrize("last", [None, "<w:p/>", f'<w:p xmlns:w14="{W14}" w14:paraId="00000005"/>', "<w:p><w:r><w:t>Summary</w:t></w:r></w:p>"],
+                         ids=["nothing", "empty", "empty-with-id", "text"])
+@pytest.mark.parametrize("items", [
+    ("Collect signed certificates from the vendor.", "Pay invoices within thirty business days.",
+     "Archive approved records for seven years.", "Confirm delivery with the account manager."),
+    ("Alder", "Birch", "Cedar", "a new one"),
+], ids=["sentences", "names"])
+@pytest.mark.parametrize(("before", "after", "expected"), [
+    # The lists of the three items, before and after a new one came first.
+    ((2, 2, 3), (2, 2, 2, 3), 0), ((2, 2, 3), (2, 2, 3, 3), 1), ((3, 2, 2), (2, 3, 3, 2), 1), ((3, 2, 2), (2, 3, 2, 2), 0),
+    ((2, 3, 2), (2, 3, 3, 2), 1), ((3, 2, 2), (2, 3, 3, 3), 2),
+], ids=["clean", "second", "beside-the-first", "clean-first", "first", "two"])
+def test_items_are_found_again_when_one_came_first_and_ids_are_counted(
+        base_docx, tmp_path, before, after, expected, items, last):
+    """What stands behind the list has no part in it, with or without an id."""
+    *old, new = items
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", {2: [GOOD], 3: [BAD]}, *(
+        listed(text, number, 0, f"{place + 1:08X}") for place, (text, number) in enumerate(zip(texts, numbers))),
+        *([last] if last and n else [])) for n, (texts, numbers) in enumerate(((old, before), ([new, *old], after))))
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
+        assert report.exit_code == bool(expected)
+
+
 @pytest.mark.parametrize("length", [9, 10])
 @pytest.mark.parametrize("damage", [False, True], ids=["clean", "loss"])
 def test_a_long_row_of_short_labels_through_the_whole_comparison(base_docx, tmp_path, length, damage):

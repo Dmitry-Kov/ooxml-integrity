@@ -494,7 +494,7 @@ def _turned(source: ListMarkers, edited: ListMarkers) -> collections.Counter:
     if not doubtful:
         return out
     stories = [(source.paragraphs.get(story, []), items) for story, items in edited.paragraphs.items()]
-    lines = [tuple([Paragraph(p.text, p.id) for p in side] for side in story) for story in stories]
+    lines = [tuple([Paragraph(p.text, p.id, p.level is not None) for p in side] for side in story) for story in stories]
     sure = [certain(*story) for story in lines]
 
     def lists_by(paired: Iterable[dict[int, int]]) -> _Lists:

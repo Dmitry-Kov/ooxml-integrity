@@ -229,6 +229,87 @@ def test_a_paragraph_that_moved_with_its_id_leaves_no_place_to_another():
         assert len(set(pairs)) == len(pairs), (source, edited)
 
 
+CLAUSES = ("Collect signed certificates from the vendor.", "Pay invoices within thirty business days.",
+           "Archive approved records for seven years.", "Confirm delivery with the account manager.",
+           "Inspect incoming goods for transit damage.", "Notify local authorities of material changes.",
+           "Return unused supplies after project completion.")
+BODY = ("Signed on behalf of both parties below.", "Any dispute goes to the courts of Riga.")
+
+
+def _given_out(ids, texts, extra=None, at=None):
+    """Every paragraph that has an id gets the next one. An `extra` one has none."""
+    items = [Paragraph(text, id, True) for text, id in zip(texts, ids)]
+    items += [Paragraph(text) for text in BODY]
+    if extra is not None:
+        items.insert(at if at >= 0 else len(items) + 1 + at, Paragraph(extra))
+    return items
+
+
+@pytest.mark.parametrize("extra", ["", "Summary", "Prepared by the project office on request."], ids=["empty", "word", "sentence"])
+@pytest.mark.parametrize("counted", [True, False], ids=["counted", "given-out-again"])
+@pytest.mark.parametrize("length", [3, 4, 7])
+def test_a_new_paragraph_without_an_id_is_no_lost_id(length, counted, extra):
+    """One item comes and all ids are given out again. They name the next item then.
+    A paragraph without an id anywhere else says nothing about that."""
+    ids = [f"{n + 1 if counted else 7919 * (n * n + 3):08X}" for n in range(length + 1)]
+    for name in (*LABELS.values(), CLAUSES.__getitem__):
+        texts = [name(n) for n in range(length)]
+        source = _given_out(ids, texts)
+        for came in range(length + 1):
+            now = [*texts[:came], "Another item that nobody had before.", *texts[came:]]
+            for at in (0, length + 1, length + 2, -1):
+                edited = _given_out(ids, now, extra, at)
+                expected = {n: source.index(next(p for p in source if p.text == paragraph.text))
+                            for n, paragraph in enumerate(edited) if paragraph.text in [*texts, *BODY]}
+                assert _whole(source, edited) == expected, (source, edited)
+
+
+@pytest.mark.parametrize("extra", [None, "", "Summary"], ids=["none", "empty", "word"])
+@pytest.mark.parametrize("counted", [True, False], ids=["counted", "given-out-again"])
+def test_whole_sentences_are_the_same_items_when_one_went(counted, extra):
+    """Nobody types a row of sentences again, each in the place of the one before."""
+    for length in (3, 4, 7):
+        ids = [f"{n + 1 if counted else 7919 * (n * n + 3):08X}" for n in range(length)]
+        source = _given_out(ids, CLAUSES[:length])
+        for went in range(length):
+            texts = [*CLAUSES[:went], *CLAUSES[went + 1:length]]
+            for at in (0, length - 1, -1):
+                edited = _given_out(ids, texts, extra, at)
+                found = certain(source, edited)
+                assert all(source[m].text == edited[n].text for n, m in found.items()), (source, edited)
+                assert len(found) == length - 1 + len(BODY), (source, edited)
+
+
+@pytest.mark.parametrize("extra", [None, "", "Summary"], ids=["none", "empty", "word"])
+@pytest.mark.parametrize("label", LABELS)
+def test_a_lost_id_in_a_row_is_told_from_a_new_paragraph_elsewhere(label, extra):
+    """The names move on, one item lost its id, and another paragraph without one came."""
+    for length in (3, 4, 7):
+        ids = [f"{7919 * (n * n + 3):08X}" for n in range(length)]
+        source = _given_out(ids, [LABELS[label](n) for n in range(length)])
+        for lost in range(length):
+            now = [LABELS[label](n + 1) for n in range(length)]
+            for at in (length, -1):
+                edited = _given_out([*ids[:lost], "", *ids[lost + 1:]], now, extra, at)
+                assert {n: m for n, m in _whole(source, edited).items() if edited[n].listed} == {
+                    n: n for n in range(length)}, (source, edited)
+
+
+def test_sentences_that_moved_with_or_without_their_ids_are_followed():
+    rng = random.Random(1983)
+    for _ in range(1_500):
+        length = rng.randint(3, 7)
+        ids = [f"{rng.randrange(1 << 31):08X}" for _ in range(length)]
+        order = rng.sample(range(length), length)
+        kept = rng.random() < 0.5
+        source = _given_out(ids, CLAUSES[:length])
+        edited = _given_out([ids[n] for n in order] if kept else ids, [CLAUSES[n] for n in order],
+                            rng.choice((None, "", "Summary")), rng.choice((0, length, -1)))
+        found = certain(source, edited)
+        assert {edited[n].text: source[m].text for n, m in found.items()} == {
+            text: text for text in (*CLAUSES[:length], *BODY)}, (source, edited)
+
+
 def test_an_item_that_replaced_another_one_is_new():
     """Nothing around it moved on. It has other words, and a new id or none."""
     for id in ("5EED", ""):

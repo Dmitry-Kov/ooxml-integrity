@@ -18,7 +18,8 @@
   [an item takes over the name of another one](evidence/docx-list-marker-names/README.md),
   [a year alone](evidence/docx-list-marker-labels/README.md) and
   [rows of any length](evidence/docx-list-marker-rows/README.md) included, also when
-  [one item lost its id](evidence/docx-list-marker-partial-ids/README.md),
+  [one item lost its id](evidence/docx-list-marker-partial-ids/README.md) or
+  [a paragraph without one came](evidence/docx-list-marker-new-paragraphs/README.md),
   and its text is read from the branch of `mc:AlternateContent` that Word reads.
   Together with the change below, the default gate blocks 57 of 69 damaged
   review-history captures. The 28 outputs with this damage come from one tool

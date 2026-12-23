@@ -229,14 +229,17 @@ repeated texts and names that move on side by side can stay ambiguous. Short lab
 such as `2025` and `2026` can also stay so with ids, when those count from 1 or were
 given out again after a paragraph came or went. So can two items that trade texts with
 nothing in common. The result can then be a false ERROR or a miss. How long a list is
-makes no difference, nor does one id that was lost or replaced. An item that alone got
-other words and another id or none counts as a new one.
+makes no difference, nor does one id that was lost or replaced, nor a new paragraph
+without an id. A text of more than three words that another paragraph had, word for word,
+is that paragraph, whatever its id says. An item that alone got other words and another
+id or none counts as a new one.
 [Rules](../evidence/docx-list-marker-matching/README.md),
 [items](../evidence/docx-list-marker-items/README.md),
 [names](../evidence/docx-list-marker-names/README.md),
 [short labels](../evidence/docx-list-marker-labels/README.md),
 [long rows](../evidence/docx-list-marker-rows/README.md),
-[lost ids and limits](../evidence/docx-list-marker-partial-ids/README.md). Which branch Word
+[lost ids](../evidence/docx-list-marker-partial-ids/README.md),
+[new paragraphs and limits](../evidence/docx-list-marker-new-paragraphs/README.md). Which branch Word
 reads depends on [the namespaces it was asked about](../evidence/word-choice-branches/README.md).
 If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.

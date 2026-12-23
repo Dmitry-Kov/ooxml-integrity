@@ -1,0 +1,197 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "total": {
+    "false": 312,
+    "missed": 76,
+    "right": 45170,
+    "wrong count": 390
+  },
+  "lines": {
+    "one came | counted | sentences | none": {
+      "right": 518
+    },
+    "one came | counted | sentences | empty": {
+      "right": 1036
+    },
+    "one came | counted | sentences | word": {
+      "right": 1036
+    },
+    "one came | counted | sentences | with an id": {
+      "right": 1036
+    },
+    "one went | counted | sentences | none": {
+      "right": 432
+    },
+    "one went | counted | sentences | empty": {
+      "right": 864
+    },
+    "one went | counted | sentences | word": {
+      "right": 864
+    },
+    "one went | counted | sentences | with an id": {
+      "right": 864
+    },
+    "one came | given out again | sentences | none": {
+      "right": 518
+    },
+    "one came | given out again | sentences | empty": {
+      "right": 1036
+    },
+    "one came | given out again | sentences | word": {
+      "right": 1036
+    },
+    "one came | given out again | sentences | with an id": {
+      "right": 1036
+    },
+    "one went | given out again | sentences | none": {
+      "right": 432
+    },
+    "one went | given out again | sentences | empty": {
+      "right": 864
+    },
+    "one went | given out again | sentences | word": {
+      "right": 864
+    },
+    "one went | given out again | sentences | with an id": {
+      "right": 864
+    },
+    "one came | counted | names | none": {
+      "right": 518
+    },
+    "one came | counted | names | empty": {
+      "right": 1036
+    },
+    "one came | counted | names | word": {
+      "right": 1036
+    },
+    "one came | counted | names | with an id": {
+      "right": 1036
+    },
+    "one went | counted | names | none": {
+      "right": 432
+    },
+    "one went | counted | names | empty": {
+      "right": 864
+    },
+    "one went | counted | names | word": {
+      "right": 864
+    },
+    "one went | counted | names | with an id": {
+      "right": 864
+    },
+    "one came | given out again | names | none": {
+      "right": 518
+    },
+    "one came | given out again | names | empty": {
+      "right": 1036
+    },
+    "one came | given out again | names | word": {
+      "right": 1036
+    },
+    "one came | given out again | names | with an id": {
+      "right": 1036
+    },
+    "one went | given out again | names | none": {
+      "right": 432
+    },
+    "one went | given out again | names | empty": {
+      "right": 864
+    },
+    "one went | given out again | names | word": {
+      "right": 864
+    },
+    "one went | given out again | names | with an id": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one lost its id | given out again | names | none": {
+      "right": 432
+    },
+    "one lost its id | given out again | names | empty": {
+      "right": 864
+    },
+    "one lost its id | given out again | names | word": {
+      "right": 864
+    },
+    "one lost its id | given out again | names | with an id": {
+      "right": 864
+    },
+    "one came | counted | years | none": {
+      "right": 518
+    },
+    "one came | counted | years | empty": {
+      "right": 1036
+    },
+    "one came | counted | years | word": {
+      "right": 1036
+    },
+    "one came | counted | years | with an id": {
+      "right": 1036
+    },
+    "one went | counted | years | none": {
+      "right": 432
+    },
+    "one went | counted | years | empty": {
+      "right": 864
+    },
+    "one went | counted | years | word": {
+      "right": 864
+    },
+    "one went | counted | years | with an id": {
+      "right": 864
+    },
+    "one came | given out again | years | none": {
+      "right": 518
+    },
+    "one came | given out again | years | empty": {
+      "right": 1036
+    },
+    "one came | given out again | years | word": {
+      "right": 1036
+    },
+    "one came | given out again | years | with an id": {
+      "right": 1036
+    },
+    "one went | given out again | years | none": {
+      "false": 8,
+      "missed": 4,
+      "right": 410,
+      "wrong count": 10
+    },
+    "one went | given out again | years | empty": {
+      "false": 16,
+      "missed": 8,
+      "right": 820,
+      "wrong count": 20
+    },
+    "one went | given out again | years | word": {
+      "false": 16,
+      "missed": 8,
+      "right": 820,
+      "wrong count": 20
+    },
+    "one went | given out again | years | with an id": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one lost its id | given out again | years | none": {
+      "right": 432
+    },
+    "one lost its id | given out again | years | empty": {
+      "right": 864
+    },
+    "one lost its id | given out again | years | word": {
+      "right": 864
+    },
+    "one lost its id | given out again | years | with an id": {
+      "right": 864
+    }
+  }
+}
