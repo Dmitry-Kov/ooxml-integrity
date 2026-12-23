@@ -43,7 +43,7 @@ import collections
 import re
 from collections.abc import Hashable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Optional
 
 from lxml import etree
 
@@ -384,82 +384,103 @@ class _Evidence:
     places: set[tuple[str | None, str | None]] = field(default_factory=set)
 
 
-class _Lists:
-    """Which list of the source a list of the edited file is.
+#: A list id or a level, as the document numbers it.
+_Id = Optional[str]
 
-    Producers number lists again, and an item can move to another list. Of three
-    explanations the one is taken that leaves the fewest items moved, definitions
-    changed and lists gone: every list kept its id, it is where most of its items
-    are, or it is the one with the same markers.
+
+def _explained(old: Mapping[_Id, Any], new: Mapping[_Id, Any], went: collections.Counter[tuple[_Id, _Id]],
+               by_markers: bool = True) -> dict[_Id, _Id]:
+    """Which of the new lists, or levels of a list, each old one is.
+
+    Producers number them again, and an item can move to another one. `old` and `new`
+    map an id to its markers, `went` counts the items that surely are the same by
+    their old and new id. Of three explanations the one is taken that leaves the
+    fewest items moved, definitions changed and ids gone: every id is kept, or stands
+    where most of its items are, or where its markers are.
     """
+    def explanation(claims: Iterable[tuple[_Id, _Id]]) -> dict[_Id, _Id]:
+        found: dict[_Id, _Id] = {}
+        taken = set()
+        for before, now in claims:
+            if before not in found and now not in taken:
+                found[before] = now
+                taken.add(now)
+        for number in old:
+            if number in new and number not in found and number not in taken:
+                found[number] = number
+                taken.add(number)
+        # One is gone and one is new: it has another id.
+        gone, came = [n for n in old if n not in found], [n for n in new if n not in taken]
+        if len(gone) == len(came) == 1:
+            found[gone[0]] = came[0]
+        return found
+
+    def cost(found: dict[_Id, _Id]) -> int:
+        return sum(count for (before, now), count in went.items() if found.get(before) != now) + sum(
+            old[before] != new[now] for before, now in found.items()) + len(old) - len(found)
+
+    def alike(pair: tuple[_Id, _Id]) -> bool:
+        return old[pair[0]] == new[pair[1]]
+
+    by_items = sorted(went, key=lambda pair: (-went[pair], pair[0] != pair[1], not alike(pair), str(pair)))
+    explanations = [explanation(()), explanation(by_items)]
+    if by_markers:
+        twins: dict[Any, list[_Id]] = {}
+        for number, markers in new.items():
+            twins.setdefault(markers, []).append(number)
+        explanations.append(explanation([
+            *filter(alike, by_items), *((n, n) for n in old if n in new and alike((n, n))),
+            *((n, twins[markers][0]) for n, markers in old.items() if len(twins.get(markers, ())) == 1)]))
+    return min(explanations, key=cost)
+
+
+class _Lists:
+    """Which list and level of the source an item of the edited file has now."""
+
     def __init__(self, source: ListMarkers, edited: ListMarkers,
                  pairs: Iterable[tuple[_Shown, _Shown]]) -> None:
-        old_lists, new_lists = (self._markers(side) for side in (source, edited))
-        went: collections.Counter = collections.Counter(
-            (before.place[0], now.place[0]) for before, now in pairs
-            if before.place[0] in old_lists and now.place[0] in new_lists)
-
-        def alike(old: str | None, new: str | None) -> bool:
-            return old_lists[old] == new_lists[new]
-
-        def explanation(claims: Iterable[tuple[str | None, str | None]]) -> dict[str | None, str | None]:
-            found: dict[str | None, str | None] = {}
-            taken = set()
-            for old, new in claims:
-                if old not in found and new not in taken:
-                    found[old] = new
-                    taken.add(new)
-            for number in old_lists:
-                if number in new_lists and number not in found and number not in taken:
-                    found[number] = number
-                    taken.add(number)
-            # One list is gone and one is new: it has another id.
-            gone, came = [n for n in old_lists if n not in found], [n for n in new_lists if n not in taken]
-            if len(gone) == len(came) == 1:
-                found[gone[0]] = came[0]
-            return found
-
-        def cost(found: dict[str | None, str | None]) -> int:
-            return sum(count for (old, new), count in went.items() if found.get(old) != new) + sum(
-                not alike(old, new) for old, new in found.items()) + len(old_lists) - len(found)
-
-        by_items = sorted(went, key=lambda pair: (-went[pair], pair[0] != pair[1], not alike(*pair), str(pair)))
-        same: dict[tuple, list[str | None]] = {}
-        for number, markers in new_lists.items():
-            same.setdefault(markers, []).append(number)
-        by_markers = [pair for pair in by_items if alike(*pair)] + [
-            (number, number) for number in old_lists if number in new_lists and alike(number, number)] + [
-            (number, twin) for number, markers in old_lists.items() if len(same.get(markers, ())) == 1
-            for twin in same[markers]]
-        #: source id -> edited id
-        self.new = min(map(explanation, ((), by_items, by_markers)), key=cost)
-        self.old = {new: old for old, new in self.new.items()}
+        old, new = self._by_list(source), self._by_list(edited)
+        went: dict[tuple[_Id, _Id], collections.Counter[tuple[_Id, _Id]]] = {}
+        for before, now in pairs:
+            if before.place[1] in old.get(before.place[0], ()) and now.place[1] in new.get(now.place[0], ()):
+                went.setdefault((before.place[0], now.place[0]), collections.Counter())[before.place[1], now.place[1]] += 1
+        lists = _explained({number: tuple(sorted(levels.items(), key=str)) for number, levels in old.items()},
+                           {number: tuple(sorted(levels.items(), key=str)) for number, levels in new.items()},
+                           collections.Counter({pair: sum(levels.values()) for pair, levels in went.items()}))
+        #: (list id, level) of the edited file -> of the source
+        self._before: dict[tuple[_Id, _Id], tuple[_Id, _Id]] = {}
+        for number, other in lists.items():
+            levels = went.get((number, other), collections.Counter())
+            # An item tells more than the markers do: they may have traded places.
+            found = _explained(old[number], new[other], levels, by_markers=not levels)
+            self._before.update({(other, after): (number, level) for level, after in found.items()})
+        self._now = {before: now for now, before in self._before.items()}
         #: edited ids of lists that keep an item, or their id and markers
-        self.sure = {new for old, new in self.new.items() if went[old, new] or old == new and alike(old, new)}
+        self.sure = {other for number, other in lists.items() if (number, other) in went or (
+            number == other and old[number] == new[other])}
+
+    @staticmethod
+    def _by_list(side: ListMarkers) -> dict[_Id, dict[_Id, str]]:
+        found: dict[_Id, dict[_Id, str]] = {}
+        for (number, level), marker in side.levels.items():
+            found.setdefault(number, {})[level] = marker
+        return found
+
+    def key(self, item: _Shown, edited: bool) -> Hashable:
+        """The list and level of an item, the same for the same one in both files."""
+        if item.level is None:
+            return None
+        if item.place in (self._before if edited else self._now):
+            return "list", item.place if edited else self._now[item.place]
+        return "new" if edited else "gone", item.place
 
     def moved(self, before: _Shown, now: _Shown) -> bool:
         """Whether an item surely came from another list or level."""
         return now.place[0] in self.sure and self.key(before, False) != self.key(now, True)
 
-    @staticmethod
-    def _markers(side: ListMarkers) -> dict[str | None, tuple]:
-        found: dict[str | None, list] = {}
-        for (number, level), marker in side.levels.items():
-            found.setdefault(number, []).append((level or "", marker))
-        return {number: tuple(sorted(levels)) for number, levels in found.items()}
-
-    def key(self, item: _Shown, edited: bool) -> Hashable:
-        """The list and level of an item, the same for the same list in both files."""
-        number, level = item.place
-        if item.level is None:
-            return None
-        if number in (self.old if edited else self.new):
-            return "list", number if edited else self.new[number], level
-        return "new" if edited else "gone", number, level
-
-    def before(self, place: tuple[str | None, str | None]) -> set[tuple[str | None, str | None]]:
+    def before(self, place: tuple[_Id, _Id]) -> set[tuple[_Id, _Id]]:
         """Where a level of the edited file can have been defined in the source."""
-        found = {(self.old[place[0]], place[1])} if place[0] in self.old else set()
+        found = {self._before[place]} if place in self._before else set()
         # Without an item nothing but its markers says that it has another id.
         return found if place[0] in self.sure else {*found, place}
 

@@ -79,6 +79,57 @@ def test_a_text_typed_again_does_not_take_the_place_of_the_paragraph_that_had_it
     assert paired("a#1 fee_(USD)#2 fee#7 b#3", "a#1 fee#2 b#3")[0] == {0: 0, 1: 1, 2: 3}
 
 
+@pytest.mark.parametrize(("source", "edited", "expected"), [
+    # Every year moves on by one, and the first gets the name the last one had.
+    ("y_25#a7 now#b3 next#c9 y_26#d1", "y_26#a7 now#b3 next#c9 y_27#d1", {0: 0, 1: 1, 2: 2, 3: 3}),
+    ("y_25 now next y_26", "y_26 now next y_27", {0: 0, 1: 1, 2: 2, 3: 3}),
+    # Down instead of up, side by side, and three in a chain.
+    ("y_26#a7 now#b3 y_25#d1", "y_25#a7 now#b3 y_24#d1", {0: 0, 1: 1, 2: 2}),
+    ("y_25#a7 y_26#d1", "y_26#a7 y_27#d1", {0: 0, 1: 1}),
+    ("y_25#a7 a#1 y_26#d1 b#2 y_27#e4", "y_26#a7 a#1 y_27#d1 b#2 y_28#e4", {n: n for n in range(5)}),
+    ("y_25 a y_26 b y_27", "y_26 a y_27 b y_28", {n: n for n in range(5)}),
+    # The last one got other words altogether, or a new paragraph follows.
+    ("y_25#a7 now#b3 y_26#d1", "y_26#a7 now#b3 archive#d1", {0: 0, 1: 1, 2: 2}),
+    ("y_25#a7 now#b3 y_26#d1", "y_26#a7 now#b3 y_27#d1 y_28#f5", {0: 0, 1: 1, 2: 2}),
+], ids=["ids", "no-ids", "down", "side-by-side", "chain", "chain-no-ids", "retyped", "one-more"])
+def test_a_text_that_its_neighbour_takes_over_is_not_the_same_paragraph(source, edited, expected):
+    assert paired(source, edited)[0] == expected
+
+
+@pytest.mark.parametrize(("source", "edited", "expected"), [
+    # Moved, with or without ids: the texts are the same ones in another order.
+    ("y_25#a7 now#b3 y_26#d1", "y_26#d1 now#b3 y_25#a7", {0: 2, 1: 1, 2: 0}),
+    ("y_25 now y_26", "y_26 now y_25", {0: 2, 1: 1, 2: 0}),
+    ("y_25 a b y_26", "y_26 y_25 a b", {0: 3, 1: 0, 2: 1, 3: 2}),
+    # One paragraph went, and one text stayed.
+    ("y_25 now y_26", "y_26 now", {0: 2, 1: 1}),
+    # Numbered again after one was put in, although every text is like the next one.
+    ("y_1#a1 y_2#b7 y_3#c2 y_4#d9 y_5#e4", "y_1#a1 y_1b#b7 y_2#c2 y_3#d9 y_4#e4 y_5#f8", {0: 0, 2: 1, 3: 2, 4: 3, 5: 4}),
+], ids=["moved", "moved-no-ids", "moved-up", "removed", "numbered-again"])
+def test_a_text_that_moved_is_the_same_paragraph(source, edited, expected):
+    assert paired(source, edited)[0] == expected
+
+
+def test_names_that_move_on_in_long_random_stories():
+    """Some items take the name of the next one of their kind. All keep their places."""
+    rng = random.Random(1954)
+    for index in range(400):
+        years = sorted(rng.sample(range(12), rng.randint(2, 4)))
+        before = [f"plain text {n}" for n in range(12)]
+        after = list(before)
+        for number, n in enumerate(years):
+            before[n], after[n] = (f"fees for the year {2020 + number + later}" for later in (0, 1))
+        ids = [f"{rng.randrange(1 << 31):08X}" if index % 2 else "" for _ in before]
+        found = certain(*([Paragraph(text, id) for text, id in zip(side, ids)] for side in (before, after)))
+        known = match(*([Paragraph(text, id) for text, id in zip(side, ids)] for side in (before, after)),
+                      found, [0] * 12, [0] * 12)[0]
+        assert index % 2 == 0 or known == {n: n for n in range(12)}, (before, after)
+        # Without ids neighbours can also be one that went and one that came.
+        assert all(known.get(n) == n for n in range(12) if n not in years), (before, after)
+        if all(b - a > 1 for a, b in zip(years, years[1:])):
+            assert known == {n: n for n in range(12)}, (before, after)
+
+
 def _longest(a, b):
     row = [0] * (len(b) + 1)
     for x in a:

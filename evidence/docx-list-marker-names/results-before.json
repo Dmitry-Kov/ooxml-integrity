@@ -1,0 +1,71 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    2025,
+    2026
+  ],
+  "documents_per_seed": 6000,
+  "outcomes": {
+    "levels traded: ids kept": {
+      "error with a wrong count": 334,
+      "false error": 383,
+      "right count": 648
+    },
+    "levels traded: no ids": {
+      "error with a wrong count": 334,
+      "false error": 383,
+      "right count": 648
+    },
+    "names move on, levels traded: ids kept": {
+      "error with a wrong count": 185,
+      "false error": 176,
+      "right count": 186
+    },
+    "names move on, levels traded: no ids": {
+      "error with a wrong count": 186,
+      "false error": 176,
+      "right count": 185
+    },
+    "names move on, side by side, levels traded: ids kept": {
+      "damage missed": 2,
+      "error with a wrong count": 386,
+      "false error": 530,
+      "right count": 411
+    },
+    "names move on, side by side, levels traded: no ids": {
+      "damage missed": 4,
+      "error with a wrong count": 381,
+      "false error": 526,
+      "right count": 418
+    },
+    "names move on, side by side: ids kept": {
+      "damage missed": 6,
+      "error with a wrong count": 334,
+      "false error": 429,
+      "right count": 837
+    },
+    "names move on, side by side: no ids": {
+      "damage missed": 20,
+      "error with a wrong count": 331,
+      "false error": 429,
+      "right count": 826
+    },
+    "names move on: ids kept": {
+      "error with a wrong count": 104,
+      "false error": 93,
+      "right count": 450
+    },
+    "names move on: no ids": {
+      "damage missed": 2,
+      "error with a wrong count": 105,
+      "false error": 93,
+      "right count": 447
+    },
+    "neither: ids kept": {
+      "right count": 1661
+    },
+    "neither: no ids": {
+      "right count": 1661
+    }
+  }
+}

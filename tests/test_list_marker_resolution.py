@@ -145,7 +145,10 @@ SHAPES = "http://schemas.microsoft.com/office/word/{}/wordprocessingShape"
 @pytest.mark.parametrize(("namespace", "read"), [
     (SHAPES.format("2010"), "choice"), (SHAPES.format("2008/6/28"), "fallback"),
     ("http://schemas.microsoft.com/office/mac/drawingml/2008/main", "fallback"),
-], ids=["shapes-2010", "shapes-2008", "mac-2008"])
+    ("http://schemas.microsoft.com/office/drawing/2010/main", "choice"),
+    ("http://schemas.openxmlformats.org/drawingml/2006/chart", "choice"),
+    ("http://schemas.microsoft.com/office/drawing/2016/5/11/chartex", "fallback"),
+], ids=["shapes-2010", "shapes-2008", "mac-2008", "drawing-2010", "chart", "chart-2016-5-11"])
 @pytest.mark.parametrize("bulleted", ["choice", "fallback"])
 def test_only_the_marker_in_the_branch_word_reads_can_be_damaged(pair, namespace, read, bulleted):
     """Every list exists. One branch names the bulleted one, the other the numbered one."""
@@ -491,6 +494,40 @@ IDS = {
     "new": (lambda n, id: f"{id:0>8}", lambda n, id: f"5E{7919 * (n + 3):06X}"),
     "counted": (lambda n, id: f"{n + 1:08X}", lambda n, id: f"{n + 1:08X}"),
 }
+
+
+YEARS = [("Year 2025", 2, "A1"), ("Current fees", 2, "B7"), ("Future fees", 2, "C2"), ("Year 2026", 3, "D9")]
+
+
+def _next_year(first, last):
+    return [("Year 2026", first, "A1"), *YEARS[1:3], ("Year 2027", last, "D9")]
+
+
+@pytest.mark.parametrize("ids", ["kept", "none", "dropped", "one-for-all", "new", "counted"])
+@pytest.mark.parametrize(("after", "expected"), [
+    (_next_year(2, 3), 0), (_next_year(3, 3), 1), (_next_year(3, 2), 1), ([(YEARS[0][0], 3, "A1"), *YEARS[1:]], 1),
+], ids=["clean", "damaged", "traded", "list-only"])
+def test_the_name_of_another_item_is_no_sign_of_the_item(damaged, after, expected, ids):
+    """The first item gets the name the last one had. Each stays where it is."""
+    lists = {2: [GOOD], 3: [BAD]}
+    source, edited = ([listed(text, number, id=write(n, id)) for n, (text, number, id) in enumerate(story)]
+                      for story, write in zip((YEARS, after), IDS[ids]))
+    assert damaged((lists, source), (lists, edited)) == expected
+
+
+@pytest.mark.parametrize("texts", [("Price", "Tax"), ("N/A", "N/A")], ids=["two-texts", "one-text"])
+@pytest.mark.parametrize("number", [2, 7])
+@pytest.mark.parametrize("ids", ["kept", "none", "new"])
+def test_levels_of_one_list_can_trade_their_numbers(damaged, texts, number, ids):
+    """Both the definitions and the references, and nothing changes for the reader."""
+    def story(list_number, levels, write):
+        return [listed(text, list_number, level, write(n, id)) for n, (text, level, id) in enumerate(zip(texts, levels, ("A1", "B7")))]
+
+    source = ({2: [GOOD, BAD]}, story(2, (0, 1), IDS[ids][0]))
+    assert damaged(source, ({number: [BAD, GOOD]}, story(number, (1, 0), IDS[ids][1]))) == 0
+    # Only the definitions, or only the references: one item is damaged, one repaired.
+    assert damaged(source, ({number: [BAD, GOOD]}, story(number, (0, 1), IDS[ids][1]))) == 1
+    assert damaged(source, ({number: [GOOD, BAD]}, story(number, (1, 0), IDS[ids][1]))) == 1
 
 
 @pytest.mark.parametrize("ids", IDS)
