@@ -12,7 +12,7 @@ again in the edited text in every way there is:
 
 - by the characters of the revisions, which are the same in both texts: the one it
   stands beside, or the ones that were left out in it;
-- by a pending space without any characters: the one between the same characters;
+- by a pending space without any characters: the one between the same whole words;
 - by the ordinary characters beside it, matched by the words a reader sees.
 
 Then it has to separate what it separated:
@@ -31,7 +31,7 @@ place in that reading, too.
 """
 from __future__ import annotations
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
@@ -83,6 +83,8 @@ class Text:
     characters: list[tuple[str, Holders]] = field(default_factory=list)
     #: one more than characters: the last stands at the end
     spaces: list[Space] = field(default_factory=lambda: [_NONE])
+    #: how many characters of whitespace a revision holds in a place
+    widths: Counter[tuple[Holders, int]] = field(default_factory=Counter)
     #: positions of the characters that a revision covers
     pending: list[int] = field(default_factory=list)
     #: the ordinary words, cut where a revision has a character, each with the
@@ -108,6 +110,8 @@ def read(text: Iterable[tuple[str, Holders]], *, mark: str, accepting: Callable[
             here = out.spaces[-1]
             out.spaces[-1] = Space(here.plain or not holders, here.holders | {holders} if holders else here.holders)
             in_word = in_word and not stays[holders]
+            if holders:
+                out.widths[holders, len(out.characters)] += 1
             continue
         position = len(out.characters)
         if holders:
@@ -177,6 +181,7 @@ def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int]
     Also the positions in `before` of words that went to another place among them.
     """
     pairs = dict(zip(before.pending, after.pending))
+    unsure: set[int] = set()  # letters that two other words have in common
 
     def gaps(old: list[list[int]], new: list[list[int]]) -> Iterable[tuple[range, range]]:
         """Pair the entries that are spelled alike, and tell what is left between them."""
@@ -203,11 +208,21 @@ def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int]
                 letters = [p for n in a for p in old[n]], [p for m in b for p in new[m]]
                 for i, j in _alike([before.spelled(old[n]) for n in a], [after.spelled(new[m]) for m in b]):
                     pairs[letters[0][i]] = letters[1][j]
+                    unsure.add(letters[0][i])
     taken, stayed = set(pairs.values()), set(pairs)
     left = [word for word in whole[0] if stayed.isdisjoint(word)], [word for word in whole[1] if taken.isdisjoint(word)]
     for _ in gaps(*left):
         pass
-    return pairs, pairs.keys() - stayed
+    moved = pairs.keys() - stayed
+    # "net" before a pending space and "network" behind it are two words. The whole
+    # words around the space tell where it stands.
+    spaces = _placed_spaces(before, after, pairs, moved | unsure) if unsure else None
+    if spaces and spaces[0]:
+        old_places, new_places = map(sorted, zip(*spaces[0]))
+        for p in unsure:
+            if bisect_right(old_places, p) != bisect_right(new_places, pairs[p]):
+                del pairs[p]
+    return pairs, moved
 
 
 def _alike(old: list[str], new: list[str]) -> Iterable[tuple[int, int]]:
@@ -390,44 +405,73 @@ def _held_spaces(text: Text, alone: bool) -> dict[Holders, list[int]]:
     return out
 
 
-def _same_spaces(old: Text, new: Text, same: dict[int, int], moved: set[int]) -> list[tuple[int, int]] | None:
-    """The lone spaces of the revisions in both texts. None when one is gone.
+def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
+                   ) -> tuple[list[tuple[int, int]], list[tuple[int, int]]] | None:
+    """The lone spaces of the revisions in both texts: those that surely stayed in their
+    place, and the others. None when one is gone.
 
-    A space is the one that stands between the nearest characters both texts have. It
-    can have come together with another one of its revision, or with a character of
-    it, when the word between them was taken out. One that is not there went to
-    another place: they stay in order.
+    A space is the one that stands between the nearest characters both texts have,
+    leaving out the `unsure` ones. It can have come together with another one of its
+    revision, or with a character of it, when the word between them was taken out. One
+    that is not there went to another place: they stay in order.
     """
     before = _held_spaces(old, alone=True)
     if not before:
-        return []
+        return [], []
     # The nearest characters around each place, as positions in `new`.
     size = len(old.characters)
     since, until = [-1] * (size + 1), [len(new.characters)] * (size + 1)
     for place in range(1, size + 1):
-        since[place] = since[place - 1] if place - 1 not in same or place - 1 in moved else same[place - 1]
+        since[place] = since[place - 1] if place - 1 not in same or place - 1 in unsure else same[place - 1]
     for place in range(size - 1, -1, -1):
-        until[place] = until[place + 1] if place not in same or place in moved else same[place]
+        until[place] = until[place + 1] if place not in same or place in unsure else same[place]
     every, alone = (_held_spaces(new, alone=only) for only in (False, True))
-    pairs: list[tuple[int, int]] = []
+    attached = {holders: sorted({*places}.difference(before[holders]))
+                for holders, places in _held_spaces(old, alone=False).items() if holders in before}
+    stayed: list[tuple[int, int]] = []
+    rest: list[tuple[int, int]] = []
     for holders, places in before.items():
-        left: list[int] = []
+        own, everywhere, by_itself = attached[holders], every.get(holders, []), alone.get(holders, [])
+        others: list[tuple[list[int], list[int]]] = []
         taken: set[int] = set()
         for (first, last), group in groupby(places, key=lambda place: (since[place] + 1, until[place])):
             here = list(group)
-            found, held = ([other for other in some.get(holders, []) if first <= other <= last] for some in (alone, every))
-            # As many as before are the same ones. Of fewer, two came together.
-            others = found or held
-            if others:
-                pairs += zip(here, others + others[-1:] * (len(here) - len(others)))
-                taken.update(others)
-            else:
-                left += here
-        free = [other for other in alone.get(holders, []) if other not in taken]
+            found, held = (some[bisect_left(some, first):bisect_right(some, last)] for some in (by_itself, everywhere))
+            if len(found) == len(here):
+                stayed += zip(here, found)
+                taken.update(found)
+                continue
+            # Of fewer, two came together, or one with a character of the revision: then
+            # as many characters of whitespace are left, beside those it had there.
+            slots = [place for place in found for _ in range(new.widths[holders, place])]
+            if len(found) < len(here):
+                beside = [place for place in sorted({*held}.difference(found)) for _ in range(new.widths[holders, place])]
+                slots = sorted(slots + beside[bisect_right(own, here[-1]) - bisect_left(own, here[0]):])
+            others.append((here, slots))
+        free = [place for place in by_itself if place not in taken]
+        left: list[int] = []
+        known = len(taken)
+        for here, slots in others:
+            if slots:  # one that went, or came here, is before these when there is a place
+                ahead = bisect_left(free, slots[0]) - (len(taken) - known) - len(left)
+                went, came = (max(min(more, places), 0) for more, places in (
+                    (len(here) - len(slots), ahead), (len(slots) - len(here), -ahead)))
+                left += here[:went]
+                here, slots = here[went:], slots[came:]
+            rest += zip(here, slots)
+            taken.update(slots[:len(here)])
+            left += here[len(slots):]
+        free = [place for place in free if place not in taken]
         if len(left) > len(free):
             return None
-        pairs += zip(left, free)
-    return pairs
+        rest += zip(left, free)
+    return stayed, rest
+
+
+def _same_spaces(old: Text, new: Text, same: dict[int, int], moved: set[int]) -> list[tuple[int, int]] | None:
+    """The lone spaces of the revisions in both texts. None when one is gone."""
+    found = _placed_spaces(old, new, same, moved)
+    return None if found is None else [*found[0], *found[1]]
 
 
 def changed(old: Text, new: Text, *, mark: str, accepting: Callable[[Holders], bool],

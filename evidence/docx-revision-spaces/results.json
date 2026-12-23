@@ -1,0 +1,35 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    194071,
+    194072
+  ],
+  "texts_per_seed": 40000,
+  "now": {
+    "one_revision": {
+      "none, or visible: WARN": 67416,
+      "words joined only when rejecting: ERROR": 11965
+    },
+    "many_spaces": {
+      "a pending space is gone: ERROR": 31901,
+      "an ordinary space beside a pending insertion is gone: ERROR": 3081,
+      "neither: ERROR": 3218,
+      "neither: WARN": 41800
+    }
+  },
+  "earlier": {
+    "one_revision": {
+      "none, or visible: ERROR": 549,
+      "none, or visible: WARN": 66867,
+      "words joined only when rejecting: ERROR": 11965
+    },
+    "many_spaces": {
+      "a pending space is gone: ERROR": 30006,
+      "a pending space is gone: WARN": 1895,
+      "an ordinary space beside a pending insertion is gone: ERROR": 3079,
+      "an ordinary space beside a pending insertion is gone: WARN": 2,
+      "neither: ERROR": 6271,
+      "neither: WARN": 38747
+    }
+  }
+}

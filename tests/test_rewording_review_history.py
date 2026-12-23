@@ -400,6 +400,145 @@ def test_new_words_beside_a_revision_stand_apart_from_it(compared, story, before
 
 
 @every_story
+@pytest.mark.parametrize("pending", [SPACE, FINAL, deleted(" ", number=3)], ids=["space", "insertion", "deleted-space"])
+@pytest.mark.parametrize(("before", "after"), [
+    (("net", "charges"), ("the", "network fees")), (("a", "deposit"), ("the", "annual fee")),
+    (("invoice", "total"), ("the", "invoices")), (("the", "net"), ("cabinet", "price")), (("send", "fee"), ("coffee", "now")),
+], ids=["net-network", "a-annual", "invoice-invoices", "cabinet-net", "coffee-fee"])
+def test_a_word_inside_a_new_one_on_the_other_side_is_not_that_word(compared, story, pending, before, after):
+    """ "net [space] charges" became "the [space] network fees". The space stayed between
+    two words, and "net" was not joined to "work"."""
+    def text(words, gap):
+        return run(f"Please review {words[0]}{gap}") + pending + run(f"{words[1]} before the deadline specified in the agreement")
+
+    source, same = text(before, " "), text(after, " ")
+    assert compared(story, source, same) == CHANGED
+    cut = "</w:t></w:r>" + '<w:r><w:t xml:space="preserve">'
+    for word in after[1].split()[0], after[0]:
+        assert compared(story, source, same.replace(word, word[:2] + cut + word[2:])) == CHANGED
+    # Without the ordinary space rejecting the insertion joins them. A deleted one comes back.
+    assert compared(story, source, text(after, "")) == (CHANGED if "w:del " in pending else MISSING)
+
+
+def test_words_that_begin_or_end_alike_are_told_apart_by_what_a_reader_gets():
+    """Both words around a revision are replaced, often by one that holds an old one."""
+    words = ["net", "network", "cabinet", "a", "annual", "visa", "invoice", "invoices", "fee", "coffee", "the", "other"]
+    known = {*words, "final", *"please send before the deadline of the agreement".split()}
+    rng = random.Random(1946)
+    seen = Counter()
+    for _ in range(6_000):
+        kind, text = rng.choice(("ins", "del")), rng.choice((" ", " final ", "final ", "final", " final"))
+        old, new = rng.sample(words, 2), rng.sample(words, 2)
+        if old == new:
+            continue
+        gaps = {"final": (" ", " "), " final": ("", " ")}.get(text, (" ", ""))
+        kept = gaps if rng.random() < 0.5 else ("", gaps[1])
+        before, after = ([("p", "", f"please send {one}{left}"), (kind, "A", text),
+                          ("p", "", f"{right}{two} before the deadline of the agreement")]
+                         for (one, two), (left, right) in ((old, gaps), (new, kept)))
+        accepted, rejected = (not known.issuperset("".join(
+            part for sort, _, part in after if sort == "p" or (sort == "ins") is not rejecting).split())
+            for rejecting in (False, True))
+        hidden = rejected and not accepted
+        assert _reads_as_reworded(before, after) is not hidden, (before, after)
+        seen[hidden] += 1
+    assert seen[True] > 500 < seen[False]
+
+
+def _lone_spaces(rng, words):
+    """A text in which only spaces are pending, and the same one with other words around
+    them: (before, after, whether a pending space is gone, whether an ordinary one is that
+    stood beside a pending insertion)."""
+    count = rng.randint(1, 5)
+    old = [(rng.choice(words) + rng.choice(("", "", " ")), rng.choice(("ins", "ins", "del")), rng.choice("AAB"))
+           for _ in range(count)]
+    gone = rng.randrange(count) if rng.random() < 0.4 else None
+    before, after, lost = [], [], False
+    for n, (word, kind, author) in enumerate(old):
+        before += [("p", "", word), (kind, author, " ")]
+        chance = rng.random()
+        new = rng.choice(words) + word[len(word.strip()):] if chance < 0.4 else word.strip() if chance < 0.5 else word
+        after.append(("p", "", new))
+        if n != gone:
+            after.append((kind, author, " "))
+            lost = lost or kind == "ins" and word != word.strip() and new == new.strip()
+    last = rng.choice(words)
+    before.append(("p", "", f"{last} on Tuesday"))
+    after.append(("p", "", f"{rng.choice((last, rng.choice(words)))} on Friday"))
+    return before, _one_text_between_revisions(after), gone is not None, lost
+
+
+def test_a_pending_space_that_is_gone_is_never_taken_for_two_that_met():
+    """Both words around it can be new, and other spaces of the same author stand near."""
+    rng = random.Random(1961)
+    seen = Counter()
+    for _ in range(8_000):
+        before, after, gone, lost = _lone_spaces(rng, "fee feepaid net network a annual the paid date update".split())
+        if gone or lost:
+            assert _spaces_changed(before, after), (before, after)
+        seen[gone, lost] += 1
+    assert min(seen[True, False], seen[False, True]) > 200
+
+
+def test_pending_spaces_that_all_stay_between_new_words_are_no_change():
+    rng = random.Random(1962)
+    names = (f"{first}{second}" for first in itertools.count(10) for second in "xyz")
+    seen = 0
+    for _ in range(3_000):
+        words = list(itertools.islice(names, 12))
+        before, after, gone, _ = _lone_spaces(rng, words)
+        # A word stays where it was or is a new one, and the ordinary spaces stay.
+        fresh = iter(itertools.islice(names, 12))
+        after = [(kind, author, text if kind != "p" or old == text else next(fresh) + old[len(old.split()[0]):])
+                 for (kind, author, text), (_, _, old) in zip(after, before)] if not gone else before
+        assert not _spaces_changed(before, after), (before, after)
+        seen += before != after
+    assert seen > 1_000
+
+
+def test_two_pending_spaces_can_still_meet():
+    """The word between them is taken out, and both are left in one place."""
+    for kind in ("ins", "del"):
+        before = [("p", "", "now "), (kind, "A", " "), ("p", "", "very "), (kind, "A", " "), ("p", "", "here on Tuesday")]
+        met = [before[0], (kind, "A", "  "), ("p", "", "here on Friday")]
+        assert not _spaces_changed(before, met)
+        assert _spaces_changed(before, [met[0], (kind, "A", " "), met[2]])
+
+
+def test_many_spaces_of_one_revision_are_not_read_again_for_each(monkeypatch):
+    """3,200 of them took 185 milliseconds: each looked at all the others."""
+    reads = []
+
+    class Places(list):
+        def __iter__(self):
+            reads.append(len(self))
+            return super().__iter__()
+
+        def __getitem__(self, index):
+            found = super().__getitem__(index)
+            reads.append(len(found) if isinstance(index, slice) else 1)
+            return found
+
+    held = revision_borders._held_spaces
+    monkeypatch.setattr(revision_borders, "_held_spaces", lambda text, alone: {
+        holders: Places(places) for holders, places in held(text, alone).items()})
+    count = 500
+    before = [piece for _ in range(count) for piece in (("p", "", "fee"), ("ins", "A", " "))]
+    assert not _spaces_changed([*before, ("p", "", "paid on Tuesday")], [*before, ("p", "", "paid on Friday")])
+    assert _spaces_changed([*before, ("p", "", "paid on Tuesday")], [*before[:-1], ("p", "", "paid on Friday")])
+    assert count < sum(reads) < 200 * count  # and a million when each looks at all
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 20])
+@pytest.mark.parametrize("gap", ["", " "], ids=["joined", "apart"])
+def test_a_pending_space_that_is_gone_is_missed_among_equal_words(count, gap):
+    """The word before it is the same in many places, and now the beginning of another one."""
+    before = [piece for _ in range(count) for piece in (("p", "", "fee"), ("ins", "A", " "))]
+    assert _spaces_changed([*before, ("p", "", "paid on Tuesday")], [*before[:-1], ("p", "", f"{gap}paid on Friday")])
+    assert not _spaces_changed([*before, ("p", "", "paid on Tuesday")], [*before, ("p", "", "paid on Friday")])
+
+
+@every_story
 def test_a_new_word_the_reader_sees_joined_is_part_of_the_rewording(compared, story):
     """Typed onto an insertion or into it, it shows without rejecting anything."""
     end = run(" before the deadline specified in the agreement")
