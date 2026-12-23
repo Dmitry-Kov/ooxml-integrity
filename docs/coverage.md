@@ -178,7 +178,8 @@ not references evaluated. The JSON schema and identifiers are unchanged.
 
 `docx.numbering` similarly evaluates numbered-list properties in
 `word/document.xml` against the numbering part named by the typed relationship.
-`count` holds those that name a list (`w:numId`) where Word reads it.
+`count` holds those that name a list (`w:numId`) where Word reads it. A `w:numId` of
+0, however spelled, takes a list away and refers to none, so it is not counted.
 An absent relationship leaves each `numId` without definitions (`NUM001`). If
 the related part cannot be safely parsed, `XML001` is reported and the surface
 is `skipped`; the checker does not turn every list into a false `NUM001`. A

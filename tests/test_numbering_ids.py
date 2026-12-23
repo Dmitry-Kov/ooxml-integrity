@@ -258,10 +258,14 @@ def test_a_paragraph_is_checked_as_word_reads_it(base_docx, tmp_path, use, expec
 
 SHAPES = "http://schemas.microsoft.com/office/word/{}/wordprocessingShape"
 NAMES = {SHAPES.format("2010"): "choice", SHAPES.format("2008/6/28"): "fallback",
-         "http://schemas.microsoft.com/office/mac/drawingml/2008/main": "fallback"}
+         "http://schemas.microsoft.com/office/mac/drawingml/2008/main": "fallback",
+         "http://schemas.microsoft.com/office/drawing/2010/main": "choice",
+         "http://schemas.openxmlformats.org/drawingml/2006/chart": "choice",
+         "http://schemas.microsoft.com/office/drawing/2016/5/11/chartex": "fallback"}
 
 
-@pytest.mark.parametrize("namespace, read", NAMES.items(), ids=["shapes-2010", "shapes-2008", "mac-2008"])
+@pytest.mark.parametrize("namespace, read", NAMES.items(), ids=[
+    "shapes-2010", "shapes-2008", "mac-2008", "drawing-2010", "chart", "chart-2016-5-11"])
 @pytest.mark.parametrize("bad", ["choice", "fallback"])
 @pytest.mark.parametrize("definitions, part, broken, use, code", [
     (PLAIN, None, None, {}, "NUM002"),
@@ -286,6 +290,10 @@ def test_the_whole_namespace_decides_which_branch_is_checked(
     assert [found for found, _, _ in _numbering_findings(path)] == ([code] if bad == read else [])
 
 
+def _list(number):
+    return f"<w:numPr>{PARAGRAPH.format(level='0', number=number)}</w:numPr>"
+
+
 UNREAD = _branches('<w:numId w:val="2"/>', None, requires="unk")
 
 
@@ -294,7 +302,13 @@ UNREAD = _branches('<w:numId w:val="2"/>', None, requires="unk")
     # A list that is named only where Word does not read it, or not at all.
     (f'<w:numPr><w:ilvl w:val="0"/>{UNREAD}</w:numPr>', 0), ('<w:numPr><w:ilvl w:val="0"/></w:numPr>', 0),
     (f"<w:numPr>{_both(UNREAD)}</w:numPr>", 0), ("", 0),
-], ids=["branches", "plain", "unread-list", "unread-id", "no-id", "unread-inside-read", "nothing"])
+    # List 0 takes a list away. It refers to none, however it is spelled.
+    (_list("0"), 0), (_list("00"), 0), (_list("+0"), 0), (_list("-0"), 0),
+    (_branches(_list("0"), GOOD), 0), (_branches(GOOD, _list("0")), 1),
+    (_branches(_list("0"), GOOD, requires="unk"), 1), (_branches(GOOD, _list("00"), requires="unk"), 0),
+], ids=["branches", "plain", "unread-list", "unread-id", "no-id", "unread-inside-read", "nothing",
+        "zero", "two-zeros", "plus-zero", "minus-zero", "zero-read", "zero-not-read", "zero-behind-unknown",
+        "zero-in-fallback"])
 @pytest.mark.parametrize("related", [True, False], ids=["with-numbering", "without"])
 def test_coverage_counts_the_lists_that_were_checked(base_docx, tmp_path, use, count, related):
     path = _use(_document(base_docx, tmp_path / "paragraph.docx", PLAIN), use)

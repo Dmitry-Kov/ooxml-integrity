@@ -13,7 +13,7 @@ import re
 import zipfile
 from collections import Counter
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Any, Callable, Iterable, Iterator
 from urllib.parse import unquote, urlsplit
 
 from lxml import etree
@@ -77,6 +77,19 @@ def _number(value: str | None) -> str | None:
 
 def _w(tag: str) -> str:
     return f"{{{NS['w']}}}{tag}"
+
+
+def numbering_references(document) -> Iterator[tuple[Any, str | None]]:
+    """The w:numPr that name a list where Word reads them, and the id as written.
+
+    `docx.numbering` coverage counts these, so it says what NUM001-NUM004 looked at.
+    ECMA-376 numId: 0 never points to a numbering instance; it removes numbering
+    inherited from the style hierarchy.
+    """
+    for properties in document.iter(_w("numPr")):
+        found = word_find(properties, _w("numId"))
+        if found is not None and _number(found.get(_w("val"))) != "0" and word_reads(properties):
+            yield properties, found.get(_w("val"))
 
 
 def _r(tag: str) -> str:
@@ -809,16 +822,8 @@ class Inspector:
                 }
             self._inherit_numbering_style_levels(num, nums, abstracts, styles)
 
-        for npr in doc.iter(_w("numPr")):
-            nid_el = word_find(npr, _w("numId"))
-            if nid_el is None or not word_reads(npr):
-                continue
-            nid = nid_el.get(_w("val"))
+        for npr, nid in numbering_references(doc):
             number = _number(nid)
-            if number == "0":
-                # ECMA-376 numId: 0 never points to a numbering instance; it
-                # removes numbering inherited from the style hierarchy.
-                continue
             where = self._xpath(npr)
             if num is None:
                 self._add("NUM001", ERROR,

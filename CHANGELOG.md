@@ -74,9 +74,9 @@
   [A list, a definition or a level inside `mc:AlternateContent`](evidence/docx-numbering-branches/README.md)
   is found in the branch Word reads, so it no longer gives a false `NUM002`,
   `NUM003` or `NUM004`. One that stands only in a branch Word skips is reported.
-  [Which branch that is](evidence/docx-numbering-namespaces/README.md) depends on
-  whole namespaces that Word was seen to know. `docx.numbering` coverage counts
-  only the references that are checked.
+  [Which branch that is](evidence/docx-numbering-references/README.md) depends on
+  whole namespaces, and Word was asked about each. `docx.numbering` coverage counts
+  only the references that are checked, so not a `w:numId` of 0.
 - XML parts are parsed by their declared content type and by an
   ASCII-case-insensitive `.xml`/`.rels` suffix, so a related styles or
   numbering part with a `.XML`, `.data` or other XML-content name is no

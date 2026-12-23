@@ -41,6 +41,7 @@ from .comments import (
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
+from .inspector import numbering_references
 from .literal_entities import surfaces as entity_surfaces
 from .revision_integrity import move_nodes
 from .fidelity import (
@@ -49,7 +50,7 @@ from .fidelity import (
 )
 from .fonts import resolve_face
 from .pptx_layout import Deck, layout_shape, read_deck
-from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback, word_find, word_reads
+from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -369,10 +370,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     except (ValueError, etree.XMLSyntaxError) as e:
         number_error = str(e)
     number_tree = trees.get(number_part) if number_part is not None else None
-    # The ones check() looks at: Word reads them, and they name a list there.
-    number_properties = list(document.iter(W + "numPr")) if document is not None else []
-    number_refs = sum(1 for node in number_properties
-                      if word_reads(node) and word_find(node, W + "numId") is not None)
+    number_refs = sum(1 for _ in numbering_references(document)) if document is not None else 0
     if document is None:
         numbering = _item("docx.numbering", CoverageStatus.SKIPPED, gap)
     elif number_error:
@@ -398,7 +396,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     elif not number_refs:
         numbering = _item(
             "docx.numbering", CoverageStatus.NOT_PRESENT,
-            "no numbered-list properties were present" if not number_properties else
+            "no numbered-list properties were present" if next(document.iter(W + "numPr"), None) is None else
             "no numbered-list property names a list where Word reads it", 0,
         )
     elif number_tree is None:
