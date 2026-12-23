@@ -267,7 +267,8 @@ Measurements and limits: [the split](../evidence/docx-story-rewording/README.md)
 [spaces at their edges](../evidence/docx-revision-borders/README.md),
 [every joint of a revision](../evidence/docx-revision-joints/README.md),
 [new words beside one](../evidence/docx-revision-neighbours/README.md),
-[pending spaces](../evidence/docx-revision-spaces/README.md).
+[pending spaces](../evidence/docx-revision-spaces/README.md),
+[beside other pending text](../evidence/docx-revision-shared-spaces/README.md).
 
 ## PPTX layout
 

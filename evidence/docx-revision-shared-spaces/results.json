@@ -1,0 +1,24 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    194081,
+    194082
+  ],
+  "texts_per_seed": 40000,
+  "now": {
+    "a few words, a pending space is gone: ERROR": 12022,
+    "a few words, all are there: ERROR": 945,
+    "a few words, all are there: WARN": 27033,
+    "every word once, a pending space is gone: ERROR": 11801,
+    "every word once, all are there: WARN": 28199
+  },
+  "earlier": {
+    "a few words, a pending space is gone: ERROR": 11467,
+    "a few words, a pending space is gone: WARN": 555,
+    "a few words, all are there: ERROR": 945,
+    "a few words, all are there: WARN": 27033,
+    "every word once, a pending space is gone: ERROR": 11353,
+    "every word once, a pending space is gone: WARN": 448,
+    "every word once, all are there: WARN": 28199
+  }
+}

@@ -426,12 +426,16 @@ def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
     for place in range(size - 1, -1, -1):
         until[place] = until[place + 1] if place not in same or place in unsure else same[place]
     every, alone = (_held_spaces(new, alone=only) for only in (False, True))
-    attached = {holders: sorted({*places}.difference(before[holders]))
-                for holders, places in _held_spaces(old, alone=False).items() if holders in before}
+    # How much whitespace each revision had beside a character of its own, by the stretch.
+    own: Counter[tuple[Holders, int, int]] = Counter()
+    for holders, places in _held_spaces(old, alone=False).items():
+        for place in {*places}.difference(before.get(holders, places)):
+            own[holders, since[place], until[place]] += old.widths[holders, place]
+    had_plain = {(since[place], until[place]) for place, space in enumerate(old.spaces) if space.plain}
     stayed: list[tuple[int, int]] = []
     rest: list[tuple[int, int]] = []
     for holders, places in before.items():
-        own, everywhere, by_itself = attached[holders], every.get(holders, []), alone.get(holders, [])
+        everywhere, by_itself = every.get(holders, []), alone.get(holders, [])
         others: list[tuple[list[int], list[int]]] = []
         taken: set[int] = set()
         for (first, last), group in groupby(places, key=lambda place: (since[place] + 1, until[place])):
@@ -446,7 +450,10 @@ def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
             slots = [place for place in found for _ in range(new.widths[holders, place])]
             if len(found) < len(here):
                 beside = [place for place in sorted({*held}.difference(found)) for _ in range(new.widths[holders, place])]
-                slots = sorted(slots + beside[bisect_right(own, here[-1]) - bisect_left(own, here[0]):])
+                theirs = own[holders, first - 1, last]
+                if first == last and new.spaces[last].plain and (first - 1, last) not in had_plain:
+                    theirs = 0  # no word is left between, and theirs can be the one that is ordinary now
+                slots = sorted(slots + beside[theirs:])
             others.append((here, slots))
         free = [place for place in by_itself if place not in taken]
         left: list[int] = []
