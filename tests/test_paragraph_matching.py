@@ -189,6 +189,52 @@ def test_a_paragraph_without_an_id_of_its_own_keeps_its_place_in_a_row(length, i
             assert _whole(source, edited) == {n: n for n in range(len(source))}, (source, edited)
 
 
+@pytest.mark.parametrize("length", [2, 3, 9])
+@pytest.mark.parametrize("change", ["lost", "new", "gained"])
+@pytest.mark.parametrize("label", LABELS)
+def test_one_id_that_was_lost_or_replaced_does_not_shift_the_row(label, change, length):
+    """The others kept theirs, so nobody numbered the file again. It does not matter
+    which one it is, what stands behind the row or whether another paragraph came."""
+    ids = [f"{7919 * (n * n + 3):08X}" for n in range(length)]
+    for place in range(length):
+        old, new = (["" if n == place and change == side else {"new": "5EED"}.get(change, "") if n == place and side == "lost"
+                     and change != "gained" else id for n, id in enumerate(ids)] for side in ("gained", "lost"))
+        source, edited = ([Paragraph(LABELS[label](n + 2 + later), id) for n, id in enumerate(side)]
+                          for later, side in ((0, old), (1, new)))
+        same = {n: n for n in range(length)}
+        assert _whole(source, edited) == same, (source, edited)
+        for last in (Paragraph("end", ""), Paragraph("end", "0000AAAA")):
+            assert _whole([*source, last], [*edited, last]) == {**same, length: length}, (source, edited)
+            assert certain([*source, last], [*edited, last])[place] == place
+            # Another paragraph came behind it, or before the row, or the last one went.
+            added = Paragraph("one more paragraph", "")
+            assert _whole([*source, last], [*edited, added, last]) == {**same, length + 1: length}, (source, edited)
+            if length > 2:
+                assert _whole([*source, last], [added, *edited, last]) == {
+                    **{n + 1: n for n in range(length)}, length + 1: length}, (source, edited)
+                assert _whole([*source, last], edited) == same, (source, edited)
+
+
+def test_a_paragraph_that_moved_with_its_id_leaves_no_place_to_another():
+    """One text and one id each say something else about the same paragraph."""
+    rng = random.Random(1971)
+    for _ in range(3_000):
+        texts, ids = ([rng.choice("abcdefgh") if rng.random() < 0.8 else "" for _ in range(rng.randint(1, 8))] for _ in range(2))
+        source, edited = ([Paragraph(text, id) for text, id in zip(rng.sample(texts, len(texts)), rng.sample(
+            [*ids, *texts], len(texts)))] for _ in range(2))
+        found = certain(source, edited)
+        assert len(set(found.values())) == len(found), (source, edited)
+        reliable, by_place = match(source, edited, found, [0] * len(source), [0] * len(edited))
+        pairs = [*reliable.values(), *by_place.values()]
+        assert len(set(pairs)) == len(pairs), (source, edited)
+
+
+def test_an_item_that_replaced_another_one_is_new():
+    """Nothing around it moved on. It has other words, and a new id or none."""
+    for id in ("5EED", ""):
+        assert 1 not in certain(*(story(side)[0] for side in ("a#a7 fee#b3 b#c9", f"a#a7 price{'#' * bool(id)}{id} b#c9")))
+
+
 @pytest.mark.parametrize("length", [3, 9, 12])
 @pytest.mark.parametrize("label", LABELS)
 def test_labels_that_go_round_stay_in_their_places(label, length):

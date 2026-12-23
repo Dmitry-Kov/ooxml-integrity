@@ -1,0 +1,794 @@
+{
+ "absent-clean/after": {
+  "content_sha256": "e3e86007ebfa204163f0c2905f6d77d1d501e48f9d0061f9f7f1ac9c31f2087c",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "absent-clean/before": {
+  "content_sha256": "b79912404097835e9f787ed2c5629a1b033487a7922eb5bde11acdd907d14558",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "absent-loss/after": {
+  "content_sha256": "e16fc3e936361b99c93e8625d2c6a7b48da525d2a28b430a542c86f0f9215e9e",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "absent-loss/before": {
+  "content_sha256": "90dcc951808fe3b5896260fe9c99c5190440d784960fe5c2936e4bf2fda8ac84",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-clean/after": {
+  "content_sha256": "f2cfb14b662e15afecc9b34a6aabd0ec12eff4db056b60a42ca8f9d74dd07e61",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-clean/before": {
+  "content_sha256": "a630fe4b2e2dedbae65c266f81303c26bd3361645330d5964b543790a55067ae",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-clean/last-broken": {
+  "content_sha256": "c006c5e4ef5c5ff0d06924590e7b14643d3efecac25e6f24611b0fa3d78af8db",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-clean/last-full": {
+  "content_sha256": "12588a4aeda90048ca53ffd505e47b15f55a9c56a0ac57ce18db7dbbce0dedda",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-clean/last-only": {
+  "content_sha256": "314bf2074a5c61a0a0ca343bcdcc08acb5888ecd7b96a16a6a94452195afcd87",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-loss/after": {
+  "content_sha256": "4988ba9f269930740d78126452b557518f7a2c302e730eacb33597cf1591a6d6",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "anchor-loss/before": {
+  "content_sha256": "19bce7364b295e95f4e77883672f13292bc7c68497f7c5d253a9333760824a3d",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/after": {
+  "content_sha256": "e3e86007ebfa204163f0c2905f6d77d1d501e48f9d0061f9f7f1ac9c31f2087c",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/all-ids": {
+  "content_sha256": "3379a59aeed5876b97b37814395fcb92216b95429b5677e7b3458169ea156193",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/before": {
+  "content_sha256": "38bd577ed13664fb602d1742f8166575d84e31c5f35e1abde7097db57299d114",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/last-broken": {
+  "content_sha256": "f7f86362a9eb1f1efcad7f4ddfb6248a37192c513d8dbd05702d350c4b0a7da8",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/last-full": {
+  "content_sha256": "3855c27b0f23fe5db39fe06475a1aaa53644c42609bd78a03f81cf089ea68fc5",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/last-only": {
+  "content_sha256": "4c4d5797c8217d5bbe47a4845036c47615598a81bd3fc9e6781ffe1bcea72dd8",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-clean/move": {
+  "content_sha256": "64aeb1c51c6a7a0ae12b6009960c448b9c42ccbf411dbeef47d6f9ae9f29e3bf",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-count/after": {
+  "content_sha256": "af69b5f56849012256717ae8c55d318a9b4aaec1918ef68a09ebbee318691b35",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-count/all-ids": {
+  "content_sha256": "ad492c08e6abefa6bec5ccd92f052d2ead8dbecdcc06b4c4cde23ba683c8120f",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-count/before": {
+  "content_sha256": "38bd577ed13664fb602d1742f8166575d84e31c5f35e1abde7097db57299d114",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-count/move": {
+  "content_sha256": "64aeb1c51c6a7a0ae12b6009960c448b9c42ccbf411dbeef47d6f9ae9f29e3bf",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-loss/after": {
+  "content_sha256": "e16fc3e936361b99c93e8625d2c6a7b48da525d2a28b430a542c86f0f9215e9e",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-loss/all-ids": {
+  "content_sha256": "fa58738ae99d55d44605e858777ec9c9b4d815574e097547b73b68e7cfc6d58b",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-loss/before": {
+  "content_sha256": "5588208b5c7ee62cdde6fb50fc0233c225b3016b05546ee0289dcaaaa6ede000",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-loss/move": {
+  "content_sha256": "f46fa1717edc755b2937e9aa23a6270d7871014fe61aa9e2fcc9e1ddb733defb",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-loss/only-bullet": {
+  "content_sha256": "6cb81374242ab04ae93f622958e117ce63c453a5d96b91b8730c48ad312a770d",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "end-loss/only-text": {
+  "content_sha256": "5759d3e4d733a2c972e0ca9c64dbac67265c0e0e2198dee65f9719984cbc9ed9",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "middle-clean/after": {
+  "content_sha256": "dfc8055d57b7ed7a410f0c1ec040f0d3f1eda224b21139317366b92af3c3adc4",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "middle-clean/before": {
+  "content_sha256": "38bd577ed13664fb602d1742f8166575d84e31c5f35e1abde7097db57299d114",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "middle-loss/after": {
+  "content_sha256": "59c5517ec986dbccb40081e7cff886cfa9c152777dc9647b534c71e3b459b028",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "middle-loss/before": {
+  "content_sha256": "5588208b5c7ee62cdde6fb50fc0233c225b3016b05546ee0289dcaaaa6ede000",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "new-id-clean/after": {
+  "content_sha256": "c6cf05f11347bb17cd3a14b59cd54918d6a3d5616c246f956db4f4b59d66d573",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "new-id-clean/before": {
+  "content_sha256": "38bd577ed13664fb602d1742f8166575d84e31c5f35e1abde7097db57299d114",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "new-id-loss/after": {
+  "content_sha256": "a9a69a19a06ed7a0c074d3f49389d9ddb5da6fe53f46e6637a7dc3f3180f686f",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "&#8226;",
+    "Apr"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "new-id-loss/before": {
+  "content_sha256": "5588208b5c7ee62cdde6fb50fc0233c225b3016b05546ee0289dcaaaa6ede000",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "&#8226;",
+    "Mar"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ }
+}

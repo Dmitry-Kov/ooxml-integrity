@@ -90,14 +90,16 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
     by_text = {n: texts[0][text] for text, n in texts[1].items() if text in texts[0]}
     by_id = {n: ids[0][value] for value, n in ids[1].items() if value in ids[0]}
     written = [[p.id for p in side if p.id] for side in (source, edited)]
-    counted = all(map(_counted, written))
+    # A tool that gives out ids while saving gives one to every paragraph.
+    fewer = len(edited) - len(written[1]) > len(source) - len(written[0])
+    counted = all(map(_counted, written)) and not fewer
     if counted and len(written[0]) != len(written[1]):
         by_id = {}  # counted again while saving: such an id is a place
     shorter = min(map(len, written))
     named = set(ids[0].values()), set(ids[1].values())
-    between = _between(by_id, named, (len(source), len(edited)))
+    between = _between(by_id, by_text, (len(source), len(edited)))
     pairs, signs, wrong = _settled(source, edited, by_text, by_id, between, named, counted,
-                                   written[0][:shorter] == written[1][:shorter])
+                                   written[0][:shorter] == written[1][:shorter] and not fewer)
     # An id alone is believed unless the texts nearest to it speak against the ids.
     taken = set(pairs.values())
     for n, m in by_id.items():
@@ -108,16 +110,37 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
     return _in_place(source, edited, pairs, {n for n, m in pairs.items() if by_id.get(n) == m})
 
 
-def _between(by_id: dict[int, int], named: tuple[set[int], set[int]], lengths: tuple[int, int]) -> dict[int, int]:
-    """Edited position -> source position of paragraphs without an id of their own that
-    stand between the same two with one, or at the same end, and are as many as before."""
+def _between(by_id: dict[int, int], by_text: dict[int, int], lengths: tuple[int, int]) -> dict[int, int]:
+    """Edited position -> source position of paragraphs whose id tells nothing, because it
+    is missing, lost, new or not the only one.
+
+    They stand between the same two that kept theirs, or at the same end, and are as many
+    as before. When they are not, another paragraph came or went there. Then the ones
+    beside those two can still be the same: when the text of one, or the one that stood
+    there, is found in another place, labels move on there.
+    """
     out: dict[int, int] = {}
+    taken, text_of = set(by_id.values()), {m: n for n, m in by_text.items()}
+
+    def sign(new: int, old: int, beside: tuple[int, int]) -> int:
+        """How much tells that these two are one: their texts, and first of all whether
+        the label of the paragraph beside them moved on, too."""
+        return (new in by_text) + (old in text_of) and (new in by_text) + (old in text_of) + 2 * (
+            by_text.get(beside[0], beside[1]) != beside[1] or text_of.get(beside[1], beside[0]) != beside[0])
+
     last = -1, -1
     for n, m in [*sorted(by_id.items()), lengths[::-1]]:
-        if m - last[1] == n - last[0] > 1:
-            new, old = range(last[0] + 1, n), range(last[1] + 1, m)
-            if named[1].isdisjoint(new) and named[0].isdisjoint(old):
+        new, old = range(last[0] + 1, n), range(last[1] + 1, m)
+        if new and old and taken.isdisjoint(old):  # none of them moved away with its id
+            if len(new) == len(old):
                 out.update(zip(new, old))
+            else:
+                first, end = sign(new[0], old[0], last), sign(new[-1], old[-1], (n, m))
+                one_place = min(len(new), len(old)) == 1
+                if first and not (one_place and first <= end):
+                    out[new[0]] = old[0]
+                if end and not (one_place and end <= first):
+                    out[new[-1]] = old[-1]
         last = n, m
     return out
 
@@ -185,6 +208,8 @@ def _settled(source: Sequence[Paragraph], edited: Sequence[Paragraph], by_text: 
         if cost_of_ids < cost_of_texts:
             for n in texts:
                 del pairs[n]
+            # Also those whose id tells nothing. One id that was lost or replaced is less
+            # than a paragraph that went and another one that came to end the same row.
             pairs.update(stays)
         else:
             wrong |= found

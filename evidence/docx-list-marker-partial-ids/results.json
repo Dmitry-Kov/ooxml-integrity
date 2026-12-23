@@ -1,0 +1,420 @@
+{
+  "python": "3.12.16",
+  "lengths": [
+    2,
+    8
+  ],
+  "outcomes": {
+    "one gained: go round: last removed: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one gained: go round: last removed: sentences": {
+      "right": 1295
+    },
+    "one gained: go round: last with an id: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one gained: go round: last with an id: sentences": {
+      "right": 1295
+    },
+    "one gained: go round: last without: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one gained: go round: last without: sentences": {
+      "right": 1295
+    },
+    "one gained: go round: one added before: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one gained: go round: one added before: sentences": {
+      "right": 1295
+    },
+    "one gained: go round: one added behind: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one gained: go round: one added behind: sentences": {
+      "right": 1295
+    },
+    "one gained: move on: last removed: names": {
+      "right": 1295
+    },
+    "one gained: move on: last removed: sentences": {
+      "right": 1295
+    },
+    "one gained: move on: last with an id: names": {
+      "right": 1295
+    },
+    "one gained: move on: last with an id: sentences": {
+      "right": 1295
+    },
+    "one gained: move on: last without: names": {
+      "right": 1295
+    },
+    "one gained: move on: last without: sentences": {
+      "right": 1295
+    },
+    "one gained: move on: one added before: names": {
+      "right": 1295
+    },
+    "one gained: move on: one added before: sentences": {
+      "right": 1295
+    },
+    "one gained: move on: one added behind: names": {
+      "right": 1295
+    },
+    "one gained: move on: one added behind: sentences": {
+      "right": 1295
+    },
+    "one gained: stay: last removed: names": {
+      "right": 1295
+    },
+    "one gained: stay: last removed: sentences": {
+      "right": 1295
+    },
+    "one gained: stay: last with an id: names": {
+      "right": 1295
+    },
+    "one gained: stay: last with an id: sentences": {
+      "right": 1295
+    },
+    "one gained: stay: last without: names": {
+      "right": 1295
+    },
+    "one gained: stay: last without: sentences": {
+      "right": 1295
+    },
+    "one gained: stay: one added before: names": {
+      "right": 1295
+    },
+    "one gained: stay: one added before: sentences": {
+      "right": 1295
+    },
+    "one gained: stay: one added behind: names": {
+      "right": 1295
+    },
+    "one gained: stay: one added behind: sentences": {
+      "right": 1295
+    },
+    "one lost: go round: last removed: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one lost: go round: last removed: sentences": {
+      "right": 1295
+    },
+    "one lost: go round: last with an id: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one lost: go round: last with an id: sentences": {
+      "right": 1295
+    },
+    "one lost: go round: last without: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one lost: go round: last without: sentences": {
+      "right": 1295
+    },
+    "one lost: go round: one added before: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one lost: go round: one added before: sentences": {
+      "right": 1295
+    },
+    "one lost: go round: one added behind: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one lost: go round: one added behind: sentences": {
+      "right": 1295
+    },
+    "one lost: move on: last removed: names": {
+      "right": 1295
+    },
+    "one lost: move on: last removed: sentences": {
+      "right": 1295
+    },
+    "one lost: move on: last with an id: names": {
+      "right": 1295
+    },
+    "one lost: move on: last with an id: sentences": {
+      "right": 1295
+    },
+    "one lost: move on: last without: names": {
+      "right": 1295
+    },
+    "one lost: move on: last without: sentences": {
+      "right": 1295
+    },
+    "one lost: move on: one added before: names": {
+      "right": 1295
+    },
+    "one lost: move on: one added before: sentences": {
+      "right": 1295
+    },
+    "one lost: move on: one added behind: names": {
+      "right": 1295
+    },
+    "one lost: move on: one added behind: sentences": {
+      "right": 1295
+    },
+    "one lost: stay: last removed: names": {
+      "right": 1295
+    },
+    "one lost: stay: last removed: sentences": {
+      "right": 1295
+    },
+    "one lost: stay: last with an id: names": {
+      "right": 1295
+    },
+    "one lost: stay: last with an id: sentences": {
+      "right": 1295
+    },
+    "one lost: stay: last without: names": {
+      "right": 1295
+    },
+    "one lost: stay: last without: sentences": {
+      "right": 1295
+    },
+    "one lost: stay: one added before: names": {
+      "right": 1295
+    },
+    "one lost: stay: one added before: sentences": {
+      "right": 1295
+    },
+    "one lost: stay: one added behind: names": {
+      "right": 1295
+    },
+    "one lost: stay: one added behind: sentences": {
+      "right": 1295
+    },
+    "one new: go round: last removed: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one new: go round: last removed: sentences": {
+      "right": 1295
+    },
+    "one new: go round: last with an id: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one new: go round: last with an id: sentences": {
+      "right": 1295
+    },
+    "one new: go round: last without: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one new: go round: last without: sentences": {
+      "right": 1295
+    },
+    "one new: go round: one added before: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one new: go round: one added before: sentences": {
+      "right": 1295
+    },
+    "one new: go round: one added behind: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "one new: go round: one added behind: sentences": {
+      "right": 1295
+    },
+    "one new: move on: last removed: names": {
+      "right": 1295
+    },
+    "one new: move on: last removed: sentences": {
+      "right": 1295
+    },
+    "one new: move on: last with an id: names": {
+      "right": 1295
+    },
+    "one new: move on: last with an id: sentences": {
+      "right": 1295
+    },
+    "one new: move on: last without: names": {
+      "right": 1295
+    },
+    "one new: move on: last without: sentences": {
+      "right": 1295
+    },
+    "one new: move on: one added before: names": {
+      "right": 1295
+    },
+    "one new: move on: one added before: sentences": {
+      "right": 1295
+    },
+    "one new: move on: one added behind: names": {
+      "right": 1295
+    },
+    "one new: move on: one added behind: sentences": {
+      "right": 1295
+    },
+    "one new: stay: last removed: names": {
+      "right": 1295
+    },
+    "one new: stay: last removed: sentences": {
+      "right": 1295
+    },
+    "one new: stay: last with an id: names": {
+      "right": 1295
+    },
+    "one new: stay: last with an id: sentences": {
+      "right": 1295
+    },
+    "one new: stay: last without: names": {
+      "right": 1295
+    },
+    "one new: stay: last without: sentences": {
+      "right": 1295
+    },
+    "one new: stay: one added before: names": {
+      "right": 1295
+    },
+    "one new: stay: one added before: sentences": {
+      "right": 1295
+    },
+    "one new: stay: one added behind: names": {
+      "right": 1295
+    },
+    "one new: stay: one added behind: sentences": {
+      "right": 1295
+    },
+    "two lost: go round: last removed: names": {
+      "false error": 5,
+      "right": 1288,
+      "wrong count": 2
+    },
+    "two lost: go round: last removed: sentences": {
+      "false error": 5,
+      "right": 1288,
+      "wrong count": 2
+    },
+    "two lost: go round: last with an id: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "two lost: go round: last with an id: sentences": {
+      "false error": 4,
+      "right": 1291
+    },
+    "two lost: go round: last without: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "two lost: go round: last without: sentences": {
+      "false error": 4,
+      "right": 1291
+    },
+    "two lost: go round: one added before: names": {
+      "false error": 4,
+      "right": 1289,
+      "missed": 2
+    },
+    "two lost: go round: one added before: sentences": {
+      "false error": 4,
+      "right": 1289,
+      "missed": 2
+    },
+    "two lost: go round: one added behind: names": {
+      "false error": 4,
+      "right": 1291
+    },
+    "two lost: go round: one added behind: sentences": {
+      "false error": 4,
+      "right": 1291
+    },
+    "two lost: move on: last removed: names": {
+      "false error": 4,
+      "right": 1287,
+      "missed": 3,
+      "wrong count": 1
+    },
+    "two lost: move on: last removed: sentences": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: last with an id: names": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: last with an id: sentences": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: last without: names": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: last without: sentences": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: one added before: names": {
+      "false error": 4,
+      "right": 1287,
+      "missed": 3,
+      "wrong count": 1
+    },
+    "two lost: move on: one added before: sentences": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: one added behind: names": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: move on: one added behind: sentences": {
+      "false error": 2,
+      "right": 1291,
+      "missed": 2
+    },
+    "two lost: stay: last removed: names": {
+      "right": 1295
+    },
+    "two lost: stay: last removed: sentences": {
+      "right": 1295
+    },
+    "two lost: stay: last with an id: names": {
+      "right": 1295
+    },
+    "two lost: stay: last with an id: sentences": {
+      "right": 1295
+    },
+    "two lost: stay: last without: names": {
+      "right": 1295
+    },
+    "two lost: stay: last without: sentences": {
+      "right": 1295
+    },
+    "two lost: stay: one added before: names": {
+      "right": 1295
+    },
+    "two lost: stay: one added before: sentences": {
+      "right": 1295
+    },
+    "two lost: stay: one added behind: names": {
+      "right": 1295
+    },
+    "two lost: stay: one added behind: sentences": {
+      "right": 1295
+    }
+  }
+}

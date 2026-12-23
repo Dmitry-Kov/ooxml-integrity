@@ -550,6 +550,29 @@ def test_the_damaged_item_is_found_at_every_place_of_a_row(label, length):
             assert [f.extra["paragraphs"] for f in found] == [1] * (always != another), (always, another)
 
 
+@pytest.mark.parametrize("change", ["lost", "new"])
+@pytest.mark.parametrize("last_id", ["", "0000AAAA"], ids=["last-without-id", "last-with-id"])
+@pytest.mark.parametrize("place", [0, 1, 2])
+@pytest.mark.parametrize(("before", "after", "expected"), [
+    # The first or the last one always read so. Another one does after the edit, or none.
+    ((3, 2, 2), (3, 2, 2), 0), ((3, 2, 2), (3, 2, 3), 1), ((3, 2, 2), (3, 3, 2), 1), ((2, 2, 3), (2, 3, 3), 1),
+    ((2, 2, 3), (2, 2, 3), 0), ((2, 2, 3), (3, 2, 3), 1), ((3, 2, 2), (3, 3, 3), 2),
+], ids=["clean", "last", "middle", "beside-the-last", "clean-last", "first", "two"])
+def test_an_item_that_lost_its_id_is_counted_in_its_row(
+        base_docx, tmp_path, before, after, expected, place, last_id, change):
+    """The names move on by one. The old text of a marker in one item hides no new one."""
+    ids = ["03A29930", "33243710", "47A99100"]
+    new = [("0F7520D1" if change == "new" else "") if n == place else id for n, id in enumerate(ids)]
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", {2: [GOOD], 3: [BAD]}, *(
+        listed(*item) for item in ((text, number, 0, id) for text, number, id in zip(texts, numbers, side))),
+        listed("Totals", 2, id=last_id)) for n, (texts, numbers, side) in enumerate((
+            (("Jan", "Feb", "Mar"), before, ids), (("Feb", "Mar", "Apr"), after, new))))
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
+        assert report.exit_code == bool(expected)
+
+
 @pytest.mark.parametrize("length", [9, 10])
 @pytest.mark.parametrize("damage", [False, True], ids=["clean", "loss"])
 def test_a_long_row_of_short_labels_through_the_whole_comparison(base_docx, tmp_path, length, damage):
