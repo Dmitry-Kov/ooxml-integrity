@@ -1,0 +1,50 @@
+{
+  "files": 1882,
+  "packages_that_cannot_be_read": 21,
+  "required": {
+    "http://schemas.microsoft.com/office/drawing/2007/8/2/chart": {
+      "choices": 31,
+      "files": 24
+    },
+    "http://schemas.microsoft.com/office/drawing/2014/chartex": {
+      "choices": 2,
+      "files": 1
+    },
+    "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex": {
+      "choices": 8,
+      "files": 8
+    },
+    "http://schemas.microsoft.com/office/mac/drawingml/2008/main": {
+      "choices": 1,
+      "files": 1
+    },
+    "http://schemas.microsoft.com/office/word/2008/6/28/wordprocessingShape": {
+      "choices": 1,
+      "files": 1
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordml": {
+      "choices": 2,
+      "files": 2
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas": {
+      "choices": 11,
+      "files": 9
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing": {
+      "choices": 61,
+      "files": 13
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup": {
+      "choices": 80,
+      "files": 58
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingShape": {
+      "choices": 468,
+      "files": 208
+    },
+    "urn:schemas-microsoft-com:vml": {
+      "choices": 3,
+      "files": 2
+    }
+  }
+}

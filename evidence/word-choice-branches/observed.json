@@ -1,0 +1,629 @@
+{
+  "http://schemas.microsoft.com/office/2019/extlst": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "7c07ac6fdb3b9e2562c0984f3644b6fa3c03945e4cef5fa7a1ef27e1e25f55eb",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2007/8/2/chart": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "8b2c94d50984974db64d9ccebf4fa5186d1679078a56f581034a299ce6efd862",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2010/main": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "97163d32757c6ad1a496d434ec414954fdc783ff6a711fc673a035e6f463614d",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2014/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "0b295c43a693a2e75e1c705f50b6d46fffa68672bca2fbd93a2dbe4e07b29f55",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2015/10/21/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "7de7db37ae2b201464435a630eef4d2f3ca92e5548e91d79d34838ba14e8ff51",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "fd4ef4e52fbf3eb5523419e61d7639060119a96c17909cd288775a08b630830e",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "9f858dfe3899ad606e17d0452d3566f06a3f3398317a10039a3a51b7b1f4f5c0",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/5/11/chartex": {
+    "branch": "fallback",
+    "readings": [
+      {
+        "shown": [
+          "1.",
+          "2."
+        ],
+        "content_sha256": "e73cf196794e58ab482a7dc7bb0afb2e2f4c191da5dcf21bb06f6a488d926431",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/5/12/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "2ef1f4e591d56556b9462719f77140cbadc2e6cb37911569de9acc6c708965d4",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/5/13/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "c2e2dbff010a7cba666ebfff7606a1b08f7dd2cca1a7289ec3bf565ce001f4ac",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/5/14/chartex": {
+    "branch": "fallback",
+    "readings": [
+      {
+        "shown": [
+          "1.",
+          "2."
+        ],
+        "content_sha256": "1258e9f832e0eb12ffb7ba9e808ded0a0746ca0f48090fc0ac00528f8cd1c1cf",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/5/9/chartex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "afb440fbdf453a439957c86733327ee3ff336f7853a4c71279b3f47203447f75",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2016/ink": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "9441f18f63be76195e665744a7cc516bd9ff8734cb2d400b92be2f870d243173",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/drawing/2017/model3d": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "a4bcb47676b122713a5f0d78dae07465ba7ebf4b3c3922031c93803c5ab6b58c",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/mac/drawingml/2008/main": {
+    "branch": "fallback",
+    "readings": [
+      {
+        "shown": [
+          "1.",
+          "2."
+        ],
+        "content_sha256": "3bc59fc68214b5591208a3bb8cd23a81386d8c34dc2aba9b57bff6aa081c04b6",
+        "word": "16.118"
+      },
+      {
+        "shown": [
+          "1.",
+          "2."
+        ],
+        "content_sha256": "3bc59fc68214b5591208a3bb8cd23a81386d8c34dc2aba9b57bff6aa081c04b6",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/thememl/2012/main": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "787a4675e6afb5902e9f486569d4ee4370500df47b23f8ae82cbc91b81ac095f",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2006/wordml": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "3e6e221aaa93235b4f2f1cdad4babdf97bac3b17e7da1503f9ee08418bfad65d",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2008/6/28/wordprocessingShape": {
+    "branch": "fallback",
+    "readings": [
+      {
+        "shown": [
+          "1.",
+          "2."
+        ],
+        "content_sha256": "8a2f52bf46f1305978e22a7bc854995a16c9343073b2afe2bf8294b7bb889e01",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2010/wordml": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "af44c605a942ecd0cb820596f868ba437695e680574a402f2085a8aa49c37ded",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "2afba3b0a9a088367fe042a8d6df71580551c5ca34c5666ea9e40e23c612c25a",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "2361472c0784bc2761e32ae258228bfb7abfd5705f8f01d350b0eead4afb59fe",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "9d3403b7ea3e485ff8ac6307da9b11412b2fafd41e8c24cdfc2c16905fd60701",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2010/wordprocessingInk": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "48ed44a94af1adcfe2727ea72e1fffaf48a4a4306d43243d3a552e556caf2c15",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2010/wordprocessingShape": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "dbc3f96287a4e14762ab89409a3a28289ce2e0b45da0a5fe1648fb4ed581cc4d",
+        "word": "16.118"
+      },
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "dbc3f96287a4e14762ab89409a3a28289ce2e0b45da0a5fe1648fb4ed581cc4d",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2012/wordml": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "67eb4140324165ab9145bf4a86d288ebaf6ad924317bdd0664c12baa8c7eaa47",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2015/wordml/symex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "8015353cd9d1af9da621a5f8206eb6d1c21b29cd594de99234bfb5ad28cc15b4",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2016/wordml/cid": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "3231cb91deccc9f4b6b4e743662d5151e955bc837911e2b07734e8e137415497",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2018/wordml": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "0a7d342f758227662c68ab3f23b409e4d84d0b57ba5baee88c5861e864e7bdcc",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2018/wordml/cex": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "ab1c032a333524883edf76f9df51c7ef31c64df17846c8201a665a097743ad13",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "e3ff5954d0abbc868caf72bd5c68b2f1256f96c6fda840b6e508f5f2a140f0b3",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2023/wordml/word16du": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "87fa27bec35c004b4de3820fd2d32e604c28ec3212fa63219a5d14fb502df34f",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "bc5c3d70aea67f5df8fe7d41a9d88822dd430d0c362314944dec783b23a7e066",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/chart": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "d35bdeca7f914b53a9e653a51776d3cc321b7df6b317b20304c3582b3aa57a17",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "f0c86dad72247d1115ce64e13c5336b98e78dba68a273edd0acb99a236e22ebe",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/diagram": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "0c3c01af44110d2b9c51cb11a2d7a4708ad7b8a142c0141771137dab1ee5f5c9",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/main": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "0ce6e3582f929d5fce2a62ba16cac4f6e6f436624964378c5e89673b51403049",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/picture": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "9d2dad1c79b33ddb3d89204be721296d2776f3aea3c4328231844c9e8508d70b",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "1ec29aa31ab6b68aa7735851c6b1c004a577143d9d8110fb0cdd32f433e87fba",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "63474870d16c43f65496fe62824894b4473e5154e8a0ab3d05be25e0a496dae7",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/markup-compatibility/2006": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "c2d283fa0196f69c36a4caf27f7b68b6812a744250bb28109075662449ec8a9f",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/officeDocument/2006/math": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "ac4df2e24aef914bafb425bcb4265d8c0f479ce4f6a167c83e22fc7bbd4cd038",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/officeDocument/2006/relationships": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "a35736c84a01a8d8a9536017007f9cf7da954c1da1685536ee478438c50843f8",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/schemaLibrary/2006/main": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "3a222616978644784d9936ab597c586692da505081b74207b9037734903d4b57",
+        "word": "16.118"
+      }
+    ]
+  },
+  "http://schemas.openxmlformats.org/wordprocessingml/2006/main": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "f04de760cd487300e7b0ad9255202f02b93e5ca37b6c2d04fb5c22bd7b0f4ca8",
+        "word": "16.118"
+      }
+    ]
+  },
+  "urn:schemas-microsoft-com:office:office": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "3ed6a9ec20f9ed7fc5e661e21325a45ff61ed2838191de28ad15af49bd5d9105",
+        "word": "16.118"
+      }
+    ]
+  },
+  "urn:schemas-microsoft-com:office:word": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "98522b2035291284d33aaf020212469ed146c3910527c3705b2d89d58db5cbfc",
+        "word": "16.118"
+      }
+    ]
+  },
+  "urn:schemas-microsoft-com:vml": {
+    "branch": "choice",
+    "readings": [
+      {
+        "shown": [
+          "",
+          ""
+        ],
+        "content_sha256": "495563f455a949a6fc796a5a58dabf76ad6966801596fc91cadbe0ba8a654efb",
+        "word": "16.118"
+      }
+    ]
+  }
+}

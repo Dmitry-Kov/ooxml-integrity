@@ -65,6 +65,18 @@
   related numbering part receives `XML001` without a cascade of `NUM001`
   findings. `docx.styles` and `docx.numbering` coverage follow the same
   relationships.
+- `NUM001`–`NUM004` compare list ids and levels as numbers. A paragraph with
+  `w:numId` `02` and a list defined as `2` got a false `NUM002` error; the same
+  held for `w:abstractNumId`, `w:ilvl` and the list a numbering style names.
+  `00` is now `0`, which means no list. Ids that are not defined are reported
+  as before, spelled as in the file. Of two definitions with one number the
+  last counts, and a list defined with the number 0 is never used.
+  [A list, a definition or a level inside `mc:AlternateContent`](evidence/docx-numbering-branches/README.md)
+  is found in the branch Word reads, so it no longer gives a false `NUM002`,
+  `NUM003` or `NUM004`. One that stands only in a branch Word skips is reported.
+  [Which branch that is](evidence/docx-numbering-references/README.md) depends on
+  whole namespaces, and Word was asked about each. `docx.numbering` coverage counts
+  only the references that are checked, so not a `w:numId` of 0.
 - XML parts are parsed by their declared content type and by an
   ASCII-case-insensitive `.xml`/`.rels` suffix, so a related styles or
   numbering part with a `.XML`, `.data` or other XML-content name is no

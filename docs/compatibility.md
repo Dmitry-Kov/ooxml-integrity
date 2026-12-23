@@ -42,6 +42,20 @@ a point comment with ordinary marker order. Baseline v4 still applies.
   conventional `word/styles.xml` or `word/numbering.xml` can now report
   `STY001` or `NUM001`; renamed related parts are followed. `docx.styles`
   and `docx.numbering` coverage use the same relationships.
+- `NUM001`–`NUM004` compare list ids and levels as numbers, so false errors for
+  a spelling such as `02` disappear. Codes, severities and messages are
+  unchanged, and baseline v4 still applies. A file that defines one number
+  twice, as `2` and `02`, is now checked against the last definition and can
+  get a `NUM003` or `NUM004` it did not have. So can a list style that points
+  to a list numbered 0 (`NUM004`).
+- `NUM002`–`NUM004` read the branch of `mc:AlternateContent` that Word reads: the
+  first `mc:Choice` whose namespaces it knows, else the `mc:Fallback`. Errors for
+  a definition inside such a group disappear. A paragraph's list that stands only
+  in a skipped branch is no longer checked or counted in coverage, and a
+  definition there no longer counts as defined. A namespace is known when
+  [Word read a choice that requires it](../evidence/word-choice-branches/README.md).
+  `docx.numbering` coverage no longer counts list properties that name no list, or
+  that take one away with `w:numId` 0. A document with only those is `not-present`.
 - XML parts with an `.XML` suffix, an XML content type, or a main-document
   relationship that requires XML are parsed, including when a related part's
   declared content type is wrong. A malformed related part therefore stays an

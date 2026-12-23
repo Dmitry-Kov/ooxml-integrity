@@ -130,6 +130,18 @@ def main():
             assert moved[part].count(old) == 1
             moved[part] = moved[part].replace(old, old.replace(b"document", b"document22"))
         assert found(variant("moved.docx", moved)) == []
+        # After 0.15.0 "02" is list 2, also when its target stands in mc:AlternateContent.
+        target = b'<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'
+        assert base["word/numbering.xml"].count(target) == 1
+        for number, codes in ((b"1", []), (b"99", ["NUM003", "NUM003"])):
+            link = b'<w:abstractNumId w:val="' + number + b'"/>'
+            second = (b'<w:num w:numId="02"><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/'
+                      b'markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">'
+                      b'<mc:Choice Requires="w14">' + link + b"</mc:Choice><mc:Fallback>" + link
+                      + b"</mc:Fallback></mc:AlternateContent></w:num>")
+            aliased = variant("aliased-list.docx", {**base, "word/numbering.xml": base["word/numbering.xml"].replace(
+                target, target + second)})
+            assert [code for code, _ in found(aliased, code=int(bool(codes)))] == codes
         # A malformed part that nothing relates is a warning.
         assert found(variant("dump.docx", {**base, "word/dump.xml": b"not XML"})) == [
             ("XML001", "warn")]
