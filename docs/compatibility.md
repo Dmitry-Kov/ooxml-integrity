@@ -34,7 +34,8 @@ entry 0.15.0 recorded for such a loss no longer matches and the warning returns.
 An entry recorded for a rewording still matches, and no longer hides a loss.
 Details: [text](../evidence/docx-rewording-history/README.md),
 [places and spaces](../evidence/docx-revision-places/README.md),
-[spaces at the edge of a revision](../evidence/docx-revision-borders/README.md).
+[spaces at the edge of a revision](../evidence/docx-revision-borders/README.md),
+[its joints](../evidence/docx-revision-joints/README.md).
 
 Check the edited DOCX before saving it in Word. A save can discard an
 unprotected space or rewrite part of a move. [Examples and measurements](../evidence/docx-revision-integrity/README.md)

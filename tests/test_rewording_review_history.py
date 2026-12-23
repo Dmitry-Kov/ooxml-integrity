@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import itertools
 import random
+import re
 from collections import Counter
 
 import pytest
@@ -234,6 +235,7 @@ def test_words_in_a_text_box_are_not_glued_to_the_text_around_it(compared, story
 # Pieces of a text with pending revisions: deletions of A and B, an insertion of A.
 NOW, HERE, ON = deleted("now ", number=1, author="A"), run("here"), deleted(" on", number=2, author="B")
 RIGHT = ins("right ", number=3, author="A")
+SPACE = ins(" ", number=3, author="A")
 
 
 def of(author, revision_xml):
@@ -253,6 +255,12 @@ SPACES = {
     "doubled-in-a-deletion": (NOW + HERE, NOW.replace("now ", "now  ") + HERE, True),
     "before-an-insertion": (run("now ") + RIGHT + HERE, run("now") + RIGHT.replace("right ", " right ") + HERE, False),
     "after-an-insertion": (run("now ") + RIGHT + HERE, run("now ") + RIGHT.replace("right ", "right") + run(" here"), True),
+    # The insertion stays as it is, and the ordinary space beside it goes.
+    "beside-an-inserted-space": (run("now ") + SPACE + HERE, run("now") + SPACE + HERE, False),
+    "after-an-inserted-space": (run("now") + SPACE + run(" here"), run("now") + SPACE + HERE, False),
+    "beside-an-insertion-with-its-own": (run("now ") + RIGHT.replace("right ", " right ") + HERE,
+                                         run("now") + RIGHT.replace("right ", " right ") + HERE, False),
+    "one-of-two-beside-an-inserted-space": (run("now ") + SPACE + run(" here"), run("now ") + SPACE + HERE, True),
 }
 
 
@@ -277,6 +285,78 @@ def test_a_lost_space_is_an_error_beside_a_reworded_word(compared, story):
     # Rejecting the insertion gave "now here" and gives "thenhere".
     assert compared(story, run("now ") + RIGHT + HERE + end,
                     run("then") + RIGHT.replace("right ", " right ") + HERE + end) == MISSING
+
+
+@every_story
+def test_an_ordinary_space_counts_beside_a_reworded_word_too(compared, story):
+    end = run(" as agreed on Tuesday")
+    # Accepting everything still shows two words, and rejecting it "thenhere".
+    assert compared(story, run("now ") + SPACE + HERE + end, run("then") + SPACE + HERE + end) == MISSING
+    assert compared(story, run("now ") + SPACE + HERE + end, run("then ") + SPACE + HERE + end) == CHANGED
+    lost = deleted("now", number=1)
+    assert compared(story, run("Report ") + lost + run(" here") + end, run("Report ") + lost + run("there") + end) == MISSING
+    # Punctuation keeps words apart.
+    assert compared(story, run("Report ") + lost + run(" here") + end, run("Report ") + lost + run(", there") + end) == CHANGED
+
+
+SENTENCES = ("The goods are ", "The invoices are ", "The receipts are ")
+
+
+def spaced(kind, at, day="Tuesday", split=False, number=5):
+    """Three sentences. In one of them the space of "now here" is a pending revision."""
+    space = revision(kind, " ", number=number, author="A")
+    out = ""
+    for n, start in enumerate(SENTENCES):
+        middle = space if n == at else run(" ") if kind == "ins" else ""
+        out += run(start + "now") + middle + (run("he") + run("re. ") if split else run("here. "))
+    return out + run("Report for " + day + ".")
+
+
+@every_story
+@pytest.mark.parametrize("kind", ["ins", "del"])
+def test_a_pending_space_that_went_to_another_sentence(base_docx, tmp_path, compared, story, kind):
+    """Another sentence then reads "nowhere" when the revisions are rejected."""
+    assert compared(story, spaced(kind, 0), spaced(kind, 0, "Friday")) == CHANGED
+    for at in (1, 2):
+        assert compared(story, spaced(kind, 0), spaced(kind, at, "Friday")) == MISSING
+    first, second, split = histories(base_docx, tmp_path, story, spaced(kind, 0), spaced(kind, 1), spaced(kind, 2),
+                                     spaced(kind, 1, split=True, number=77))
+    assert {(f.code, f.severity) for found in (first, second, split) for f in found} == {("FID018", ERROR)}
+    for known, new, hidden in ((first, first, True), (first, split, True), (first, second, False), (second, first, False)):
+        allowance = make_baseline({"edited.docx": known})["findings"]
+        assert (apply_baseline("edited.docx", new, allowance)[0] == []) is hidden
+
+
+@every_story
+def test_the_place_of_a_space_counts_beside_the_words_of_its_reviewer(base_docx, tmp_path, story):
+    more = run(" About ") + ins("net", number=8, author="A") + run(" fees.")
+    first, second = histories(base_docx, tmp_path, story, *(spaced("ins", at) + more for at in range(3)))
+    assert len({fingerprint("edited.docx", f) for f in first + second}) == 2
+
+
+@every_story
+@pytest.mark.parametrize("kind", ["ins", "del"])
+@pytest.mark.parametrize("authors", ["AA", "AB"])
+def test_a_word_taken_from_between_two_pending_spaces(compared, story, kind, authors):
+    one, two = (revision(kind, " ", number=n, author=author) for n, author in enumerate(authors, 5))
+    end = run("due as of the agreed Tuesday.")
+    before = run("Invoice ") + one + run("amount ") + two + end
+    friday = [text.replace("Tuesday", "Friday") for text in (
+        before, before.replace("amount", "payment"), run("Invoice ") + one + two + end)]
+    assert [compared(story, before, text) for text in friday] == [CHANGED] * 3
+    # Without the ordinary spaces rejecting insertions gives "Invoicedue". A
+    # reader sees that a deleted space is all there was.
+    joined = run("Invoice") + one + two + end
+    assert compared(story, before, joined.replace("Tuesday", "Friday")) == (MISSING if kind == "ins" else CHANGED)
+
+
+@every_story
+def test_two_deleted_numbers_do_not_become_one(compared, story):
+    """Nobody sees it before the deletions are rejected."""
+    one, two, end = deleted("12", number=1), deleted("3", number=2), run(" full days of notice")
+    before = run("From ") + one + run(" to ") + two + run(" days of notice")
+    assert compared(story, before, run("From ") + one + two + end) == MISSING
+    assert compared(story, before, run("From ") + one + run(" ") + two + end) == CHANGED
 
 
 @every_story
@@ -683,40 +763,123 @@ def test_a_reworded_word_elsewhere_never_changes_the_answer():
     assert seen[False] > 1000 and seen[True] > 300
 
 
-def test_no_edit_beside_a_revision_looks_like_a_change_of_it():
-    """Words come, go and are replaced around the revisions, or come inside them.
+def _spaces_changed(before, after):
+    source = _note_of(before)
+    known = frozenset(w for _, state in source[2] for w in state)
+    old, new = fidelity._wording(source), fidelity._wording(_note_of(after), known)
+    assert old.pending == new.pending, (before, after)
+    assert not fidelity._moved_between(old, new), (before, after)
+    return revision_borders.changed(old.borders, new.borders, mark=fidelity._MARK, accepting=fidelity._accepting,
+                                    rejecting=fidelity._rejecting)
 
-    Not both at once: with the word between two revisions gone and a new one typed
-    before the space of the second, a space went from one side of a word to the
-    other. That reads as a space the first one lost, and is an error.
+
+def test_no_edit_beside_a_revision_looks_like_a_change_of_it():
+    """Words are typed beside the revisions and into them, not onto another word, or
+    replaced by others with the same spaces around them.
+
+    Not typed and replaced at once: with the word between two revisions gone and a
+    new one typed before the space of the second, a space went from one side of a
+    word to the other. That reads as a space the first one lost, and is an error.
     """
     rng = random.Random(1807)
     for index in range(6000):
-        inside = index % 2 == 0
-        before = _pieces(rng)
-        source = _note_of(before)
-        if source[2] is None:
+        before = _one_text_between_revisions(_pieces(rng))
+        if _note_of(before)[2] is None:
             continue
         after = list(before)
         for _ in range(rng.randint(1, 3)):
             at = rng.randrange(len(after) + 1)
             kind, author, text = after[at] if at < len(after) else ("p", "", "")
-            if inside and kind == "p":
+            word = _word(rng, "uvw")
+            if index % 2 and kind == "p":
+                after[at:at + 1] = [("p", "", text[:text.startswith(" ")] + word.strip() + (" " if text.endswith(" ") else ""))]
+            elif index % 2 == 0 and kind != "p" and len(text) > 1:
+                after[at:at + 1] = [(kind, author, text[:1]), ("p", "", word), (kind, author, text[1:])]
+            elif index % 2 == 0:
+                sides = [side[0] == "p" for side in (after[at - 1:at] or [("",)]) + (after[at:at + 1] or [("",)])]
+                after.insert(at, ("p", "", " " * sides[0] + word + " " * sides[1]))
+        assert not _spaces_changed(before, after), (before, after)
+
+
+def _one_text_between_revisions(pieces):
+    out = []
+    for kind, author, text in pieces:
+        if kind == "p" and out and out[-1][0] == "p":
+            out[-1] = "p", "", out[-1][2] + text
+        else:
+            out.append((kind, author, text))
+    return out
+
+
+def _joined(before, after):
+    """Whether a reader who rejects everything finds two characters side by side, or
+    apart, that were not, and one who accepts everything does not see it there.
+
+    Every character occurs once, so it is clear which one is which.
+    """
+    def read(pieces, rejected):
+        """{character: (its number, whether a space comes before it)}, and what belongs to a revision."""
+        shown, order, space, border = {}, [], False, set()
+        for kind, _, text in pieces:
+            for char in text:
+                if kind != "p" and char != " ":
+                    border.add(char)
+                if kind == "p" or (kind == "ins") != rejected:
+                    if char == " ":
+                        space = True
+                    else:
+                        shown[char] = len(order), space and bool(order)
+                        order.append(char)
+                        space = False
+        return shown, order
+
+    def differences(rejected):
+        (old, old_order), (new, new_order) = read(before, rejected), read(after, rejected)
+        for x, y in zip(new_order, new_order[1:]):
+            if x in old and y in old and old[x][0] < old[y][0]:
+                span = old_order[old[x][0] + 1:old[y][0] + 1]
+                known = [c for c in span[:-1] if c in new]
+                apart = old[span[0]][1] or old[y][1]
+                if not known and (apart and not new[y][1] or new[y][1] and not apart and (len(span) == 1 or not rejected)):
+                    yield apart, old_order[old[x][0]:old[y][0] + 1]
+        for x, y in zip(old_order, old_order[1:]):  # something typed between them
+            if x in new and y in new and new[y][0] > new[x][0] + 1:
+                span = new_order[new[x][0] + 1:new[y][0] + 1]
+                apart = new[span[0]][1] or new[y][1]
+                if not [c for c in span[:-1] if c in old] and old[y][1] != apart and (old[y][1] or not rejected):
+                    yield old[y][1], [x, y]
+
+    everything = [char for _, _, text in before for char in text if char != " "]
+    where = {char: n for n, char in enumerate(everything)}
+    seen = [(lost, where[span[0]], where[span[-1]]) for lost, span in differences(False)]
+    return any(all(lost is not other or where[span[-1]] <= first or last <= where[span[0]] for other, first, last in seen)
+               for lost, span in differences(True))
+
+
+def test_words_run_together_only_where_the_checker_says_so():
+    """Ordinary words and spaces come and go in random texts of letters that occur once."""
+    rng = random.Random(1808)
+    seen = Counter()
+    for _ in range(12_000):
+        letters = iter(rng.sample("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", 52))
+        before = [(kind, author, re.sub("[^ ]", lambda _: next(letters), text)) for kind, author, text in _one_text_between_revisions(_pieces(rng))]
+        if _note_of(before)[2] is None:
+            continue
+        after = []
+        typed = rng.random() < 0.5  # or taken out
+        for kind, author, text in before:
+            chance = rng.random()
+            if kind == "p" and chance < 0.2 and not typed:
                 continue
-            # New words are unlike the old ones: between the same two words a
-            # space may not go unseen (see SPACES).
-            if kind == "p":
-                after[at:at + 1] = [("p", "", _word(rng, "uvw"))] * rng.randint(0, 2)
-            elif inside and len(text) > 1:
-                after[at:at + 1] = [(kind, author, text[:1]), ("p", "", _word(rng, "uvw")), (kind, author, text[1:])]
-            else:
-                after.insert(at, ("p", "", _word(rng, "uvw")))
-        known = frozenset(w for _, state in source[2] for w in state)
-        old, new = fidelity._wording(source), fidelity._wording(_note_of(after), known)
-        assert old.pending == new.pending, (before, after)
-        assert not fidelity._moved_between(old, new), (before, after)
-        assert not revision_borders.changed(old.borders, new.borders, accepting=fidelity._accepting,
-                                            rejecting=fidelity._rejecting), (before, after)
+            if kind == "p" and chance < 0.5:
+                text = rng.choice((text.strip(), text.strip() + " ", " " + text.strip()))
+            after.append((kind, author, text))
+            if chance > 0.9 and typed:
+                after.append(("p", "", rng.choice((" ", f" {next(letters)} "))))
+        expected = _joined(before, after)
+        assert _spaces_changed(before, after) is expected, (before, after)
+        seen[expected] += 1
+    assert seen[True] > 300 < seen[False]
 
 
 @every_story

@@ -486,9 +486,9 @@ class _Wording:
     text: tuple[tuple[str, frozenset[tuple]], ...] = ()
 
     @functools.cached_property
-    def borders(self) -> revision_borders.Borders:
-        """The whitespace between the revisions and the text beside them."""
-        return revision_borders.read(self.text, mark=_MARK, words=_WORDS, accepting=_accepting, rejecting=_rejecting)
+    def borders(self) -> revision_borders.Text:
+        """The same characters with the whitespace apart, to compare what it separates."""
+        return revision_borders.read(self.text, mark=_MARK, accepting=_accepting)
 
 
 def _accepting(wrappers: frozenset[tuple]) -> bool:
@@ -584,7 +584,7 @@ def _reworded(before: _Wording, after: _Wording) -> Fraction | None:
     if not kept or kept * 2 < total or (kept < total and kept == now):
         return None
     if before.pending != after.pending or _moved_between(before, after) or revision_borders.changed(
-            before.borders, after.borders, accepting=_accepting, rejecting=_rejecting):
+            before.borders, after.borders, mark=_MARK, accepting=_accepting, rejecting=_rejecting):
         return None
     return Fraction(2 * kept, total + now)
 
@@ -675,7 +675,8 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
         def compare_texts(left, right):
             found = _reworded_pairs([source[i] for i in left], [edited[j] for j in right])
             # Equal source items share one answer, however many there are.
-            shared = {id(alike): {right[b]: share for b, share in alike.items()} for alike in found.values()}
+            answers = {id(alike): alike for alike in found.values()}
+            shared = {key: {right[b]: share for b, share in alike.items()} for key, alike in answers.items()}
             return {left[a]: shared[id(alike)] for a, alike in found.items()}
 
         assignment.reword(compare_texts)
@@ -848,6 +849,8 @@ class _Rejected(NamedTuple):
     #: what insertions, and deletions of nothing but spaces, hold between it and
     #: the one before, with each run of whitespace read as one space
     between: dict[_Context, list[str]]
+    #: characters of the visible text before it
+    place: int
 
 
 def _rejected(record: tuple, only: frozenset[_Context] | None = None) -> list[_Rejected]:
@@ -877,7 +880,8 @@ def _rejected(record: tuple, only: frozenset[_Context] | None = None) -> list[_R
         if space:
             spaced = True
         elif contexts or not state:
-            out.append(_Rejected(char, contexts, spaced and bool(out), next_to, offset, (holders, number), between))
+            out.append(_Rejected(char, contexts, spaced and bool(out), next_to, offset, (holders, number), between,
+                                 numbers.get(frozenset(), 0) - (not holders)))
             spaced, next_to, offset, between = False, True, offset + 1 if contexts else 0, {}
     return out
 
@@ -953,7 +957,11 @@ def _altered_revisions(current: Any, record: tuple, now: tuple | None) -> list[_
         around: list[Any] = [
             [entry.offset, entry.spaced, rejected[n + 1].spaced if n + 1 < len(rejected) else False]
             for n, entry in enumerate(rejected) if context in entry.contexts]
-        around += [entry.spaced for n, entry in enumerate(rejected) if n and context in entry.between]
+        # Characters tell in `left` where they stand. A space without any beside it
+        # does not, so its place is named here.
+        around += [entry.spaced if entry.between[context] != [" "] or context in entry.contexts | rejected[n - 1].contexts
+                   else [entry.place, entry.offset, entry.spaced]
+                   for n, entry in enumerate(rejected) if n and context in entry.between]
         text = "".join(entry.char for entry in _rejected(now, same)) if context in order else ""
         out.append(_ReviewLoss(current, full, *context, state, kept, len(characters), (left, around, text)))
     return out

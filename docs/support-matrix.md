@@ -247,8 +247,11 @@ a CJK character counts as a word. A pending revision is kept when its characters
 their order, its kind, author and date are the same, and so are the borders of
 words around and inside it. A space may stand inside the revision or beside it.
 It is lost when two words it kept apart run together for a reader who accepts or
-who rejects the revisions. Between two unchanged words that holds for ordinary
-spaces as well, unless the reader sees the change without rejecting anything. Runs and revision
+who rejects the revisions. The same holds for an ordinary space beside a revision,
+also when one of the words was replaced, unless the reader sees the words joined
+without rejecting anything. A whole revision that moved to another place is still a
+rewording, but not when a pending space did and two other words now run together or
+part. Runs and revision
 ids may differ, and ordinary text may come and go between two revisions or inside
 one. Characters that went from one revision to the next are a change. A text box
 is a separate piece of text, not part of the word before it. The edit's own
@@ -259,7 +262,8 @@ is missing makes the finding an ERROR. A comment always stays an ERROR.
 Measurements and limits: [the split](../evidence/docx-story-rewording/README.md),
 [visible text and revisions](../evidence/docx-rewording-history/README.md),
 [places of revisions](../evidence/docx-revision-places/README.md),
-[spaces at their edges](../evidence/docx-revision-borders/README.md).
+[spaces at their edges](../evidence/docx-revision-borders/README.md),
+[every joint of a revision](../evidence/docx-revision-joints/README.md).
 
 ## PPTX layout
 

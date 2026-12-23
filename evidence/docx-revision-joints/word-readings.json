@@ -1,0 +1,266 @@
+{
+  "fixed-ins-header/after": {
+    "accept": "The goods are now here. Report for Friday.",
+    "content_sha256": "60794c463d8182b9b20497ae4ab4cb2a93f92d692b252b33b3dce04b6ad36b3b",
+    "reject": "The goods are nowhere. Report for Friday.",
+    "word": "16.118"
+  },
+  "fixed-ins-header/before": {
+    "accept": "The goods are now  here. Report for Tuesday.",
+    "content_sha256": "a1121a871df7f3623712af93f03308c07c84c370d7ce4ce7f35cd0d3efe20661",
+    "reject": "The goods are now here. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "fixed-ins-header/control": {
+    "accept": "The goods are now  here. Report for Friday.",
+    "content_sha256": "3e7fdfb2c6ff6e11bfc9a1836f7fba8bdfb0f5e6f5e1d003f8cdb22bfafd493f",
+    "reject": "The goods are now here. Report for Friday.",
+    "word": "16.118"
+  },
+  "fixed-ins-header/same": {
+    "accept": "The goods are now here. Report for Tuesday.",
+    "content_sha256": "f317882b0f62c72dddf552a507b5eeabf02c47290011f254d70d2ad0bebe309e",
+    "reject": "The goods are nowhere. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "fixed-ins-notes/after": {
+    "accept": "The goods are now here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "db8404b9f5803c128f8ef1b0192083287efda4e4d0b509be98c98e5fd80abd65",
+    "reject": "The goods are nowhere. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "fixed-ins-notes/before": {
+    "accept": "The goods are now  here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "394f8d64a4aaea3193686579a9e2f5a4a9fbec9efc50671fabf38051dba75d9e",
+    "reject": "The goods are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "fixed-ins-notes/control": {
+    "accept": "The goods are now  here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "e7b02ce528a5c6fed0fb4f0fc04c59955c4decdd7ee270c9834199958495d709",
+    "reject": "The goods are now here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "fixed-ins-notes/same": {
+    "accept": "The goods are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "15850a927b53446d7a099ec5c0c8f3d69c6dc537116d90045724d4d5af16b737",
+    "reject": "The goods are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-del-header/after": {
+    "accept": "Invoice due as of Friday.",
+    "content_sha256": "d0107ffc7a724a987b25ff8fdb4756dfe1aab78cf63b185708a41d08011198c2",
+    "reject": "Invoice   due as of Friday.",
+    "word": "16.118"
+  },
+  "redundant-del-header/before": {
+    "accept": "Invoice amount due as of Tuesday.",
+    "content_sha256": "8b6f12e24c80212de1361ca3ed01f02cd1b1ebcd98d25e2b6b9a0d339500e593",
+    "reject": "Invoice  amount  due as of Tuesday.",
+    "word": "16.118"
+  },
+  "redundant-del-header/control": {
+    "accept": "Invoice amount due as of Friday.",
+    "content_sha256": "1f7dda8675f00164a2c01c1d533d00e2c1ec1138a48d675d63fc4408d0eeef11",
+    "reject": "Invoice  amount  due as of Friday.",
+    "word": "16.118"
+  },
+  "redundant-del-header/other": {
+    "accept": "Invoice payment due as of Friday.",
+    "content_sha256": "1c38d061f2703cd8ba78490f9c0febcf67abad801f7404095663a3d4c649f66a",
+    "reject": "Invoice  payment  due as of Friday.",
+    "word": "16.118"
+  },
+  "redundant-del-notes/after": {
+    "accept": "Invoice due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "e4195ecfadaf132a0d1558dbc34bfaa4087c4fdbccec5286b1f875edae5856c6",
+    "reject": "Invoice   due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-del-notes/before": {
+    "accept": "Invoice amount due as of Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "b259000df31340779742401656defe4e7b83bf8567759252e3bf49618d9614b2",
+    "reject": "Invoice  amount  due as of Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-del-notes/control": {
+    "accept": "Invoice amount due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "b762fd1c85b853e9f8bb8d7a1b498d735810c0e810ada94e2cde45c32dd6128c",
+    "reject": "Invoice  amount  due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-del-notes/other": {
+    "accept": "Invoice payment due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "fe9050cc4c79aa99a9f8b4da97ebbb7caa9d9010085fd7a4b03737ba7851b0e7",
+    "reject": "Invoice  payment  due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-ins-header/after": {
+    "accept": "Invoice   due as of Friday.",
+    "content_sha256": "2464192a1bb71d2be05ff9d9428dd523e84c1bde6920a75f750b56df24fe881e",
+    "reject": "Invoice due as of Friday.",
+    "word": "16.118"
+  },
+  "redundant-ins-header/before": {
+    "accept": "Invoice  amount  due as of Tuesday.",
+    "content_sha256": "fe561db140f75d92c3953efe77444c0c52a0bee5565fa0a2c21c43b5480b8e7d",
+    "reject": "Invoice amount due as of Tuesday.",
+    "word": "16.118"
+  },
+  "redundant-ins-header/control": {
+    "accept": "Invoice  amount  due as of Friday.",
+    "content_sha256": "22411714a57404de4b4c3551e3cca289b52480da248d3e18392d92d63b33988d",
+    "reject": "Invoice amount due as of Friday.",
+    "word": "16.118"
+  },
+  "redundant-ins-header/other": {
+    "accept": "Invoice  payment  due as of Friday.",
+    "content_sha256": "ce41d1bce9005a12363ac41552fa8d8bd7d876bb102fcabfd4fd31487be1e633",
+    "reject": "Invoice payment due as of Friday.",
+    "word": "16.118"
+  },
+  "redundant-ins-notes/after": {
+    "accept": "Invoice   due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "473a7efc9185ea4d3ae65ae1dfeacabf5e8b4c54ee1a1642642b8bd626ffbee4",
+    "reject": "Invoice due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-ins-notes/before": {
+    "accept": "Invoice  amount  due as of Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "079ad644dde279ff48ee825b186d3a4681d648323b49ce71bcf086dd9951f24c",
+    "reject": "Invoice amount due as of Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-ins-notes/control": {
+    "accept": "Invoice  amount  due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "3b7014dc9bc4c792b46a3ba9bc200028d0fd55c9994fe63ec50d560294852fac",
+    "reject": "Invoice amount due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "redundant-ins-notes/other": {
+    "accept": "Invoice  payment  due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "a234c46d9e35fd14488793f5a31c1d97a411fa5b8e79405a9c8b4aa9c0c628b3",
+    "reject": "Invoice payment due as of Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-del-header/after": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Tuesday.",
+    "content_sha256": "4bf0ec60ef3fca048f089fb6e85d0b1553dd42bbb380fc7fd84a9db0bc4edd91",
+    "reject": "The goods are nowhere. The invoices are nowhere. The receipts are now here. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "shift-del-header/allowed": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Tuesday.",
+    "content_sha256": "b2485293f9c745a186f4afdcf3481eac0d14a946e8024b1602d5869de3d52e80",
+    "reject": "The goods are nowhere. The invoices are now here. The receipts are nowhere. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "shift-del-header/before": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Tuesday.",
+    "content_sha256": "6e43e2481cf722b65912deada1d6691e9b3bc2cd4a50409a695c7cb646778af0",
+    "reject": "The goods are now here. The invoices are nowhere. The receipts are nowhere. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "shift-del-header/control": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Friday.",
+    "content_sha256": "57f56ca9469e59d1e8d7992aeb3ec99b3043895128666577a5480e4d0ce51145",
+    "reject": "The goods are now here. The invoices are nowhere. The receipts are nowhere. Report for Friday.",
+    "word": "16.118"
+  },
+  "shift-del-header/friday": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Friday.",
+    "content_sha256": "79ccfd494ca7968d5bb3b633b7699f8019378a02c281c2f99ae7e52bc02456ab",
+    "reject": "The goods are nowhere. The invoices are nowhere. The receipts are now here. Report for Friday.",
+    "word": "16.118"
+  },
+  "shift-del-notes/after": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "00748934e2d73298d6a8f010ba52bd584a91fe94ced00ec04d530ee1dee716d4",
+    "reject": "The goods are nowhere. The invoices are nowhere. The receipts are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-del-notes/allowed": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "5f2f84fe140b7f7f10119bc37303d5f9c3915deb59ea1c7521ba9a90424aca20",
+    "reject": "The goods are nowhere. The invoices are now here. The receipts are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-del-notes/before": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "cc1288334f682b3edf79a63ce134a30e9294ca4f4702e608d271a9905f23e938",
+    "reject": "The goods are now here. The invoices are nowhere. The receipts are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-del-notes/control": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "1065aa7f87f107a07a687119622503ab7a9470ec5e8806d2167c92423ba6ed19",
+    "reject": "The goods are now here. The invoices are nowhere. The receipts are nowhere. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-del-notes/friday": {
+    "accept": "The goods are nowhere. The invoices are nowhere. The receipts are nowhere. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "5a9c700bdf653ca6bcc98561493354997fa77b766f0eea28fb7cdf2b1e2b5841",
+    "reject": "The goods are nowhere. The invoices are nowhere. The receipts are now here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-ins-header/after": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Tuesday.",
+    "content_sha256": "883be7bfde1e5ff86833e459c90c76d4936bb73f33588eb0ca738b785c98482c",
+    "reject": "The goods are now here. The invoices are now here. The receipts are nowhere. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "shift-ins-header/allowed": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Tuesday.",
+    "content_sha256": "54a0d80d221fdfd85b4bd1601e8284aa9cdbda125f1922cf29ca4518ab78cf0d",
+    "reject": "The goods are now here. The invoices are nowhere. The receipts are now here. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "shift-ins-header/before": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Tuesday.",
+    "content_sha256": "526e82227e1da25481af713a347fe0dabbda5651eefafb09f610df39a07e2b40",
+    "reject": "The goods are nowhere. The invoices are now here. The receipts are now here. Report for Tuesday.",
+    "word": "16.118"
+  },
+  "shift-ins-header/control": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Friday.",
+    "content_sha256": "e85d76d9f9fd50ac6457a0a0b30f6b2bb7a2db63b45ed75c7bcd7926d846b4e2",
+    "reject": "The goods are nowhere. The invoices are now here. The receipts are now here. Report for Friday.",
+    "word": "16.118"
+  },
+  "shift-ins-header/friday": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Friday.",
+    "content_sha256": "881432d60af02acd89899476f1735605e69ada07b03e43f6986e2e3c8b2e5f6b",
+    "reject": "The goods are now here. The invoices are now here. The receipts are nowhere. Report for Friday.",
+    "word": "16.118"
+  },
+  "shift-ins-notes/after": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "32e3cffed0ee81bc9301c6b717c957e5d9b8e366c6e797f971673fd0437e619a",
+    "reject": "The goods are now here. The invoices are now here. The receipts are nowhere. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-ins-notes/allowed": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "7698a200eb684619bb8282292c3891fd404c9ff7f4470ed94ea97e8f60c2191b",
+    "reject": "The goods are now here. The invoices are nowhere. The receipts are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-ins-notes/before": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "32c4525572f93537fc29d73f631d82faef523fda1cec3e32b4eb1032a3d44016",
+    "reject": "The goods are nowhere. The invoices are now here. The receipts are now here. Report for Tuesday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-ins-notes/control": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "ed5222f40d9235271fbd02d3543bed22e1408e5ced4e80b15fc17b75c1aa2206",
+    "reject": "The goods are nowhere. The invoices are now here. The receipts are now here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "shift-ins-notes/friday": {
+    "accept": "The goods are now here. The invoices are now here. The receipts are now here. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "content_sha256": "eb9477d9a4f7a57fe974993d4fb4f155f7706f1b94be4ffc16839b3644002eee",
+    "reject": "The goods are now here. The invoices are now here. The receipts are nowhere. Report for Friday. | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  }
+}
