@@ -1,0 +1,92 @@
+{
+ "author-notes/after": {
+  "accept": "You may choose anyitem.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "a89ff7a05129107c2d3f3cec4bebb17fc022190494ff63a28421fd7800d57b25",
+  "reject": "You may choose anyitem.Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "author-notes/before": {
+  "accept": "You may choose any one.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "50e103f9aacc4f9ab3f1021378a546f9d58609f61106e8f1e5c48c44234d5a8f",
+  "reject": "You may choose anyone.Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "different-notes/after": {
+  "accept": "You may choose another  listed in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "5311bb6d0e50886f38375b4b7cac1d80901f984b90c6838a1430c26d01abefdf",
+  "reject": "You may choose another  in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "different-notes/before": {
+  "accept": "You may choose any one listed in the schedule for an interview on Tuesday. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "05e877e90705271ab3957fd01860cb2e4bfa32287d6a65f5111c5984332cf8ef",
+  "reject": "You may choose anyone in the schedule for an interview on Tuesday. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "double-header/before": {
+  "accept": "You may choose any one.  Please confirm your selection before the deadline.",
+  "content_sha256": "3639fb66842424ad5fa7cccdfe773090a0527a96f8f077fa3988b6a917c5d38f",
+  "reject": "You may choose anyone.Please confirm your selection before the deadline.",
+  "word": "16.118"
+ },
+ "double-header/split": {
+  "accept": "You may choose anyitem.  Please confirm your selection before the deadline.",
+  "content_sha256": "8bdea1f1d4406469feea043cfd2efe115c60e4b4a7448dee5fce2c9a6494a803",
+  "reject": "You may choose anyitem.Please confirm your selection before the deadline.",
+  "word": "16.118"
+ },
+ "double-notes/after": {
+  "accept": "You may choose anyitem.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "fc785f2036b233f7ef4605f9d19456aa6bd821bf3c5131f70f628f8b2377a14a",
+  "reject": "You may choose anyitem.Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "double-notes/before": {
+  "accept": "You may choose any one.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "20801c3c4149bde3acaf7fe81a2b6726c689b713d5c22c64f693a13c3649d8f7",
+  "reject": "You may choose anyone.Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "double-notes/clean": {
+  "accept": "You may choose any item.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "1c6c6523006390383e9dc784b2cdd73b42ba75888e41a7ef22fb6b188c4b82fd",
+  "reject": "You may choose anyitem.Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "shared-header/after": {
+  "accept": "You may choose another  listed in the schedule for an interview on Friday.",
+  "content_sha256": "c374ba6080904a6752fa3edc22f5b804c80568c8ce8b7257b36a88cd9ce8d819",
+  "reject": "You may choose another  in the schedule for an interview on Friday.",
+  "word": "16.118"
+ },
+ "shared-header/before": {
+  "accept": "You may choose any one listed in the schedule for an interview on Tuesday.",
+  "content_sha256": "b390e8097f52708fc58fef313f2b0724693b816cc602555b310c9cad5bfc96c5",
+  "reject": "You may choose anyone in the schedule for an interview on Tuesday.",
+  "word": "16.118"
+ },
+ "shared-notes/after": {
+  "accept": "You may choose another  listed in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "ed9ab7d12752b7479267e89059631d8c76a4adf61f5d937303374e13c7ed5ff7",
+  "reject": "You may choose another  in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "shared-notes/before": {
+  "accept": "You may choose any one listed in the schedule for an interview on Tuesday. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "f41e60739459254ced364f52e2824a267f513c6ab0f85bb5ec8ddc9bca962416",
+  "reject": "You may choose anyone in the schedule for an interview on Tuesday. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "shared-notes/inside": {
+  "accept": "You may choose another  listed in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "7e173c939eefd786158949f3af9f40b950fead425f4f61b78e3ec01dd006b47b",
+  "reject": "You may choose another in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "shared-notes/unchanged-left": {
+  "accept": "You may choose any  listed in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "0714ce26be94a8343cd30b1b4e580043999fa6a9634615a42de0a93c0c2d9784",
+  "reject": "You may choose any  in the schedule for an interview on Friday. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ }
+}

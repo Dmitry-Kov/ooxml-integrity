@@ -571,6 +571,117 @@ def test_pending_spaces_beside_pending_words_are_counted_one_by_one():
     assert min(seen.values()) > 1_000
 
 
+@every_story
+@pytest.mark.parametrize("other", [dict(author="A"), dict(author="B")], ids=["one-author", "other-author"])
+@pytest.mark.parametrize("width", [1, 2, 3])
+def test_a_wide_space_that_was_there_does_not_stand_in_for_one_that_is_gone(compared, story, width, other):
+    """ "any", a pending space, "one.", pending spaces. The word is replaced and the first
+    space is gone. Behind the stop there are as many as before, in one insertion or two."""
+    def text(word, space=SPACE, behind=True, split=False):
+        parts = [" "] * width if split else [" " * width]
+        stop = "".join(ins(part, number=30 + n, **other) for n, part in enumerate(parts))
+        middle = space + run(f"{word}.") + stop if behind else stop + run(f"{word}.") + space
+        return run("You may choose any") + middle + run("Please confirm the selection")
+
+    for behind in (True, False):
+        before = text("one", behind=behind)
+        for split in (False, True):
+            assert compared(story, before, text("item", behind=behind, split=split)) == CHANGED
+            assert compared(story, before, text("item", space="", behind=behind, split=split)) == MISSING
+
+
+@every_story
+@pytest.mark.parametrize("other", [dict(author="A"), dict(author="B")], ids=["one-author", "other-author"])
+def test_a_space_can_leave_an_insertion_while_the_word_beside_it_is_replaced(compared, story, other):
+    """ "any one listed" becomes "another  listed". Both spaces are there. The one of
+    "listed" is ordinary text beside it now, with or without a new word on the other side."""
+    before = run("You may choose any") + SPACE + run("one") + ins(" listed", number=20, **other) + run(" for Tuesday")
+    end = run(" for Friday")
+    for word in ("any", "another"):
+        start = run(f"You may choose {word}")
+        for middle in (SPACE + run(" ") + ins("listed", number=20, **other), SPACE + ins(" listed", number=20, **other)):
+            assert compared(story, before, start + middle + end) == CHANGED
+        # The one that stood alone is gone. Of one author, one of two is as well.
+        assert compared(story, before, start + ins(" listed", number=20, **other) + end) == MISSING
+        if other["author"] == "A":
+            assert compared(story, before, start + SPACE + ins("listed", number=20, **other) + end) == MISSING
+
+
+@pytest.mark.parametrize(("before", "after", "changed"), [
+    # A typed space is not the one that "listed" had: that one still stands beside it.
+    ("any[ ]one[ listed]", "any item [ listed]", True),
+    ("any[ ]one[ listed]", "any [ listed]", True),
+    ("any[ ]one[ listed]", "another[ ] [listed]", False),
+    ("any[ ]one[ listed]", "another [listed]", True),
+    # There was an ordinary space beside it before. Then one of three is gone.
+    ("any[ ]one [ listed]", "another[ ] [listed]", True),
+    ("any[ ]one [ listed]", "another[ ]  [listed]", False),
+    # The same on the other side.
+    ("[listed ]one[ ]any", "[listed] [ ]another", False),
+    ("[listed ]one[ ]any", "[listed ] item any", True),
+    ("[listed ]one[ ]any", "[listed ] another", True),
+    ("[listed ]one[ ]any", "[listed] another", True),
+    # Between two words of one insertion the space is counted once.
+    ("any[ ]one[ listed]two[more last]", "any item[ listed]two[more] [last]", True),
+    # Three come together, and one of them is gone or not.
+    ("any[ ]one[  ]two[ ]three", "any[    ]three", False),
+    ("any[ ]one[  ]two[ ]three", "any[   ]three", True),
+    ("any[ ]one[  ]two[ ]three", "any[  ]three", True),
+    # One is narrower now. It is still there.
+    ("any[   ]one[ ]two", "any[ ]item[ ]two", False),
+    ("any[   ]one[ ]two", "anyitem[ ]two", True),
+], ids=lambda value: value if isinstance(value, str) else "gone" if value else "kept")
+def test_whitespace_is_counted_where_it_stands(before, after, changed):
+    def pieces(text, day):
+        return [("ins", "A", part[1:-1]) if part[0] == "[" else ("p", "", part)
+                for part in re.findall(r"\[[^]]*\]|[^[]+", f"choose {text} on {day}")]
+
+    assert _spaces_changed(pieces(before, "Tuesday"), pieces(after, "Friday")) is changed
+
+
+def _wide_spaces_beside_words(rng, words):
+    """Pending spaces of several widths, most of one author, alone or beside a pending
+    word: (before, after, whether one that stood alone is gone, whether two met)."""
+    before, names = [], iter("PQRST")
+    for _ in range(rng.randint(1, 4)):
+        space = " " * rng.choice((1, 1, 2, 3))
+        text = rng.choice((space, space, space, space + "{}", "{}" + space, "{}")).format(next(names))
+        before += [("p", "", next(words) + rng.choice(("", "", " ", "."))),
+                   (rng.choice(("ins", "ins", "ins", "del")), rng.choice("AAAB"), text)]
+    before.append(("p", "", f"{next(words)} on Tuesday"))
+    alone = [n for n, (kind, _, text) in enumerate(before) if kind != "p" and not text.strip()]
+    gone = rng.choice(alone) if alone and rng.random() < 0.5 else None
+    between = [n for n in range(2, len(before) - 1, 2) if gone not in (n - 1, n + 1)]
+    met = rng.choice(between) if between and rng.random() < 0.3 else None
+    after = []
+    for n, (kind, author, text) in enumerate(before):
+        if n in (gone, met):
+            continue
+        if kind == "p" and rng.random() < 0.5:
+            text = text.replace(text.split()[0].strip("."), next(words), 1)
+        if n in alone and len(text) > 1 and rng.random() < 0.5:  # as two insertions
+            after.append((kind, author, text[1:]))
+            text = " "
+        after.append((kind, author, text))
+    after[-1] = "p", "", after[-1][2].replace("Tuesday", "Friday")
+    return before, _one_text_between_revisions(after), gone is not None, met is not None
+
+
+def test_wide_pending_spaces_are_counted_one_by_one():
+    rng = random.Random(1981)
+    seen = Counter()
+    for index in range(6_000):
+        few = "fee paid network annual the date update any item another".split()
+        words = iter(lambda: rng.choice(few), None) if index % 2 else (f"{n}x" for n in itertools.count(10))
+        before, after, gone, met = _wide_spaces_beside_words(rng, words)
+        if gone:
+            assert _spaces_changed(before, after), (before, after)
+        elif not index % 2 and not met:  # no word is found again on the other side of a space
+            assert not _spaces_changed(before, after), (before, after)
+        seen[gone, met] += 1
+    assert min(seen.values()) > 200
+
+
 def test_two_pending_spaces_can_still_meet():
     """The word between them is taken out, and both are left in one place."""
     for kind in ("ins", "del"):

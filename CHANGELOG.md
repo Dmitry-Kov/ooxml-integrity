@@ -28,7 +28,8 @@
   miss it, and for [a new word typed next to one](evidence/docx-revision-neighbours/README.md).
   [A pending space](evidence/docx-revision-spaces/README.md) is found again by the
   whole words around it. [One that is gone](evidence/docx-revision-shared-spaces/README.md)
-  is an error although another revision has a space beside it.
+  is an error although another revision has a space beside it,
+  [however wide that one is](evidence/docx-revision-space-widths/README.md).
   The order of the notes in the file does not affect the result, also
   when some notes were edited with tracking and others without.
 - `FID018` also reports a pending revision that [holds other text or stands in
