@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-22",
+  "files": {
+    "OOMatching-inactive-only-after.docx": {
+      "content_sha256": "55f716eded1a2587d99694c6be87ebca0d86054d7038aafe76e3aac888f7ffb7",
+      "expected": [
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "2319ab4cce925465aed6c0fc59d19101b5ad8bff9254a8cf0eeced912f454411",
+      "unchanged_on_disk": true,
+      "word": [
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-inactive-only-before.docx": {
+      "content_sha256": "37426f09683873fa7005aaae95fc5683ef79b221fa2f631403fc5cd7167ad2da",
+      "expected": [
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "20ceb6267087471549c545f0127c68e25d0d332ee5694ddbd4d801db0fdae217",
+      "unchanged_on_disk": true,
+      "word": [
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-item-restyled-after.docx": {
+      "content_sha256": "5010fa65f89149a3a859130b7a16bea1ecc1d38694319dc7beb39104fc7fa426",
+      "expected": [
+        "•",
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "793001c5982e26d8022524f4b5e4d16a7bad5e14332e926f051cb8467d3eb628",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-item-restyled-before.docx": {
+      "content_sha256": "706861c64cb942f019e6bdef1f6ef8c6081111496d73891899fdf8f1b9d68521",
+      "expected": [
+        "•",
+        "•",
+        "&#8226;"
+      ],
+      "sha256": "9fad55fa195318ca12c646072e19996a597db7bfe921dc376fdc79e663e755e8",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "•",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-items-added-after.docx": {
+      "content_sha256": "789d6b34e19d7195baa5f0fad7b46489126349cbc6c5395aeddc3779a7f3d945",
+      "expected": [
+        "•",
+        "&#8226;",
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "ee3dcee5f7b54e49c70d37f044ac38c409fcd9d63e7ebe9829bc1d2050a393b1",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;",
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-items-added-before.docx": {
+      "content_sha256": "a5d4c4d63dfea3506ca7179bdc47ea40b5050e5979147cfaa941d90de71baa9e",
+      "expected": [
+        "•",
+        "&#8226;"
+      ],
+      "sha256": "0085f8b95062b19d6468bf92d237cfeaab376f5a677b1490f93cec30f2cbc63c",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-items-added-escaped-after.docx": {
+      "content_sha256": "373f9588bdb5f7e2ef0ba87be2decb06d1a2337d2a57499809695f771c2b31bb",
+      "expected": [
+        "&#8226;",
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "327cfa1d40769681ab10245c32e27fe920138f720f9ac268aa9b436358da44f4",
+      "unchanged_on_disk": true,
+      "word": [
+        "&#8226;",
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-items-added-escaped-before.docx": {
+      "content_sha256": "a5d4c4d63dfea3506ca7179bdc47ea40b5050e5979147cfaa941d90de71baa9e",
+      "expected": [
+        "•",
+        "&#8226;"
+      ],
+      "sha256": "0085f8b95062b19d6468bf92d237cfeaab376f5a677b1490f93cec30f2cbc63c",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-renumbered-after.docx": {
+      "content_sha256": "32e10429025d98f9a977d46420180764d4972296b3469455d8e335194f1b48c8",
+      "expected": [
+        "•",
+        "&#8226;"
+      ],
+      "sha256": "48afa009e9986c14770c5fcee26b0ea0341fa755c23453f1e2afe72319b12167",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-renumbered-before.docx": {
+      "content_sha256": "a5d4c4d63dfea3506ca7179bdc47ea40b5050e5979147cfaa941d90de71baa9e",
+      "expected": [
+        "•",
+        "&#8226;"
+      ],
+      "sha256": "0085f8b95062b19d6468bf92d237cfeaab376f5a677b1490f93cec30f2cbc63c",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-renumbered-escaped-after.docx": {
+      "content_sha256": "99872d9867624ce95e0ab8ed5b107e316ed8c7af57b656a6cbad19e80a89addc",
+      "expected": [
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "8537e1813234689a0c2e77d95cf8e249ab3e4a5de05056b1cbc7745ad5eada1e",
+      "unchanged_on_disk": true,
+      "word": [
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-renumbered-escaped-before.docx": {
+      "content_sha256": "a5d4c4d63dfea3506ca7179bdc47ea40b5050e5979147cfaa941d90de71baa9e",
+      "expected": [
+        "•",
+        "&#8226;"
+      ],
+      "sha256": "0085f8b95062b19d6468bf92d237cfeaab376f5a677b1490f93cec30f2cbc63c",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-repaired-after.docx": {
+      "content_sha256": "59bae0424b7fd5f15efe272c2ea4bea6ce5116d64464f674f0921da23dad4b96",
+      "expected": [
+        "•",
+        "•"
+      ],
+      "sha256": "8a96729b9c30485bd1c7a248b3319bc27c9baf440a7ca3896971a2e0489b3363",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "•"
+      ]
+    },
+    "OOMatching-repaired-before.docx": {
+      "content_sha256": "37426f09683873fa7005aaae95fc5683ef79b221fa2f631403fc5cd7167ad2da",
+      "expected": [
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "20ceb6267087471549c545f0127c68e25d0d332ee5694ddbd4d801db0fdae217",
+      "unchanged_on_disk": true,
+      "word": [
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-switched-after.docx": {
+      "content_sha256": "37426f09683873fa7005aaae95fc5683ef79b221fa2f631403fc5cd7167ad2da",
+      "expected": [
+        "&#8226;",
+        "&#8226;"
+      ],
+      "sha256": "20ceb6267087471549c545f0127c68e25d0d332ee5694ddbd4d801db0fdae217",
+      "unchanged_on_disk": true,
+      "word": [
+        "&#8226;",
+        "&#8226;"
+      ]
+    },
+    "OOMatching-switched-before.docx": {
+      "content_sha256": "59bae0424b7fd5f15efe272c2ea4bea6ce5116d64464f674f0921da23dad4b96",
+      "expected": [
+        "•",
+        "•"
+      ],
+      "sha256": "8a96729b9c30485bd1c7a248b3319bc27c9baf440a7ca3896971a2e0489b3363",
+      "unchanged_on_disk": true,
+      "word": [
+        "•",
+        "•"
+      ]
+    }
+  },
+  "macos": "27.3",
+  "word": "16.118"
+}

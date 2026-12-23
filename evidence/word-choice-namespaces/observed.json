@@ -1,0 +1,158 @@
+{
+  "read": {
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingShape": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "dbc3f96287a4e14762ab89409a3a28289ce2e0b45da0a5fe1648fb4ed581cc4d",
+      "word": "16.118",
+      "public_documents_mc_choice": 468
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "9d3403b7ea3e485ff8ac6307da9b11412b2fafd41e8c24cdfc2c16905fd60701",
+      "word": "16.118",
+      "public_documents_mc_choice": 80
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "2361472c0784bc2761e32ae258228bfb7abfd5705f8f01d350b0eead4afb59fe",
+      "word": "16.118",
+      "public_documents_mc_choice": 61
+    },
+    "http://schemas.microsoft.com/office/drawing/2007/8/2/chart": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "8b2c94d50984974db64d9ccebf4fa5186d1679078a56f581034a299ce6efd862",
+      "word": "16.118",
+      "public_documents_mc_choice": 31
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "2afba3b0a9a088367fe042a8d6df71580551c5ca34c5666ea9e40e23c612c25a",
+      "word": "16.118",
+      "public_documents_mc_choice": 11
+    },
+    "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "fd4ef4e52fbf3eb5523419e61d7639060119a96c17909cd288775a08b630830e",
+      "word": "16.118",
+      "public_documents_mc_choice": 8
+    },
+    "urn:schemas-microsoft-com:vml": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "495563f455a949a6fc796a5a58dabf76ad6966801596fc91cadbe0ba8a654efb",
+      "word": "16.118",
+      "public_documents_mc_choice": 3
+    },
+    "http://schemas.microsoft.com/office/drawing/2014/chartex": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "0b295c43a693a2e75e1c705f50b6d46fffa68672bca2fbd93a2dbe4e07b29f55",
+      "word": "16.118",
+      "public_documents_mc_choice": 2
+    },
+    "http://schemas.microsoft.com/office/word/2010/wordml": {
+      "branch": "choice",
+      "shown": [
+        "",
+        ""
+      ],
+      "content_sha256": "af44c605a942ecd0cb820596f868ba437695e680574a402f2085a8aa49c37ded",
+      "word": "16.118",
+      "public_documents_mc_choice": 2
+    },
+    "http://schemas.microsoft.com/office/word/2008/6/28/wordprocessingShape": {
+      "branch": "fallback",
+      "shown": [
+        "1.",
+        "2."
+      ],
+      "content_sha256": "8a2f52bf46f1305978e22a7bc854995a16c9343073b2afe2bf8294b7bb889e01",
+      "word": "16.118",
+      "public_documents_mc_choice": 1
+    },
+    "http://schemas.microsoft.com/office/mac/drawingml/2008/main": {
+      "branch": "fallback",
+      "shown": [
+        "1.",
+        "2."
+      ],
+      "content_sha256": "3bc59fc68214b5591208a3bb8cd23a81386d8c34dc2aba9b57bff6aa081c04b6",
+      "word": "16.118",
+      "public_documents_mc_choice": 1
+    }
+  },
+  "written": {
+    "files": 26,
+    "in_every_file": [
+      "http://schemas.microsoft.com/office/2019/extlst",
+      "http://schemas.microsoft.com/office/drawing/2014/chartex",
+      "http://schemas.microsoft.com/office/drawing/2015/10/21/chartex",
+      "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/5/11/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/5/12/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/5/13/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/5/14/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/5/9/chartex",
+      "http://schemas.microsoft.com/office/drawing/2016/ink",
+      "http://schemas.microsoft.com/office/drawing/2017/model3d",
+      "http://schemas.microsoft.com/office/thememl/2012/main",
+      "http://schemas.microsoft.com/office/word/2006/wordml",
+      "http://schemas.microsoft.com/office/word/2010/wordml",
+      "http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas",
+      "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing",
+      "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup",
+      "http://schemas.microsoft.com/office/word/2010/wordprocessingInk",
+      "http://schemas.microsoft.com/office/word/2010/wordprocessingShape",
+      "http://schemas.microsoft.com/office/word/2012/wordml",
+      "http://schemas.microsoft.com/office/word/2015/wordml/symex",
+      "http://schemas.microsoft.com/office/word/2016/wordml/cid",
+      "http://schemas.microsoft.com/office/word/2018/wordml",
+      "http://schemas.microsoft.com/office/word/2018/wordml/cex",
+      "http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash",
+      "http://schemas.microsoft.com/office/word/2023/wordml/word16du",
+      "http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock",
+      "http://schemas.openxmlformats.org/drawingml/2006/main",
+      "http://schemas.openxmlformats.org/drawingml/2006/picture",
+      "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+      "http://schemas.openxmlformats.org/markup-compatibility/2006",
+      "http://schemas.openxmlformats.org/officeDocument/2006/math",
+      "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+      "http://schemas.openxmlformats.org/schemaLibrary/2006/main",
+      "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+      "urn:schemas-microsoft-com:office:office",
+      "urn:schemas-microsoft-com:office:word",
+      "urn:schemas-microsoft-com:vml"
+    ]
+  }
+}

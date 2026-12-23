@@ -149,8 +149,9 @@ def test_a_wrong_content_type_cannot_hide_later_xml_damage(base_docx, tmp_path):
     )
     assert introduced.returncode == 1
     payload = json.loads(introduced.stdout)["files"][0]
+    # FID000: without the styles, not every list marker could be compared.
     assert [(finding["code"], finding["severity"])
-            for finding in payload["findings"]] == [("XML001", "error")]
+            for finding in payload["findings"]] == [("XML001", "error"), ("FID000", "error")]
     assert [(finding["code"], finding["severity"])
             for finding in payload["suppressed"]] == [("PKG010", "error")]
 

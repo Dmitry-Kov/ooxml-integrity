@@ -32,7 +32,8 @@ reported as paragraphs removed and added.
 from __future__ import annotations
 
 import difflib
-from typing import NamedTuple
+from collections.abc import Callable
+from typing import Any, NamedTuple
 
 from .finding import INFO, Finding
 from .runtext import shown
@@ -61,9 +62,9 @@ def _own(paragraph):
             yield node
 
 
-def _token(node, view: str) -> str | None:
+def _token(node, view: str, skipped: Callable[[Any], bool]) -> str | None:
     text = shown(node)
-    if text is None or alternative_branch(node):
+    if text is None or skipped(node):
         return None
     ancestors = {a.tag for a in node.iterancestors()}
     if view == "current" and (node.tag == W + "delText" or ancestors & _REMOVED):
@@ -73,8 +74,9 @@ def _token(node, view: str) -> str | None:
     return text
 
 
-def paragraph_text(paragraph, view: str) -> str:
-    raw = "".join(t for t in (_token(n, view) for n in _own(paragraph)) if t is not None)
+def paragraph_text(paragraph, view: str, skipped: Callable[[Any], bool] = alternative_branch) -> str:
+    """`skipped` tells which elements stand in a branch of mc:AlternateContent that is not read."""
+    raw = "".join(t for t in (_token(n, view, skipped) for n in _own(paragraph)) if t is not None)
     return " ".join(raw.split())
 
 

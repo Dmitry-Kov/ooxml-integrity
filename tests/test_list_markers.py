@@ -159,8 +159,9 @@ def _shown(paragraphs, styles=STYLES):
     (_paragraph("Deeper"), "B"),
     (_paragraph("Child"), "B"),
     (_paragraph("Child", _numpr(level=0)), "A"),
-    # The level that names a style numbers it, whatever the style's own w:ilvl says.
-    (_paragraph("Third"), "C"),
+    # Its w:ilvl is 0, which "Item" already has. Word gives it no list, although
+    # level 2 names it (test_list_marker_resolution.py compares with Word).
+    (_paragraph("Third"), None),
     (_paragraph(numbering=_numpr(2, 0)), "H"),
     (_paragraph(numbering=_numpr(3, 0)), "O"),
     (_paragraph(numbering=_numpr(3, 1)), "B"),

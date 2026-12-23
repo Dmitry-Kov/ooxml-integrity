@@ -10,15 +10,38 @@ the edit escaped it.
 
 Reported once per marker, and only when a paragraph of the edited file shows
 it. Word stores nine levels for a list that uses one, and a level nothing uses
-prints nothing. A paragraph names its list in ``w:numPr`` or through its style.
-Ids are not compared: producers renumber lists. A marker the source already had
-in this form, and one the source never had, are left to TXT002.
+prints nothing. A marker the source never had is left to TXT002.
+
+The source may define both the marker and its reference spelled out. Then what
+counts is what the reader saw: each paragraph of the edited file is found again in
+the source (see `paragraph_matching`), and the marker it had there decides.
+Producers renumber lists, so which list is which follows from its items as well.
+Only when no paragraph of a level was there before does its definition decide.
+
+Which marker a paragraph shows follows Word for Mac 16.118, asked with synthetic
+documents (evidence/docx-list-marker-resolution/word):
+
+- Ids are numbers: "02" is 2. Of two definitions with one id the last counts.
+  ``w:numId`` 0 is no list, even when a list 0 is defined.
+- The list and the level come, each on its own, from the paragraph, its style and
+  that style's parents, then the default style and ``w:docDefaults``; in a table
+  also from the table style. Without a level it is 0.
+- A level belongs to one paragraph style: the one its ``w:pStyle`` names if that
+  style uses the level, else the first in ``styles.xml`` that names it. Another
+  style that names it has no list at all.
+- ``w:lvlOverride`` replaces a level. ``w:numStyleLink`` leads to the abstract
+  list with that ``w:styleLink``.
+- Of ``mc:AlternateContent`` Word reads the first ``mc:Choice`` whose namespaces
+  it knows, else the ``mc:Fallback``.
+
+A part that cannot be read makes the comparison incomplete, which is an error
+(FID000), not a clean result.
 """
 from __future__ import annotations
 
 import collections
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Hashable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
@@ -26,10 +49,15 @@ from lxml import etree
 
 from .comments import numbering_part, styles_part
 from .finding import ERROR, Finding
-from .xmlutil import alternative_branch, fromstring as parse_xml
+from .paragraph_matching import Paragraph, certain, match
+from .paragraphs import paragraph_text
+from .review_ids import decimal_id
+from .xmlutil import fromstring as parse_xml, word_children, word_find, word_reads
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-
+PARAGRAPH_ID = "{http://schemas.microsoft.com/office/word/2010/wordml}paraId"
+#: The coverage surface of this comparison, also named by its FID000.
+SURFACE = "docx.fidelity.list-markers"
 _REFERENCE = re.compile(r"&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));")
 _NAMED = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'"}
 
@@ -52,117 +80,234 @@ def decoded(text: str) -> str:
     return _REFERENCE.sub(character, text)
 
 
+class _Level(NamedTuple):
+    """A level as defined: one w:lvl, however many lists and paragraphs use it."""
+    marker: str
+    definition: int
+
+
+class _Shown(NamedTuple):
+    text: str
+    level: _Level | None = None
+    #: list id and level, as the document numbers them
+    place: tuple[str | None, str | None] = (None, None)
+    #: w14:paraId
+    id: str = ""
+
+
 @dataclass
 class ListMarkers:
     part: str = ""
-    #: the marker text of every level the numbering part defines
-    defined: frozenset[str] = frozenset()
+    #: marker text -> levels of the numbering part that define it
+    defined: collections.Counter = field(default_factory=collections.Counter)
     #: marker text -> paragraphs that show it
     shown: collections.Counter = field(default_factory=collections.Counter)
+    #: story -> its paragraphs, only when a marker here spells out a reference
+    paragraphs: dict[str, list[_Shown]] = field(default_factory=dict)
+    #: (list id, level) -> marker text, likewise
+    levels: dict[tuple[str | None, str | None], str] = field(default_factory=dict)
     #: why the markers could not be read; check() reports the broken part
     problem: str = ""
 
 
-def _value(node, *path: str) -> str | None:
-    for tag in path:
-        node = node.find(W + tag) if node is not None else None
-    return None if node is None else node.get(W + "val")
+def _children(node, tag: str) -> Iterator[Any]:
+    return word_children(node, W + tag)
 
+
+def _find(node, *path: str):
+    return word_find(node, *(W + tag for tag in path))
+
+
+def _value(node, *path: str) -> str | None:
+    found = _find(node, *path)
+    return None if found is None else found.get(W + "val")
+
+
+def _number(value: str | None) -> str | None:
+    """An id or level as a number; other text stays, and matches no definition."""
+    return decimal_id(value) or value
+
+
+# --- which level a paragraph uses ---------------------------------------------------
 
 @dataclass
 class _List:
-    levels: dict[str | None, str]
-    #: paragraph style -> the level it stands for
+    #: the w:abstractNum the list names, before any list style
+    abstract: str | None
+    levels: dict[str | None, _Level]
+    #: level -> the paragraph style it names
     styles: dict[str | None, str | None]
 
 
-def _levels(parent) -> _List:
-    out = _List({}, {})
-    for level in parent.findall(W + "lvl"):
-        index = level.get(W + "ilvl")
-        out.levels[index] = _value(level, "lvlText") or ""
-        style = _value(level, "pStyle")
-        if style:
-            out.styles[style] = index
-    return out
-
-
-class _Inherited(NamedTuple):
+class _Use(NamedTuple):
+    """A list and a level, either of which may be left to a parent."""
     number: str | None = None
     level: str | None = None
-    #: the style that names the list
-    style: str | None = None
+
+    def over(self, parent: _Use) -> _Use:
+        return _Use(parent.number if self.number is None else self.number,
+                    parent.level if self.level is None else self.level)
+
+
+_NO_LIST = _Use("0")
+
+
+def _use(properties) -> _Use:
+    """The w:numPr of a w:pPr."""
+    return _Use(_number(_value(properties, "numPr", "numId")), _number(_value(properties, "numPr", "ilvl")))
 
 
 class _Numbering:
     def __init__(self, numbering, styles) -> None:
-        self.styles = {} if styles is None else {
-            s.get(W + "styleId"): s for s in styles.findall(W + "style")}
-        self._known: dict[str | None, _Inherited] = {}
-        self.default = next((name for name, s in self.styles.items()
-                             if s.get(W + "type") == "paragraph"
-                             and s.get(W + "default") in ("1", "true", "on")), None)
-        abstracts = {a.get(W + "abstractNumId"): a for a in numbering.findall(W + "abstractNum")}
-        self.lists: dict[str | None, _List] = {}
-        targets = {n.get(W + "numId"): _value(n, "abstractNumId") for n in numbering.findall(W + "num")}
+        self.lists = self._read_lists(numbering)
+        self.styles: dict[str | None, Any] = {}
+        self.defaults = _Use()
+        default: dict[str | None, str | None] = {}
+        if styles is not None:
+            self.defaults = _use(_find(styles, "docDefaults", "pPrDefault", "pPr"))
+            for style in _children(styles, "style"):
+                name, kind = style.get(W + "styleId"), style.get(W + "type")
+                self.styles[name] = style
+                if style.get(W + "default") in ("1", "true", "on"):
+                    default[kind] = name
+        self.default, self.default_table = default.get("paragraph"), default.get("table")
+        paragraph_styles = [name for name, style in self.styles.items()
+                            if style.get(W + "type") in ("paragraph", None)]
+        # First without rivals, to see which styles really use the level that
+        # names them. Those have it before any other style asks.
+        self._owner: dict[tuple[str | None, str], str | None] | None = None
+        self._uses: dict[str | None, _Use] = {}
+        self._table_uses: dict[str | None, _Use] = {}
+        reserved: dict[tuple[str | None, str], str | None] = {}
+        for name in paragraph_styles:
+            key = self._level_of(self._style_use(name))
+            if key is not None and self.lists[self._uses[name].number].styles.get(key[1]) == name:
+                reserved.setdefault(key, name)
+        self._owner, self._uses = reserved, {}
+        for name in paragraph_styles:
+            self._style_use(name)
+
+    @staticmethod
+    def _read_lists(numbering) -> dict[str | None, _List]:
+        abstracts = {_number(a.get(W + "abstractNumId")): a for a in _children(numbering, "abstractNum")}
         # A list style keeps its levels in one abstractNum. The others that
         # use the style only name it.
-        linked = {_value(a, "styleLink"): a for a in abstracts.values()
-                  if _value(a, "styleLink")}
-        for num in numbering.findall(W + "num"):
-            number = num.get(W + "numId")
-            abstract = abstracts.get(targets[number])
-            if abstract is None:
-                continue
-            link = _value(abstract, "numStyleLink")
-            if link:
-                style = self.styles.get(link)
-                through = _value(style, "pPr", "numPr", "numId") if style is not None else None
-                abstract = linked.get(link, abstracts.get(targets.get(through), abstract))
-            found = _levels(abstract)
-            for override in num.findall(W + "lvlOverride"):
-                own = _levels(override)
-                found.levels.update(own.levels)
-                found.styles.update(own.styles)
-            self.lists[number] = found
+        linked = {_value(a, "styleLink"): a for a in abstracts.values() if _value(a, "styleLink")}
+        definitions: dict[Any, int] = {}
 
-    def _inherited(self, style: str | None) -> _Inherited:
-        """What a paragraph style says about its list, nearest style first."""
-        waiting: list[str] = []
-        while style is not None and style in self.styles and style not in self._known:
-            self._known[style] = _Inherited()  # a basedOn cycle ends here
-            waiting.append(style)
-            style = _value(self.styles[style], "basedOn")
-        found = self._known.get(style, _Inherited())
-        for name in reversed(waiting):
-            properties = self.styles[name].find(W + "pPr/" + W + "numPr")
-            if properties is not None:
-                number, level = _value(properties, "numId"), _value(properties, "ilvl")
-                found = _Inherited(found.number if number is None else number,
-                                   found.level if level is None else level,
-                                   found.style if number is None else name)
-            self._known[name] = found
-        return found
+        def read_level(level, marker: str | None) -> _Level:
+            return _Level(marker or "", definitions.setdefault(level, len(definitions)))
+
+        lists: dict[str | None, _List] = {}
+        for num in _children(numbering, "num"):
+            target, number = _number(_value(num, "abstractNumId")), _number(num.get(W + "numId"))
+            if target not in abstracts:
+                # The last definition of a list counts, also when it leads nowhere.
+                lists.pop(number, None)
+                continue
+            abstract = abstracts[target]
+            found = _List(target, {}, {})
+            for level in _children(linked.get(_value(abstract, "numStyleLink"), abstract), "lvl"):
+                index = _number(level.get(W + "ilvl"))
+                found.levels[index] = read_level(level, _value(level, "lvlText"))
+                found.styles[index] = _value(level, "pStyle")
+            for override in _children(num, "lvlOverride"):
+                index, level = _number(override.get(W + "ilvl")), _find(override, "lvl")
+                if level is None:  # w:startOverride alone
+                    continue
+                # A level for another index leaves this one without a marker.
+                own = _number(level.get(W + "ilvl")) in (None, index)
+                found.levels[index] = read_level(level, _value(level, "lvlText") if own else "")
+                found.styles[index] = _value(level, "pStyle") if own else None
+            lists[number] = found
+        lists.pop("0", None)  # numId 0 removes a list; one with that id is never used
+        return lists
+
+    def _level_of(self, use: _Use) -> tuple[str | None, str] | None:
+        """(abstract list, level): what only one paragraph style can have."""
+        found = self.lists.get(use.number)
+        return None if found is None else (found.abstract, use.level or "0")
+
+    def _style_use(self, style: str | None) -> _Use:
+        """The list a paragraph style gives its paragraphs."""
+        chain: list[str | None] = []
+        name = style
+        while name in self.styles and name not in self._uses:
+            self._uses[name] = _Use()  # a basedOn cycle ends here
+            chain.append(name)
+            name = _value(self.styles[name], "basedOn")
+        for name in reversed(chain):
+            parent = _value(self.styles[name], "basedOn")
+            inherited = self._uses.get(parent, self.defaults)
+            own = _use(_find(self.styles[name], "pPr"))
+            use = own.over(inherited)
+            asks = own != _Use() or (name == self.default and self.defaults != _Use())
+            # The same list and level as the parent style is no second claim.
+            if asks and not (parent in self._uses and use == inherited):
+                key = self._level_of(use)
+                if key is not None and self._owner is not None and self._owner.setdefault(key, name) != name:
+                    use = _NO_LIST
+            self._uses[name] = use
+        return self._uses.get(style, self.defaults)
+
+    def _table_use(self, paragraph) -> _Use:
+        """The list the style of the table around a paragraph gives it."""
+        table = next((a for a in paragraph.iterancestors(W + "tbl", W + "txbxContent")), None)
+        if table is None or table.tag != W + "tbl":
+            return _Use()
+        style = name = _value(table, "tblPr", "tblStyle") or self.default_table
+        if style not in self._table_uses:
+            use, seen = _Use(), set()
+            while name in self.styles and name not in seen:
+                seen.add(name)
+                use = use.over(_use(_find(self.styles[name], "pPr")))
+                name = _value(self.styles[name], "basedOn")
+            self._table_uses[style] = use
+        return self._table_uses[style]
+
+    def shown(self, paragraph) -> tuple[_Level | None, tuple[str | None, str | None]]:
+        """The level a paragraph uses, and its list id and level number."""
+        properties = _find(paragraph, "pPr")
+        style = _value(properties, "pStyle")
+        use = _use(properties).over(self._style_use(style if style in self.styles else self.default))
+        if use.number is None:
+            use = use.over(self._table_use(paragraph))
+        found = self.lists.get(use.number)
+        place = use.number, use.level or "0"
+        return None if found is None else found.levels.get(place[1]), place
 
     def marker(self, paragraph) -> str | None:
-        own = paragraph.find(W + "pPr/" + W + "numPr")
-        number = _value(own, "numId") if own is not None else None
-        level = _value(own, "ilvl") if own is not None else None
-        style = _value(paragraph, "pPr", "pStyle") or self.default
-        inherited = self._inherited(style)
-        found = self.lists.get(inherited.number if number is None else number)
-        if found is None:  # no list, or numId 0, which removes an inherited one
-            return None
-        if level is None:
-            # A level can name the style it numbers. That wins over the
-            # style's own w:ilvl (ISO/IEC 29500-1, 17.9.3).
-            level = found.styles.get(style, found.styles.get(inherited.style, inherited.level))
-        return found.levels.get(level or "0")
+        level, _ = self.shown(paragraph)
+        return None if level is None else level.marker
 
+
+def noted(document, notes, kind: str) -> Iterator[Any]:
+    """The footnotes or endnotes of a notes part that the text refers to.
+
+    Word shows no other note. `document` and `notes` are parts as stored.
+    """
+    used = dict.fromkeys(decimal_id(reference.get(W + "id")) for reference in document.iter(W + kind + "Reference")
+                         if word_reads(reference))
+    found: dict[str | None, list[Any]] = {}
+    for note in notes.iter(W + kind):
+        number = decimal_id(note.get(W + "id"))
+        if number is not None and number in used and word_reads(note):
+            found.setdefault(number, []).append(note)
+    # In the order of the text: the order in the part is the producer's.
+    for number in used:
+        yield from found.get(number, ())
+
+
+# --- comparison ---------------------------------------------------------------------
 
 def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
          names: set[str], main: str, stories: Iterable[Any] = ()) -> ListMarkers:
-    """The markers a document defines, and those the paragraphs of `stories` show."""
+    """The markers a document defines, and those the paragraphs of `stories` show.
+
+    `stories` are elements of the parts as stored, with every branch of
+    mc:AlternateContent. Those with one tag, such as all footnotes, are one
+    story when the paragraphs of two files are compared.
+    """
     try:
         part = numbering_part(parts, names=names, main=main)
         if part is None:
@@ -170,23 +315,39 @@ def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
         root = _root(parts, trees, part, "numbering")
     except (KeyError, ValueError, etree.XMLSyntaxError) as e:
         return ListMarkers(problem=f"numbering could not be read: {e}")
+    styles, problem = None, ""
     try:
         style_part = styles_part(parts, names=names, main=main)
-        styles = _root(parts, trees, style_part, "styles") if style_part is not None else None
-    except (KeyError, ValueError, etree.XMLSyntaxError):
-        # check() reports the styles part. Lists named by paragraphs still read.
-        styles = None
+        if style_part is not None:
+            styles = _root(parts, trees, style_part, "styles")
+    except (KeyError, ValueError, etree.XMLSyntaxError) as e:
+        # Lists that paragraphs name themselves are still read.
+        problem = f"styles that can name a list could not be read: {e}"
     numbering = _Numbering(root, styles)
-    shown: collections.Counter = collections.Counter()
-    for story in stories:
-        for paragraph in story.iter(W + "p"):
-            if alternative_branch(paragraph):
+    out = ListMarkers(part, problem=problem)
+    out.defined.update(text for level in root.iter(W + "lvlText")
+                       if word_reads(level) and (text := level.get(W + "val")))
+    # Few documents have such a marker. Only they need to be read paragraph by paragraph.
+    spelled_out = any(decoded(marker) != marker for marker in out.defined)
+    for element in stories:
+        for paragraph in element.iter(W + "p"):
+            if not word_reads(paragraph):
                 continue
-            marker = numbering.marker(paragraph)
-            if marker:
-                shown[marker] += 1
-    defined = frozenset(level.get(W + "val") or "" for level in root.iter(W + "lvlText"))
-    return ListMarkers(part, defined - {""}, shown)
+            level, place = numbering.shown(paragraph)
+            if level is not None and level.marker:
+                out.shown[level.marker] += 1
+            if spelled_out:
+                out.paragraphs.setdefault(element.tag, []).append(
+                    _Shown(paragraph_text(paragraph, "current", _skipped), level, place,
+                           (paragraph.get(PARAGRAPH_ID) or "").upper()))
+    if spelled_out:
+        out.levels = {(number, index): level.marker for number, found in numbering.lists.items()
+                      for index, level in found.levels.items()}
+    return out
+
+
+def _skipped(node) -> bool:
+    return not word_reads(node)
 
 
 def _root(parts: dict[str, bytes], trees: Mapping[str, Any] | None, part: str, kind: str):
@@ -198,16 +359,210 @@ def _root(parts: dict[str, bytes], trees: Mapping[str, Any] | None, part: str, k
     return root
 
 
+def incomplete(source: ListMarkers, edited: ListMarkers) -> str:
+    """Why the markers of two documents were not all compared, or ""."""
+    if source.problem and not source.part:
+        return f"source {source.problem}"
+    # Without a marker in the source, none can have been escaped.
+    if edited.problem and source.defined:
+        return f"edited {edited.problem}"
+    # The source's styles matter only when it has to be asked what its paragraphs showed.
+    if source.problem and any(decoded(m) != m and decoded(m) in source.defined and m in source.defined
+                              for m in edited.shown):
+        return f"source {source.problem}"
+    return ""
+
+
+@dataclass
+class _Evidence:
+    """What the source showed where the edited file shows a spelled-out marker."""
+    paragraphs: int = 0
+    #: [the character, the text already] for paragraphs that were there before, and
+    #: for others that only stand in the same place
+    known: list[int] = field(default_factory=lambda: [0, 0])
+    by_place: list[int] = field(default_factory=lambda: [0, 0])
+    places: set[tuple[str | None, str | None]] = field(default_factory=set)
+
+
+class _Lists:
+    """Which list of the source a list of the edited file is.
+
+    Producers number lists again, and an item can move to another list. Of three
+    explanations the one is taken that leaves the fewest items moved, definitions
+    changed and lists gone: every list kept its id, it is where most of its items
+    are, or it is the one with the same markers.
+    """
+    def __init__(self, source: ListMarkers, edited: ListMarkers,
+                 pairs: Iterable[tuple[_Shown, _Shown]]) -> None:
+        old_lists, new_lists = (self._markers(side) for side in (source, edited))
+        went: collections.Counter = collections.Counter(
+            (before.place[0], now.place[0]) for before, now in pairs
+            if before.place[0] in old_lists and now.place[0] in new_lists)
+
+        def alike(old: str | None, new: str | None) -> bool:
+            return old_lists[old] == new_lists[new]
+
+        def explanation(claims: Iterable[tuple[str | None, str | None]]) -> dict[str | None, str | None]:
+            found: dict[str | None, str | None] = {}
+            taken = set()
+            for old, new in claims:
+                if old not in found and new not in taken:
+                    found[old] = new
+                    taken.add(new)
+            for number in old_lists:
+                if number in new_lists and number not in found and number not in taken:
+                    found[number] = number
+                    taken.add(number)
+            # One list is gone and one is new: it has another id.
+            gone, came = [n for n in old_lists if n not in found], [n for n in new_lists if n not in taken]
+            if len(gone) == len(came) == 1:
+                found[gone[0]] = came[0]
+            return found
+
+        def cost(found: dict[str | None, str | None]) -> int:
+            return sum(count for (old, new), count in went.items() if found.get(old) != new) + sum(
+                not alike(old, new) for old, new in found.items()) + len(old_lists) - len(found)
+
+        by_items = sorted(went, key=lambda pair: (-went[pair], pair[0] != pair[1], not alike(*pair), str(pair)))
+        same: dict[tuple, list[str | None]] = {}
+        for number, markers in new_lists.items():
+            same.setdefault(markers, []).append(number)
+        by_markers = [pair for pair in by_items if alike(*pair)] + [
+            (number, number) for number in old_lists if number in new_lists and alike(number, number)] + [
+            (number, twin) for number, markers in old_lists.items() if len(same.get(markers, ())) == 1
+            for twin in same[markers]]
+        #: source id -> edited id
+        self.new = min(map(explanation, ((), by_items, by_markers)), key=cost)
+        self.old = {new: old for old, new in self.new.items()}
+        #: edited ids of lists that keep an item, or their id and markers
+        self.sure = {new for old, new in self.new.items() if went[old, new] or old == new and alike(old, new)}
+
+    def moved(self, before: _Shown, now: _Shown) -> bool:
+        """Whether an item surely came from another list or level."""
+        return now.place[0] in self.sure and self.key(before, False) != self.key(now, True)
+
+    @staticmethod
+    def _markers(side: ListMarkers) -> dict[str | None, tuple]:
+        found: dict[str | None, list] = {}
+        for (number, level), marker in side.levels.items():
+            found.setdefault(number, []).append((level or "", marker))
+        return {number: tuple(sorted(levels)) for number, levels in found.items()}
+
+    def key(self, item: _Shown, edited: bool) -> Hashable:
+        """The list and level of an item, the same for the same list in both files."""
+        number, level = item.place
+        if item.level is None:
+            return None
+        if number in (self.old if edited else self.new):
+            return "list", number if edited else self.new[number], level
+        return "new" if edited else "gone", number, level
+
+    def before(self, place: tuple[str | None, str | None]) -> set[tuple[str | None, str | None]]:
+        """Where a level of the edited file can have been defined in the source."""
+        found = {(self.old[place[0]], place[1])} if place[0] in self.old else set()
+        # Without an item nothing but its markers says that it has another id.
+        return found if place[0] in self.sure else {*found, place}
+
+
+def _turned(source: ListMarkers, edited: ListMarkers) -> collections.Counter:
+    """Spelled-out markers -> the paragraphs of the edited file that show one in
+    place of its character, when the source defines the spelled-out text too."""
+    out: collections.Counter = collections.Counter()
+    doubtful = {marker for marker in edited.shown
+                if decoded(marker) != marker and marker in source.defined and decoded(marker) in source.defined}
+    if not doubtful:
+        return out
+    stories = [(source.paragraphs.get(story, []), items) for story, items in edited.paragraphs.items()]
+    lines = [tuple([Paragraph(p.text, p.id) for p in side] for side in story) for story in stories]
+    sure = [certain(*story) for story in lines]
+
+    def lists_by(paired: Iterable[dict[int, int]]) -> _Lists:
+        return _Lists(source, edited, [(old[m], new[n]) for (old, new), pairs in zip(stories, paired)
+                                       for n, m in pairs.items()])
+
+    lists = lists_by(sure)
+    matched = [match(old_lines, new_lines, pairs, [lists.key(p, False) for p in old], [lists.key(p, True) for p in new])
+               for (old, new), (old_lines, new_lines), pairs in zip(stories, lines, sure)]
+    lists = lists_by(known for known, _ in matched)  # there are more witnesses now
+    ids_used = any(old[m].id == new[n].id != "" for (old, new), pairs in zip(stories, sure) for n, m in pairs.items())
+    found: dict[_Level, _Evidence] = {}
+    for (old, new), (known, by_place) in zip(stories, matched):
+        for n, now in enumerate(new):
+            level = now.level
+            if level is None or level.marker not in doubtful:
+                continue
+            evidence = found.setdefault(level, _Evidence())
+            evidence.paragraphs += 1
+            evidence.places.add(now.place)
+            at = known.get(n, by_place.get(n))
+            before = None if at is None else old[at].level
+            if at is None or before is None or before.marker not in (decoded(level.marker), level.marker):
+                continue
+            already = before.marker == level.marker
+            # That an item read so does not tell that this list always did when it
+            # came from another list, or when their ids name two paragraphs that
+            # happen to have one text.
+            others = lists.moved(old[at], now) or ids_used and "" != old[at].id != now.id != ""
+            row = evidence.known if n in known and not (already and others) else evidence.by_place
+            row[already] += 1
+    escaped: collections.Counter = collections.Counter()  # levels, by marker
+    unknown = []
+    for level, evidence in found.items():
+        character = decoded(level.marker)
+        earlier = {source.levels.get(before) for place in evidence.places
+                   if place[0] in lists.sure for before in lists.before(place)}
+        if earlier == {character} or earlier == {level.marker}:
+            # The list is known, and its definition tells.
+            turned, stayed = evidence.known[0], int(earlier == {level.marker})
+        else:
+            # A paragraph that was there before says more than one in the same place.
+            turned, stayed = evidence.known if any(evidence.known) else evidence.by_place
+            if not turned and not evidence.known[1] and character in {
+                    source.levels.get(before) for place in evidence.places for before in lists.before(place)}:
+                stayed = 0
+        if turned or earlier == {character}:
+            # Beside items that always read so, only those that did not are damaged.
+            out[level.marker] += turned if stayed else evidence.paragraphs
+            escaped[level.marker] += not stayed
+        elif not stayed:
+            unknown.append((level.marker, evidence))
+    # No earlier paragraph used these levels. Ask how they were defined: by the
+    # list and level, unless the lists got new ids and nothing tells which.
+    # Otherwise one more level than those found above reads so, and one less has
+    # the character.
+    for marker, evidence in unknown:
+        character = decoded(marker)
+        earlier = {source.levels.get(before) for place in evidence.places
+                   for before in lists.before(place)} & {character, marker}
+        if character in earlier or not earlier and (
+                edited.defined[marker] - source.defined[marker] > escaped[marker]
+                and edited.defined[character] < source.defined[character]):
+            out[marker] += evidence.paragraphs
+    return out
+
+
 def assess(source: ListMarkers, edited: ListMarkers) -> list[Finding]:
     out = []
+    problem = incomplete(source, edited)
+    if problem:
+        out.append(Finding(
+            "FID000", ERROR,
+            f"comparison was NOT completed: list markers were not all compared, because the {problem}",
+            extra={"surface": SURFACE},
+        ))
+    turned = _turned(source, edited)
     for marker, count in sorted(edited.shown.items()):
         before = decoded(marker)
-        if before == marker or marker in source.defined or before not in source.defined:
+        if before == marker or before not in source.defined:
+            continue
+        if marker in source.defined:
+            count = turned[marker]
+        if not count:
             continue
         out.append(Finding(
             "FID019", ERROR,
-            f"the list marker {before!r} now reads {marker!r}: its character reference was "
-            f"escaped again, and Word prints that text in front of {count} "
+            f"the list marker {before!r} now reads {marker!r}, its character reference spelled "
+            f"out, and Word prints that text in front of {count} "
             f"paragraph{'' if count == 1 else 's'}",
             part=edited.part,
             extra={"before": before, "after": marker, "paragraphs": count,

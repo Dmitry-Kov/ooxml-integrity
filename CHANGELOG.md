@@ -6,9 +6,19 @@
   so that Word prints `&#8226;` in front of every item. This is an error and can
   fail the default gate. It needs `--against` and a paragraph that shows the
   marker. `TXT002` still warns about one file alone. Coverage gains
-  `docx.fidelity.list-markers`. Together with the change below, the default gate
-  blocks 57 of 69 damaged review-history captures. The 28 outputs with this
-  damage come from one tool version.
+  `docx.fidelity.list-markers`.
+  [Which marker a paragraph shows](evidence/docx-list-marker-resolution/README.md)
+  follows what Word for Mac showed for 128 synthetic paragraphs. If the source's
+  numbering, or the edited file's numbering or styles, cannot be read, the
+  comparison ends in `FID000` ERROR and its other findings are kept. When the
+  source already defined both the bullet and its spelled-out text,
+  [what the same paragraphs showed before](evidence/docx-list-marker-matching/README.md)
+  decides, not how many levels define each. [Each item is found again](evidence/docx-list-marker-items/README.md)
+  by its text, its `w14:paraId` and its list, also when texts repeat, and its text
+  is read from the branch of `mc:AlternateContent` that Word reads.
+  Together with the change below, the default gate blocks 57 of 69 damaged
+  review-history captures. The 28 outputs with this damage come from one tool
+  version.
 
 - A header, footer, footnote or endnote [reworded without tracking](evidence/docx-story-rewording/README.md)
   is now a warning (`FID005`–`FID007`). It stays an error when fewer than half

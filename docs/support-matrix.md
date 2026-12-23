@@ -215,6 +215,24 @@ with `extra.branch = "fallback"`. Accepting one of these warnings in a
 baseline leaves the corresponding primary loss visible. Construct counts
 and the main-document text-volume threshold apply within each representation.
 
+After 0.15.0, `FID019` finds the list of a paragraph as Word for Mac does: by
+numeric id, through the paragraph's `w:numPr`, its style chain, the default
+style, `w:docDefaults` and the table style, with `w:lvlOverride`, list style
+links and the branch of `mc:AlternateContent` that Word reads. A level belongs to
+one paragraph style. A note counts only when the text refers to it. When the
+source defines both a marker and its spelled-out text, the paragraphs of the
+edited file are found again in the source, by their text, their `w14:paraId`,
+their list and then their place, and the marker they had there decides, item by
+item. Lists may be renumbered, ids may be missing or new, and items may be
+added or removed. Repeated texts without ids can stay ambiguous.
+[Rules](../evidence/docx-list-marker-matching/README.md),
+[items and limits](../evidence/docx-list-marker-items/README.md). Which branch Word
+reads depends on [namespaces it was seen to know](../evidence/word-choice-namespaces/README.md).
+If the source's numbering part, or the edited file's numbering or styles, cannot be
+read, the comparison reports `FID000` ERROR beside its other findings.
+Conditional formats of table styles are not read.
+[Word's answers and limits](../evidence/docx-list-marker-resolution/README.md).
+
 In 0.4.5, `FID003` adds the edit's new tracked-deletion text
 (`w:delText` beyond the source's amount) to the edited length, so a tracked
 replacement that shortens the main text is not reported as lost. Deletions

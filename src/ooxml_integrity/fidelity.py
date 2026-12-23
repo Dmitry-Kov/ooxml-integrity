@@ -1058,7 +1058,8 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             parse_xml(parts[main])
         raw_doc = pkg.trees.get(main)
         if raw_doc is None:
-            doc, fallback = split_fallback(main_document(parts, main))
+            raw_doc = main_document(parts, main)
+            doc, fallback = split_fallback(raw_doc)
         else:
             check_main_document_root(raw_doc, main)
             doc_opt, fallback = pkg.split_tree(main)
@@ -1079,7 +1080,8 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             raise ValueError(f"main document part {main} is missing")
         wanted = {main, relationships_part(main)}
         parts.update(read_package(path, limits, members=wanted))
-        doc, fallback = split_fallback(main_document(parts, main))
+        raw_doc = main_document(parts, main)
+        doc, fallback = split_fallback(raw_doc)
     comments = comment_part(parts, names=names, main=main)
     if comments is None and next(doc.iter(W + "commentReference"), None) is not None:
         raise ValueError("document has comment references but no comments relationship")
@@ -1144,7 +1146,9 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
     paragraphs = {"document": paragraph_views(doc), **stories.paragraphs}
     references = References()
     references.read("document", doc)
-    shown_in: dict[str, Any] = {main: doc}  # each part once, however many slots show it
+    # What Word shows of each part, once however many slots show it. Lists are
+    # read with every branch of mc:AlternateContent: Word may skip the first.
+    shown_in: dict[str, list[Any]] = {main: [raw_doc]}
     # Once per slot, as the constructs of headers and footers are counted: two
     # sections showing one footer part and two showing two identical parts
     # hold the same fields.
@@ -1155,20 +1159,22 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             else parse_xml(parts[part])
         )
         references.read(f"{kind}/{variant}", story_tree)
-        shown_in.setdefault(part, story_tree)
+        shown_in[part] = [story_tree]
     for note_part, story in ((footnotes, "footnotes"), (endnotes, "endnotes")):
         if note_part is not None and note_part in parts:
             if pkg is not None and note_part in pkg.trees:
+                raw_notes = pkg.trees[note_part]
                 notes, _ = pkg.split_tree(note_part)
             else:
-                notes, _ = split_fallback(parse_xml(parts[note_part]))
+                raw_notes = parse_xml(parts[note_part])
+                notes, _ = split_fallback(raw_notes)
             revisions[story] = _revision_contexts(notes)
             replacements[story] = replacement_inventory(notes)
             paragraphs[story] = paragraph_views(notes)
             references.read(story, notes)
-            shown_in[note_part] = notes
+            shown_in[note_part] = list(list_markers.noted(raw_doc, raw_notes, story[:-1]))
     markers = list_markers.read(parts, cached_trees, names=names, main=main,
-                                stories=shown_in.values())
+                                stories=itertools.chain.from_iterable(shown_in.values()))
     return _Snapshot(
         _body_counts(doc), _body_counts(fallback), bodies, fallback_bodies, authors,
         stories,
@@ -1349,7 +1355,9 @@ def compare(source: PackageSource | LoadedPackage,
 
     Package reads are bounded by `limits`. Raises package/XML exceptions;
     callers that may be handed invalid input should use the CLI, which converts
-    a failed requested comparison into an error-level `FID000` finding.
+    a failed requested comparison into an error-level `FID000` finding. When
+    only the list markers cannot be read, the result has that finding, with
+    `extra["surface"]`, beside those of the rest of the comparison.
     """
     source_snapshot = _snapshot(source, limits)
     edited_snapshot = _snapshot(edited, limits)

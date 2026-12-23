@@ -260,6 +260,32 @@ def main():
             "--json", code=1).stdout)
         assert [(f["code"], f["severity"]) for f in report["files"][0]["findings"]] == [
             ("TXT002", "warn"), ("FID019", "error")]
+        # A source nobody can read is no clean comparison, and "02" is list 2.
+        for introduced in ((), ("--introduced",)):
+            report = json.loads(cli("check", source, "--against", variant("broken-numbering.docx", {
+                **base, "word/numbering.xml": b"<w:numbering"}), "--no-config", "--json", *introduced,
+                code=1).stdout)
+            assert [(f["code"], f["extra"]) for f in report["files"][0]["findings"]] == [
+                ("FID000", {"surface": "docx.fidelity.list-markers"})]
+        assert base["word/document.xml"].count(b'<w:numId w:val="2"/>') == 2
+        padded = base["word/document.xml"].replace(b'<w:numId w:val="2"/>', b'<w:numId w:val="02"/>')
+        report = json.loads(cli("check", variant("padded-escaped.docx", {
+            **base, "word/document.xml": padded, "word/numbering.xml": escaped}), "--against", source,
+            "--no-config", "--json", code=1).stdout)
+        assert "FID019" in {f["code"] for f in report["files"][0]["findings"]}
+        # The source defines both texts. What its items showed decides.
+        level = (b'<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="%s"/></w:lvl>'
+                 b'</w:abstractNum>\n<w:num w:numId="1">')
+        end = level.partition(b"</w:lvl>")[2]
+        assert escaped.count(end) == 1
+        shown, unused = (variant(name, {**base, "word/numbering.xml": numbering.replace(end, level % text)})
+                         for name, numbering, text in (
+                             ("escaped-shown.docx", escaped, b"&#8226;"),
+                             ("escaped-unused.docx", base["word/numbering.xml"], b"&amp;#8226;")))
+        for before, after, codes in ((unused, shown, ["FID019"]), (shown, unused, []), (shown, shown, [])):
+            report = json.loads(cli("check", after, "--against", before, "--no-config", "--json",
+                                    code=len(codes)).stdout)
+            assert [f["code"] for f in report["files"][0]["findings"] if f["code"] != "TXT002"] == codes
         # 0.4.7 FID011: words added inside another author's pending insertion warn.
         pending = b"<w:t>The Supplier shall maintain professional indemnity insurance.</w:t>"
         assert base["word/document.xml"].count(pending) == 1
