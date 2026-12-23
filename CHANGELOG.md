@@ -18,6 +18,25 @@
   blocks 56 of 477 completed external attempts instead of 116, and 33 of 69
   damaged ones instead of 39. `--fail-on warn` and declared edits block the
   same outputs as before. Reworded comments remain errors.
+  [Only visible text counts towards that half](evidence/docx-rewording-history/README.md),
+  and each pending revision must keep its characters, kind, author and date.
+  Text may move around whole revisions, and a text box is read apart from the
+  words beside it. [A space at the edge of a revision](evidence/docx-revision-borders/README.md)
+  may go to the text beside it, but two words it kept apart must stay apart
+  whether the revisions are accepted or rejected. The order of the notes in the file does not affect the result,
+  also when some notes were edited with tracking and others without.
+- `FID018` also reports a pending revision that [holds other text or stands in
+  another place](evidence/docx-revision-places/README.md) while the visible text
+  stayed the same: a replaced digit, `12` and `3` that became `1` and `23`, or a
+  removed space. An insertion that took the space beside it counts too, because
+  [rejecting it runs two words together](evidence/docx-revision-borders/README.md). This is an error and can fail the default gate. The new
+  `revision` value is `gone`, `shortened` or `altered`. What is left of the
+  revision is part of its baseline v4 key, so an accepted change hides neither
+  another change nor the loss of the revision. An entry recorded with 0.15.0 for
+  a revision that got shorter no longer matches, and the finding returns once.
+- A lost backup copy of a text box in a header, footer or note has its own
+  baseline v4 key, so an accepted rewording cannot hide it. An entry recorded for
+  such a loss with 0.15.0 is reported once more, as a warning.
 
 - DOCX checks now report [deleted spaces and broken tracked moves](evidence/docx-revision-integrity/README.md).
   `TXT003` warns when rejecting a change can lose whitespace in `w:delText`.

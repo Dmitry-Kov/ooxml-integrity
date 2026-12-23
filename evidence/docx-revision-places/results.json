@@ -1,0 +1,187 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "lxml": "6.2.1",
+    "python": "3.12.16"
+  },
+  "labelled_corpus": {
+    "error_level": {
+      "fn": 16,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8558558558558559,
+      "tp": 95
+    },
+    "pair_failures": [],
+    "pairs": 220,
+    "severity_changes": [
+      "report-01--header-changed",
+      "report-02--header-changed",
+      "report-03--header-changed",
+      "report-04--header-changed",
+      "report-05--header-changed",
+      "multi-section-01--footer-changed",
+      "multi-section-02--footer-changed",
+      "multi-section-03--footer-changed",
+      "multi-section-04--footer-changed",
+      "multi-section-05--footer-changed",
+      "windows-report-01--header-changed",
+      "windows-multi-section-01--footer-changed",
+      "windows-multi-section-02--footer-changed",
+      "online-report-01--header-changed",
+      "online-multi-section-01--footer-changed",
+      "online-multi-section-02--footer-changed"
+    ]
+  },
+  "public_corpora": {
+    "docx_files": 1887,
+    "edits": {
+      "header or footer, 1 word: all text removed": {
+        "error": 91
+      },
+      "header or footer, 1 word: one word replaced": {
+        "error": 91
+      },
+      "header or footer, 2 or more words: all text removed": {
+        "error": 186
+      },
+      "header or footer, 2 or more words: one word replaced": {
+        "warn": 186
+      },
+      "note, 1 word: all text removed": {
+        "error": 20
+      },
+      "note, 1 word: one word replaced": {
+        "error": 20
+      },
+      "note, 2 or more words: all text removed": {
+        "error": 44
+      },
+      "note, 2 or more words: one word replaced": {
+        "warn": 44
+      },
+      "unchanged file": {
+        "files": 1811,
+        "flagged": 0
+      }
+    },
+    "skipped": {
+      "duplicate": 36,
+      "not comparable": 40
+    }
+  },
+  "public_pending_revisions": {
+    "files": [
+      {
+        "path": "libreoffice/sw/qa/extras/ooxmlexport/data/SdtContent.docx",
+        "sha256": "294dd44b3b36abd19fd850b3a4bf79713b037f273e95e562db5be9d551aa79f0"
+      },
+      {
+        "path": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf107969.docx",
+        "sha256": "1f6644d630ba5f28b0805dd019fd8a01109c4bf679adddbcc84921233408856b"
+      },
+      {
+        "path": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf121784.docx",
+        "sha256": "37eb47edd4cef10ad9d8881a04c7338dd0c31dccde5cb21bff60ea3ba3fffb69"
+      },
+      {
+        "path": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf141660.docx",
+        "sha256": "3f95549c9302cff54d134aceb07f1b5fafcf287b9265d8c147a9a53a6a364f3c"
+      }
+    ],
+    "outcomes": {
+      "deletion: one character replaced: FID018 error": 4,
+      "deletion: one character replaced: none": 1,
+      "deletion: revisions renumbered: none": 5,
+      "deletion: rewritten: none": 5,
+      "deletion: run split: none": 5,
+      "insertion: one character replaced: FID005 error": 2,
+      "insertion: one character replaced: FID006 error": 1,
+      "insertion: one character replaced: FID007 error": 1,
+      "insertion: revisions renumbered: none": 4,
+      "insertion: rewritten: none": 4,
+      "insertion: run split: none": 4
+    }
+  },
+  "random_texts": {
+    "after_accepting_another_change": {
+      "a finding is left": 9532,
+      "none is left, a listed limit": 19,
+      "none is left, every decision gives the same text": 1130,
+      "none is left, less damage": 55,
+      "none is left, only a space differs": 4
+    },
+    "outcomes": {
+      "every decision gives the same text: no finding": 64827,
+      "only accepting some and rejecting others gives another text: no finding": 1086,
+      "some decision gives another text, a deletion only got longer: no finding": 1411,
+      "some decision gives another text: FID018": 27445
+    },
+    "seed": 194196,
+    "texts": 100000
+  },
+  "review_history": {
+    "completed_external_blocked_by_default": {
+      "CMT005": 3,
+      "CMT005+PKG010": 5,
+      "FID001": 32,
+      "FID009": 12,
+      "REV001": 4
+    },
+    "groups": {
+      "completed_control": {
+        "attempts": 60,
+        "default_error": 6,
+        "default_warn": 14,
+        "distinct_outputs": 30,
+        "planned_error": 0,
+        "planned_warn": 0
+      },
+      "completed_preserved_external": {
+        "attempts": 477,
+        "default_error": 56,
+        "default_warn": 116,
+        "distinct_outputs": 296,
+        "planned_error": 12,
+        "planned_warn": 12
+      },
+      "damaged": {
+        "attempts": 69,
+        "default_error": 57,
+        "default_warn": 61,
+        "distinct_outputs": 39,
+        "planned_error": 67,
+        "planned_warn": 69
+      },
+      "incomplete_preserved": {
+        "attempts": 30,
+        "default_error": 4,
+        "default_warn": 8,
+        "distinct_outputs": 13,
+        "planned_error": 22,
+        "planned_warn": 26
+      }
+    },
+    "sha256": "60863b8d77b632a810beff0d28c614e30506f0e2bc7c84ec8700a43cc367be84",
+    "story_and_note_findings": {
+      "completed_control": {
+        "FID005 warn": 4,
+        "FID007 warn": 4
+      },
+      "completed_preserved_external": {
+        "FID005 warn": 28,
+        "FID007 warn": 32
+      },
+      "damaged": {
+        "FID005 warn": 2,
+        "FID007 error": 6,
+        "FID007 warn": 4
+      }
+    }
+  },
+  "seconds": {
+    "100 notes with one revision each, 100 with all 100 of them": 3.77,
+    "2,000 kept notes and 90 reworded ones": 0.02,
+    "5,000 equal notes, one of them gone": 0.01
+  }
+}
