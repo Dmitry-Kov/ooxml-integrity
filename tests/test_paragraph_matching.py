@@ -1,6 +1,7 @@
 """Which paragraph was which, when texts repeat and ids may or may not be kept."""
 from __future__ import annotations
 
+import itertools
 import random
 import re
 
@@ -390,6 +391,488 @@ def test_an_id_does_not_make_an_empty_paragraph_of_an_item_that_is_there():
         source = _to_cities(CITIES[:5], ids)
         *items, last = _to_cities(CITIES[1:5], ids)
         assert _whole(source, [*items, Paragraph("", ids[4]), last]) == {**{n: n + 1 for n in range(4)}, 5: 5}
+
+
+KEPT = [f"{7919 * (n * n + 3):08X}" for n in range(12)]
+COUNTED = [f"{n + 1:08X}" for n in range(12)]
+END = Paragraph("All deliveries require a receipt.", "7E503305")
+SENTENCES = {"years": lambda n: f"Fees and expenses for the year {2021 + n}", "cities": lambda n: f"Deliver the signed forms to {CITIES[n]}."}
+
+
+def _items(texts, ids):
+    return [Paragraph(text, id, True) for text, id in zip(texts, ids)]
+
+
+@pytest.mark.parametrize("sentence", SENTENCES.values(), ids=SENTENCES)
+@pytest.mark.parametrize("length", [2, 3, 5, 8])
+def test_a_row_of_sentences_moves_on_while_an_item_comes_or_goes(length, sentence):
+    """All ids were kept, and every year became the next one. The item whose number is
+    missing went, or the new number is another one's."""
+    source = [*_items(map(sentence, range(length)), KEPT), END]
+    later = _items(map(sentence, range(1, length + 1)), KEPT)
+    for n in range(length):
+        # Without the last one it reads as if the first went and the ids were given out again.
+        if n < length - 1:
+            assert _whole(source, [*later[:n], *later[n + 1:], END]) == {
+                **{m - (m > n): m for m in range(length) if m != n}, length - 1: length}
+        # It is an ordinary paragraph now, or got other words.
+        for text, listed in ((later[n].text, False), ("Subject to written approval by the board", True)):
+            edited = [*later[:n], Paragraph(text, KEPT[n], listed), *later[n + 1:], END]
+            assert _whole(source, edited) == {m: m for m in range(length + 1)}, edited
+        # Another one came before it, with a year of its own.
+        came = _items(map(sentence, range(1, length + 2)), [*KEPT[:n], "5EED0001", *KEPT[n:]])
+        assert _whole(source, [*came, END]) == {**{m + (m >= n): m for m in range(length)}, length + 1: length}
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+@pytest.mark.parametrize("length", [1, 2, 3, 6])
+def test_a_sentence_like_the_others_that_came_last_is_not_a_step_of_the_row(length, ids):
+    """The first item went and had other words. The new last one makes as many items as before."""
+    cities = [SENTENCES["cities"](n) for n in range(length + 1)]
+    source, edited = _items([CLAUSES[0], *cities[:length]], ids), _items(cities, ids)
+    assert _whole([*source, END], [*edited, END]) == {**{n: n + 1 for n in range(length)}, length + 1: length + 1}
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_ids_given_out_again_in_one_list_tell_nothing_about_the_next_one(ids):
+    """A clause came first in the list before, or two traded places. The row behind it kept
+    its ids, and its years moved on."""
+    for length in (2, 3, 6):
+        row, later = ([*_items([SENTENCES["years"](n + step) for n in range(length)], KEPT[8 - length:]), END] for step in (0, 1))
+        for texts, expected in (((CLAUSES[6], *CLAUSES[:2]), {1: 0, 2: 1}), ((CLAUSES[1], CLAUSES[0]), {0: 1, 1: 0})):
+            source, edited = [*_items(CLAUSES[:2], ids), *row], [*_items(texts, ids), *later]
+            more = len(texts) - 2
+            assert _whole(source, edited) == {**expected, **{n + 2 + more: n + 2 for n in range(length + 1)}}, (source, edited)
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+@pytest.mark.parametrize("other", [
+    [Paragraph(CLAUSES[1], "")], [Paragraph("", "5EED0002"), Paragraph(CLAUSES[1], "5EED0003")],
+    [Paragraph("Summary", "5EED0003")], [Paragraph(CLAUSES[1], "5EED0003"), Paragraph("Prepared on request", "5EED0004")],
+], ids=["lost-its-id", "empty-one", "reworded", "one-more"])
+def test_what_happens_elsewhere_does_not_decide_what_the_ids_of_a_list_are(ids, other):
+    """One item came first and the ids of the list were given out again. Behind an unchanged
+    clause another paragraph lost its id, got other words, or came."""
+    rest = [Paragraph(CLAUSES[0], "5EED0001"), *([other[0]] if not other[0].text else []), Paragraph(CLAUSES[1], "5EED0003")]
+    for length in (1, 2, 5):
+        for label in (SENTENCES["cities"], lambda n: CITIES[n]) if ids is COUNTED else (SENTENCES["cities"],):
+            texts = [label(n) for n in range(length + 1)]
+            source, edited = _items(texts[1:], ids), _items(texts, ids)
+            found = _whole([*source, *rest], [*edited, rest[0], *other])
+            assert {n: found.get(n) for n in range(length + 1)} == {0: None, **{n + 1: n for n in range(length)}}, (texts, found)
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_an_item_that_lost_its_id_beside_a_list_does_not_make_the_other_ids_right(ids):
+    """It belongs to the next list and follows directly. One item came into the first one."""
+    for length in (2, 3, 6):
+        cities = [SENTENCES["cities"](n) for n in range(length)]
+        source = [*_items(cities, ids), Paragraph(CLAUSES[1], "5EED0003", True), END]
+        for place in range(length + 1):
+            edited = [*_items([*cities[:place], SENTENCES["cities"](9), *cities[place:]], ids), Paragraph(CLAUSES[1], "", True), END]
+            assert _whole(source, edited) == _same_texts(source, edited), (length, place)
+
+
+@pytest.mark.parametrize("texts", [
+    ("The supplier shall insure the goods until delivery.", "The supplier shall label the pallets before delivery.",
+     "The supplier shall replace the parts without delivery."),
+    ("Send the report to the office.", "Return the forms to the vendor.", "Pay the invoice to the bank."),
+    ("供应商应在交货前检查货物。", "供应商应在交货后保留收据。", "供应商应在交货时提交文件。"),
+], ids=["obligations", "requests", "chinese"])
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_sentences_that_share_half_of_their_words_are_no_row(texts, ids):
+    """The first went and a new one came last. They differ in more than a word or two."""
+    source, edited = [*_items(texts[:2], ids), END], [*_items(texts[1:], ids), END]
+    assert _whole(source, edited)[0] == 1, (source, edited)
+
+
+@pytest.mark.parametrize("texts", [
+    ("1,234,567.89", "2,345,678.90", "3,456,789.01"), ("+371 20123456", "+44 171-496-0000", "+1 212-555-0147"),
+    ("विशाखापत्तनम", "भुवनेश्वर", "गुवाहाटी"), ("人力资源部", "市场营销处", "财务管理科"), ("Q1/2026 (net)", "Q2/2026 (net)", "Q3/2026 (net)"),
+    ("EUR 1 234 567,89", "EUR 2 345 678,90", "EUR 3 456 789,01"), ("+44 20 7946 0958", "+49 30 901820 15", "+33 1 23 45 67 89"),
+], ids=["amounts", "phones", "hindi", "chinese", "quarters", "groups", "phones-in-groups"])
+def test_a_label_has_as_many_words_as_a_reader_counts(texts):
+    """All ids were kept, and each label became the next one. An amount or the name of a
+    department is one word or two, whatever signs are in it."""
+    source, edited = [*_items(texts[:2], KEPT), END], [*_items(texts[1:], KEPT), END]
+    assert _whole(source, edited) == {0: 0, 1: 1, 2: 2}
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+@pytest.mark.parametrize("length", [2, 3, 5])
+def test_an_item_that_got_another_word_is_followed_beside_one_that_came_or_went(length, ids):
+    """The ids were given out again, so its own names the item that stood there. Five of its
+    six words are left."""
+    row = [*CLAUSES[:length], BODY[0]]
+    for n in range(length):
+        words = row[n].split()
+        texts = [*row[:n], " ".join([*words[:2], "all", *words[3:]]), *row[n + 1:]]
+        source, truth = _items(row, ids), list(range(length + 1))
+        for place in range(length + 1):
+            edits = [([*texts[:place], CLAUSES[6], *texts[place:]], [*truth[:place], None, *truth[place:]])]
+            if place not in (n, length):
+                edits.append((texts[:place] + texts[place + 1:], truth[:place] + truth[place + 1:]))
+            for now, expected in edits:
+                found = _whole(source, _items(now, ids))
+                assert found == {k: m for k, m in enumerate(expected) if m is not None}, (now, found)
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_items_with_entirely_other_words_are_not_the_ones_whose_ids_they_have(ids):
+    """The line above the list went or another one came there, and every item was translated.
+    Their places can tell which one is which, but no id does."""
+    german = ("Unterschriebene Zertifikate einholen.", "Rechnungen binnen dreißig Werktagen begleichen.", "Unterlagen lange aufbewahren.")
+    for length in (1, 2, 3):
+        source = _items([BODY[1], "Tasks of the supplier", *CLAUSES[:length], BODY[0], END.text], ids)
+        for above in (["Tasks of the supplier"], ["Draft of December", BODY[1], "Tasks of the supplier"]):
+            edited = _items([*above, *german[:length], BODY[0], END.text], ids)
+            reliable, by_place = match(source, edited, certain(source, edited), [0] * len(source), [0] * len(edited))
+            shift = 2 - len(above)
+            assert reliable.items() <= {n: n + shift for n in range(len(edited))}.items(), (edited, reliable)
+            assert by_place == {len(above) + n: 2 + n for n in range(length)}
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_a_sentence_that_stands_twice_does_not_hide_the_others(ids):
+    """One item went and the ids were given out again. Two of the items read the same."""
+    texts = [SENTENCES["cities"](n) for n in (0, 1, 2, 0, 3)]
+    for gone in (1, 2, 4):
+        now = [text for n, text in enumerate(texts) if n != gone]
+        found = _whole([*_items(texts, ids), END], [*_items(now, ids), END])
+        assert found == {**{n: n + (n >= gone) for n in range(4)}, 4: 5}, (gone, found)
+
+
+@pytest.mark.parametrize("ids", [("", "", "", ""), tuple(COUNTED[:4])], ids=["no-ids", "counted"])
+def test_two_that_trade_places_around_an_empty_paragraph_are_followed(ids):
+    """Nothing came or went, so nothing was reworded."""
+    a, b = SENTENCES["cities"](0), SENTENCES["cities"](1)
+    source, edited = ([Paragraph(text, id, bool(text)) for text, id in zip((*texts, END.text), ids)]
+                      for texts in ((a, "", b), (b, "", a)))
+    found = _whole(source, edited)
+    assert (found[0], found[2], found[3]) == (2, 0, 3)
+
+
+@pytest.mark.parametrize("label", [SENTENCES["years"], lambda n: f"Annex {n + 1}", lambda n: str(2021 + n)],
+                         ids=["sentences", "annexes", "years"])
+def test_items_that_were_numbered_again_by_hand_are_followed_by_their_ids(label):
+    """One item went, another one came, and the numbers were typed again. Every text stands
+    where it stood, but the ids went on with their items."""
+    for length in (3, 4, 6):
+        ids = KEPT[:length]
+        source = [*_items(map(label, range(length)), ids), END]
+        for gone in range(length):
+            for place in range(length):
+                # With an id less the ones behind it all moved by one, as when a list is numbered in a row.
+                if gone == place or {gone, place} == {0, length - 1}:
+                    continue
+                left = [n for n in range(length) if n != gone]
+                left[place:place] = [None]
+                edited = [*_items(map(label, range(length)), ["5EED0001" if n is None else ids[n] for n in left]), END]
+                assert _whole(source, edited) == {**{k: n for k, n in enumerate(left) if n is not None}, length: length}, edited
+        # Nothing but the ids moved on: they count through several parts of the file.
+        moved = [*_items(map(label, range(length)), KEPT[1:length + 1]), END]
+        assert _whole(source, moved) == {n: n for n in range(length + 1)}
+
+
+WAYS = {"counted": (COUNTED, COUNTED), "given-out-again": (KEPT, KEPT), "none": ([""] * 12, [""] * 12),
+        "new": (KEPT, [f"5EED{n:04X}" for n in range(12)])}
+
+
+@pytest.mark.parametrize("answers", [("Yes", "Yes", "No", "No"), ("Open", "Open"), ("Done", "Open", "Open", "Open", "Done"),
+                                     (CLAUSES[0], CLAUSES[0]), (CLAUSES[0], CLAUSES[1], CLAUSES[0])],
+                         ids=["answers", "two", "states", "sentences", "apart"])
+@pytest.mark.parametrize("way", WAYS)
+def test_a_list_with_equal_items_is_the_same_when_only_another_paragraph_moved(way, answers):
+    """A paragraph from above the list stands below it now, or came there while the last one
+    went. Whatever became of the ids, the items are the same in their order."""
+    before, after = WAYS[way]
+    size = len(answers)
+    source = [*_items([BODY[0], *answers, CLAUSES[5]], before), Paragraph(END.text, before[size + 2])]
+    for texts, expected in (
+            ([*answers, CLAUSES[5], BODY[0], END.text], [*range(1, size + 2), 0, size + 2]),
+            (["Draft of December, not to be signed", BODY[0], *answers, CLAUSES[5]], [None, *range(size + 2)])):
+        edited = _items(texts, after)
+        assert _whole(source, edited) == {n: m for n, m in enumerate(expected) if m is not None}, (source, edited)
+
+
+@pytest.mark.parametrize("words", [CLAUSES[0], "Yes"], ids=["sentence", "answer"])
+@pytest.mark.parametrize("way", WAYS)
+def test_a_paragraph_that_moved_over_equal_items_only_does_not_hide_them(way, words):
+    """No text that occurs once crosses another one. All the items stand behind the paragraph
+    before, and all of them before it now."""
+    before, after = WAYS[way]
+    for length in (2, 3, 5):
+        items, line = [words] * length, BODY[0]
+        source = _items([BODY[1], line, *items, END.text], before)
+        assert _whole(source, _items([BODY[1], *items, line, END.text], after)) == {
+            0: 0, **{n + 1: n + 2 for n in range(length)}, length + 1: 1, length + 2: length + 2}
+    # Control: one of two went, and an equal one came in another place. Nothing tells that it moved.
+    source, edited = (_items(texts, ids) for texts, ids in (
+        ([words, BODY[0], words, END.text], [""] * 4), ([BODY[0], words, words, END.text], [""] * 4)))
+    assert _whole(source, edited) == {0: 1, 1: 2, 3: 3}
+
+
+@pytest.mark.parametrize("texts", [("Yes", "Yes", "No", "No"), ("Signature", "Name", "Signature", "Name"),
+                                   (CLAUSES[0], CLAUSES[0], CLAUSES[1], CLAUSES[1])], ids=["answers", "form", "sentences"])
+def test_two_answers_that_were_corrected_are_followed_by_their_ids(texts):
+    """One of each became the other. The rest of the file and all ids are as before."""
+    other = dict(zip(sorted({*texts}), sorted({*texts}, reverse=True)))
+    source = [*_items(texts, KEPT), END]
+    for first, second in itertools.combinations(range(4), 2):
+        if texts[first] != texts[second]:
+            edited = [*_items([other[text] if n in (first, second) else text for n, text in enumerate(texts)], KEPT), END]
+            assert _whole(source, edited) == {n: n for n in range(5)}, edited
+
+
+@pytest.mark.parametrize(("words", "others"), [
+    ("Signature of a witness", "Signature of the second witness"),
+    (SENTENCES["cities"](1), SENTENCES["cities"](1)[:-1] + " today."), ("Yes", "Yes, always")], ids=["form", "sentence", "answer"])
+def test_an_equal_item_that_came_is_not_the_one_that_got_other_words(words, others):
+    """All ids were kept. Of several equal items one was reworded, and a new one came."""
+    for length in (2, 3, 5):
+        source = [*_items([words] * length, KEPT), END]
+        for changed in range(length):
+            texts = [others if n == changed else words for n in range(length)]
+            assert _whole(source, [*_items(texts, KEPT), END]) == {n: n for n in range(length + 1)}
+            for place in range(length + 1):
+                edited = [*_items([*texts[:place], words, *texts[place:]], [*KEPT[:place], "5EED0001", *KEPT[place:length]]), END]
+                assert _whole(source, edited) == {n + (n >= place): n for n in range(length + 1)}, edited
+
+
+def test_a_new_equal_item_in_the_next_list_is_not_the_one_that_was_reworded():
+    words, others = "Signature of a witness", "Signature of the second witness"
+    line = Paragraph("Attachments of the parties:", "5EED0002")
+    source = [*_items([words], KEPT), line, *_items([words], KEPT[1:]), END]
+    for ids, expected in ((("5EED0001", KEPT[1]), {0: 0, 1: 1, 3: 2, 4: 3}), ((KEPT[1], "5EED0001"), {0: 0, 1: 1, 2: 2, 4: 3})):
+        assert _whole(source, [*_items([others], KEPT), line, *_items([words] * 2, ids), END]) == expected
+
+
+@pytest.mark.parametrize("label", [SENTENCES["years"], lambda n: f"Annex {n + 1}", lambda n: CITIES[n]],
+                         ids=["sentences", "annexes", "names"])
+def test_ids_that_count_were_kept_when_one_of_them_is_missing_or_a_new_one_does_not_count(label):
+    """A tool had numbered all paragraphs of the source. Word keeps such ids: the first item
+    went, or a line came above, and the labels moved on."""
+    for length in (2, 3, 6):
+        source = _items([*BODY, *map(label, range(length)), *CLAUSES[:2]], COUNTED)
+        went = [*_items(BODY, COUNTED), *_items(map(label, range(length - 1)), COUNTED[3:]), *source[-2:]]
+        assert _whole(source, went) == {0: 0, 1: 1, **{n: n + 1 for n in range(2, length + 3)}}, went
+        came = [Paragraph("Draft of December, not to be signed", "5EED0001"),
+                *_items([*BODY, *map(label, range(1, length + 1)), *CLAUSES[:2]], COUNTED)]
+        assert _whole(source, came) == {n + 1: n for n in range(length + 4)}, came
+        # Control: the tool numbered them again, and the first item went.
+        again = _items([*BODY, *map(label, range(1, length)), *CLAUSES[:2]], COUNTED)
+        assert _whole(source, again) == {0: 0, 1: 1, **{n: n + 1 for n in range(2, length + 3)}}, again
+
+
+@pytest.mark.parametrize("words", ["EUR 8,000.00", CLAUSES[0]], ids=["amount", "sentence"])
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "random"])
+def test_an_equal_item_that_went_is_told_by_the_ids_around_it(words, ids):
+    """A tool had numbered all paragraphs of the source, and Word keeps such ids. One of the
+    equal items went, so its number is missing before the paragraph behind the list. Another
+    one is in the list of that one now."""
+    for length in (2, 3, 4):
+        source = _items([BODY[1], *[words] * length, BODY[0]], ids)
+        keys = [None, *range(length), None]
+        for gone, other in itertools.product(range(1, length + 1), repeat=2):
+            left = [n for n in range(length + 2) if n != gone]
+            edited_keys = [keys[gone] if n == other else keys[n] for n in left]
+            edited = [source[n] for n in left]
+            found, _ = match(source, edited, certain(source, edited), keys, edited_keys)
+            assert found == dict(enumerate(left)), (edited, edited_keys)
+
+
+@pytest.mark.parametrize("names", [("Anna Kalnina", "Boris Ozols", "Clara Berzina", "Diana Liepa"), CITIES[:4]], ids=["people", "cities"])
+def test_a_new_item_above_tells_that_the_ids_of_a_list_were_kept(names):
+    """The names move on, the last item went and a new one stands first. If the ids had been
+    given out again, it would have the first one."""
+    for length in (2, 3, 4):
+        source = [*_items(names[:length], KEPT), END]
+        for id in ("5EED0001", ""):
+            edited = [*_items(["Head office", *names[1:length]], [id, *KEPT]), END]
+            assert _whole(source, edited) == {**{n: n - 1 for n in range(1, length)}, length: length}, edited
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_an_item_without_an_id_among_others_that_were_given_out_again(ids):
+    """A sentence came first. One of the items behind it has no id, and its number is missing."""
+    source, texts = [*_items(map(SENTENCES["cities"], range(1, 4)), ids), END], list(map(SENTENCES["cities"], range(4)))
+    for lost in (None, 1, 2):
+        edited = [*_items(texts, ["" if n == lost else id for n, id in enumerate(ids[:4])]), END]
+        assert _whole(source, edited) == {n + 1: n for n in range(4)}, edited
+
+
+@pytest.mark.parametrize("texts", [[SENTENCES["cities"](n) for n in range(3)], ["Yes", "No", "Not applicable"], ["2025", "2026", "2027"]],
+                         ids=["sentences", "answers", "years"])
+def test_what_another_list_says_again_does_not_decide_who_traded_places(texts):
+    """All ids were kept, two items of the first list got each other's text, and the second
+    list has the same texts."""
+    traded = [texts[1], texts[0], texts[2]]
+    for line in ([], [END]):
+        source, edited = ([*_items(first, KEPT), *line, *_items(texts, KEPT[3:])] for first in (texts, traded))
+        assert _whole(source, edited) == {n: n for n in range(len(source))}, edited
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_equal_sentences_beside_each_other_are_the_same_in_order(ids):
+    """The ids were given out again after one of the others went. The list ends with two
+    equal ones, and one of these has the id that it had."""
+    for length in (1, 2, 4):
+        texts = [*map(SENTENCES["cities"], range(length)), *[SENTENCES["cities"](length)] * 2]
+        source = [*_items(texts, ids), END]
+        for gone in range(length):
+            left = [n for n in range(length + 2) if n != gone]
+            edited = [*_items([texts[n] for n in left], ids), END]
+            assert _whole(source, edited) == dict(enumerate([*left, length + 2])), edited
+
+
+@pytest.mark.parametrize("answers", [("Yes",), ("Yes", "No"), ("Yes", "No", "Not applicable")], ids=["one", "two", "three"])
+def test_a_question_moves_with_its_answers_when_the_ids_count_again(answers):
+    """All paragraphs were counted again from 1. The answers under every question read the
+    same, so neither their texts nor their ids tell which ones they are."""
+    questions = ["Is the fire exit free?", "Are the extinguishers sealed?", "Is the alarm tested every month?"]
+    size = len(answers) + 1
+    blocks = [[(question, False), *((answer, True) for answer in answers)] for question in questions]
+    for order in itertools.permutations(range(3)):
+        rows = [[("Safety inspection of the site", False), *(row for n in some for row in blocks[n]), ("Inspector on duty that day:", False)]
+                for some in (range(3), order)]
+        source, edited = ([Paragraph(text, f"{n:08X}", listed) for n, (text, listed) in enumerate(some, 1)] for some in rows)
+        found, _ = match(source, edited, certain(source, edited), [0] * len(source), [0] * len(edited))
+        truth = [0, *(1 + size * n + k for n in order for k in range(size)), 1 + 3 * size]
+        assert found == dict(enumerate(truth)), (order, found)
+
+
+def _form(answers, order, ids):
+    """Three questions with the same answers under each, between two lines, in this order."""
+    questions = ["Is the fire exit free?", "Are the extinguishers sealed?", "Is the alarm tested every month?"]
+    size = len(answers) + 1
+    rows = [(BODY[1], False), *((text, bool(k)) for question in questions for k, text in enumerate((question, *answers))), (BODY[0], False)]
+    places = [0, *(1 + size * n + k for n in order for k in range(size)), 1 + 3 * size]
+    return [Paragraph(*rows[n][:1], ids[at], rows[n][1]) for at, n in enumerate(places)], places
+
+
+@pytest.mark.parametrize("answers", [("Yes",), ("Yes", "No"), ("Yes", "No", "Not applicable")], ids=["one", "two", "three"])
+def test_a_question_that_was_cut_and_pasted_takes_its_answers_along(answers):
+    """Word keeps the ids of the others. The pasted paragraphs have new ones."""
+    size = len(answers) + 1
+    own = [f"{0x10000000 + 7919 * (n * n + 3):08X}" for n in range(20)]
+    source, _ = _form(answers, range(3), own)
+    for order in itertools.permutations(range(3)):
+        _, places = _form(answers, order, own)
+        for pasted in range(3):
+            block = range(1 + size * pasted, 1 + size * (pasted + 1))
+            if [n for n in order if n != pasted] != [n for n in range(3) if n != pasted]:
+                continue
+            ids = [f"5EED{n:04X}" if n in block else own[n] for n in places]
+            edited, _ = _form(answers, order, ids)
+            found, _ = match(source, edited, certain(source, edited), [0] * len(source), [0] * len(edited))
+            assert found == dict(enumerate(places)), (order, pasted, found)
+
+
+def test_a_question_without_ids_does_not_make_the_other_ids_wrong():
+    """A tool had numbered all paragraphs. python-docx puts a question with its answers among
+    the others and gives them no ids, so nobody numbered the paragraphs again. One answer is
+    in the list of the last one now, and the new ones are in the list where it was."""
+    source, _ = _form(("Yes", "No"), range(3), [f"{n + 1:08X}" for n in range(20)])
+    new = [Paragraph("Is the first-aid kit complete?"), Paragraph("Yes", "", True), Paragraph("No", "", True)]
+    keys = [int(n == 9) for n in range(len(source))]
+    for place, other in itertools.product((1, 4, 7, 10), (2, 3, 5, 6)):
+        edited = [*source[:place], *new, *source[place:]]
+        now = [int(n in (other, 9)) for n in range(len(source))]
+        found, _ = match(source, edited, certain(source, edited), keys, [*now[:place], 0, 0, 0, *now[place:]])
+        assert found == {n + 3 * (n >= place): n for n in range(len(source))}, (place, other, found)
+
+
+@pytest.mark.parametrize("change", ["nothing", "numbers", "added", "removed", "corrected"])
+def test_a_chapter_that_moved_past_a_form_is_found_again_without_ids(change):
+    """The clauses occur once and stand there word for word. The answers of the form occur
+    several times, and one more thing changed: the numbers of both chapters, or a clause."""
+    form = _form(("Yes", "No", "Not applicable"), range(3), [""] * 20)[0][1:-1]
+    clauses = [Paragraph(text, "", True) for text in CLAUSES[:4]]
+    numbers = ("1. ", "2. ") if change == "numbers" else ("", "")
+    source = [Paragraph(numbers[0] + "Safety inspection"), *form, Paragraph(numbers[1] + "Duties of the supplier"), *clauses]
+    first = len(form) + 1
+    chapter = [(Paragraph(numbers[0] + "Duties of the supplier"), first), *((p, first + 1 + n) for n, p in enumerate(clauses))]
+    if change == "added":
+        chapter.append((Paragraph(CLAUSES[5], "", True), None))
+    elif change == "removed":
+        del chapter[2]
+    elif change == "corrected":
+        chapter[2] = Paragraph(CLAUSES[1].replace("thirty", "sixty"), "", True), first + 2
+    rows = [*chapter, (Paragraph(numbers[1] + "Safety inspection"), 0), *((p, 1 + n) for n, p in enumerate(form))]
+    for some, places in ((source, rows), ([p for p, _ in rows], None)):  # and the other way round
+        edited = [p for p, _ in rows] if places else source
+        found, _ = match(some, edited, certain(some, edited), [0] * len(some), [0] * len(edited))
+        truth = {n: m for n, (_, m) in enumerate(rows) if m is not None}
+        truth = truth if places else {m: n for n, m in truth.items()}
+        assert found.items() <= truth.items(), found
+        same = {n for n, m in truth.items() if edited[n].text == some[m].text and edited[n].text in CLAUSES}
+        assert same <= found.keys(), (change, bool(places), found)
+
+
+def test_chapters_with_the_same_list_trade_places_with_their_items():
+    headings = ("Chapter one: the office on the ground floor", "Chapter two: the storage in the basement")
+    source = _items([BODY[1], headings[0], *CLAUSES[:3], headings[1], *CLAUSES[:3], BODY[0]], COUNTED)
+    edited = _items([BODY[1], headings[1], *CLAUSES[:3], headings[0], *CLAUSES[:3], BODY[0]], COUNTED)
+    assert _whole(source, edited) == dict(enumerate([0, 5, 6, 7, 8, 1, 2, 3, 4, 9]))
+
+
+@pytest.mark.parametrize("reworded", ["Keep all signed certificates from the vendor.", "Subject to written approval by the board."],
+                         ids=["half-of-the-words", "other-words"])
+def test_a_list_that_was_pasted_once_more_does_not_take_the_place_of_the_old_one(reworded):
+    """The copy has new ids. One item of the old list got other words, so its old ones stand
+    in the copy only."""
+    for length in (2, 3, 5):
+        source = [*_items(CLAUSES[:length], KEPT), END]
+        for n in range(length):
+            old = [*CLAUSES[:n], reworded, *CLAUSES[n + 1:length]]
+            for line in ([], [END]):
+                edited = [*_items(old, KEPT), *line, *_items(CLAUSES[:length], [f"5EED{k:04X}" for k in range(length)]), *([] if line else [END])]
+                found = _whole(source, edited)
+                assert found == {**{k: k for k in range(length)}, edited.index(END): length}, (edited, found)
+
+
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "given-out-again"])
+def test_an_item_with_entirely_other_words_is_not_found_by_an_id_that_was_given_out_again(ids):
+    """One item went or a paragraph came, and one or two others were translated. Nobody can
+    tell which ones they were, but the id is that of another one."""
+    german = ("Im Labor ist ein Kittel zu tragen.", "Unterlagen lange aufbewahren.", "Rechnungen binnen Monatsfrist begleichen.")
+    source = _items([BODY[1], *CLAUSES[:4], BODY[0]], ids)
+    for changed in ((1,), (2,), (3,), (1, 2), (2, 3), (3, 4)):
+        texts = [german[changed.index(n)] if n in changed else p.text for n, p in enumerate(source)]
+        for gone in (n for n in range(1, 5) if n not in changed):
+            left = [n for n in range(6) if n != gone]
+            reliable, _ = match(source, (edited := _items([texts[n] for n in left], ids)), certain(source, edited), [0] * 6, [0] * 5)
+            assert reliable.items() <= dict(enumerate(left)).items(), (edited, reliable)
+        edited = _items([texts[0], "Please read these rules carefully.", *texts[1:]], ids)
+        reliable, _ = match(source, edited, certain(source, edited), [0] * 6, [0] * 7)
+        assert reliable.items() <= {n + (n > 0): n for n in range(6)}.items(), (edited, reliable)
+
+
+def test_reworded_paragraphs_are_not_all_read_again_for_each_one(monkeypatch):
+    """20,000 of them took 9 seconds: each one looked at all the others."""
+    in_place, reads = paragraph_matching._Signs._in_place, []
+
+    class Pairs(dict):
+        def values(self):
+            reads.append(len(self))
+            return super().values()
+
+    monkeypatch.setattr(paragraph_matching._Signs, "_in_place", lambda signs: tuple(map(Pairs, in_place(signs))))
+    count = 300
+    source, edited = ([Paragraph(f"Deliver form {n} to the office{end}.", f"{0x10000000 + 7919 * n:08X}", True) for n in range(count)]
+                      for end in ("", " now"))
+    assert _whole(source, edited) == {n: n for n in range(count)}
+    assert count <= sum(reads) < 5 * count
+
+
+def test_nothing_but_the_ids_moved_on():
+    """The ids count through several parts of the file, and one paragraph more came before
+    this one."""
+    for ids in (COUNTED, KEPT):
+        for length in (2, 3, 7):
+            texts = [SENTENCES["cities"](n) for n in range(length)]
+            source, edited = ([*_items(texts, ids[shift:]), Paragraph(BODY[0], "5EED0001")] for shift in (2, 3))
+            assert _whole(source, edited) == {n: n for n in range(length + 1)}
 
 
 def test_an_item_that_replaced_another_one_is_new():

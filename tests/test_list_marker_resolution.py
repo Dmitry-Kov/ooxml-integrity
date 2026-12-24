@@ -598,6 +598,33 @@ def test_items_are_found_again_when_one_came_first_and_ids_are_counted(
         assert report.exit_code == bool(expected)
 
 
+@pytest.mark.parametrize(("before", "after", "expected"), [
+    # (text, list, id): all ids were kept, each year became the next one, and an item went or came.
+    ([("2021", 2, "A"), ("2022", 3, "B"), ("2023", 2, "C")], [("2022", 3, "A"), ("2024", 2, "C")], 1),
+    ([("2021", 3, "A"), ("2022", 2, "B"), ("2023", 2, "C")], [("2022", 3, "A"), ("2024", 2, "C")], 0),
+    ([("2021", 2, "A"), ("2022", 2, "B"), ("2023", 3, "C")],
+     [("2022", 2, "A"), ("2023", 2, "D"), ("2024", 3, "B"), ("2025", 3, "C")], 1),
+    # The ids were given out again. The first item had other words and went, one like the others came last.
+    ([("", 3, "1"), ("2021", 2, "2"), ("2022", 2, "3")], [("2021", 3, "1"), ("2022", 2, "2"), ("2023", 2, "3")], 1),
+    ([("", 2, "1"), ("2021", 3, "2"), ("2022", 2, "3")], [("2021", 3, "1"), ("2022", 2, "2"), ("2023", 2, "3")], 0),
+    # Two items of a list that counts traded places, each with its marker, or one more is damaged.
+    ([("2021", 3, "1"), ("2022", 2, "2"), ("2023", 2, "3")], [("2022", 2, "1"), ("2021", 3, "2"), ("2023", 2, "3")], 0),
+    ([("2021", 3, "1"), ("2022", 2, "2"), ("2023", 2, "3")], [("2022", 2, "1"), ("2021", 3, "2"), ("2023", 3, "3")], 1),
+], ids=["one-went", "one-went-clean", "one-came", "one-alike-came", "one-alike-came-clean", "traded-clean", "traded"])
+def test_a_row_of_years_moves_on_while_other_things_happen(base_docx, tmp_path, before, after, expected):
+    """An empty paragraph and another line behind the list keep their own ids."""
+    ids = {name: f"{7919 * (n * n + 5):08X}" for n, name in enumerate("ABCD")} | {name: f"{int(name):08X}" for name in "123"}
+    behind = "".join(f'<w:p xmlns:w14="{W14}" w14:paraId="{id}">{text}</w:p>' for id, text in (
+        ("5EED0001", ""), ("7E503305", "<w:r><w:t>All deliveries require a receipt.</w:t></w:r>")))
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", {2: [GOOD], 3: [BAD]}, *(
+        listed(f"Fees and expenses for the year {year}" if year else "Collect signed certificates from the vendor.", number, 0, ids[id])
+        for year, number, id in rows), behind) for n, rows in enumerate((before, after)))
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
+        assert report.exit_code == bool(expected)
+
+
 @pytest.mark.parametrize("last_id", ["7E503305", ""], ids=["last-id", "no-last-id"])
 @pytest.mark.parametrize(("ids", "cities", "before", "after", "expected"), [
     # One comes first. The last item, or the first one, always read so.

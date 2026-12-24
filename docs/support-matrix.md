@@ -224,18 +224,37 @@ source defines both a marker and its spelled-out text, the paragraphs of the
 edited file are found again in the source, by their text, their `w14:paraId`,
 their list and then their place, and the marker they had there decides, item by
 item. Lists and the levels of a list may be renumbered, ids may be missing or new,
-and items may be added, removed or take over the text of another one. Without ids,
-repeated texts and names that move on side by side can stay ambiguous. Short labels
-such as `2025` and `2026` can also stay so with ids, when those count from 1 or were
-given out again after a paragraph came or went. So can two items that trade texts with
-nothing in common. The result can then be a false ERROR or a miss. How long a list is
-makes no difference, nor does one id that was lost or replaced, nor a new paragraph
-without an id. A text of more than three words that another paragraph had, word for word,
-is that paragraph, whatever its id says. When such sentences differ in a word or two, that
-holds as long as every old one is still there, or every one there is an old one.
-Otherwise they can be labels that moved on, and the ids decide. They also decide when two
-of them traded places, unless they count from 1. An item that alone got other words and
-another id or none counts as a new one.
+and items may be added, removed or take over the text of another one. How long a list
+is makes no difference, nor does one id that was lost or replaced, nor a new paragraph
+without an id.
+
+Where the texts and the ids of some paragraphs disagree, both readings are weighed: the
+ids were kept and the texts changed under them, or the ids were given out again and each
+text is the paragraph it was. The one with fewer changes counts, and the ids where both
+need as many. An item that came, went, moved or got other words is one change. So is a
+whole row of labels that moved on, as when each year becomes the next one, and a list that
+was pasted once more. A text of more than three words is not taken for typed again in
+another place, unless the texts of a row differ in at most two words or several items share
+it. Words are counted as a reader does, in any script: an amount is one, also as
+`1 234 567,89`, and so are two Chinese or Japanese characters. Answers that occur under
+several questions go with the question beside them.
+
+Some files can come from two edits, and then the answer can be a false ERROR, a wrong
+number or a miss:
+
+- without ids, repeated texts and names that move on side by side;
+- labels of up to three words, such as `2025`, when ids were given out again after a
+  paragraph came or went;
+- items that stand in another order, when the old ids were given out again in their old
+  order. Ids that only count, as in 1, 2, 3, are seen to be new, except where two short
+  labels that are alike traded places;
+- a row that moved on and whose last item went. It reads as if the first one went;
+- a sentence that came first when the old ids were given out again and the last item has
+  none. It reads as a row that moved on;
+- two copies of a sentence, one of them reworded. The other one counts as the old item;
+- items with numbers typed by hand that moved, when ids that count were given out again;
+- an item that alone got other words and another id or none. It counts as a new one.
+
 [Rules](../evidence/docx-list-marker-matching/README.md),
 [items](../evidence/docx-list-marker-items/README.md),
 [names](../evidence/docx-list-marker-names/README.md),
@@ -243,7 +262,8 @@ another id or none counts as a new one.
 [long rows](../evidence/docx-list-marker-rows/README.md),
 [lost ids](../evidence/docx-list-marker-partial-ids/README.md),
 [new paragraphs](../evidence/docx-list-marker-new-paragraphs/README.md),
-[similar sentences and limits](../evidence/docx-list-marker-similar-sentences/README.md). Which branch Word
+[similar sentences](../evidence/docx-list-marker-similar-sentences/README.md),
+[two readings and limits](../evidence/docx-list-marker-two-readings/README.md). Which branch Word
 reads depends on [the namespaces it was asked about](../evidence/word-choice-branches/README.md).
 If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.
