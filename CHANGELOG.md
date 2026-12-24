@@ -31,6 +31,7 @@
   is an error although another revision has a space beside it,
   [however wide that one is](evidence/docx-revision-space-widths/README.md) and
   [however many stand in a row](evidence/docx-revision-space-order/README.md).
+  One that stayed is none, [whatever words stand around it](evidence/docx-revision-space-rows/README.md) now.
   The order of the notes in the file does not affect the result, also
   when some notes were edited with tracking and others without.
 - `FID018` also reports a pending revision that [holds other text or stands in

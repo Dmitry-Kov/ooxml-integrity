@@ -1331,7 +1331,9 @@ def _met(before, after):
     only a reader who rejects everything finds that out.
 
     An independent reading of what `revision_borders` does. It needs no matching:
-    every character has a name.
+    every character has a name. Two ordinary characters with nothing of a revision
+    between them stand together for every reader: "offers" for "offer" before a
+    deletion is no word that ran into another one.
     """
     def changes(rejected):
         """(lost or gained, for the same two characters, places of the edited text)"""
@@ -1340,18 +1342,24 @@ def _met(before, after):
         across = {name: n for n, told in enumerate(old) for name in told.crossed}
         ends = lambda n: 0 < n < len(old)  # noqa: E731
         for x, y in zip(new, new[1:]):
-            were = []  # was there a space where each of the two, or what is left out, stood?
+            # A pending space alone that separated nothing for this reader before is still the
+            # only one there: other ordinary words around it touch as those before did.
+            alone = [across[name] for name in y.crossed if name.startswith("piece") and name in across]
+            stays = any(ends(n) and not old[n].apart for n in alone)
+            were, missed = [], []  # was there a space where each of the two, or what is left out, stood?
             for told, step in ((x, 1), (y, 0)):
                 if told.name in at:
                     n = at[told.name] + step
                     if ends(n) or told.pending:
                         were.append(not ends(n) or old[n].apart)
+                        missed.append(were[-1] and (told.pending or not stays))
             beside = list(were)
             for name in y.crossed:
                 n = across.get(name, 0)
                 were.append(not ends(n) or old[n].apart)
+                missed.append(were[-1])
             alike = x.name in at and at.get(y.name) == at[x.name] + 1
-            if any(were) and not y.apart:
+            if any(missed) and not y.apart and (x.pending or y.pending or y.crossed):
                 yield True, alike, y.places
             elif were and not any(beside or were) and y.apart:
                 yield False, alike, y.spaces
@@ -1403,6 +1411,296 @@ def _edited_beside_revisions(rng, pieces, letters):
         if kind != "p" and rng.random() < 0.1:
             out.append(("p", "", word(), ""))
     return out
+
+
+def _marked(text):
+    """ "[x]" is inserted by A, "{x}" by B, "<x>" deleted by A."""
+    kinds = {"[": ("ins", "A"), "{": ("ins", "B"), "<": ("del", "A")}
+    return [(*kinds[part[0]], part[1:-1]) if part[0] in kinds else ("p", "", part)
+            for part in re.findall(r"\[[^]]*\]|\{[^}]*\}|<[^>]*>|[^[{<]+", text)]
+
+
+GONE, KEPT = True, False
+
+
+@pytest.mark.parametrize(("before", "after", "gone"), [
+    # The space of a pending word, and another pending one behind the word beside it.
+    ("the [final ]offer[ today] expires on Tuesday", "the [final]price[ today] expires on Friday", GONE),
+    ("the [final ]offer[ today] expires on Tuesday", "the [final ]price[today] expires on Friday", GONE),
+    ("the [final ]offer{ today} expires on Tuesday", "the [final]price{ today} expires on Friday", GONE),
+    ("the [final ]offer made in May[ today] expires", "the [final]price set for June[ today] ends", GONE),
+    ("any[ ]one[ listed] on Tuesday", "any[ ]item[listed] on Friday", GONE),
+    ("a [re]new[ ]fees list on Tuesday", "a [re ]old[ ]fees list on Friday", GONE),
+    ("the [final ]offer[ today] expires on Tuesday", "the [final ]price[ today] expires on Friday", KEPT),
+    ("the [final ]offer[ today] expires on Tuesday", "the [final] price[ today] expires on Friday", KEPT),
+    ("the [final ]offer[ today] expires on Tuesday", "the [final  today] expires on Friday", KEPT),
+    ("any[ ]one for you on Tuesday", "anyitem[ ] for you on Friday", KEPT),
+    # Behind words that stayed another one was divided by a new word, or stands alone now.
+    ("any[ ]one at the desk. Confirm[  ]your choice", "anitem at the desk. Confirm[ ]also[ ]your choice", GONE),
+    ("any[ ]one at the desk [final offer] items", "anitem at the desk [final] or[ ]best [offer] items", GONE),
+    ("any[ ]one at the desk. Confirm[  ]your choice", "an[ ]item at the desk. Confirm[ ]also[ ]your choice", KEPT),
+    ("any[ ]one[ listed] at the desk on Tuesday", "anitem[ ]new [listed] at the desk on Friday", KEPT),
+    # Two words that both stayed were closed up.
+    ("any[ ]one.[  ]Please confirm on Tuesday", "anyone.[ ]Then[ ]Please confirm on Friday", GONE),
+    ("any< >one.<  >Please confirm on Tuesday", "anyone.< >Then< >Please confirm on Friday", GONE),
+    # A pending word has more whitespace beside it, but not as much as the wide one had.
+    ("any[   ]one[ listed] on Tuesday", "anyitem[  listed] on Friday", GONE),
+    ("any[  ]one [ listed] in the table on Tuesday", "anyitem[  listed] in the table on Friday", GONE),
+    ("the [listed ]one[   ]item on Tuesday", "the [listed  ]anyproduct on Friday", GONE),
+    ("any[   ]one[ listed] on Tuesday", "any[ ]item[ listed] on Friday", KEPT),
+    ("any[ ]one[ listed] on Tuesday", "any[  listed] on Friday", KEPT),
+])
+def test_a_pending_space_that_is_gone_is_not_another_one(before, after, gone):
+    assert _spaces_changed(_marked(f"You may choose {before}"), _marked(f"You may choose {after}")) is gone
+
+
+@every_story
+@pytest.mark.parametrize(("before", "lost", "kept"), [
+    ("the [final ]offer[ today] expires on Tuesday", "the [final]price[ today] expires on Friday",
+     "the [final ]price[ today] expires on Friday"),
+    ("the [final ]offer{ today} expires on Tuesday", "the [final]price{ today} expires on Friday",
+     "the [final ]price{ today} expires on Friday"),
+    ("any[   ]one[ listed] in May", "anyitem[  listed] in June", "any[   ]item[ listed] in June"),
+], ids=["one-author", "two-authors", "less-than-it-was-wide"])
+def test_a_pending_space_that_is_gone_is_an_error_in_every_story(compared, story, before, lost, kept):
+    def text(marked):
+        return "".join(run(part) if kind == "p" else revision(kind, part, number=n, author=author)
+                       for n, (kind, author, part) in enumerate(_marked(f"Please note for our records that {marked}"), 3))
+
+    assert compared(story, text(before), text(lost)) == MISSING
+    assert compared(story, text(before), text(kept)) == CHANGED
+
+
+@pytest.mark.parametrize(("before", "after", "joined"), [
+    # The lone space met the one of "due" on its left, not that of "now".
+    ("the amount[ due],[ ] payable[ now] by the buyer", "the amount[ due ]owed[ now] by the seller", True),
+    ("the amount[ due],[ ] payable[ now] by the buyer", "the amount[ due ] owed[ now] by the seller", False),
+    ("any[ other]one[ ] item[ listed]in the table", "any[ other][ ] product[ listed]in the list", False),
+    ("any[ other]one[ ] item[ listed]in the table", "any[ other][ ]product[ listed]in the list", True),
+    # A word was typed into the first of two, and the word between them replaced.
+    ("Sign here.[  ]Please [ ]return the form", "Sign here.[ ]Then[ ]kindly [ ]return the page", False),
+    ("Sign here.[  ]Please [ ]return the form", "Sign here.[ ]Then[ ]kindly[ ]return the page", True),
+    ("any[ final ]offer [ ]expires on Tuesday", "any[ final] revised[ ]price [ ]expires on Friday", False),
+    ("any[ final ]offer [ ]expires on Tuesday", "any[ final] revised[ ]price[ ]expires on Friday", True),
+])
+def test_all_pending_spaces_of_a_row_stand_in_the_same_order(before, after, joined):
+    """Nothing pending is gone. What counts is the ordinary space beside each of them:
+    without it two words run together once the insertions are rejected."""
+    assert _spaces_changed(_marked(before), _marked(after)) is joined
+
+
+@pytest.mark.parametrize("wider", [None, 0, 1, 2], ids=["alone", "beside-a-word", "one-wider", "two-wider"])
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+def test_every_short_row_of_pending_spaces(one, wider):
+    """Up to three spaces between other words than before, and in most rows a pending word
+    behind them that has a space of its own. Each is there when they fit into the places in
+    the same order. One can be narrower. Two are in one place only when it is as wide as
+    both were, and one is beside the pending word only when that has so much more now."""
+    def row(widths, words, end):
+        return _marked("".join(f"{word}{one[0]}{' ' * width}{one[1]}" for word, width in zip(words, widths)) + end)
+
+    def fits(old, new):
+        """Whether the first of the new places holds none, one or more of the old spaces, and so on."""
+        if not old or not new:
+            return sum(old) <= (wider or 0)
+        return any(count < 2 or sum(old[:count]) <= new[0] for count in range(len(old) + 1) if fits(old[count:], new[1:]))
+
+    rows = [widths for count in (1, 2, 3) for widths in itertools.product((1, 2, 3), repeat=count)]
+    ends = [f"{last}{one[0]}{' ' * width}due{one[1]} for all" if width else f"{last} for all"
+            for last, width in (("jkl", 0 if wider is None else 1), ("vwx", 0 if wider is None else 1 + wider))]
+    seen = Counter()
+    for old, new in itertools.product(rows, repeat=2):
+        before, after = row(old, ("abc", "def", "ghi"), ends[0]), row(new, ("mno", "pqr", "stu"), ends[1])
+        # All of it is there: then it only stands in other places between the new words.
+        there = fits(old, new) or sum(old) <= sum(new) + (wider or 0)
+        assert _spaces_changed(before, after) is not there, (old, new)
+        seen[there] += 1
+    assert min(seen.values()) > 100
+
+
+@every_story
+@pytest.mark.parametrize(("before", "after", "joined"), [
+    ("Please check the offer< today>.", "Please check the offers< today>.", False),
+    ("Please check the contract <today>", "Please check the contracts <today>", False),
+    ("<Please >check the contract", "<Please >recheck the contract", False),
+    ("Users log< >in with a password", "Users logs< >in with a password", False),
+    # With the space gone, or a word typed onto the deleted one, only rejecting joins them.
+    ("Please check the offer< today>.", "Please check the offers<today>.", True),
+    ("Review the <original> contract today", "Review the <original>sales contract today", True),
+    ("Review the <original> contract today", "Review the signed<original> contract today", True),
+], ids=["ending", "ending-and-space", "prefix", "deleted-space", "space-gone", "typed-behind", "typed-before"])
+def test_another_form_of_the_word_beside_a_deletion_is_a_rewording(compared, story, before, after, joined):
+    def text(marked):
+        return "".join(run(part) if kind == "p" else revision(kind, part, number=n, author=author)
+                       for n, (kind, author, part) in enumerate(_marked(marked), 3))
+
+    assert compared(story, text(before), text(after)) == (MISSING if joined else CHANGED)
+
+
+@pytest.mark.parametrize(("before", "after", "missed"), [
+    # A sum, a bracket or a sentence typed onto a deleted text whose own space is gone.
+    ("The buyer pays <always >on the first day.", "The buyer pays <always>\u20ac 20 on the first day.", True),
+    ("The buyer signs< always> on the first day.", "The buyer signs (in ink)<always> on the first day.", True),
+    ("The buyer pays <20 \u20ac >net on delivery.", "The buyer pays <20 \u20ac>only net on delivery.", True),
+    ("The fee is due. <The buyer pays it. >Interest accrues.", "The fee is due. <The buyer pays it.>Note this. Interest accrues.", True),
+    ("The price < \u2013 net \u2013 >includes freight.", "The price < \u2013 net \u2013>always includes freight.", True),
+    ("The fee is due. <The buyer pays it.> Interest accrues.", "The fee is due. <The buyer pays it.>Rent accrues.", True),
+    # Nobody misses a space there.
+    ("The buyer pays <always >on the first day.", "The buyer pays <always>, on the first day.", False),
+    ("The buyer pays <always >on the first day.", "The buyer pays <always>) on the first day.", False),
+    ("The buyer signs< always> on the first day.", "The buyer signs (<always> on the first day.", False),
+    ("The buyer signs< always> on the first day.", "The buyer signs non-<always> on the first day.", False),
+    ("The buyer pays <always >on the first day.", "The buyer pays <always >\u20ac20 on the first day.", False),
+    ("\u7532\u65b9<\u5e94 >100 \u5143\u652f\u4ed8", "\u7532\u65b9<\u5e94>\u7acb\u5373\u4ee5 100 \u5143\u652f\u4ed8", False),
+], ids=["sum", "bracket", "word-behind-a-sum", "sentence", "dash", "ordinary-space", "comma", "closing-bracket", "opening-bracket", "hyphen",
+        "kept", "chinese"])
+def test_signs_are_joined_to_a_word_as_a_reader_sees_them(before, after, missed):
+    """Only a reader who rejects the deletion sees "always\u20ac 20" or "due.Rent"."""
+    assert _spaces_changed(_marked(before), _marked(after)) is missed
+
+
+@every_story
+@pytest.mark.parametrize(("before", "lost", "kept"), [
+    # What a reader who accepts sees at the other end of a deletion is no word that ran into another one.
+    ("The rent is paid< in cash> on the first day.", "The rent is paid monthly<in cash>, on the first day.",
+     "The rent is paid monthly< in cash>, on the first day."),
+    ("All <paper >records are kept for seven years.", "All (<paper>digital) records are kept for seven years.",
+     "All (<paper >digital) records are kept for seven years."),
+    ("The <Supplier >[Contractor ]shall repair any part.", "The \u201c<Supplier>[Contractor ]or agent\u201d shall repair any part.",
+     "The \u201c<Supplier >[Contractor ]or agent\u201d shall repair any part."),
+    # The own space of an insertion is gone, also where every reader who accepts sees that.
+    ("The fee is[ not] refundable.", "The fee is still[not] refundable.", "The fee is still[ not] refundable."),
+    ("The report is due [in writing ]by Friday.", "The report is due [in writing]at the latest by Friday.",
+     "The report is due [in writing ]at the latest by Friday."),
+    ("The[ final] offer stands until May.", "The new[final] offer stands until May.", "The new[ final] offer stands until May."),
+], ids=["comma", "brackets", "quotation-marks", "before", "behind", "article"])
+def test_a_word_or_a_sign_typed_beside_a_revision_does_not_hide_that_its_space_is_gone(compared, story, before, lost, kept):
+    def text(marked):
+        return "".join(run(part) if kind == "p" else revision(kind, part, number=n, author=author)
+                       for n, (kind, author, part) in enumerate(_marked(marked), 3))
+
+    assert compared(story, text(before), text(lost)) == MISSING
+    assert compared(story, text(before), text(kept)) == CHANGED
+
+
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+@pytest.mark.parametrize(("before", "after"), [
+    # Words trade places behind it, whatever stands before it.
+    ("Total:[ ]EUR 500", "Total:[ ]500 EUR"),
+    ("Agenda:[ ]budget, staff, rent, others", "Agenda:[ ]staff, budget, rent, others"),
+    ("The fee is due within 30[ ]days or weeks of receipt.", "The fee is due within 30[ ]weeks or days of receipt."),
+    ("The[ ]final and binding offer is attached.", "The[ ]binding and final offer is attached."),
+    # One word was taken out there.
+    ("The fee is due within 30[ ]calendar days of receipt by us.", "The fee is due within 30[ ]days of receipt by you."),
+    ("The invoice is due.[ ]Please confirm the receipt.", "The invoice is payable.[ ]confirm the receipt."),
+    # The new word begins like a small one that was there.
+    ("The fee is due within 30[ ]days of receipt.", "The fee is due within 30[ ]office hours after receipt."),
+    ("The[ ]owner of the flat pays the rent.", "The[ ]official flat owner pays the rent."),
+    # The old words were typed once more in another place.
+    ("The fee is due within 30[ ]days of receipt.", "The fee is due within 60[ ]days instead of 30 days of receipt."),
+    ("The price is EUR[ ]500 per unit.", "The price is CHF[ ]600 instead of EUR 500 per unit."),
+    ("See Clause[ ]4 of the lease.", "See Clause 4 of the contract and Clause[ ]5 of the lease."),
+    ("The rate is 5[ ]% per year.", "The rate rises from 5 % to 7[ ]%, payable per year."),
+])
+def test_a_pending_space_that_stays_separates_whatever_stands_around_it(one, before, after):
+    """It was the only one between the words around it, so these touched for one reader before
+    as well. Without it they touch for everybody."""
+    before, after = (text.replace("[", one[0]).replace("]", one[1]) for text in (before, after))
+    assert not _spaces_changed(_marked(before), _marked(after))
+    assert _spaces_changed(_marked(before), _marked(after.replace(f"{one[0]} {one[1]}", "")))
+
+
+@pytest.mark.parametrize(("before", "after"), [
+    # An ordinary space stood there as well.
+    ("Pay the fee [ ]within 30 days or weeks.", "Pay the fee[ ]within 30 weeks or days."),
+    # A new word in brackets: "(sales)" is one word, and "originalsales" is not.
+    ("Review the <original> contract today.", "Review the (<original>sales) contract today."),
+    # The space went from between two words that stayed to two others.
+    ("Take any[ ]one of the two offers.", "Take any one[ ]of the two offers."),
+    # The word went that kept two revisions apart.
+    ("The fee is due<now>[ ]today <by noon >only.", "The fee is due<now>[ ]<by noon >only."),
+])
+def test_an_ordinary_space_beside_a_revision_is_still_missed(before, after):
+    assert _spaces_changed(_marked(before), _marked(after))
+
+
+@every_story
+@pytest.mark.parametrize(("before", "lost", "kept"), [
+    ("The[ final] offer stands.", "The price is fixed. The[final] offer stands.", "The price is fixed. The[ final] offer stands."),
+    ("The buyer accepts the[ final] offer.", "The buyer accepts the terms and the[final] offer.",
+     "The buyer accepts the terms and the[ final] offer."),
+    ("The fee is due[ today]. The[ net] price is fixed.", "The fee is due[ today]. The seller agrees. The[net] price is fixed.",
+     "The fee is due[ today]. The seller agrees. The[ net] price is fixed."),
+], ids=["sentence", "phrase", "between-two"])
+def test_the_word_beside_a_revision_is_the_old_one_when_it_was_typed_again(compared, story, before, lost, kept):
+    """The new sentence begins with "The" as well. The insertion lost its space beside the
+    old one, and accepting gives "Thefinal"."""
+    def text(marked):
+        return "".join(run(part) if kind == "p" else revision(kind, part, number=n, author=author)
+                       for n, (kind, author, part) in enumerate(_marked(marked), 3))
+
+    assert compared(story, text(before), text(lost)) == MISSING
+    assert compared(story, text(before), text(kept)) == CHANGED
+
+
+@pytest.mark.parametrize(("before", "after"), [
+    ("Any[ ]one may sign the form.", "Any one may object. Any[ ]one may sign the form."),
+    ("The fee is due within 30[ ]days of receipt.", "The fee is due within 30 days of the order or 30[ ]days of receipt."),
+    ("The web< >site lists all prices.", "The website is new. The web< >site lists all prices."),
+    ("The fee is due within 30[ ]days of receipt.", "The fee is due within 30[ ]days of receipt or 30 days of the order."),
+    # One space of two is left where a word was taken out, and nothing runs together.
+    ("The invoice is due.[  ]Please [kindly ]confirm the receipt.", "The invoice is due.[ ][kindly ]confirm the receipt."),
+    ("The invoice is due.[  ]Please [kindly ]confirm the receipt.", "The invoice is due.[  ][kindly ]confirm the receipt."),
+], ids=["any-one", "thirty-days", "website", "behind", "narrower", "taken-out"])
+def test_a_pending_space_tells_which_of_two_equal_words_is_the_old_one(before, after):
+    """The same words were typed once more in front of a pending space, which stayed where it was."""
+    assert not _spaces_changed(_marked(before), _marked(after))
+    assert _spaces_changed(_marked(before), _marked(re.sub(r"\[ +\](?!\[)|< >", "", after).replace("[  ][", "[").replace("[ ][", "[")))
+
+
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+@pytest.mark.parametrize(("before", "after"), [
+    ("payment[  ]garden[ ]orchid[ ]window", "bridge[  ]shipment[  ]colour"),
+    ("ownership[  ]garden[ ]velvet[ ]window", "bridge[  ]membership[  ]colour"),
+], ids=["payment-shipment", "ownership-membership"])
+def test_letters_that_other_words_share_do_not_tell_that_a_space_is_gone(one, before, after):
+    """All the spaces are there, two of them in one place now. That "shipment" stands behind
+    the first one and "payment" stood before it says nothing: they are two words."""
+    before, after = (text.replace("[", one[0]).replace("]", one[1]) + " by Friday" for text in (before, after))
+    assert not _spaces_changed(_marked(before), _marked(after))
+    assert _spaces_changed(_marked(before), _marked(after.replace(f"{one[0]}  {one[1]}colour", f"{one[0]} {one[1]}colour")))
+
+
+def test_a_joint_is_read_once_however_long_the_revision_in_it_is(monkeypatch):
+    """Every space between 8,000 deleted words belonged to another revision: that took 5.6
+    seconds, as each of them read the whole text again."""
+    read, reads = revision_borders._Reading._read, []
+
+    class Spans(tuple):
+        def __iter__(self):  # each position of a joint is looked at
+            reads.append(sum(right - left for left, right in super().__iter__()))
+            return super().__iter__()
+
+    def counted(reading, place):
+        found = read(reading, place)
+        reads.append(sum(right - left for left, right in found.spans))
+        return found._replace(spans=Spans(found.spans))
+
+    monkeypatch.setattr(revision_borders._Reading, "_read", counted)
+    count = 400
+    between = [piece for _ in range(count) for piece in (("del", "A", "word"), ("ins", "B", " "))]
+    typed = [piece for n in range(count) for piece in ((("ins", "A", "word "),) if n % 10 else (("ins", "A", "word "), ("p", "", "or ")))]
+    for before, after in ((between, between), ([("ins", "A", "word " * count)], typed)):
+        reads.clear()
+        assert not _spaces_changed([("p", "", "Report "), *before, ("p", "", " on Tuesday")],
+                                   [("p", "", "Report "), *after, ("p", "", " on Friday")])
+        assert sum(reads) < 20 * len("word") * count  # and more than a million when each looks at all
+    # Two reviewers deleted all of it, and the space before it is gone. Whoever accepts sees that.
+    reads.clear()
+    deleted_by_two = [("del", "B" if kind == "ins" else "A", text) for kind, _, text in between]
+    assert not _spaces_changed([("p", "", "Report "), *deleted_by_two, ("p", "", "now on Tuesday")],
+                               [("p", "", "Report"), *deleted_by_two, ("p", "", "now on Friday")])
+    assert 0 < sum(reads) < 20 * len("word") * count
 
 
 def test_words_run_together_only_where_the_checker_says_so():
@@ -1609,8 +1907,26 @@ def test_the_work_is_bounded_and_past_the_bound_every_note_is_a_loss(monkeypatch
     monkeypatch.setattr(fidelity, "_MAX_REWORDED_CHARACTERS", 100)
     assert matched(source, output)[1] == Counter()
     monkeypatch.undo()
+    # Three notes with three each: every comparison reads some 150 characters.
+    monkeypatch.setattr(fidelity, "_MAX_COMPARED_CHARACTERS", 1_000)
+    assert matched(source, output)[1] == Counter()
+    monkeypatch.undo()
     monkeypatch.setattr(fidelity, "_MAX_REWORDED_PAIRS", 8)
     assert matched(source, output)[1] == Counter()
+
+
+def test_a_note_is_read_once_for_all_comparisons(monkeypatch):
+    """Seventy long notes with the same pending word: each comparison read both again."""
+    made = Counter()
+    for name in ("_Reading", "_Whitespace", "_entries"):
+        def counted(text, *how, name=name, real=getattr(revision_borders, name)):
+            made[name] += 1
+            return real(text, *how)
+        monkeypatch.setattr(revision_borders, name, counted)
+    source, output = ([note(run(f"See annex {n} of the ") + ins("registered ") + run(f"{word} in Riga")) for n in range(9)]
+                      for word in ("office", "branch"))
+    assert sum(matched(source, output)[1].values()) == 9
+    assert made == {"_Reading": 36, "_Whitespace": 18, "_entries": 18}  # and not for each of the 81 pairs
 
 
 def test_equal_notes_are_compared_and_kept_once():

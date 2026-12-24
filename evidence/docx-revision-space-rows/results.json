@@ -1,0 +1,112 @@
+{
+  "python": "3.12.16",
+  "longest": 5,
+  "lines": {
+    "ins": {
+      "no pending space is gone | a wide space is divided": {
+        "WARN": 65
+      },
+      "no pending space is gone | a word is taken out": {
+        "WARN": 984
+      },
+      "no pending space is gone | a word is typed": {
+        "WARN": 10252
+      },
+      "no pending space is gone | nothing else": {
+        "WARN": 436
+      },
+      "one is gone | a wide space is divided": {
+        "ERROR": 52
+      },
+      "one is gone | a word is taken out": {
+        "ERROR": 280
+      },
+      "one is gone | a word is typed": {
+        "ERROR": 9872
+      },
+      "one is gone | nothing else": {
+        "ERROR": 514
+      },
+      "one is gone, and the others could hold it | a wide space is divided": {
+        "ERROR": 118,
+        "WARN": 94
+      },
+      "one is gone, and the others could hold it | a word is typed": {
+        "ERROR": 160,
+        "WARN": 496
+      }
+    },
+    "del": {
+      "no pending space is gone | a wide space is divided": {
+        "WARN": 65
+      },
+      "no pending space is gone | a word is taken out": {
+        "WARN": 984
+      },
+      "no pending space is gone | a word is typed": {
+        "WARN": 10252
+      },
+      "no pending space is gone | nothing else": {
+        "WARN": 436
+      },
+      "one is gone | a wide space is divided": {
+        "ERROR": 52
+      },
+      "one is gone | a word is taken out": {
+        "ERROR": 280
+      },
+      "one is gone | a word is typed": {
+        "ERROR": 9872
+      },
+      "one is gone | nothing else": {
+        "ERROR": 514
+      },
+      "one is gone, and the others could hold it | a wide space is divided": {
+        "ERROR": 112,
+        "WARN": 100
+      },
+      "one is gone, and the others could hold it | a word is typed": {
+        "ERROR": 128,
+        "WARN": 528
+      }
+    },
+    "sentences": {
+      "every pending space is there | a letter less": {
+        "WARN": 44
+      },
+      "every pending space is there | another word": {
+        "WARN": 44
+      },
+      "every pending space is there | ending": {
+        "WARN": 44
+      },
+      "every pending space is there | prefix": {
+        "WARN": 44
+      },
+      "every pending space is there | the word before it is typed again": {
+        "WARN": 10
+      },
+      "every pending space is there | typed beside a deletion": {
+        "WARN": 64
+      },
+      "one pending space is gone | a letter less": {
+        "ERROR": 154
+      },
+      "one pending space is gone | another word": {
+        "ERROR": 154
+      },
+      "one pending space is gone | ending": {
+        "ERROR": 154
+      },
+      "one pending space is gone | prefix": {
+        "ERROR": 154
+      },
+      "one pending space is gone | the word before it is typed again": {
+        "ERROR": 10
+      },
+      "one pending space is gone | typed beside a deletion": {
+        "ERROR": 64
+      }
+    }
+  }
+}

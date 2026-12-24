@@ -251,7 +251,16 @@ who rejects the revisions. The same holds for an ordinary space beside a revisio
 also when one or both of the words were replaced or a new word was typed there,
 unless the reader sees the words joined without rejecting anything. So `sales` typed
 onto a deleted `original` is an ERROR, and typed onto an inserted word it is a
-rewording. A whole revision that moved to another place is still a
+rewording. So is `offers` for `offer` before a deletion: every reader sees that.
+Signs belong to the words, so `always€ 20` and `due.Rent` run together as well. No space
+is missed before `.` or `)`, behind `(`, beside a dash, a slash or an apostrophe that was
+typed there, or in Chinese and Japanese text.
+A pending space may stand on the other side of a new word. It counts as there only
+while its revision holds as much whitespace, or as many spaces, up to the next word that
+stayed. What that revision had in other places before is no sign of it. One that stands
+alone and was the only space between two words may have other ordinary words around it now:
+`30[ ]calendar days` can become `30[ ]days`. A whole revision
+that moved to another place is still a
 rewording, but not when a pending space did and two other words now run together or
 part. Runs and revision
 ids may differ, and ordinary text may come and go between two revisions or inside
@@ -270,7 +279,8 @@ Measurements and limits: [the split](../evidence/docx-story-rewording/README.md)
 [pending spaces](../evidence/docx-revision-spaces/README.md),
 [beside other pending text](../evidence/docx-revision-shared-spaces/README.md),
 [their widths](../evidence/docx-revision-space-widths/README.md),
-[their order](../evidence/docx-revision-space-order/README.md).
+[their order](../evidence/docx-revision-space-order/README.md),
+[whole rows of them](../evidence/docx-revision-space-rows/README.md).
 
 ## PPTX layout
 

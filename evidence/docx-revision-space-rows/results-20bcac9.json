@@ -1,0 +1,121 @@
+{
+  "python": "3.12.16",
+  "longest": 5,
+  "lines": {
+    "ins": {
+      "no pending space is gone | a wide space is divided": {
+        "ERROR": 1,
+        "WARN": 64
+      },
+      "no pending space is gone | a word is taken out": {
+        "WARN": 984
+      },
+      "no pending space is gone | a word is typed": {
+        "ERROR": 16,
+        "WARN": 10236
+      },
+      "no pending space is gone | nothing else": {
+        "WARN": 436
+      },
+      "one is gone | a wide space is divided": {
+        "ERROR": 44,
+        "WARN": 8
+      },
+      "one is gone | a word is taken out": {
+        "ERROR": 280
+      },
+      "one is gone | a word is typed": {
+        "ERROR": 9340,
+        "WARN": 532
+      },
+      "one is gone | nothing else": {
+        "ERROR": 513,
+        "WARN": 1
+      },
+      "one is gone, and the others could hold it | a wide space is divided": {
+        "ERROR": 56,
+        "WARN": 156
+      },
+      "one is gone, and the others could hold it | a word is typed": {
+        "ERROR": 64,
+        "WARN": 592
+      }
+    },
+    "del": {
+      "no pending space is gone | a wide space is divided": {
+        "WARN": 65
+      },
+      "no pending space is gone | a word is taken out": {
+        "WARN": 984
+      },
+      "no pending space is gone | a word is typed": {
+        "WARN": 10252
+      },
+      "no pending space is gone | nothing else": {
+        "WARN": 436
+      },
+      "one is gone | a wide space is divided": {
+        "ERROR": 52
+      },
+      "one is gone | a word is taken out": {
+        "ERROR": 280
+      },
+      "one is gone | a word is typed": {
+        "ERROR": 9871,
+        "WARN": 1
+      },
+      "one is gone | nothing else": {
+        "ERROR": 514
+      },
+      "one is gone, and the others could hold it | a wide space is divided": {
+        "ERROR": 196,
+        "WARN": 16
+      },
+      "one is gone, and the others could hold it | a word is typed": {
+        "ERROR": 256,
+        "WARN": 400
+      }
+    },
+    "sentences": {
+      "every pending space is there | a letter less": {
+        "WARN": 44
+      },
+      "every pending space is there | another word": {
+        "WARN": 44
+      },
+      "every pending space is there | ending": {
+        "ERROR": 5,
+        "WARN": 39
+      },
+      "every pending space is there | prefix": {
+        "WARN": 44
+      },
+      "every pending space is there | the word before it is typed again": {
+        "WARN": 10
+      },
+      "every pending space is there | typed beside a deletion": {
+        "WARN": 64
+      },
+      "one pending space is gone | a letter less": {
+        "ERROR": 154
+      },
+      "one pending space is gone | another word": {
+        "ERROR": 154
+      },
+      "one pending space is gone | ending": {
+        "ERROR": 154
+      },
+      "one pending space is gone | prefix": {
+        "ERROR": 154
+      },
+      "one pending space is gone | the word before it is typed again": {
+        "ERROR": 4,
+        "WARN": 6
+      },
+      "one pending space is gone | typed beside a deletion": {
+        "ERROR": 28,
+        "WARN": 36
+      }
+    }
+  }
+}

@@ -463,6 +463,9 @@ _MAX_REWORDED_PAIRS = 10_000
 _MAX_REWORDED_CANDIDATES = 1_000_000
 #: Characters of revised items to read for those comparisons, likewise.
 _MAX_REWORDED_CHARACTERS = 10_000_000
+#: Characters of both items in all comparisons together. A long item can be compared with
+#: many others.
+_MAX_COMPARED_CHARACTERS = 20_000_000
 #: Characters of a pending revision times those that replaced it to compare.
 _MAX_COMMON_WORK = 10_000_000_000
 _HIDDEN = {W + "del", W + "moveFrom"}
@@ -608,7 +611,7 @@ def _reworded_pairs(source: list[_Text], edited: list[_Text]) -> dict[int, dict[
                for j in texts if edited[j][2] is not None}
     equal = {members[0]: members for members in kinds[1].values()}
     read: dict[frozenset[tuple], dict[int, _Wording]] = {}
-    characters = found_pairs = 0
+    characters = compared = found_pairs = 0
     out: dict[int, dict[int, Fraction]] = {}
     for members in kinds[0].values():
         item = source[members[0]]
@@ -622,6 +625,9 @@ def _reworded_pairs(source: list[_Text], edited: list[_Text]) -> dict[int, dict[
                 return {}
             read[known] = {j: _wording(edited[j], known) for j in wanted}
         after = {**({} if known else plain), **read[known]}
+        compared += sum(len(before.text) + len(wording.text) for wording in after.values())
+        if compared > _MAX_COMPARED_CHARACTERS:
+            return {}
         shares = {j: share for j, wording in after.items()
                   if (share := _reworded(before, wording)) is not None}
         found_pairs += sum(len(equal[j]) for j in shares)
