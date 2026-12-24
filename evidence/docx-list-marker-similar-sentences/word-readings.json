@@ -1,0 +1,322 @@
+{
+ "distinct-loss/after": {
+  "content_sha256": "ed90dd552fa24057fb290d9c38b9b9b7f9ab4f999d6506c04b30b65d51a517e6",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "•",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "&#8226;",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "&#8226;",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "distinct-loss/before": {
+  "content_sha256": "0cbfee29621fa0561915f2e15d9ee3f1aac34212e5a7726432c5351f5c24386b",
+  "items": [
+   [
+    "•",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "•",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "&#8226;",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "plain-loss/after": {
+  "content_sha256": "561c72aa07d9b7c8245dd7484fdc760a749756b9583ac708cdb407c88a164757",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "plain-loss/before": {
+  "content_sha256": "ac25b1b1f9f01b596a63602de3ccad75300b586bcdddeb0f2e7c6f9f08892fee",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "reused-loss/after": {
+  "content_sha256": "fda636a2e8fe32ba3e20ee28c0d08cef11aec3103fe0f6ef97ecf1913a298598",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "reused-loss/before": {
+  "content_sha256": "d5738e7bd69e8b755ab8f92ddcd6216d80756c69c3c35ac5ac721c07e283327d",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-clean/after": {
+  "content_sha256": "9cd1c2fea8399540a45107acf45ca0dc4ff58a8e019cb20dc46eac5ae549d055",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-clean/before": {
+  "content_sha256": "3bdff008862d73a9c248dbf671cf052329b0f9418c52d9de2c51595f4fc2ceb1",
+  "items": [
+   [
+    "&#8226;",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-clean/after": {
+  "content_sha256": "ab722d45958885fd05b7c1e55e7b50104039a3d8f1eee21555f3e9e848044fdc",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-clean/before": {
+  "content_sha256": "3bdff008862d73a9c248dbf671cf052329b0f9418c52d9de2c51595f4fc2ceb1",
+  "items": [
+   [
+    "&#8226;",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-count/after": {
+  "content_sha256": "af5de8c87092ad6b6d59ed943fc2664becd6b9b694ac153f8af17c8bf4da635f",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-count/before": {
+  "content_sha256": "3bdff008862d73a9c248dbf671cf052329b0f9418c52d9de2c51595f4fc2ceb1",
+  "items": [
+   [
+    "&#8226;",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-loss/absent": {
+  "content_sha256": "394d75d0308bf4628f8ddbdb2d743ea860f03fa4f2d416f7cded768a68b797f2",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-loss/after": {
+  "content_sha256": "c8748fa72bf1aadd9b7ef0ccbc2912d7c736b2644b4de17b4cade357621e4878",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-loss/before": {
+  "content_sha256": "ff45b68bb862efd3116eff03a2d542cb686a93d78e73dfce8b717525a0d3a542",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "tail-loss/stable": {
+  "content_sha256": "80f215fa78deef9466f4f599b8d78a8feca92c43a1bb1b559a666424c0eb7ede",
+  "items": [
+   [
+    "•",
+    "Deliver the signed forms to Lisbon."
+   ],
+   [
+    "•",
+    "Deliver the signed forms to London."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Paris."
+   ],
+   [
+    "&#8226;",
+    "Deliver the signed forms to Zurich."
+   ]
+  ],
+  "word": "16.118"
+ }
+}

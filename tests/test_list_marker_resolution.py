@@ -598,6 +598,35 @@ def test_items_are_found_again_when_one_came_first_and_ids_are_counted(
         assert report.exit_code == bool(expected)
 
 
+@pytest.mark.parametrize("last_id", ["7E503305", ""], ids=["last-id", "no-last-id"])
+@pytest.mark.parametrize(("ids", "cities", "before", "after", "expected"), [
+    # One comes first. The last item, or the first one, always read so.
+    *((ids, "Lisbon London Paris Zurich", *lists_and_count) for ids in ("counted", "given-out-again", "kept") for lists_and_count in (
+        ((2, 2, 3), (2, 2, 2, 3), 0), ((2, 2, 3), (2, 2, 3, 3), 1), ((3, 2, 2), (2, 3, 2, 2), 0), ((3, 2, 2), (2, 3, 3, 2), 1))),
+    # Two trade places, each with its marker, or the other one is damaged as well.
+    *((ids, "Paris London Zurich", (3, 2, 2), *lists_and_count) for ids in ("counted", "kept") for lists_and_count in (
+        ((2, 3, 2), 0), ((3, 3, 2), 1))),
+    # They trade their words and nothing else, so each marker stays in its place.
+    ("given-out-again", "Paris London Zurich", (3, 2, 2), (3, 2, 2), 0),
+    ("given-out-again", "Paris London Zurich", (3, 2, 2), (3, 3, 2), 1),
+])
+def test_sentences_with_the_same_wording_are_told_apart(base_docx, tmp_path, ids, cities, before, after, expected, last_id):
+    """The unchanged paragraph behind the list, with an id or without, has no part in it."""
+    old, new = "London Paris Zurich".split(), cities.split()
+    kept = {city: f"{7919 * (n * n + 5):08X}" for n, city in enumerate((*old, "Lisbon"))}
+    given = [f"{n + 1:08X}" for n in range(4)] if ids == "counted" else [*kept.values()]
+    own = f' w14:paraId="{last_id}"' if last_id else ""
+    source, edited = (lists(base_docx, tmp_path / f"{n}.docx", {2: [GOOD], 3: [BAD]}, *(
+        listed(f"Deliver the signed forms to {city}.", number, 0, kept[city] if ids == "kept" else given[place])
+        for place, (city, number) in enumerate(zip(side, numbers))),
+        f'<w:p xmlns:w14="{W14}"{own}><w:r><w:t>All deliveries require a receipt.</w:t></w:r></w:p>')
+        for n, (side, numbers) in enumerate(((old, before), (new, after))))
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
+        assert report.exit_code == bool(expected)
+
+
 @pytest.mark.parametrize("length", [9, 10])
 @pytest.mark.parametrize("damage", [False, True], ids=["clean", "loss"])
 def test_a_long_row_of_short_labels_through_the_whole_comparison(base_docx, tmp_path, length, damage):

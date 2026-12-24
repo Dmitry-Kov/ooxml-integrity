@@ -310,6 +310,88 @@ def test_sentences_that_moved_with_or_without_their_ids_are_followed():
             text: text for text in (*CLAUSES[:length], *BODY)}, (source, edited)
 
 
+CITIES = "London Paris Zurich Lisbon Boston Berlin Rome Dublin Prague Vienna".split()
+
+
+def _to_cities(cities, ids, last="7E503305"):
+    """Sentences that differ in one word, before a paragraph that stays as it is."""
+    items = [Paragraph(f"Deliver the signed forms to {city}.", id, True) for city, id in zip(cities, ids)]
+    return [*items, Paragraph("All deliveries require a receipt.", last)]
+
+
+def _same_texts(source, edited):
+    places = {paragraph.text: m for m, paragraph in enumerate(source)}
+    return {n: places[p.text] for n, p in enumerate(edited) if p.text in places}
+
+
+@pytest.mark.parametrize("last", ["7E503305", ""], ids=["last-id", "no-last-id"])
+@pytest.mark.parametrize("counted", [True, False], ids=["counted", "given-out-again"])
+@pytest.mark.parametrize("length", [1, 2, 3, 6, 9])
+def test_sentences_that_differ_in_one_word_are_the_same_items(length, counted, last):
+    """The ids of the list were given out again. One item came or went, or two traded
+    places. The paragraph behind the list kept its id, and that tells nothing about it.
+    With ids that do not count, two that traded places look like two that were reworded."""
+    ids = [f"{n + 1 if counted else 7919 * (n * n + 3):08X}" for n in range(length + 1)]
+    cities = CITIES[:length]
+    source = _to_cities(cities, ids, last)
+    edits = [[*cities[:n], "Vienna", *cities[n:]] for n in range(length + 1)]
+    edits += [[*cities[:n], *cities[n + 1:]] for n in range(length)]
+    if counted:
+        edits += [[cities[{a: b, b: a}.get(n, n)] for n in range(length)] for a in range(length) for b in range(a)]
+    for texts in edits:
+        edited = _to_cities(texts, ids, last)
+        assert _whole(source, edited) == _same_texts(source, edited), (source, edited)
+
+
+@pytest.mark.parametrize("last", ["7E503305", ""], ids=["last-id", "no-last-id"])
+@pytest.mark.parametrize("length", [1, 2, 3, 6, 9])
+def test_a_row_of_similar_sentences_with_its_own_ids_stays_in_its_places(length, last):
+    """The control: the ids were kept. All sentences move on by one, one is reworded, or
+    two trade their words."""
+    ids = [f"{7919 * (n * n + 3):08X}" for n in range(length + 1)]
+    whole = {n: n for n in range(length + 1)}
+    source, later = (_to_cities(CITIES[n:length + n], ids, last) for n in (0, 1))
+    assert _whole(source, later) == _whole(later, source) == whole
+    for n in range(length):
+        assert _whole(source, _to_cities([*CITIES[:n], "Vienna", *CITIES[n + 1:length]], ids, last)) == whole
+        for other in range(n):
+            traded = [CITIES[{n: other, other: n}.get(place, place)] for place in range(length)]
+            assert _whole(source, _to_cities(traded, ids, last)) == whole
+
+
+@pytest.mark.parametrize("counted", [True, False], ids=["counted", "given-out-again"])
+def test_a_reworded_sentence_between_whole_ones_does_not_make_the_ids_right(counted):
+    """One comes first and another one is reworded. The whole one behind it tells that
+    the ids name other paragraphs, and that holds for the one before it as well."""
+    ids = [f"{n + 1 if counted else 7919 * (n * n + 3):08X}" for n in range(8)]
+    for length in (3, 5, 7):
+        source = _to_cities(CITIES[:length], ids)
+        for n in range(1, length - 1):
+            edited = _to_cities(["Vienna", *CITIES[:n], "Prague", *CITIES[n + 1:length]], ids)
+            assert _whole(source, edited) == {**_same_texts(source, edited), n + 1: n}, (source, edited)
+
+
+@pytest.mark.parametrize("label", [*LABELS.values(), CLAUSES.__getitem__], ids=[*LABELS, "clauses"])
+def test_counted_ids_of_a_list_are_seen_beside_a_paragraph_that_kept_its_own(label):
+    """Names and years too: only a tool that gave out the ids of the list counts them."""
+    last = Paragraph("All deliveries require a receipt.", "7E503305")
+    for length in (3, 6):
+        texts = [label(n) for n in range(length)]
+        source = [*(Paragraph(text, f"{n + 1:08X}", True) for n, text in enumerate(texts)), last]
+        for came in range(length - 1):
+            now = [*texts[:came], "Another item", *texts[came:]]
+            edited = [*(Paragraph(text, f"{n + 1:08X}", True) for n, text in enumerate(now)), last]
+            assert _whole(source, edited) == _same_texts(source, edited), (source, edited)
+
+
+def test_an_id_does_not_make_an_empty_paragraph_of_an_item_that_is_there():
+    """The first item went, and a new empty paragraph behind the list got the last id."""
+    for ids in ([f"{n + 1:08X}" for n in range(5)], [f"{7919 * (n * n + 3):08X}" for n in range(5)]):
+        source = _to_cities(CITIES[:5], ids)
+        *items, last = _to_cities(CITIES[1:5], ids)
+        assert _whole(source, [*items, Paragraph("", ids[4]), last]) == {**{n: n + 1 for n in range(4)}, 5: 5}
+
+
 def test_an_item_that_replaced_another_one_is_new():
     """Nothing around it moved on. It has other words, and a new id or none."""
     for id in ("5EED", ""):

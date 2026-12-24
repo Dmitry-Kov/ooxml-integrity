@@ -1,0 +1,353 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "total": {
+    "false": 1338,
+    "missed": 1964,
+    "right": 68404,
+    "wrong count": 3264
+  },
+  "lines": {
+    "one word differs | ids counted | last paragraph with an id | one came": {
+      "false": 35,
+      "missed": 50,
+      "right": 362,
+      "wrong count": 85
+    },
+    "one word differs | ids counted | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "one word differs | ids given out again | last paragraph with an id | one came": {
+      "false": 35,
+      "missed": 50,
+      "right": 362,
+      "wrong count": 85
+    },
+    "one word differs | ids given out again | last paragraph without an id | one came": {
+      "missed": 15,
+      "right": 517
+    },
+    "one word differs | ids kept | last paragraph with an id | one came": {
+      "right": 532
+    },
+    "one word differs | ids kept | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "one word differs | ids counted | last paragraph with an id | one went": {
+      "false": 70,
+      "missed": 15,
+      "right": 271,
+      "wrong count": 85
+    },
+    "one word differs | ids counted | last paragraph without an id | one went": {
+      "false": 2,
+      "missed": 1,
+      "right": 438
+    },
+    "one word differs | ids given out again | last paragraph with an id | one went": {
+      "false": 70,
+      "missed": 15,
+      "right": 271,
+      "wrong count": 85
+    },
+    "one word differs | ids given out again | last paragraph without an id | one went": {
+      "false": 10,
+      "missed": 5,
+      "right": 416,
+      "wrong count": 10
+    },
+    "one word differs | ids kept | last paragraph with an id | one went": {
+      "right": 441
+    },
+    "one word differs | ids kept | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "one word differs | ids counted | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "one word differs | ids counted | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "one word differs | ids given out again | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "one word differs | ids given out again | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "one word differs | ids kept | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "one word differs | ids kept | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "one word differs | ids counted | last paragraph with an id | two traded places": {
+      "false": 70,
+      "right": 637,
+      "wrong count": 210
+    },
+    "one word differs | ids counted | last paragraph without an id | two traded places": {
+      "false": 70,
+      "right": 637,
+      "wrong count": 210
+    },
+    "one word differs | ids given out again | last paragraph with an id | two traded places": {
+      "false": 70,
+      "right": 637,
+      "wrong count": 210
+    },
+    "one word differs | ids given out again | last paragraph without an id | two traded places": {
+      "false": 70,
+      "right": 637,
+      "wrong count": 210
+    },
+    "one word differs | ids kept | last paragraph with an id | two traded places": {
+      "right": 917
+    },
+    "one word differs | ids kept | last paragraph without an id | two traded places": {
+      "right": 917
+    },
+    "one word differs | ids counted | last paragraph with an id | one came, one reworded": {
+      "false": 120,
+      "missed": 150,
+      "right": 1242,
+      "wrong count": 322
+    },
+    "one word differs | ids counted | last paragraph without an id | one came, one reworded": {
+      "right": 1834
+    },
+    "one word differs | ids given out again | last paragraph with an id | one came, one reworded": {
+      "false": 120,
+      "missed": 150,
+      "right": 1242,
+      "wrong count": 322
+    },
+    "one word differs | ids given out again | last paragraph without an id | one came, one reworded": {
+      "false": 80,
+      "missed": 135,
+      "right": 1410,
+      "wrong count": 209
+    },
+    "one word differs | ids kept | last paragraph with an id | one came, one reworded": {
+      "right": 1834
+    },
+    "one word differs | ids kept | last paragraph without an id | one came, one reworded": {
+      "right": 1834
+    },
+    "other sentences | ids counted | last paragraph with an id | one came": {
+      "right": 532
+    },
+    "other sentences | ids counted | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "other sentences | ids given out again | last paragraph with an id | one came": {
+      "right": 532
+    },
+    "other sentences | ids given out again | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "other sentences | ids kept | last paragraph with an id | one came": {
+      "right": 532
+    },
+    "other sentences | ids kept | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "other sentences | ids counted | last paragraph with an id | one went": {
+      "right": 441
+    },
+    "other sentences | ids counted | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "other sentences | ids given out again | last paragraph with an id | one went": {
+      "right": 441
+    },
+    "other sentences | ids given out again | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "other sentences | ids kept | last paragraph with an id | one went": {
+      "right": 441
+    },
+    "other sentences | ids kept | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "other sentences | ids counted | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "other sentences | ids counted | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "other sentences | ids given out again | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "other sentences | ids given out again | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "other sentences | ids kept | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "other sentences | ids kept | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "other sentences | ids counted | last paragraph with an id | two traded places": {
+      "right": 917
+    },
+    "other sentences | ids counted | last paragraph without an id | two traded places": {
+      "right": 917
+    },
+    "other sentences | ids given out again | last paragraph with an id | two traded places": {
+      "right": 917
+    },
+    "other sentences | ids given out again | last paragraph without an id | two traded places": {
+      "right": 917
+    },
+    "other sentences | ids kept | last paragraph with an id | two traded places": {
+      "right": 917
+    },
+    "other sentences | ids kept | last paragraph without an id | two traded places": {
+      "right": 917
+    },
+    "other sentences | ids counted | last paragraph with an id | one came, one reworded": {
+      "missed": 140,
+      "right": 1694
+    },
+    "other sentences | ids counted | last paragraph without an id | one came, one reworded": {
+      "missed": 280,
+      "right": 1554
+    },
+    "other sentences | ids given out again | last paragraph with an id | one came, one reworded": {
+      "missed": 140,
+      "right": 1694
+    },
+    "other sentences | ids given out again | last paragraph without an id | one came, one reworded": {
+      "missed": 140,
+      "right": 1694
+    },
+    "other sentences | ids kept | last paragraph with an id | one came, one reworded": {
+      "right": 1834
+    },
+    "other sentences | ids kept | last paragraph without an id | one came, one reworded": {
+      "right": 1834
+    },
+    "names | ids counted | last paragraph with an id | one came": {
+      "false": 35,
+      "missed": 35,
+      "right": 377,
+      "wrong count": 85
+    },
+    "names | ids counted | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "names | ids given out again | last paragraph with an id | one came": {
+      "false": 35,
+      "missed": 35,
+      "right": 377,
+      "wrong count": 85
+    },
+    "names | ids given out again | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "names | ids kept | last paragraph with an id | one came": {
+      "right": 532
+    },
+    "names | ids kept | last paragraph without an id | one came": {
+      "right": 532
+    },
+    "names | ids counted | last paragraph with an id | one went": {
+      "false": 60,
+      "missed": 10,
+      "right": 296,
+      "wrong count": 75
+    },
+    "names | ids counted | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "names | ids given out again | last paragraph with an id | one went": {
+      "false": 60,
+      "missed": 10,
+      "right": 296,
+      "wrong count": 75
+    },
+    "names | ids given out again | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "names | ids kept | last paragraph with an id | one went": {
+      "right": 441
+    },
+    "names | ids kept | last paragraph without an id | one went": {
+      "right": 441
+    },
+    "names | ids counted | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "names | ids counted | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "names | ids given out again | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "names | ids given out again | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "names | ids kept | last paragraph with an id | one reworded": {
+      "right": 441
+    },
+    "names | ids kept | last paragraph without an id | one reworded": {
+      "right": 441
+    },
+    "names | ids counted | last paragraph with an id | two traded places": {
+      "false": 6,
+      "right": 893,
+      "wrong count": 18
+    },
+    "names | ids counted | last paragraph without an id | two traded places": {
+      "false": 6,
+      "right": 893,
+      "wrong count": 18
+    },
+    "names | ids given out again | last paragraph with an id | two traded places": {
+      "false": 6,
+      "right": 893,
+      "wrong count": 18
+    },
+    "names | ids given out again | last paragraph without an id | two traded places": {
+      "false": 6,
+      "right": 893,
+      "wrong count": 18
+    },
+    "names | ids kept | last paragraph with an id | two traded places": {
+      "right": 917
+    },
+    "names | ids kept | last paragraph without an id | two traded places": {
+      "right": 917
+    },
+    "names | ids counted | last paragraph with an id | one came, one reworded": {
+      "false": 114,
+      "missed": 116,
+      "right": 1290,
+      "wrong count": 314
+    },
+    "names | ids counted | last paragraph without an id | one came, one reworded": {
+      "missed": 255,
+      "right": 1579
+    },
+    "names | ids given out again | last paragraph with an id | one came, one reworded": {
+      "false": 114,
+      "missed": 116,
+      "right": 1290,
+      "wrong count": 314
+    },
+    "names | ids given out again | last paragraph without an id | one came, one reworded": {
+      "false": 74,
+      "missed": 101,
+      "right": 1458,
+      "wrong count": 201
+    },
+    "names | ids kept | last paragraph with an id | one came, one reworded": {
+      "right": 1834
+    },
+    "names | ids kept | last paragraph without an id | one came, one reworded": {
+      "right": 1834
+    }
+  }
+}
