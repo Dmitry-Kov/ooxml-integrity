@@ -38,7 +38,6 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from itertools import accumulate, groupby
 from os.path import commonprefix
-from types import MappingProxyType
 from typing import NamedTuple
 
 #: The revisions that cover one character. None of them: ordinary text.
@@ -179,10 +178,11 @@ def _common(old: Sequence[str], new: Sequence[str], start: tuple[int, int], end:
     return pairs + tail[::-1]
 
 
-def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int]]:
+def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int], bool]:
     """Position in `before` -> position in `after`. Both hold the same pending characters.
 
-    Also the positions in `before` of words that went to another place among them.
+    Also the positions in `before` of words that went to another place among them, and
+    whether the whole words alone tell that a lone space of a revision is gone.
     """
     pairs = dict(zip(before.pending, after.pending))
     unsure: set[int] = set()  # letters that two other words have in common
@@ -226,7 +226,7 @@ def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int]
         for p in unsure:
             if bisect_right(old_places, p) != bisect_right(new_places, pairs[p]):
                 del pairs[p]
-    return pairs, moved
+    return pairs, moved, bool(unsure) and spaces is None
 
 
 def _alike(old: list[str], new: list[str]) -> Iterable[tuple[int, int]]:
@@ -428,29 +428,52 @@ def _now_ordinary(old: Text, new: Text, now: dict[int, int], holders: Holders, p
     return max(min(own - own_now, plain_now - plain), 0)
 
 
-def _room(places: dict[int, int], widths: list[int], taken: Mapping[int, int] = MappingProxyType({})) -> list[int]:
-    """The places that hold the lone spaces of these widths, in order, once for each.
+def _filled(places: Iterable[tuple[int, int, bool]], widths: list[int], barred: Sequence[range] = ()) -> list[int]:
+    """The places that hold the lone spaces of these widths, in order, once for each, as
+    far as there are any.
 
-    `places` tells how much whitespace is in each, `taken` how much of it others had
-    before. A place that nobody has holds one space, however wide that was. More than
-    that came together there only if all their whitespace is left: what one had before is
-    no sign of another.
+    For each place, how much whitespace is free in it, and whether nobody has it: then it
+    holds one space, however wide that was. More than that came together there only if
+    all their whitespace is left. A space is not in the places `barred` for it.
     """
     out: list[int] = []
-    room = iter(sorted((place, width - taken.get(place, 0), place not in taken) for place, width in places.items()))
+    room = iter(places)
     nowhere = -1, 0, False
     place, free, alone = next(room, nowhere)
-    for width in widths:
-        while place >= 0 and not alone and width > free:
+    for n, width in enumerate(widths):
+        while place >= 0 and (not alone and width > free or barred and place in barred[n]):
             place, free, alone = next(room, nowhere)
         if place < 0:
             break
         out.append(place)
         free, alone = free - width, False
+    return out
+
+
+def _between_words(places: Counter[int], widths: list[int]) -> list[int]:
+    """The places that hold these lone spaces between two words that stayed.
+
+    `places` tells how much whitespace is in each. The order of the spaces is the same,
+    so what is free in one after they were given out is no sign of another space, unless
+    all their whitespace is there: then it only stands in other places between new words.
+    """
+    room = sorted(places.items())
+    out = _filled([(place, width, True) for place, width in room], widths)
+    if len(out) < len(widths) and sum(widths) <= sum(places.values()):
+        ends = list(accumulate(width for _, width in room))
+        out = [room[bisect_right(ends, start)][0] for start in accumulate([0, *widths[:-1]])]
+    return out
+
+
+def _elsewhere(places: dict[int, int], had: Mapping[int, int], widths: list[int], barred: Sequence[range]) -> list[int]:
+    """The places that hold the lone spaces that are not between the words around them any
+    more. `had` tells how much whitespace others had before in each of the `places`: that
+    is no sign of another one."""
+    spare = [(place, width - had.get(place, 0), place not in had) for place, width in sorted(places.items())]
     # One that is narrower now is no reason to miss another one.
-    whole = sum(max(width - taken.get(place, 0), 0) for place, width in places.items())
+    whole = sum(max(free, 0) for _, free, _ in spare)
     fit = sum(total <= whole for total in accumulate(sorted(widths)))
-    return out[:max(fit, len(places.keys() - taken.keys()))]
+    return _filled(spare, widths, barred)[:max(fit, sum(alone for *_, alone in spare))]
 
 
 def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
@@ -461,7 +484,7 @@ def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
     A space is the one that stands between the nearest characters both texts have,
     leaving out the `unsure` ones. It can have come together with another one of its
     revision, or with a character of it, when the word between them was taken out. One
-    that is not there went to another place: they stay in order.
+    that is not there went past those characters to another place: they stay in order.
     """
     before = _held_spaces(old, alone=True)
     if not before:
@@ -486,30 +509,45 @@ def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
     rest: list[tuple[int, int]] = []
     for holders, places in before.items():
         everywhere, by_itself = every.get(holders, []), alone.get(holders, [])
-        others: list[tuple[list[int], list[int]]] = []
+        lone = {*by_itself}
+        others: list[tuple[list[int], list[int], range]] = []
         taken: set[int] = set()
         had: Counter[int] = Counter()  # how much whitespace the lone spaces in a place had
+
+        def give(pairs: list[tuple[int, int]]) -> None:
+            """Note who is in the places of a stretch. What is more in one and less in
+            the next one is no whitespace that somebody else brought there."""
+            for place, place_now in pairs:
+                had[place_now] += old.widths[holders, place]
+            taken.update(place_now for _, place_now in pairs)
+            more = {place: had[place] - new.widths[holders, place] for _, place in pairs if place in lone}
+            over = sum(count for count in more.values() if count > 0)
+            for place, count in more.items():
+                if count < 0 < over:
+                    had[place] += min(over, -count)
+                    over -= min(over, -count)
+
         for (first, last), group in groupby(places, key=lambda place: (since[place] + 1, until[place])):
             here = list(group)
             found, held = (some[bisect_left(some, first):bisect_right(some, last)] for some in (by_itself, everywhere))
             if len(found) == len(here):
                 stayed += zip(here, found)
-                taken.update(found)
-                for place, place_now in zip(here, found):
-                    had[place_now] += old.widths[holders, place]
+                give([*zip(here, found)])
                 continue
             # Of fewer, two came together, or one with a character of the revision: then
             # as many characters of whitespace are left, beside those it had there.
-            slots = [place for place in found for _ in range(new.widths[holders, place])]
+            slots = found
             if len(found) < len(here):
+                slots = [place for place in found for _ in range(new.widths[holders, place])]
                 beside = [place for place in sorted({*held}.difference(found)) for _ in range(new.widths[holders, place])]
-                slots = _room(Counter(slots + beside[own[holders, first - 1, last]:]),
-                              [old.widths[holders, place] for place in here])
-            others.append((here, slots))
+                slots = _between_words(Counter(slots + beside[own[holders, first - 1, last]:]),
+                                       [old.widths[holders, place] for place in here])
+            others.append((here, slots, range(first, last + 1)))
         free = [place for place in by_itself if place not in taken]
         left: list[int] = []
+        barred: list[range] = []  # one that is not between the words around it is outside them
         known = len(taken)
-        for here, slots in others:
+        for here, slots, stretch in others:
             if slots:  # one that went, or came here, is before these when there is a place
                 ahead = bisect_left(free, slots[0]) - (len(taken) - known) - len(left)
                 went, came = (max(min(more, places), 0) for more, places in (
@@ -517,12 +555,11 @@ def _placed_spaces(old: Text, new: Text, same: dict[int, int], unsure: set[int],
                 left += here[:went]
                 here, slots = here[went:], slots[came:]
             rest += zip(here, slots)
-            taken.update(slots[:len(here)])
-            for place, place_now in zip(here, slots):
-                had[place_now] += old.widths[holders, place]
+            give([*zip(here, slots)])
             left += here[len(slots):]
-        elsewhere = _room({place: new.widths[holders, place] for place in by_itself},
-                          [old.widths[holders, place] for place in left], had)
+            barred += [stretch] * (len(left) - len(barred))
+        elsewhere = _elsewhere({place: new.widths[holders, place] for place in by_itself}, had,
+                               [old.widths[holders, place] for place in left], barred)
         if len(left) > len(elsewhere):
             return None
         rest += zip(left, elsewhere)
@@ -541,8 +578,9 @@ def changed(old: Text, new: Text, *, mark: str, accepting: Callable[[Holders], b
 
     Both texts hold the same pending characters under the same revisions.
     """
-    same, moved = same_characters(old, new)
-    spaces = _same_spaces(old, new, same, moved)
+    same, moved, gone = same_characters(old, new)
+    # Letters that two other words have in common are no sign that a space went past them.
+    spaces = None if gone else _same_spaces(old, new, same, moved)
     if spaces is None:
         return True
     back = {after: before for before, after in same.items()}

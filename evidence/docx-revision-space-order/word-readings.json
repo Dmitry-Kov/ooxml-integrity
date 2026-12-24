@@ -1,0 +1,62 @@
+{
+ "author-notes/after": {
+  "accept": "You may choose anyitem.  Kindly confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "a3e3bc1bd92f29a30b87b0081357c3a151f35fb985dee931704d51449e221bb2",
+  "reject": "You may choose anyitem.Kindlyconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "author-notes/before": {
+  "accept": "You may choose any one.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "1ac349d59ccd0d104837b189be7a7bc66c85270bca70d9df37f37c2b47e01275",
+  "reject": "You may choose anyone.Pleaseconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "triple-header/before": {
+  "accept": "You may choose any one.  Please confirm your selection before the deadline.",
+  "content_sha256": "7a853a24811108f98b104f5e8710deccd4d97d1c23b842dac0454ab7c6e16898",
+  "reject": "You may choose anyone.Pleaseconfirm your selection before the deadline.",
+  "word": "16.118"
+ },
+ "triple-header/split": {
+  "accept": "You may choose anyitem.  Kindly confirm your selection before the deadline.",
+  "content_sha256": "13c28996dfd022490070b2dd56abffb317499a137562174b69eeed2430f91a78",
+  "reject": "You may choose anyitem.Kindlyconfirm your selection before the deadline.",
+  "word": "16.118"
+ },
+ "triple-header/split-clean": {
+  "accept": "You may choose any item.  Kindly confirm your selection before the deadline.",
+  "content_sha256": "f18f54e60e14d832b640dd4595750bada1db9f7d9dbfc8684db3bc343044e792",
+  "reject": "You may choose anyitem.Kindlyconfirm your selection before the deadline.",
+  "word": "16.118"
+ },
+ "triple-notes/after": {
+  "accept": "You may choose anyitem.  Kindly confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "24714d7fc19fc5ce28e7ae8df927eea24b9128a3d4a4184d69307a8eb0c4cc51",
+  "reject": "You may choose anyitem.Kindlyconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "triple-notes/before": {
+  "accept": "You may choose any one.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "e8cb0a51909a0a586616ae73fb363c503ba1173f7ccd57790c56c6b072afaab0",
+  "reject": "You may choose anyone.Pleaseconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "triple-notes/clean": {
+  "accept": "You may choose any item.  Kindly confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "abac0985b19f26f6885f9f701fa82556319a6b1bbe54ab81f472e5c3ad88a6d5",
+  "reject": "You may choose anyitem.Kindlyconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "triple-notes/keep-please": {
+  "accept": "You may choose anyitem.  Please confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "b4c19e9e4333929bd79eee29aaebab1cc62a97b598f98ea042b7c0defcd53f44",
+  "reject": "You may choose anyitem.Pleaseconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "triple-notes/split": {
+  "accept": "You may choose anyitem.  Kindly confirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "5a7bbab845320c0a0ede25b597dbbe381d7669a46df7e41d5a5cf68e32234ddc",
+  "reject": "You may choose anyitem.Kindlyconfirm your selection before the deadline. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ }
+}

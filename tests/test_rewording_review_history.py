@@ -639,6 +639,65 @@ def test_whitespace_is_counted_where_it_stands(before, after, changed):
     assert _spaces_changed(pieces(before, "Tuesday"), pieces(after, "Friday")) is changed
 
 
+@pytest.mark.parametrize("kind", ["ins", "del"])
+@pytest.mark.parametrize("words", [("item.", "Kindly", "check"), ("item.", "Please", "check"), ("one.", "Kindly", "confirm")],
+                         ids=["all-replaced", "one-stayed", "two-stayed"])
+def test_a_row_of_pending_spaces_is_counted_by_order_and_width(kind, words):
+    """Each stays between the same two others. What one place has more after all moved up
+    by one is no room for the space that is gone, whatever the widths are."""
+    def text(words, widths, day, gone=None):
+        out = [("p", "", "You may choose any")]
+        for n, (width, word) in enumerate(zip(widths, [*words, f"your selection by {day}"])):
+            out += [(kind, "A", " " * width)] * (n != gone) + [("p", "", word)]
+        return _one_text_between_revisions(out)
+
+    for widths in itertools.product((1, 2, 3), repeat=4):
+        before = text(("one.", "Please", "confirm"), widths, "Tuesday")
+        assert not _spaces_changed(before, text(words, widths, "Friday")), widths
+        for gone in range(4):
+            assert _spaces_changed(before, text(words, widths, "Friday", gone)), (widths, gone)
+
+
+@every_story
+@pytest.mark.parametrize("author", ["A", "B"], ids=["one-author", "other-author"])
+@pytest.mark.parametrize("split", [False, True], ids=["whole", "split"])
+def test_two_wide_spaces_do_not_stand_in_for_a_third_one(compared, story, split, author):
+    """The first of three is gone. The two others stand where they stood. In a header the
+    number of insertions tells as well, unless one of the others is two now."""
+    def text(noun, word, first=SPACE, split=False):
+        stop = "".join(ins(part, number=40 + n, author=author) for n, part in enumerate("  " if split else ["  "]))
+        return (run("You may choose any") + first + run(f"{noun}.") + stop + run(word) +
+                ins(" ", number=50, author="A") + run("confirm your selection before the deadline"))
+
+    before = text("one", "Please")
+    for word in ("Please", "Kindly"):
+        assert compared(story, before, text("item", word, split=split)) == CHANGED
+        assert compared(story, before, text("item", word, first="", split=split)) == MISSING
+
+
+@pytest.mark.parametrize(("before", "after", "changed"), [
+    # Two met and a third one is narrower. Each is still between the same others.
+    ("any[   ]one[ ]two[ ]three", "some[  ]item[  ]four", False),
+    ("any[   ]one[ ]two[ ]three", "some[  ]item[ ]four", True),
+    # All the whitespace between two words that stayed is there, in other places.
+    ("any[  ]one[  ]two[ ]three", "some[   ]item[  ]four", False),
+    ("any[  ]one[  ]two[ ]three", "some[  ]item[  ]four", True),
+    # What one place behind "where" has more, the next one has less.
+    ("any[ ]one[ ]where[  ]two[  ]three[ ]four", "someitem[ ]where[   ]six[  ]four", True),
+    ("any[ ]one[ ]where[  ]two[  ]three[ ]four", "some[  ]where[   ]six[  ]four", False),
+    # "letter" and "partner" share letters, and no space went past them.
+    ("name[ ]unit [ ]letter[  ]premium", "partner[ ]product [  ]payment", True),
+    ("name[ ]unit [ ]letter[  ]premium", "partner[ ]product [ ]item[  ]payment", False),
+], ids=["met-and-narrower", "one-gone", "other-places", "narrower-and-gone", "another-stretch", "another-stretch-kept",
+        "letters", "letters-kept"])
+def test_a_space_is_looked_for_between_the_words_around_it(before, after, changed):
+    def pieces(text, day):
+        return [("ins", "A", part[1:-1]) if part[0] == "[" else ("p", "", part)
+                for part in re.findall(r"\[[^]]*\]|[^[]+", f"{text} on {day}")]
+
+    assert _spaces_changed(pieces(before, "Tuesday"), pieces(after, "Friday")) is changed
+
+
 def _wide_spaces_beside_words(rng, words):
     """Pending spaces of several widths, most of one author, alone or beside a pending
     word: (before, after, whether one that stood alone is gone, whether two met)."""
