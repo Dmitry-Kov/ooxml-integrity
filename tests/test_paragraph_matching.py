@@ -919,6 +919,35 @@ def test_an_item_with_its_text_and_id_does_not_go_with_a_heading_that_moved_on(h
     assert _whole(source, edited) == {n: n for n in range(len(source))}
 
 
+@pytest.mark.parametrize("question", [
+    "Does the policy cover the year {}?", "Действует ли договор в {} году?",
+    "Was the rent for the year {0} paid in full before the end of {0}?"], ids=["english", "russian", "twice"])
+@pytest.mark.parametrize("ids", [COUNTED, KEPT], ids=["counted", "random"])
+@pytest.mark.parametrize("answers", [("Yes", "No"), (SENTENCE, CLAUSES[0])], ids=["labels", "sentences"])
+def test_answers_and_questions_agree_when_a_number_in_the_questions_moves_on(answers, ids, question):
+    """The questions and the answers are in their places, whatever text the next question had."""
+    for size in (2, 3, 4, 5):
+        for some in itertools.product(answers, repeat=size):
+            source = _questions(some, ids, [question.format(2021 + n) for n in range(size)])
+            for step in (1, -1, 2, 10):
+                edited = _questions(some, ids, [question.format(2021 + n + step) for n in range(size)])
+                assert _whole(source, edited) == {n: n for n in range(len(source))}, (some, step)
+            for gone in range(size) if ids is COUNTED else ():  # one went, and the ids count again
+                left = [n for n in range(size) if n != gone]
+                edited = _questions([some[n] for n in left], ids, [question.format(2021 + n) for n in left])
+                found = _whole(source, edited)
+                assert {n: m for n, m in found.items() if edited[n].listed} == {2 * n + 2: 2 * m + 2 for n, m in enumerate(left)}, (some, gone)
+
+
+def test_a_question_whose_answer_was_found_by_it_is_that_question():
+    """The second answer went without its question, and the ids count again: the third question
+    has the id of that answer now. Then a question came without ids."""
+    source = _questions(("No", "No", "No"), COUNTED, QUESTIONS[:3])
+    left = [p._replace(id=id) for p, id in zip([*source[:4], *source[5:]], COUNTED)]
+    edited = [*left[:3], Paragraph("Protection of personal data"), Paragraph("No", "", True), *left[3:]]
+    assert _whole(source, edited) == {0: 0, 1: 1, 2: 2, 5: 3, 6: 5, 7: 6, 8: 7}
+
+
 def test_answers_that_went_to_other_questions_with_their_ids_are_followed():
     """Word moves a paragraph with its id. The questions stayed."""
     source = _questions((CLAUSES[0], SENTENCE, CLAUSES[1], SENTENCE), KEPT)

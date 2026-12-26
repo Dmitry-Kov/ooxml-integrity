@@ -688,6 +688,40 @@ def test_a_paragraph_without_an_id_does_not_change_which_item_is_damaged(base_do
             assert report.exit_code == bool(expected)
 
 
+@pytest.mark.parametrize(("change", "after", "expected"), [
+    # Four answers, "Yes", "No", "Yes" and "No". The second one always read so.
+    ("the next years", (2, 3, 2, 2), 0), ("the next years", (3, 2, 2, 2), 1),
+    ("the last years", (2, 3, 2, 2), 0), ("the last years", (3, 2, 2, 2), 1),
+    ("nothing", (2, 3, 2, 2), 0), ("nothing", (3, 2, 2, 2), 1),
+    ("other years", (2, 3, 2, 2), 0), ("other years", (3, 2, 2, 2), 1),
+    # Here the first question did go, with its answer, and the ids count again.
+    ("one went", (3, 2, 2), 0), ("one went", (3, 3, 2), 1),
+], ids=lambda value: value if isinstance(value, str) else "")
+@pytest.mark.parametrize("question", ["Does the policy cover the year {}?", "Gilt die Zusage auch für das Jahr {}?",
+                                      "Were the accounts for {} approved by the board?"])
+def test_an_answer_stays_under_its_question_when_the_years_move_on(base_docx, tmp_path, question, change, after, expected):
+    """Only the questions were typed again. Every answer is where it was, with its id, and the
+    text of a question is that of the next one before."""
+    def form(name, years, markers):
+        answers = [("Yes", "No", "Yes", "No")[year] for year in range(4 - len(markers), 4)]
+        rows = [row for year, answer, marker in zip(years, answers, markers) for row in ((question.format(year), 0), (answer, marker))]
+        path = lists(base_docx, tmp_path / f"{name}.docx", {2: [GOOD], 3: [BAD]}, *(
+            listed(text, number) if number else f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>" for text, number in rows))
+        ids = itertools.count(1)
+        return repack(path, tmp_path / f"{name}-numbered.docx", {DOCUMENT: re.sub(
+            "<w:p(?=[ >/])", lambda _: f'<w:p xmlns:w14="{W14}" w14:paraId="{next(ids):08X}"', read_part(path, DOCUMENT)).encode()})
+
+    first = {"the next years": 2022, "the last years": 2020, "other years": 2031, "one went": 2022}.get(change, 2021)
+    source, edited = form("source", range(2021, 2025), (2, 3, 2, 2)), form("edited", range(first, first + 4), after)
+    for introduced in (False, True):
+        report = verify(edited, against=source, introduced=introduced)
+        assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
+        if change == "one went":  # which is a loss of its own
+            assert any(f.severity is ERROR and f.code != "FID019" for f in report.findings)
+        else:
+            assert report.exit_code == bool(expected)
+
+
 @pytest.mark.parametrize("length", [9, 10])
 @pytest.mark.parametrize("damage", [False, True], ids=["clean", "loss"])
 def test_a_long_row_of_short_labels_through_the_whole_comparison(base_docx, tmp_path, length, damage):

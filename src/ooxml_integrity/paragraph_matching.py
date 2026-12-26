@@ -195,7 +195,13 @@ def certain(source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> dict[in
     # Where ids say nothing, texts that occur several times are the same in order.
     given_again[1].difference_update(pairs.values())
     pairs.update([(n, m) for n, m in signs.ordered.items() if n in given_again[0] and n not in pairs and m in given_again[1]])
-    return _in_place(source, edited, pairs, known)
+    pairs = _in_place(source, edited, pairs, known)
+    # A question whose answer went with it is the one that this was the answer to.
+    asked = {was: question for question, was in signs.questions.items() if pairs.get(question) != was}
+    if asked:
+        pairs = {n: m for n, m in pairs.items() if m not in asked}
+        pairs.update((question, was) for was, question in asked.items())
+    return pairs
 
 
 class _Group:
@@ -255,7 +261,8 @@ class _Signs:
         #: count, every one of the edited story has
         self._all_counting = self._counting and (
             not up[0] or len(counts[1]) == len(edited) or len(counts[0]) < len(source))
-        #: single answers under a question that is found by its text
+        #: questions that are found by their text, and the single answers that go with them
+        self.questions: dict[int, int] = {}
         self._answers = answers = self._under_questions()
         self.by_text, self.by_id = {**_without(self.by_text, answers), **answers}, _without(self.by_id, answers)
         #: those with one text and one id, also of a text that occurs several times
@@ -317,18 +324,29 @@ class _Signs:
             return was != m and self.edited[n].text == self.source[was].text and (
                 not self._only_count or n in self.by_text and not _is_label(_words(self.edited[n].text)))
 
+        def moved_on(question: int, was: int) -> bool:
+            """Whether a question can be another one whose text moved on: "Year 2022" can be the
+            heading of 2021, and so can a sentence that has most of its words in common with the
+            one that had its id."""
+            own, now = self.by_id.get(question), _words(self.edited[question].text)
+            if own == was:
+                return False
+            if own is None or _is_label(now):
+                return _is_label(now)
+            before = _words(self.source[own].text)
+            return _alike(before, now) or 3 * _reworded(before, now) >= 2 * max(before.total, now.total)
+
         out = {}
         for question, was in self.by_text.items():
             if question in places[0] and was in places[1]:
                 n, m = places[0][question], places[1][was]
-                # "Year 2022" can be the heading of 2021 that moved on.
-                if _is_label(_words(self.edited[question].text)) and self.by_id.get(question) != was or (
-                        is_another(n, m) or m in id_of and id_of[m] != n and is_another(id_of[m], -1)):
+                if moved_on(question, was) or is_another(n, m) or m in id_of and id_of[m] != n and is_another(id_of[m], -1):
                     continue
                 texts = self.edited[n].text, self.source[m].text
                 if any(self._counts[text] > 1 or _is_label(_words(text)) and m in (self.by_id.get(n), self.by_text.get(n))
                        for text in texts):
                     out[n] = m
+                    self.questions[question] = was
         return out
 
     def _of_several(self) -> dict[int, int]:

@@ -239,7 +239,8 @@ it. Words are counted as a reader does, in any script: an amount is one, also as
 `1 234 567,89`, and so are two Chinese or Japanese characters. Answers that occur under
 several questions go with the question beside them. In a form, the only item under a question
 that is found by its text is the answer to it, when the answer occurs several times or is a
-label that kept its text or its id.
+label that kept its text or its id. A question that is much like the one whose id it has does
+not decide that: years can have moved on in the questions while the answers stayed.
 
 Some files can come from two edits, and then the answer can be a false ERROR, a wrong
 number or a miss:
