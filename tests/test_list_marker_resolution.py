@@ -7,6 +7,7 @@ a part that cannot be read must never look like a clean result.
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
 import random
 import re
@@ -652,6 +653,39 @@ def test_sentences_with_the_same_wording_are_told_apart(base_docx, tmp_path, ids
         report = verify(edited, against=source, introduced=introduced)
         assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected)
         assert report.exit_code == bool(expected)
+
+
+@pytest.mark.parametrize("extra", ["empty", "text", "heading"])
+@pytest.mark.parametrize(("cities", "after", "expected"), [
+    # London always read so. It and the others stand in another order now, each with its marker.
+    ("Paris London Zurich", (2, 3, 2), 0), ("Paris Zurich London", (2, 2, 3), 0),
+    # Paris reads so as well, or London was corrected and Paris damaged.
+    ("Paris London Zurich", (3, 3, 2), 1), ("Paris London Zurich", (3, 2, 2), 1), ("Paris Zurich London", (3, 2, 2), 1),
+], ids=["traded-clean", "round-clean", "both", "traded", "round"])
+def test_a_paragraph_without_an_id_does_not_change_which_item_is_damaged(base_docx, tmp_path, cities, after, expected, extra):
+    """A tool gave every paragraph of the document a number for its id, before and after the
+    edit. Then a paragraph came without one, wherever it stands, or the heading lost its own."""
+    def story(cities, numbers):
+        texts = ["Deliveries", *(f"Deliver the signed forms to {city}." for city in cities.split()), "All deliveries require a receipt."]
+        return [listed(text, number) if number else f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>" for text, number in zip(texts, (0, *numbers, 0))]
+
+    def package(name, content):
+        path = lists(base_docx, tmp_path / f"{name}.docx", {2: [GOOD], 3: [BAD]}, *content)
+        number = itertools.count(1)
+        return repack(path, tmp_path / f"{name}-numbered.docx", {DOCUMENT: re.sub(
+            "<w:p(?=[ />])( without)?", lambda m: "<w:p" if m[1] else f'<w:p xmlns:w14="{W14}" w14:paraId="{next(number):08X}"',
+            read_part(path, DOCUMENT)).encode()})
+
+    source, edited = package("source", story("London Paris Zurich", (3, 2, 2))), story(cities, after)
+    new = "<w:p without/>" if extra == "empty" else "<w:p without><w:r><w:t>For information only.</w:t></w:r></w:p>"
+    stories = [[edited[0].replace("<w:p>", "<w:p without>"), *edited[1:]]] if extra == "heading" else [
+        [*edited[:place], new, *edited[place:]] for place in range(len(edited) + 1)]
+    for place, content in enumerate(stories):
+        path = package(place, content)
+        for introduced in (False, True):
+            report = verify(path, against=source, introduced=introduced)
+            assert [f.extra["paragraphs"] for f in report.findings if f.code == "FID019"] == [expected] * bool(expected), place
+            assert report.exit_code == bool(expected)
 
 
 @pytest.mark.parametrize("length", [9, 10])

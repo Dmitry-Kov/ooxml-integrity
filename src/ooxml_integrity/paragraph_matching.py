@@ -74,8 +74,8 @@ _CHANCE = 0.25
 # under an id that stayed are one thing each. It is two when these are the words of another
 # item and unlike the old ones, or when the item is an ordinary paragraph now as well.
 _ONE, _TWO = 1.0, 2.0
-#: That the ids were given out again is one more thing to believe. For a single label it
-#: is as much as for the label to be typed again.
+#: That the ids were given out again is one more thing to believe, unless they only count.
+#: For a single label it is as much as for the label to be typed again.
 _AGAIN, _AGAIN_ONE_LABEL = 0.25, 1.0
 #: So is it that ids are right which only count.
 _COUNTED = 0.25
@@ -113,6 +113,12 @@ def _alike(before: _Words, now: _Words) -> bool:
         numbers = [_NUMBER.subn("0", words.text) for words in (before, now)]
         return bool(_reworded(before, now)) or numbers[0] == numbers[1] and numbers[0][1] > 0
     return max(before.total, now.total) - _reworded(before, now) <= _OTHER_WORDS
+
+
+def _without(pairs: dict[int, int], others: dict[int, int]) -> dict[int, int]:
+    """The pairs that do not name a paragraph of the others for another one."""
+    taken = {*others.values()}
+    return {n: m for n, m in pairs.items() if (others[n] == m if n in others else m not in taken)}
 
 
 def _goes_up(ids: Sequence[tuple[int, str]]) -> bool:
@@ -215,8 +221,11 @@ class _Group:
         self.row: _Words | None = None
         self.labels = True
         self.alone = False
-        #: whether the ids only count
+        #: whether the ids only count, and how much it takes to believe that they were given out again
         self.counted = False
+        self.again = 0.0
+        #: whether all of its texts are sentences that occur once
+        self.sentences = False
 
 
 class _Signs:
@@ -231,9 +240,24 @@ class _Signs:
     def __init__(self, source: Sequence[Paragraph], edited: Sequence[Paragraph]) -> None:
         self.source, self.edited = source, edited
         texts, ids = ([_once([getattr(p, name) for p in side]) for side in (source, edited)] for name in ("text", "id"))
+        #: how often a text occurs, in the story that has it more often
+        self._counts = collections.Counter(p.text for p in source) | collections.Counter(p.text for p in edited)
         #: edited position -> source position by a text, or an id, that occurs once in both
         self.by_text = {n: texts[0][text] for text, n in texts[1].items() if text in texts[0]}
         self.by_id = {n: ids[0][id] for id, n in ids[1].items() if id in ids[0]}
+        #: whether the ids can have been counted again: where those of the source are a single
+        #: count, those of the edited story are one, too. A paragraph without an id says nothing
+        #: about the others: it can have come after that, or have lost its own.
+        counts = [[(n, p.id) for n, p in enumerate(side) if p.id] for side in (source, edited)]
+        up = [_goes_up(some) for some in counts]
+        self._counting, self._only_count = not up[0] or up[1], all(up)
+        #: whether the whole story can: when every paragraph of the source has an id of that
+        #: count, every one of the edited story has
+        self._all_counting = self._counting and (
+            not up[0] or len(counts[1]) == len(edited) or len(counts[0]) < len(source))
+        #: single answers under a question that is found by its text
+        self._answers = answers = self._under_questions()
+        self.by_text, self.by_id = {**_without(self.by_text, answers), **answers}, _without(self.by_id, answers)
         #: those with one text and one id, also of a text that occurs several times
         self._agreed = {n: m for n, m in self.by_id.items() if edited[n].text == source[m].text != ""}
         self._several = self._of_several()
@@ -249,6 +273,7 @@ class _Signs:
         self.stay = {**{n: m for n, m in _between(named, self.by_text, (len(source), len(edited))).items()
                         # Not one that was emptied, or is in a list now or no longer: that is another one.
                         if edited[n].listed == source[m].listed and (edited[n].text or not source[m].text)}, **self.by_id}
+        self.stay = {**_without(self.stay, answers), **answers}
         #: paragraphs without an id in the place of one that had it
         self._lost = {n: m for n, m in self.stay.items() if edited[n].text and source[m].id and not edited[n].id}
         #: pairs on which both signs agree, and most of those with an id in one order
@@ -256,11 +281,6 @@ class _Signs:
         self.line = _in_order({n: m for n, m in self.settled.items() if n in self.by_id})
         self._line = [m for _, m in self.line], [n for n, _ in self.line]
         self._done = {*self.settled.values()}
-        #: whether ids can have been counted again: when every paragraph of the source has one of
-        #: a single count, every one of the edited story has
-        counts = [[(n, p.id) for n, p in enumerate(side) if p.id] for side in (source, edited)]
-        self._counting = not _goes_up(counts[0]) or _goes_up(counts[1]) and (
-            len(counts[1]) == len(edited) or len(counts[0]) < len(source))
         self._twins, self.ordered = self._repeated()
         self._same = {**self.by_text, **self._twins}
         self._unique = {*self.by_text.values()}
@@ -271,15 +291,56 @@ class _Signs:
         self._changed, self._replaced = self._in_place()
         self._changed_from, self._replaced_from = ({*pairs.values()} for pairs in (self._changed, self._replaced))
 
+    def _under_questions(self) -> dict[int, int]:
+        """Pairs of the single items under the same question of a form, when a text like that
+        says little: one that occurs several times, or a label that has its text or its id
+        still."""
+        places: tuple[dict[int, int], dict[int, int]] = {}, {}
+        for answers, story in zip(places, (self.edited, self.source)):
+            items: dict[int, list[int]] = {}
+            question = -1
+            for n, p in enumerate(story):
+                if p.listed:
+                    items.setdefault(question, []).append(n)
+                elif p.text:
+                    question = n
+            answers.update((question, some[0]) for question, some in items.items() if question >= 0 and len(some) == 1)
+        if len(places[1]) < 2:
+            return {}  # below one heading it can be any list
+        id_of = {m: n for n, m in self.by_id.items()}
+
+        def is_another(n: int, m: int) -> bool:
+            """Whether the text and the id of an item both name another one than its question
+            does. An id that only counts can do that by chance, but not under a sentence that
+            occurs once."""
+            was = self.by_id.get(n, m)
+            return was != m and self.edited[n].text == self.source[was].text and (
+                not self._only_count or n in self.by_text and not _is_label(_words(self.edited[n].text)))
+
+        out = {}
+        for question, was in self.by_text.items():
+            if question in places[0] and was in places[1]:
+                n, m = places[0][question], places[1][was]
+                # "Year 2022" can be the heading of 2021 that moved on.
+                if _is_label(_words(self.edited[question].text)) and self.by_id.get(question) != was or (
+                        is_another(n, m) or m in id_of and id_of[m] != n and is_another(id_of[m], -1)):
+                    continue
+                texts = self.edited[n].text, self.source[m].text
+                if any(self._counts[text] > 1 or _is_label(_words(text)) and m in (self.by_id.get(n), self.by_text.get(n))
+                       for text in texts):
+                    out[n] = m
+        return out
+
     def _of_several(self) -> dict[int, int]:
         """Pairs of a sentence that occurs more than once in one of the stories. When its ids
         only count, the sentences are the same in order, and more of them are copies behind
         them. Otherwise one that is left on both sides is the same, when those are taken out
         that have the same id as well."""
         places: tuple[dict[str, list[int]], dict[str, list[int]]] = {}, {}
-        for found, story in zip(places, (self.edited, self.source)):
+        for found, story, answers in zip(places, (self.edited, self.source), (self._answers.keys(), {*self._answers.values()})):
             for n, p in enumerate(story):
-                found.setdefault(p.text, []).append(n)
+                if n not in answers:
+                    found.setdefault(p.text, []).append(n)
         id_of = {m: n for n, m in self.by_id.items()}
         lines = [_in_order(self._agreed), _in_order({n: m for n, m in self._agreed.items() if n in self.by_text})]
         beside, others = (([n for n, _ in line], [m for _, m in line]) for line in lines)
@@ -297,7 +358,8 @@ class _Signs:
                 out.update(zip(new, old))
                 continue
             known = {n: self._agreed[n] for n in new if n in self._agreed}
-            left, gone = [n for n in new if n not in known], [m for m in old if m not in known.values()]
+            paired = {*known.values()}
+            left, gone = [n for n in new if n not in known], [m for m in old if m not in paired]
             # Unless it would have crossed one that is certain, or has a new id while that of the
             # other is on a new text: then one went or was reworded, and another one came.
             if known and len(left) == len(gone) == 1 and bisect_left(beside[0], left[0]) == bisect_left(beside[1], gone[0]):
@@ -396,12 +458,29 @@ class _Signs:
         for group in groups:
             ids = [[(n, side[n].id) for n in some if side[n].id]
                    for some, side in (([m for m in group.old if m not in lost], self.source), (group.new, self.edited))]
-            group.counted = self._counting and all(ids) and all(_goes_up(self._with_neighbours(side, some)) for side, some in enumerate(ids))
+            texts = [side[n].text for some, side in ((group.new, self.edited), (group.old, self.source)) for n in some]
+            group.sentences = not any(text and (self._counts[text] > 1 or _is_label(_words(text))) for text in texts)
+            group.counted = self._can_count(group) and all(ids) and all(
+                _goes_up(self._with_neighbours(side, some)) for side, some in enumerate(ids))
             self._weigh_ids(group, by_id, rank)
             self._weigh_texts(group, straight, [[id for _, id in side] for side in ids])
+            if not group.counted:
+                group.again = _AGAIN_ONE_LABEL if group.labels and group.alone else _AGAIN
+            elif group.doubt and group.sentences:
+                group.kept += _TIE
             if not any(n in self.by_id for n in group.new):
                 group.doubt, group.nameless = False, True
         return groups
+
+    def _can_count(self, group: _Group) -> bool:
+        """Whether the ids of a group can have been counted again, when a paragraph of the
+        story has none. Sentences that occur once are the same ones, and so are labels when all
+        of them are there in another order. New labels are typed under the ids they have."""
+        if self._all_counting or not self._counting:
+            return self._counting
+        if {self.by_text.get(n) for n in group.new} == {*group.old} and self._several.keys().isdisjoint(group.new):
+            return True
+        return group.sentences
 
     def stands_there(self, n: int, m: int) -> bool:
         """Whether the place of a paragraph tells the same as its id."""
@@ -411,7 +490,7 @@ class _Signs:
         """Whether the ids of a stretch count in both stories, and begin with the same number."""
         ids = [[(n, side[n].id) for n in some if side[n].id]
                for side, some in ((self.source, old), (self.edited, new))]
-        return self._counting and all(ids) and ids[0][0][1] == ids[1][0][1] and all(
+        return self._all_counting and all(ids) and ids[0][0][1] == ids[1][0][1] and all(
             _goes_up(self._with_neighbours(side, some)) for side, some in enumerate(ids))
 
     def _with_neighbours(self, side: int, ids: list[tuple[int, str]]) -> list[tuple[int, str]]:
@@ -621,7 +700,7 @@ class _Way(NamedTuple):
         """They were given out again."""
         cost, doubt = self.cost + group.given, not self.believed and self.doubt
         if group.doubt and not doubt:
-            cost += 0 if group.counted else _AGAIN_ONE_LABEL if group.labels and group.alone else _AGAIN
+            cost += group.again
         if self.readings and self.believed:
             cost += _SWITCH if self.doubt and group.doubt else _TIE
         return _Way(cost, (False, self.readings), False, group.doubt or doubt)

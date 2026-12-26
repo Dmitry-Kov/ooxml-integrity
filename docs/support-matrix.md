@@ -237,7 +237,9 @@ was pasted once more. A text of more than three words is not taken for typed aga
 another place, unless the texts of a row differ in at most two words or several items share
 it. Words are counted as a reader does, in any script: an amount is one, also as
 `1 234 567,89`, and so are two Chinese or Japanese characters. Answers that occur under
-several questions go with the question beside them.
+several questions go with the question beside them. In a form, the only item under a question
+that is found by its text is the answer to it, when the answer occurs several times or is a
+label that kept its text or its id.
 
 Some files can come from two edits, and then the answer can be a false ERROR, a wrong
 number or a miss:
@@ -247,7 +249,7 @@ number or a miss:
   paragraph came or went;
 - items that stand in another order, when the old ids were given out again in their old
   order. Ids that only count, as in 1, 2, 3, are seen to be new, except where two short
-  labels that are alike traded places;
+  labels that are alike traded places. A paragraph without an id does not change that;
 - a row that moved on and whose last item went. It reads as if the first one went;
 - a sentence that came first when the old ids were given out again and the last item has
   none. It reads as a row that moved on;
@@ -263,7 +265,8 @@ number or a miss:
 [lost ids](../evidence/docx-list-marker-partial-ids/README.md),
 [new paragraphs](../evidence/docx-list-marker-new-paragraphs/README.md),
 [similar sentences](../evidence/docx-list-marker-similar-sentences/README.md),
-[two readings and limits](../evidence/docx-list-marker-two-readings/README.md). Which branch Word
+[two readings and limits](../evidence/docx-list-marker-two-readings/README.md),
+[paragraphs without ids](../evidence/docx-list-marker-paragraphs-without-ids/README.md). Which branch Word
 reads depends on [the namespaces it was asked about](../evidence/word-choice-branches/README.md).
 If the source's numbering part, or the edited file's numbering or styles, cannot be
 read, the comparison reports `FID000` ERROR beside its other findings.

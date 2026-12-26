@@ -22,7 +22,8 @@
   [a paragraph without one came](evidence/docx-list-marker-new-paragraphs/README.md) or
   [sentences differ in one word](evidence/docx-list-marker-similar-sentences/README.md).
   Where texts and ids name different paragraphs,
-  [the reading with fewer changes](evidence/docx-list-marker-two-readings/README.md) counts.
+  [the reading with fewer changes](evidence/docx-list-marker-two-readings/README.md) counts,
+  [with a paragraph that has no id](evidence/docx-list-marker-paragraphs-without-ids/README.md) or without one.
   The text of a marker is read from the branch of `mc:AlternateContent` that Word reads.
   Together with the change below, the default gate blocks 57 of 69 damaged
   review-history captures. The 28 outputs with this damage come from one tool
