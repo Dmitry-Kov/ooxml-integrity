@@ -27,7 +27,8 @@ Then it has to separate what it separated:
   deleted "original" reads "originalsales" once the deletion is rejected.
 - A space of a revision that stands alone was the only one between two words for one
   of the readers. It stays where it is, and other words may stand around it: they
-  touch for that reader as the ones before did.
+  touch for that reader as the ones before did. It may go along with its two words,
+  and not past others to a new place.
 
 A reader who accepts everything finds out when two words run together at the same
 place in that reading, too. So does every reader where two ordinary characters stand
@@ -53,6 +54,7 @@ _NOBODY: Holders = frozenset()
 #: only their beginning and end are.
 _MAX_LETTERS = 40_000
 #: Chinese and Japanese characters, and the punctuation that goes with them.
+_SIGNS = re.compile(r"^\W+|\W+$")
 _NO_SPACES = re.compile("[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]")
 
 
@@ -211,28 +213,56 @@ def _common(old: Sequence[Hashable], new: Sequence[Hashable], start: tuple[int, 
 
 
 class _Entry(NamedTuple):
-    """A word or a piece of one, or a space of a revision that stands alone between them."""
+    """A word, or a space of a revision that stands alone between two."""
     #: how it is spelled, or who holds the space
     name: Hashable
     positions: list[int]
-    #: the pieces of a word
-    pieces: Sequence[list[int]] = ()
     #: how wide a space is
     width: int = 0
+    #: the words around a deleted space, and that space, which are one word for a reader who accepts
+    parts: Sequence[_Entry] = ()
+
+
+def _plain(word: str) -> str:
+    """A word in small letters without the signs around it."""
+    return _SIGNS.sub("", word).casefold() or word.strip(".,;:!?()[]") or word
+
+
+def _same_spaces(old: Iterable[_Entry], new: Iterable[_Entry]) -> bool:
+    """Whether two rows have the same lone spaces in the same order."""
+    spaces, others = ([(entry.name, entry.width) for entry in row if entry.width] for row in (old, new))
+    return spaces == others
 
 
 def _around_spaces(old: Sequence[_Entry], new: Sequence[_Entry], beside: tuple[bool, bool]) -> list[tuple[int, int]]:
     """The entries of one row that are equal, in one order. A lone space of a revision that
-    stands between two new words now did not go there, when the row has the same spaces as
-    before: the words were typed around it. With "60[ ]days instead of 30 days" for
-    "30[ ]days" the old ones are not those that were typed again."""
+    stands between two new words can still be where it was, when the row has the same spaces
+    as before: with "60[ ]days instead of 30 days" for "30[ ]days" the words were typed
+    around it, and the old ones are not those that were typed again.
+
+    That is so when two words more than before stand there. Where the new ones replace two
+    others, only the space went. But it is where it was when as many words as before stand on
+    both sides, up to the next ones that stayed on their side of it: these were replaced, and
+    one of the new ones can read as one from its other side did.
+    """
     names, now = [entry.name for entry in old], [entry.name for entry in new]
     pairs = _common(names, now, (0, 0), (len(old), len(new)), beside)
     lone, there = ([n for n, entry in enumerate(row) if entry.width] for row in (old, new))
-    if not lone or [(old[n].name, old[n].width) for n in lone] != [(new[m].name, new[m].width) for m in there]:
+    if not lone or not _same_spaces(old, new):
         return pairs
-    known = {m for _, m in pairs}
-    stayed = [(n, m) for n, m in zip(lone, there) if 0 < m < len(new) - 1 and known.isdisjoint((m - 1, m, m + 1))]
+    words = [[0, *accumulate(not entry.width for entry in row)] for row in (old, new)]
+    ends = [(-1, -1), *pairs, (len(old), len(new))]
+    on_its_side = [(n, m) for n, m in ends if n in (-1, len(old)) or not old[n].width and bisect_left(lone, n) == bisect_left(there, m)]
+    known = [m for _, m in ends]
+    stayed = []
+    for n, m in zip(lone, there):
+        at, row = bisect_left(on_its_side, (n, m)), bisect_left(known, m) - 1
+        (a, b), (c, d) = on_its_side[at - 1:at + 1]
+        before, behind = (words[1][q] - words[1][m] - words[0][p] + words[0][n] for p, q in ((a + 1, b + 1), (c, d)))
+        (e, f), (g, h) = ends[row:row + 2]
+        more = words[1][h] - words[1][f + 1] - words[0][g] + words[0][e + 1]
+        if before == behind == 0 or known[row] < m - 1 and m + 1 < known[row + 1] and more >= 2:
+            stayed.append((n, m))
     if not stayed:
         return pairs
     out: list[tuple[int, int]] = []
@@ -256,65 +286,99 @@ def _entries(text: Text) -> list[list[_Entry]]:
     ends = [0, *text.cuts, len(text.words)]
     borders = [*text.pending, len(text.characters)]
     at = 0
-    for first, last, border in zip(ends, ends[1:], borders):
-        row = []
-        for word in text.words[first:last]:
-            while at < len(alone) and alone[at][0] <= word[0][0]:
-                row.append(_Entry(alone[at][1], [], (), text.widths[alone[at][::-1]]))
-                at += 1
-            positions = [p for piece in word for p in piece]
-            inside = []  # a deleted space leaves one word for a reader who accepts
-            while at < len(alone) and alone[at][0] <= positions[-1]:
-                inside.append(alone[at])
-                at += 1
-            spelled = text.spelled(positions)
-            row.append(_Entry((spelled, *((place - positions[0], holders) for place, holders in inside)) if inside else spelled, positions, word))
-        while at < len(alone) and alone[at][0] <= border:
-            row.append(_Entry(alone[at][1], [], (), text.widths[alone[at][::-1]]))
+
+    def spaces(until: int) -> Iterator[_Entry]:
+        nonlocal at
+        while at < len(alone) and alone[at][0] <= until:
+            yield _Entry(alone[at][1], [], text.widths[alone[at][::-1]])
             at += 1
-        out.append(row)
+
+    for first, last, border in zip(ends, ends[1:], borders):
+        row: list[_Entry] = []
+        for word in text.words[first:last]:
+            row += spaces(word[0][0])
+            parts: list[_Entry] = []
+            for piece in word:
+                parts += [*spaces(piece[0]), _Entry(text.spelled(piece), piece)]
+            positions = [p for piece in word for p in piece]
+            row.append(parts[0] if len(word) == 1 else _Entry(text.spelled(positions), positions, 0, parts))
+        out.append([*row, *spaces(border)])
     return out
 
 
-def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int], bool]:
+def _parts(row: Iterable[_Entry]) -> list[_Entry]:
+    return [part for entry in row for part in entry.parts or (entry,)]
+
+
+def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int], set[int], bool]:
     """Position in `before` -> position in `after`. Both hold the same pending characters.
 
-    Also the positions in `before` of words that went to another place among them, and
-    whether the whole words alone tell that a lone space of a revision is gone.
+    Also the positions in `before` of words that went to another place among them, those of
+    letters that two other words have in common, and whether the whole words alone tell that
+    a lone space of a revision is gone.
     """
     pairs = dict(zip(before.pending, after.pending))
     unsure: set[int] = set()  # letters that two other words have in common
     closed: set[int] = set()  # and those of words that were closed up or cut in two
 
-    def gaps(old: list[_Entry], new: list[_Entry], beside: tuple[bool, bool] = (True, False),
-             ) -> Iterable[tuple[range, range]]:
+    def gaps(old: list[_Entry], new: list[_Entry], beside: tuple[bool, bool], found: dict[int, int],
+             even: bool) -> Iterable[tuple[range, range]]:
         """Pair the entries that are spelled alike, and tell what is left between them."""
         last = 0, 0
-        for n, m in [*_around_spaces(old, new, beside), (len(old), len(new))]:
+        pairs = _around_spaces(old, new, beside) if even else _common(
+            [entry.name for entry in old], [entry.name for entry in new], (0, 0), (len(old), len(new)), beside)
+        for n, m in [*pairs, (len(old), len(new))]:
             if last[0] < n and last[1] < m:
                 yield range(last[0], n), range(last[1], m)
             if n < len(old):
-                pairs.update(zip(old[n].positions, new[m].positions))
+                found.update(zip(old[n].positions, new[m].positions))
             last = n + 1, m + 1
+
+    def folded(row: list[_Entry]) -> list[_Entry]:
+        """The words in small letters, where these are as many. Not one letter alone: "A" and
+        "a" can be two clauses."""
+        return [entry._replace(name=entry.name.casefold()) if isinstance(entry.name, str) and
+                len(entry.name.casefold()) == len(entry.name) > 1 else entry for entry in row]
+
+    def in_any_case(old: list[_Entry], new: list[_Entry], beside: tuple[bool, bool], found: dict[int, int],
+                    even: bool) -> list[tuple[list[_Entry], list[_Entry]]]:
+        """The same, and between those the words that only have other capitals now."""
+        out = []
+        for some, others in gaps(old, new, beside, found, even):
+            rest, rest_now = old[some.start:some.stop], new[others.start:others.stop]
+            ends = beside[0] or some.start > 0, beside[1] or some.stop < len(old)
+            out += [(rest[a.start:a.stop], rest_now[b.start:b.stop]) for a, b in gaps(folded(rest), folded(rest_now), ends, found, even)]
+        return out
 
     # The words between the same two characters of revisions, then those that went
     # to another place among the revisions.
     rows = [_once(text, _entries) for text in (before, after)]
-    for number, (words, now) in enumerate(zip(*rows)):
-        for some, others in gaps(words, now, (number > 0, number < len(rows[0]) - 1)):
-            # Other words. Their pieces may be the same, or some of their letters: a
-            # word that was cut in two, or closed up, has the same ones.
-            old = [_Entry(before.spelled(piece), piece) for n in some for piece in words[n].pieces]
-            new = [_Entry(after.spelled(piece), piece) for m in others for piece in now[m].pieces]
-            for a, b in gaps(old, new):
-                letters = [p for n in a for p in old[n].positions], [p for m in b for p in new[m].positions]
-                for i, j, whole_words in _alike([str(old[n].name) for n in a], [str(new[m].name) for m in b]):
-                    pairs[letters[0][i]] = letters[1][j]
-                    (closed if whole_words else unsure).add(letters[0][i])
+    for number, (row, row_now) in enumerate(zip(*rows)):
+        beside = number > 0, number < len(rows[0]) - 1
+        found: dict[int, int] = {}
+        even = _same_spaces(_parts(row), _parts(row_now))
+        left = in_any_case(_parts(row), _parts(row_now), beside, found, even)
+        if any(entry.parts for entry in (*row, *row_now)):
+            # "nowhere" with a deleted space in it is the word that stands there without one,
+            # when more of the text is the same then.
+            joined: dict[int, int] = {}
+            rest = [others for a, b in in_any_case(row, row_now, beside, joined, even)
+                    for others in in_any_case(_parts(a), _parts(b), (True, False), joined, even)]
+            if len(joined) > len(found):
+                found, left = joined, rest
+        pairs.update(found)
+        for a, b in left:
+            # Other words. Some of their letters may be the same: a word that was cut in
+            # two, or closed up, has the same ones.
+            letters = [p for entry in a for p in entry.positions], [p for entry in b for p in entry.positions]
+            for i, j, whole_words in _alike([str(entry.name) for entry in a if not entry.width],
+                                            [str(entry.name) for entry in b if not entry.width]):
+                pairs[letters[0][i]] = letters[1][j]
+                (closed if whole_words else unsure).add(letters[0][i])
     taken, stayed = set(pairs.values()), set(pairs)
-    left, left_now = ([word for row in some for word in row if word.pieces and known.isdisjoint(word.positions)]
+    away, away_now = ([word for row in some for word in _parts(row) if not word.width and known.isdisjoint(word.positions)]
                       for some, known in zip(rows, (stayed, taken)))
-    for _ in gaps(left, left_now):
+    for _ in gaps(away, away_now, (True, False), pairs, False):
         pass
     moved = pairs.keys() - stayed
     unsure |= _in_whole_rows(before, after, pairs, closed, moved | unsure)
@@ -326,7 +390,7 @@ def same_characters(before: Text, after: Text) -> tuple[dict[int, int], set[int]
         for p in unsure:
             if bisect_right(old_places, p) != bisect_right(new_places, pairs[p]):
                 del pairs[p]
-    return pairs, moved, bool(unsure) and spaces is None
+    return pairs, moved, unsure, bool(unsure) and spaces is None
 
 
 def _in_whole_rows(old: Text, new: Text, same: dict[int, int], closed: set[int], unsure: set[int]) -> set[int]:
@@ -821,6 +885,135 @@ def _misses_a_space(text: Text, joint: Joint, kept: tuple[bool, bool] | None = N
     return right or not (signs[1] in ("Pd", "Pc", "Pe", "Pf") or other in "/'\"\u2019.,;:!?%\u2030\u2026")
 
 
+def _words_beside(text: Text, size: int) -> dict[int, tuple[str, ...]]:
+    """The words, or parts of one, on both sides of each place between two of them."""
+    parts = [piece for word in text.words for piece in word]
+    names = [_plain(text.spelled(piece)) for piece in parts]
+    return {piece[0]: tuple(names[max(n - size, 0):n + size]) for n, piece in enumerate(parts) if n}
+
+
+def _once_in_both(old: Text, new: Text) -> set[str]:
+    """The words, or parts of one, that occur once in each text."""
+    counts = [Counter(_plain(text.spelled(piece)) for word in text.words for piece in word) for text in (old, new)]
+    return {word for word, count in counts[0].items() if count == counts[1][word] == 1}
+
+
+def _told_by_words(old: Text, new: Text) -> list[dict[int, tuple[str, ...]]]:
+    """The places that the words around them name in both texts, with these words. The two
+    stand together only once in each text, or do so with one more on each side, and nowhere
+    as one word."""
+    out: list[dict[int, tuple[str, ...]]] = [{}, {}]
+    close = [_once(text, _words_beside, 1) for text in (old, new)]
+    joined = {_plain(text.spelled(piece)) for text in (old, new) for word in text.words for piece in word}
+    for size in (2, 1):
+        around = [_once(text, _words_beside, size) for text in (old, new)]
+        counts = [Counter(some.values()) for some in around]
+        for places, some, pairs in zip(out, around, close):
+            places.update((place, words) for place, words in some.items()
+                          if counts[0][words] == counts[1][words] == 1 and "".join(pairs[place]) not in joined)
+    return out
+
+
+def _by_their_words(old: Text, new: Text, spaces: list[tuple[int, int]], same: dict[int, int], moved: set[int],
+                    ) -> tuple[list[tuple[int, int]], bool]:
+    """The places of the lone spaces, now paired by the two words around them where these stand
+    together only once in each text: a clause can have moved with its space. Those words are the
+    same ones then. And whether a space moved for certain. It did when its two words still stand
+    together, without it, and it is beside another one that had none there before."""
+    beside, single = _told_by_words(old, new), _once_in_both(old, new)
+    close = [_once(text, _words_beside, 1) for text in (old, new)]
+    back = {now: was for was, now in same.items()}
+    out: list[tuple[int, int]] = []
+    went = False
+    by_holders: dict[tuple[frozenset[Holders], ...], list[tuple[int, int]]] = {}
+    for was, now in spaces:
+        by_holders.setdefault((old.spaces[was].holders, new.spaces[now].holders), []).append((was, now))
+    for some in by_holders.values():
+        places = [sorted({*side}) for side in zip(*some)]
+        if any(len(side) < len(some) for side in places):  # two met in one place
+            out += some
+            continue
+        around = [{words[place]: place for place in side if place in words} for words, side in zip(beside, places)]
+        stayed = {around[0][pair]: around[1][pair] for pair in around[0].keys() & around[1].keys()}
+        for was, now in stayed.items():
+            _pair_words_beside(old, new, was, now, same, back, moved)
+        gone = [place for pair, place in around[0].items() if pair not in around[1] and _separates(old, place)]
+        rest = [[place for place in side if place not in known] for side, known in zip(places, (stayed.keys(), {*stayed.values()}))]
+        out += [*stayed.items(), *zip(*rest)]
+        went = went or bool(gone) and any(_separates(new, place) and (
+            place in beside[1] or not single.isdisjoint(close[1].get(place, ()))) for place in rest[1])
+    return sorted(out), went
+
+
+def _pair_words_beside(old: Text, new: Text, was: int, now: int, same: dict[int, int], back: dict[int, int],
+                       moved: set[int]) -> None:
+    """Pair the ordinary characters of the two words around a space, which are spelled alike."""
+    for step in (-1, 1):
+        p, q = (place - (step < 0) for place in (was, now))
+        pairs = []
+        while (0 <= p < len(old.characters) and 0 <= q < len(new.characters) and
+               not old.characters[p][1] and not new.characters[q][1] and
+               old.characters[p][0].casefold() == new.characters[q][0].casefold()):
+            pairs.append((p, q))
+            p, q = p + step, q + step
+            if p + (step < 0) in old.rows or q + (step < 0) in new.rows:
+                break  # the word ends there
+        if any(same.get(p) != q for p, q in pairs):
+            for p, q in pairs:
+                if back.get(q, p) != p:
+                    same.pop(back[q], None)
+                if same.get(p, q) != q:
+                    back.pop(same[p], None)
+                same[p], back[q] = q, p
+                moved.add(p)
+
+
+def _separates(text: Text, place: int) -> bool:
+    """Whether a lone space of a revision is the only one between two words."""
+    space = text.spaces[place]
+    return 0 < place < len(text.characters) and not space.plain and len(space.holders) == 1 and _misses_a_space(
+        text, Joint(False, False, ((place - 1, place),)))
+
+
+def _crossed(old: Text, new: Text, same: dict[int, int], moved: set[int], unsure: set[int],
+             spaces: list[tuple[int, int]]) -> bool:
+    """Whether a lone space of a revision went past words that stayed, and was the only one
+    between two words where it stood, or is now. Rejecting or accepting it does something
+    else then, also where every reader can see that.
+
+    It did not between the same two words, or beside one of them that is there once. And words
+    that stand on its other side now did not have to stay. They were replaced around the space
+    when as many stand on one side as before, up to the next one that did stay. They traded
+    places around it when there are more on one side of them and less on the other.
+    """
+    certain = sorted(p for p in same if p not in moved and p not in unsure)
+    single = _once_in_both(old, new)
+    telling = {p for word in old.words for piece in word if _plain(old.spelled(piece)) in single for p in piece}
+    # How many of them belong to a word that is there once: "the" can be another one when
+    # other words moved.
+    told = [0, 0, *accumulate(p in telling for p in certain)]
+    texts = (old, [-1, *certain, len(old.characters)]), (new, [-1, *(same[p] for p in certain), len(new.characters)])
+    apart = [sorted(text.rows) for text, _ in texts]
+    beside = [_once(text, _words_beside, 1) for text, _ in texts]
+    for places in spaces:
+        rows = [bisect_left(known, place) for (_, known), place in zip(texts, places)]
+        if rows[0] == rows[1] or moved and told[rows[0]] == told[rows[1]] or not any(
+                _separates(text, place) for (text, _), place in zip(texts, places)):
+            continue
+        around = [some.get(place, ("", "")) for some, place in zip(beside, places)]
+        if around[0] == around[1] or any(word == other and word in single for word, other in zip(*around)):
+            continue
+        first, last = min(rows) - 1, max(rows)
+        counts = []  # places with a space: before this one, behind it, before the words it went past, behind them
+        for (_, known), gaps, place in zip(texts, apart, places):
+            begin, until, past, end = (bisect_right(gaps, known[n]) for n in (first, first + 1, last - 1, last))
+            counts.append((bisect_left(gaps, place) - begin, end - bisect_right(gaps, place), until - begin, end - past))
+        before, behind, ahead, after = (now - was for was, now in zip(*counts))
+        if before and behind and ahead * after >= 0:
+            return True
+    return False
+
+
 def _seen_by_all(text: Text, joint: Joint) -> bool:
     """Whether two ordinary characters stand together with nothing pending between them."""
     (left, right), *others = joint.spans
@@ -836,11 +1029,15 @@ def changed(old: Text, new: Text, *, mark: str, accepting: Callable[[Holders], b
     """
     if not (old.pending or old.widths or new.widths):
         return False
-    same, moved, gone = same_characters(old, new)
+    same, moved, unsure, gone = same_characters(old, new)
     # Letters that two other words have in common are no sign that a space went past them.
     spaces = None if gone else _placed_spaces(old, new, same, moved)
     if spaces is None:
         return True
+    if spaces:
+        spaces, went = _by_their_words(old, new, spaces, same, moved)
+        if went or _crossed(old, new, same, moved, unsure, spaces):
+            return True
     back = {after: before for before, after in same.items()}
     #: places of `new` where a reader who accepts everything finds two words joined
     #: (True) or a new space

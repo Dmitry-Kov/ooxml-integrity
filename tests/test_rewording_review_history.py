@@ -1625,6 +1625,132 @@ def test_an_ordinary_space_beside_a_revision_is_still_missed(before, after):
 
 
 @every_story
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+@pytest.mark.parametrize("words", ["signed papers", "Signed papers", "Signed Papers", "SIGNED PAPERS", "approved lists"],
+                         ids=["same", "one-in-title-case", "both-in-title-case", "capitals", "other-words"])
+def test_a_pending_space_that_went_to_two_other_words_is_missed(base_docx, tmp_path, story, one, words):
+    """The words between the two places stayed. One reader then sees "signedpapers" and the
+    other one another "database" than before, whatever the words around the new place are now."""
+    first, last = words.split()
+
+    def text(*gaps, words=("signed", "papers")):
+        marked = f"The contract covers data{gaps[0]}base records and {words[0]}{gaps[1]}{words[1]} for seven years."
+        return "".join(run(part) if kind == "p" else revision(kind, part, number=n, author=author)
+                       for n, (kind, author, part) in enumerate(_marked(marked), 3))
+
+    space = f"{one[0]} {one[1]}"
+    for before, there, kept in ((text(space, " "), text(" ", space, words=(first, last)), text(space, " ", words=(first, last))),
+                                (text(" ", space, words=(first, last)), text(space, " "), text(" ", space))):
+        moved, stays = histories(base_docx, tmp_path, story, before, there, kept)
+        assert [f.severity for f in moved] == [ERROR]
+        assert [(f.code, f.severity) for f in stays] == [(STORIES[story][1], WARN)] * (kept != before)
+
+
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+@pytest.mark.parametrize("words", [
+    "The fee is due within thirty days of receipt of the invoice.", "Die Anlage regelt den Kauf und die neuen Preise ab Mai.",
+    "Le dossier traite de la section relative aux documents signés.", "В приложении приведён план работ и перечислены основные этапы.",
+], ids=["english", "german", "french", "russian"])
+def test_a_pending_space_cannot_go_past_two_words_that_stayed(one, words):
+    """From any two words to any others, which are the same or in capitals now."""
+    words, plain = words.split(), " " if one == "[]" else ""
+
+    def text(words, at, places):
+        gaps = [f"{one[0]} {one[1]}" if n == at else plain if n in places else " " for n in range(1, len(words))]
+        return words[0] + "".join(gap + word for gap, word in zip(gaps, words[1:]))
+
+    for here, there in itertools.permutations(range(1, len(words)), 2):
+        old = _marked(text(words, here, (here, there)))
+        for change in (str, str.title, str.upper):
+            new = [change(word) if n in (there - 1, there) else word for n, word in enumerate(words)]
+            moved, stays = (_spaces_changed(old, _marked(text(new, at, (here, there)))) for at in (there, here))
+            assert not stays, (here, there, new)
+            if abs(here - there) > 2:
+                assert moved, (here, there, new)
+
+
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+@pytest.mark.parametrize(("before", "after"), [
+    # The words around it went along, also with another capital or sign.
+    ("The meeting starts at 9|a.m. in the main hall.", "At 9|a.m. in the main hall the meeting starts."),
+    ("Take the hand|book from the shelf and read it.", "From the shelf take the hand|book and read it."),
+    ("Birth|day and name of the child are on the form.", "The form has the name of the child and its birth|day."),
+    ("Working|days are Monday to Friday except in August.", "Except in August, Monday to Friday are working|days."),
+    ("The supplier delivers the goods to the main office on|Monday.", "On|Monday the supplier delivers the goods to the main office."),
+    ("The tenant pays the rent in|advance to the landlord.", "In|advance the tenant pays the rent to the landlord."),
+    # One of the two is new.
+    ("The supplier delivers the goods to the main office on|Monday.", "On|Friday the supplier delivers the goods to the main office."),
+    ("The supplier delivers the goods to the main office next|week.", "Next|month the supplier delivers the goods to the main office."),
+    # Two items that share words traded places, one with the space or each with its own.
+    ("Room 12 on the first|floor and room 24 on the second floor", "Room 24 on the second floor and room 12 on the first|floor"),
+    ("The price is EUR|500 per month and EUR 6000 per year.", "The price is EUR 6000 per year and EUR|500 per month."),
+    ("The price is EUR|500 per month and EUR 6000 per|year.", "The price is EUR 6000 per|year and EUR|500 per month."),
+    ("The rent is|due on 1 June. The fee is due|on 4 May.", "The fee is due|on 4 May. The rent is|due on 1 June."),
+    ("(a) the date of the lease; (b) the price of the flat; (c) the name of the|buyer.",
+     "(a) the name of the|buyer; (b) the date of the lease; (c) the price of the flat."),
+    # So here, and their numbers have the same digits, or a sign alone stands before the stop.
+    ("The rent (see No.|15) and the deposit (see No. 215).", "The deposit (see No. 215) and the rent (see No.|15)."),
+    ("The rent is €|500 and the deposit is € 1,500.", "The deposit is € 1,500 and the rent is €|500."),
+    ("The rent is 500|€ and the deposit is 2,100 €.", "The deposit is 2,100 € and the rent is 500|€."),
+    # And one of the two words beside the space is new.
+    ("No. 30 is the plan, No.|12 is the lease.", "No.|45 is the lease, No. 30 is the plan."),
+    ("The head|office is in Graz. The car|park is closed.", "The car|park is closed. The main|office is in Graz."),
+    ("The fee is due on 1|June. The keys are kept by Mr|Huber.", "The keys are kept by Mr|Huber. The fee is due on 5|June."),
+    # Other words stand around it, as many as before on each side.
+    ("The fee is due within 30|days of receipt of the invoice.", "The price is payable after 60|days from delivery of the invoice."),
+    # So here, although one of the new words stood on the other side.
+    ("The fee is due within 30|days of receipt.", "The fee is due within days|weeks of receipt."),
+    ("Keep the final|binding offer until May.", "Keep the binding|final offer until May."),
+    # Capitals alone.
+    ("The contract covers data|base records and papers.", "THE CONTRACT COVERS DATA|BASE RECORDS AND PAPERS."),
+])
+def test_a_pending_space_can_go_along_with_its_words(one, before, after):
+    before, after = (_marked(text.replace("|", f"{one[0]} {one[1]}")) for text in (before, after))
+    assert not _spaces_changed(before, after)
+    assert not _spaces_changed(after, before)
+
+
+@pytest.mark.parametrize("one", ["[]", "<>"], ids=["inserted", "deleted"])
+@pytest.mark.parametrize(("before", "after"), [
+    # A clause or a sentence traded places as well.
+    ("The contract covers data|base records and signed papers for seven years.",
+     "For seven|years the contract covers data base records and signed papers."),
+    ("The Board|meets in the town hall on Monday morning.", "On|Monday morning the Board meets in the town hall."),
+    ("Freight is paid|by the buyer. The price is fixed for one year.", "The price is|fixed for one year. Freight is paid by the buyer."),
+    ("The car|park is closed in winter. Pay within 30 days of receipt.",
+     "Pay within 14|days of receipt. The car park is closed in winter."),
+    # "The" and "the" are the words of two sentences.
+    ("The|price is fixed for one year. Freight is paid by the buyer.", "Freight is paid by the|buyer. The price is fixed for one year."),
+    # Words that occur several times stand on both sides.
+    ("Annex 1 to Annex 2 and Annex 2 to Annex 3 and Annex 3|to the lease.",
+     "Annex A to Annex 2 and Annex 2 to Annex 3 and Annex 3 to|the lease."),
+    ("Time is money|and money is time and time is short.", "Time is|money and money is time and time is up."),
+    # The words at both places were replaced by more of them, or by fewer.
+    ("The contract covers data|base records and signed papers for seven years.",
+     "The contract covers all client base records and signed|lease forms for seven years."),
+    ("The contract covers our data|base records and signed lease papers for seven years.",
+     "The contract covers client base records and signed|forms for seven years."),
+])
+def test_a_pending_space_that_was_left_between_other_words_is_missed(one, before, after):
+    before, after = (_marked(text.replace("|", f"{one[0]} {one[1]}")) for text in (before, after))
+    assert _spaces_changed(before, after)
+    assert _spaces_changed(after, before)
+
+
+@pytest.mark.parametrize(("before", "after"), [
+    # Two items traded places, each with a space of another kind or author.
+    ("The price is EUR[ ]500 per month and EUR< >6000 per year.", "The price is EUR< >6000 per year and EUR[ ]500 per month."),
+    ("The price is EUR 500[ ]per month and EUR 6000{ }per year.", "The price is EUR 6000{ }per year and EUR 500[ ]per month."),
+    # There is an ordinary space as well in both places, so no words touch without it.
+    ("Pay the fee [ ]within 30 days of receipt until May.", "Pay the fee within 30 days [ ]of receipt until June."),
+    ("Pay the fee [ ]within 30 days of receipt.", "Pay the price within 30 days [ ]from delivery."),
+])
+def test_pending_spaces_that_moved_without_a_loss(before, after):
+    assert not _spaces_changed(_marked(before), _marked(after))
+    assert not _spaces_changed(_marked(after), _marked(before))
+
+
+@every_story
 @pytest.mark.parametrize(("before", "lost", "kept"), [
     ("The[ final] offer stands.", "The price is fixed. The[final] offer stands.", "The price is fixed. The[ final] offer stands."),
     ("The buyer accepts the[ final] offer.", "The buyer accepts the terms and the[final] offer.",

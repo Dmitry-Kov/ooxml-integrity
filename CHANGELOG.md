@@ -32,6 +32,8 @@
   [however wide that one is](evidence/docx-revision-space-widths/README.md) and
   [however many stand in a row](evidence/docx-revision-space-order/README.md).
   One that stayed is none, [whatever words stand around it](evidence/docx-revision-space-rows/README.md) now.
+  One that [went past other words](evidence/docx-revision-moved-spaces/README.md) is an error, also when
+  the words beside its new place are new.
   The order of the notes in the file does not affect the result, also
   when some notes were edited with tracking and others without.
 - `FID018` also reports a pending revision that [holds other text or stands in

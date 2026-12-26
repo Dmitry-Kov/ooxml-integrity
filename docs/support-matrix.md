@@ -262,7 +262,11 @@ alone and was the only space between two words may have other ordinary words aro
 `30[ ]calendar days` can become `30[ ]days`. A whole revision
 that moved to another place is still a
 rewording, but not when a pending space did and two other words now run together or
-part. Runs and revision
+part. It moved when words that stayed are on its other side now, whatever the words
+beside its new place are. A word that only has other capitals stayed. The space did not
+move when its own words went along, or when as many words as before stand on each side of
+it, up to the next ones that stayed: these were replaced around it. So a space that went
+past one word, which was replaced as well, can be a WARN. Runs and revision
 ids may differ, and ordinary text may come and go between two revisions or inside
 one. Characters that went from one revision to the next are a change. A text box
 is a separate piece of text, not part of the word before it. The edit's own
@@ -280,7 +284,8 @@ Measurements and limits: [the split](../evidence/docx-story-rewording/README.md)
 [beside other pending text](../evidence/docx-revision-shared-spaces/README.md),
 [their widths](../evidence/docx-revision-space-widths/README.md),
 [their order](../evidence/docx-revision-space-order/README.md),
-[whole rows of them](../evidence/docx-revision-space-rows/README.md).
+[whole rows of them](../evidence/docx-revision-space-rows/README.md),
+[those that moved](../evidence/docx-revision-moved-spaces/README.md).
 
 ## PPTX layout
 
