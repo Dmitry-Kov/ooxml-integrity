@@ -1,0 +1,218 @@
+{
+ "author-header/after": {
+  "accept": "You may choose anyitem listed in the table before the closing date.",
+  "content_sha256": "e064b3cce20ed6940d9c474d8b0266e6ad99f6e4584704fd78bceca1c77f1a64",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "author-header/before": {
+  "accept": "You may choose any one listed in the table before the closing date.",
+  "content_sha256": "c97716aeb8f403b31a1474cd1edc904891e97aa181aea80d7ab522b967b28009",
+  "reject": "You may choose anyone in the table before the closing date.",
+  "word": "16.118"
+ },
+ "author-header/clean": {
+  "accept": "You may choose any item listed in the table before the closing date.",
+  "content_sha256": "42171064e65189c1b062ed77976011de3c9e52f4d723806ae73a6902de8ebaf3",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "author-header/split": {
+  "accept": "You may choose anyitem listed in the table before the closing date.",
+  "content_sha256": "5b26997aaf59baf3761b5894457e4cbd59448ac03c60affe1118a66a7eeedee6",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "author-notes/after": {
+  "accept": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "94fc0eaaea80153d39fd982e8619d80bcc718113d451249f15efdbcebf70dfde",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "author-notes/before": {
+  "accept": "You may choose any one listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "e75bd8202d70ca2c1ef468fe9f517c47d180539e538cde0d941e1cfd2f55e28f",
+  "reject": "You may choose anyone in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "author-notes/clean": {
+  "accept": "You may choose any item listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "2e065de50b49bc429d6daad306bc8e29036392d533c6da3455562b8a71b74b22",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "author-notes/split": {
+  "accept": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "48b22f3cefce56c9a1f340238329eb1d263ceafb995389c25e926fdc20f25bba",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "delete-header/after": {
+  "accept": "You may choose anyitem in the table before the closing date.",
+  "content_sha256": "5855dacf65f111f701556694a140efeba90222ad254221008b39045d22b976f8",
+  "reject": "You may choose anyitem listed in the table before the closing date.",
+  "word": "16.118"
+ },
+ "delete-header/before": {
+  "accept": "You may choose anyone in the table before the closing date.",
+  "content_sha256": "ca20e810775cdc9efefc100fec60ad06253824c953cd25feb016ab41a9c1fa12",
+  "reject": "You may choose any one listed in the table before the closing date.",
+  "word": "16.118"
+ },
+ "delete-header/clean": {
+  "accept": "You may choose anyitem in the table before the closing date.",
+  "content_sha256": "4e47b068b4e5d4d52d3dac7eaea6d0e62b4d31ad0914e91fa142c07f80a4fac9",
+  "reject": "You may choose any item listed in the table before the closing date.",
+  "word": "16.118"
+ },
+ "delete-header/split": {
+  "accept": "You may choose anyitem in the table before the closing date.",
+  "content_sha256": "27882e91d9165674d1d20ca48342a4e2a1d51d960dbb53baed53f178711a6d75",
+  "reject": "You may choose anyitem listed in the table before the closing date.",
+  "word": "16.118"
+ },
+ "delete-notes/after": {
+  "accept": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "9e3cae2bccbb7401cfa07a4cb392b94d1e2ac77850973a31a7bd3d1eec95da4e",
+  "reject": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "delete-notes/before": {
+  "accept": "You may choose anyone in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "45967f38039f72ef14451298eca005759acce568e198a88b019efc814c136746",
+  "reject": "You may choose any one listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "delete-notes/clean": {
+  "accept": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "acd38f87de26830563ceff821b88a1ebf85392fe12edd24d24d3551ffd5a2290",
+  "reject": "You may choose any item listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "delete-notes/split": {
+  "accept": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "ded93cb90515d2042f9eab0813fcbf168ab47a40be5f07962a9375feccb1db83",
+  "reject": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "same-header/after": {
+  "accept": "You may choose anyitem listed in the table before the closing date.",
+  "content_sha256": "eea7d1ad877d1c9cad0852e5b34f9c6236121f93d1cc169405e395a6c01d9704",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "same-header/before": {
+  "accept": "You may choose any one listed in the table before the closing date.",
+  "content_sha256": "e7a25fb1bff7193251b6acf101f8c3665e66ae4d748e3fa431ed82a4dc901786",
+  "reject": "You may choose anyone in the table before the closing date.",
+  "word": "16.118"
+ },
+ "same-header/clean": {
+  "accept": "You may choose any item listed in the table before the closing date.",
+  "content_sha256": "c02f40154d3ba0a5fa0010b59f80e2453de49cd28f5958774ad2eb88dbb5827a",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "same-header/drop-only": {
+  "accept": "You may choose anyone listed in the table before the closing date.",
+  "content_sha256": "7b7ee1b937f5db16266ab8b7fde0203bc5cf3237a4601be95e974f5398eaf9e5",
+  "reject": "You may choose anyone in the table before the closing date.",
+  "word": "16.118"
+ },
+ "same-header/split": {
+  "accept": "You may choose anyitem listed in the table before the closing date.",
+  "content_sha256": "762f2a85b428f2b451080d28c9e877db567cd4387ed32df325f81f00f6ef9b2f",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "same-header/split-clean": {
+  "accept": "You may choose any item listed in the table before the closing date.",
+  "content_sha256": "a4823976a3af1ff538e0a43f3577845673b5a9f8504be75f3de8eb28f803dbef",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "same-notes/after": {
+  "accept": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "96ec0784690541d6db26a0eda88519863fca7279ac52e4e634f85b0ef4cbb6fd",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "same-notes/before": {
+  "accept": "You may choose any one listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "f0b46e2b68061178a90628e1f02a1a951ebb171187c2c465420446b7bd038d27",
+  "reject": "You may choose anyone in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "same-notes/clean": {
+  "accept": "You may choose any item listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "d849ae4b2cea7b3c1c559a9af164ac718f6e4b9512af5ff940f542a29b20b91b",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "same-notes/drop-only": {
+  "accept": "You may choose anyone listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "548aa7a4dfe36a4de35607720e119fe02b9c1a36570854a21a64b826ddd0bbac",
+  "reject": "You may choose anyone in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "same-notes/split": {
+  "accept": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "65b4be026ae000519057b9fd1ed62895c9079e97d42f15c6b084e20dcbdf34b2",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "same-notes/split-clean": {
+  "accept": "You may choose any item listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "1998d1fa8197a702f58d0b68bcfdbe9964c6e0f4810f1b1ba817e91a322d4ad0",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "second-header/after": {
+  "accept": "You may choose anyitem listed in the table before the closing date.",
+  "content_sha256": "68ce1cd84851d394a81d9bf74f16a271bb115017382edd752466678aee474321",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "second-header/before": {
+  "accept": "You may choose any one listed in the table before the closing date.",
+  "content_sha256": "26fa82baac7badd4cb9c100cb48f919c4f276d64df3917284644a9f37f8bcada",
+  "reject": "You may choose anyone in the table before the closing date.",
+  "word": "16.118"
+ },
+ "second-header/clean": {
+  "accept": "You may choose any item listed in the table before the closing date.",
+  "content_sha256": "fa403912dc31cf7f5e37317e1b67a6e2d4727bb53badef38ce32f41da0c040f2",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "second-header/split": {
+  "accept": "You may choose anyitem listed in the table before the closing date.",
+  "content_sha256": "85dd85df955470bf889e7a2c2264134410372c6bed0cc42a46413d0c47b54587",
+  "reject": "You may choose anyitem in the table before the closing date.",
+  "word": "16.118"
+ },
+ "second-notes/after": {
+  "accept": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "b4aea737677685bd1141ff78e1df174d4ff77b55df2cd9397286920d543b8eba",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "second-notes/before": {
+  "accept": "You may choose any one listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "9cdd53b25d7389b1c224f664f287edfbc4770d95ce5e568d729b15b78fc1cc09",
+  "reject": "You may choose anyone in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "second-notes/clean": {
+  "accept": "You may choose any item listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "5772771d337c433e6d4b638f7b0b2c1338b2deb920cb872d25a336dd38ae8049",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "second-notes/split": {
+  "accept": "You may choose anyitem listed in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "695f5588c93bf97b589e186002376bcc28191dc521bd1770ac414d465ec630ba",
+  "reject": "You may choose anyitem in the table before the closing date. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ }
+}

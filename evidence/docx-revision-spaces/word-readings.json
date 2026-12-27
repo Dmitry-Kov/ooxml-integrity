@@ -1,0 +1,242 @@
+{
+ "annual-phrase-header/after": {
+  "accept": "Please review the  final annual fee before the deadline specified in the agreement.",
+  "content_sha256": "0fc0f25e33a594509b264fc7f77bd58f445aa2be4da26eb7c2e224f6836f3fae",
+  "reject": "Please review the annual fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-phrase-header/before": {
+  "accept": "Please review a  final deposit before the deadline specified in the agreement.",
+  "content_sha256": "6e5a31163421d92f6edd2958b4e37b4462c587508080cf87820482cfdc56310f",
+  "reject": "Please review a deposit before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-phrase-header/broken": {
+  "accept": "Please review the final annual fee before the deadline specified in the agreement.",
+  "content_sha256": "af57eea16332190441375f8db915cc127483d096c8914cc6f6a6eb2e99ebdb60",
+  "reject": "Please review theannual fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-phrase-header/control": {
+  "accept": "Please review the  final monthly fee before the deadline specified in the agreement.",
+  "content_sha256": "3b115f49d606eb2497688fcad5f28f7315b322ef7b667886c710c0805120c49f",
+  "reject": "Please review the monthly fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-phrase-header/split": {
+  "accept": "Please review the  final annual fee before the deadline specified in the agreement.",
+  "content_sha256": "4557aaea9e52905706bb60cad821971d8af1f483d5c567426b0c676ed49c9e89",
+  "reject": "Please review the annual fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-phrase-notes/after": {
+  "accept": "Please review the  final annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "2c69ac9743486babf7921a014c8b9081fccab2770a0d990537919a0199dbd71e",
+  "reject": "Please review the annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-phrase-notes/before": {
+  "accept": "Please review a  final deposit before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "89848192c134f8c52d2690266496e4c1c20cc1505643d994081106256569d129",
+  "reject": "Please review a deposit before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-phrase-notes/broken": {
+  "accept": "Please review the final annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "ffa1cecae03edccd70db2da77b5db66f9f85e4d5744298306216817e7040bd23",
+  "reject": "Please review theannual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-phrase-notes/control": {
+  "accept": "Please review the  final monthly fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "07c0b80570b8cb937d703e7c860a91597e8e7e904d5b531e52b36faa65347111",
+  "reject": "Please review the monthly fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-phrase-notes/split": {
+  "accept": "Please review the  final annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "8638f3996e4257a152ff0bae6491ec39c0b25b2b3b4911eb791e15a2fec3b9d7",
+  "reject": "Please review the annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-space-header/after": {
+  "accept": "Please review the  annual fee before the deadline specified in the agreement.",
+  "content_sha256": "37f714f31e36ac3f9286c180a7c74ed66fb26e6a1a316a09689197449721f434",
+  "reject": "Please review the annual fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-space-header/before": {
+  "accept": "Please review a  deposit before the deadline specified in the agreement.",
+  "content_sha256": "43153b4dbf2d711a6715d7d45baa894fc778091aa2a535156614d2f34b3b9abc",
+  "reject": "Please review a deposit before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-space-header/broken": {
+  "accept": "Please review the annual fee before the deadline specified in the agreement.",
+  "content_sha256": "9ae499d43be2f66f580c5a8847ae076813bef5ed8f85b314649c1eef38592740",
+  "reject": "Please review theannual fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-space-header/control": {
+  "accept": "Please review the  monthly fee before the deadline specified in the agreement.",
+  "content_sha256": "a013781b231f18b6a74279fbb28d7a793e4ab37079204c0e9b91c94e9c36f848",
+  "reject": "Please review the monthly fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-space-header/split": {
+  "accept": "Please review the  annual fee before the deadline specified in the agreement.",
+  "content_sha256": "3d554eaf186495733f90265ef4b4648628a1565e7b87ec961fb279522fcf84b9",
+  "reject": "Please review the annual fee before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "annual-space-notes/after": {
+  "accept": "Please review the  annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "20fe4bdaa376de079524f30b65034c3c4c42f44c05304b6496bc7a6de2dcf2fe",
+  "reject": "Please review the annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-space-notes/before": {
+  "accept": "Please review a  deposit before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "d2fb1298c31db5e142ead7f5dbd46085050dc803b06f8778ca852395610c3477",
+  "reject": "Please review a deposit before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-space-notes/broken": {
+  "accept": "Please review the annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "97f0907d1aaa6d09f76402e35ccab570cc202107e657847e9aea74c0d417d6b4",
+  "reject": "Please review theannual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-space-notes/control": {
+  "accept": "Please review the  monthly fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "3da17dfa5fa2ee9a9d5310157031c688d3307bd37847633c102173cf5854aabe",
+  "reject": "Please review the monthly fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "annual-space-notes/split": {
+  "accept": "Please review the  annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "e052e88c79405d06dde9729a4b3e03f4748dfec414c97e4679b092329885fb7f",
+  "reject": "Please review the annual fee before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-phrase-header/after": {
+  "accept": "Please review the  final network fees before the deadline specified in the agreement.",
+  "content_sha256": "3dfec430092f3926efbaa234bfded9ab2b1e8dacc4de903efbdb5e61f732ba7f",
+  "reject": "Please review the network fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-phrase-header/before": {
+  "accept": "Please review net  final charges before the deadline specified in the agreement.",
+  "content_sha256": "7b65c771e1908222f3be8f7d76f2ee113ff1c9980adc758df5443db9e17fc6c2",
+  "reject": "Please review net charges before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-phrase-header/broken": {
+  "accept": "Please review the final network fees before the deadline specified in the agreement.",
+  "content_sha256": "c5eee08b15f616a2da24ee5e75a840b60d21088034f7f6e943724c4b4caec8f0",
+  "reject": "Please review thenetwork fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-phrase-header/control": {
+  "accept": "Please review the  final weekly fees before the deadline specified in the agreement.",
+  "content_sha256": "a7ffbf18871cf30f47bb27b85db49fbda74f93c5a99c216c0d2178addb369f6c",
+  "reject": "Please review the weekly fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-phrase-header/split": {
+  "accept": "Please review the  final network fees before the deadline specified in the agreement.",
+  "content_sha256": "b496ded1b4342025d0cd797cf927867f46d5c4fb1bd8cb7dc040479f5ef07546",
+  "reject": "Please review the network fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-phrase-notes/after": {
+  "accept": "Please review the  final network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "b3a4de9ac171c11ac81c211b59b59925ce258709f79b889ff5cc324b1a6a33b8",
+  "reject": "Please review the network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-phrase-notes/before": {
+  "accept": "Please review net  final charges before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "ad0362a7f27cf50702cbc5c81f1d8e2b9dd826b3e587d85ed1e10356ee3ecc2f",
+  "reject": "Please review net charges before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-phrase-notes/broken": {
+  "accept": "Please review the final network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "7ddce78c023ada3e38306a23248644a77fe36531ec3a7a69646d487bdffbd8e4",
+  "reject": "Please review thenetwork fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-phrase-notes/control": {
+  "accept": "Please review the  final weekly fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "430f5614a372974db35df8dc19d03918080c88b9ff76492b53f8b4bab9cff62c",
+  "reject": "Please review the weekly fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-phrase-notes/split": {
+  "accept": "Please review the  final network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "5b475efcbe747ff59658a928fee5fb32bece960b0bb30f5787daafc236339189",
+  "reject": "Please review the network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-space-header/after": {
+  "accept": "Please review the  network fees before the deadline specified in the agreement.",
+  "content_sha256": "37e83188fa74dbb271698b541470f04b11281dc466d989e62e7bb4685a91a234",
+  "reject": "Please review the network fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-space-header/before": {
+  "accept": "Please review net  charges before the deadline specified in the agreement.",
+  "content_sha256": "2fb3adc1ad6ec0c4864171625825f30ad7f6d51da75c5c85aaf9faebe43a8c04",
+  "reject": "Please review net charges before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-space-header/broken": {
+  "accept": "Please review the network fees before the deadline specified in the agreement.",
+  "content_sha256": "694897dff800c62de1ebc8ae684c5d48e4c7cbdf7817a6575840c3658484133e",
+  "reject": "Please review thenetwork fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-space-header/control": {
+  "accept": "Please review the  weekly fees before the deadline specified in the agreement.",
+  "content_sha256": "913848d719188554c6f048252573d153a8bf426c395b2d17d35916665a3bf31d",
+  "reject": "Please review the weekly fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-space-header/split": {
+  "accept": "Please review the  network fees before the deadline specified in the agreement.",
+  "content_sha256": "ee5bb554bff4c63576510540808cfd7b72481c42cf3eb7c7ec246fb9c6113402",
+  "reject": "Please review the network fees before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "network-space-notes/after": {
+  "accept": "Please review the  network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "b6f662af029b4403a6cb9ee91267b9cd747cc71a329edd59cacc76fa7e837d36",
+  "reject": "Please review the network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-space-notes/before": {
+  "accept": "Please review net  charges before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "557f07504023f6f3bdb945744bb0690bd8da31c26aeac83ae3ea5c37ada0ebce",
+  "reject": "Please review net charges before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-space-notes/broken": {
+  "accept": "Please review the network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "a110d583627bab800addba142c6b0d08e57640e380b8fd77ac7647e1e9133127",
+  "reject": "Please review thenetwork fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-space-notes/control": {
+  "accept": "Please review the  weekly fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "ff8898fe88a8a04ee949676671346266857b3d6eecfc0c5520b8167f6215165b",
+  "reject": "Please review the weekly fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "network-space-notes/split": {
+  "accept": "Please review the  network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "e1b20fbac4617d5a3f396805bd77b623a375e785f3a2534030d8088f173c8fee",
+  "reject": "Please review the network fees before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ }
+}

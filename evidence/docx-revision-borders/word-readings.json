@@ -1,0 +1,90 @@
+{
+  "del-header/after": {
+    "accept": "Report here Wednesday",
+    "content_sha256": "b534642bfd3129661fa4e886b01efdc01eba79063f2f477a91bc4b9b6ea1a38e",
+    "reject": "Report nowhere on Wednesday",
+    "word": "16.118"
+  },
+  "del-header/before": {
+    "accept": "Report here Tuesday",
+    "content_sha256": "4b59d77020db38e28d79ec34866aefd1481c86b0c89da46b85fbfbd5077318ed",
+    "reject": "Report now here on Tuesday",
+    "word": "16.118"
+  },
+  "del-header/control": {
+    "accept": "Report here Wednesday",
+    "content_sha256": "a9b8b6efbd15fab11ed5a5588d37d60be9257d280bf38faf222f3548d4d0e288",
+    "reject": "Report now here on Wednesday",
+    "word": "16.118"
+  },
+  "del-header/unchanged-day": {
+    "accept": "Report here Tuesday",
+    "content_sha256": "5737b4a0d8b36c586542bc09cc81234b4d20f482953e46c9dda453a2ebcb593f",
+    "reject": "Report nowhere on Tuesday",
+    "word": "16.118"
+  },
+  "del-notes/after": {
+    "content_sha256": "f2137d90d0519941013eb172855daa94fca8718f313240f99460201310250aad",
+    "reject": "Report nowhere on Wednesday | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "del-notes/before": {
+    "content_sha256": "f65bf4997d4beee21ce9d4009fbc1699c52a6608ac1fd5ba738ab3d4b052885b",
+    "reject": "Report now here on Tuesday | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "del-notes/control": {
+    "content_sha256": "d3a797a36ca09de6d147c88cfb839f09e2d5d4b5c24348ad580cd650d42102af",
+    "reject": "Report now here on Wednesday | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "del-notes/unchanged-day": {
+    "content_sha256": "b88921ed56e9ba345e584958ba7c5358f7a1fa67a5d8e91dd096056515fcf5c3",
+    "reject": "Report nowhere on Tuesday | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "ins-header/after": {
+    "accept": "now right here",
+    "content_sha256": "31c532bca853dd2531ea4bbb0f24a6eacea2de7452504aa1932b8ec1b96a0cc7",
+    "reject": "nowhere",
+    "word": "16.118"
+  },
+  "ins-header/before": {
+    "accept": "now right here",
+    "content_sha256": "b83c72e22bedc8bc74a09d368e06d6ef048c2a76e3e79b48bea191fd4670eb18",
+    "reject": "now here",
+    "word": "16.118"
+  },
+  "ins-header/control": {
+    "accept": "now right here",
+    "content_sha256": "134d983d3cfaee6faf768828cc8237131dc8f54fcef52dc406b30ef409ad0718",
+    "reject": "now  here",
+    "word": "16.118"
+  },
+  "ins-header/full": {
+    "accept": "now right here",
+    "content_sha256": "b4d46af3758a5b65d6adfec4d9b63f95752fc4819a66a5d0f28c166157927d3c",
+    "reject": "now ",
+    "word": "16.118"
+  },
+  "ins-notes/after": {
+    "content_sha256": "65b1f0d1b3e80098b747e5f4ed377dc18d8ca97aa7c0c783f9fc6902c7c9f526",
+    "reject": "nowhere | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "ins-notes/before": {
+    "content_sha256": "65a3955d747c6d40ec91d2ad6fdb9d14ef6f7394522bccf70bd53a6d1ed7fabd",
+    "reject": "now here | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "ins-notes/control": {
+    "content_sha256": "4f6d88092958fa87f9e0f181d66d8cbeb28faad8adb8e7aa342ef3a726f57e07",
+    "reject": "now  here | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  },
+  "ins-notes/full": {
+    "content_sha256": "37be0e495a67c04ab99b99ae3f3cc86376629100242703c8865e06e1f01e5ae8",
+    "reject": "now  | Measured across the reference corpus, Q2 2026.",
+    "word": "16.118"
+  }
+}

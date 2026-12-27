@@ -1,0 +1,28 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    194051,
+    194052
+  ],
+  "texts_per_seed": 20000,
+  "now": {
+    "joined": {
+      "none did: WARN": 33903,
+      "two characters met or parted unseen: ERROR": 3958
+    },
+    "moved_spaces": {
+      "the other is reported": 6000
+    }
+  },
+  "earlier": {
+    "joined": {
+      "none did: ERROR": 64,
+      "none did: WARN": 33839,
+      "two characters met or parted unseen: ERROR": 3726,
+      "two characters met or parted unseen: WARN": 232
+    },
+    "moved_spaces": {
+      "accepting one hides the other": 6000
+    }
+  }
+}

@@ -495,6 +495,12 @@ def fingerprint(file: str, f: Finding) -> str:
         # must not absorb an error, even if policy maps both to one level.
         level = f.original_severity or f.severity
         fields.append(f"level={level.value}")
+    if (f.code in _BODY_LOSSES and f.extra.get("branch") == "fallback"
+            and f.extra.get("change") == "missing"):
+        # A backup copy is a warning whether it was reworded or lost, so the
+        # level cannot keep an accepted rewording from hiding a loss. Marking
+        # the loss leaves the key of a rewording as 0.15.0 wrote it.
+        fields.append("change=missing")
     return "::".join(_fingerprint_field(value) for value in fields)
 
 

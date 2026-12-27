@@ -1,0 +1,136 @@
+{
+  "changed": {
+    "a few words again and again | a lone space is gone | a word between two revisions is taken out | WARN -> ERROR": 15,
+    "a few words again and again | a lone space is gone | an edge became ordinary text | WARN -> ERROR": 6,
+    "a few words again and again | a lone space is gone | nothing else | ERROR -> WARN": 1,
+    "a few words again and again | a lone space is gone | nothing else | WARN -> ERROR": 47,
+    "a few words again and again | all are there | a word between two revisions is taken out | ERROR -> WARN": 15,
+    "a few words again and again | all are there | an edge became ordinary text | ERROR -> WARN": 9,
+    "each word once | a lone space is gone | a word between two revisions is taken out | WARN -> ERROR": 21,
+    "each word once | a lone space is gone | an edge became ordinary text | WARN -> ERROR": 11,
+    "each word once | a lone space is gone | nothing else | WARN -> ERROR": 73,
+    "each word once | all are there | a word between two revisions is taken out | ERROR -> WARN": 2,
+    "each word once | all are there | an edge became ordinary text | ERROR -> WARN": 16
+  },
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "lines": {
+    "a few words again and again | a lone space is gone | a word between two revisions is taken out": {
+      "earlier": {
+        "ERROR": 260,
+        "WARN": 15
+      },
+      "now": {
+        "ERROR": 275
+      }
+    },
+    "a few words again and again | a lone space is gone | an edge became ordinary text": {
+      "earlier": {
+        "ERROR": 609,
+        "WARN": 6
+      },
+      "now": {
+        "ERROR": 615
+      }
+    },
+    "a few words again and again | a lone space is gone | nothing else": {
+      "earlier": {
+        "ERROR": 1790,
+        "WARN": 47
+      },
+      "now": {
+        "ERROR": 1836,
+        "WARN": 1
+      }
+    },
+    "a few words again and again | all are there | a word between two revisions is taken out": {
+      "earlier": {
+        "ERROR": 107,
+        "WARN": 621
+      },
+      "now": {
+        "ERROR": 92,
+        "WARN": 636
+      }
+    },
+    "a few words again and again | all are there | an edge became ordinary text": {
+      "earlier": {
+        "ERROR": 300,
+        "WARN": 1141
+      },
+      "now": {
+        "ERROR": 291,
+        "WARN": 1150
+      }
+    },
+    "a few words again and again | all are there | nothing else": {
+      "earlier": {
+        "ERROR": 78,
+        "WARN": 3026
+      },
+      "now": {
+        "ERROR": 78,
+        "WARN": 3026
+      }
+    },
+    "each word once | a lone space is gone | a word between two revisions is taken out": {
+      "earlier": {
+        "ERROR": 502,
+        "WARN": 21
+      },
+      "now": {
+        "ERROR": 523
+      }
+    },
+    "each word once | a lone space is gone | an edge became ordinary text": {
+      "earlier": {
+        "ERROR": 1240,
+        "WARN": 11
+      },
+      "now": {
+        "ERROR": 1251
+      }
+    },
+    "each word once | a lone space is gone | nothing else": {
+      "earlier": {
+        "ERROR": 3570,
+        "WARN": 73
+      },
+      "now": {
+        "ERROR": 3643
+      }
+    },
+    "each word once | all are there | a word between two revisions is taken out": {
+      "earlier": {
+        "ERROR": 89,
+        "WARN": 1418
+      },
+      "now": {
+        "ERROR": 87,
+        "WARN": 1420
+      }
+    },
+    "each word once | all are there | an edge became ordinary text": {
+      "earlier": {
+        "ERROR": 433,
+        "WARN": 2489
+      },
+      "now": {
+        "ERROR": 417,
+        "WARN": 2505
+      }
+    },
+    "each word once | all are there | nothing else": {
+      "earlier": {
+        "WARN": 6154
+      },
+      "now": {
+        "WARN": 6154
+      }
+    }
+  },
+  "seed": 194091,
+  "texts": 24000
+}

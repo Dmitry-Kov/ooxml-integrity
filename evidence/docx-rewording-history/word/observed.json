@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-22",
+  "files": {
+    "OOHistory-changed-deletion-after.docx": {
+      "action": "reject",
+      "expected": "Payment of the  is due in March 13April",
+      "sha256": "0a0911b0babf3908e17bd51b55189a6a722f7521e6dfbe8bd20a1d5ff113c355",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Payment of the  is due in March 13April"
+    },
+    "OOHistory-changed-deletion-before.docx": {
+      "action": "reject",
+      "expected": "Payment of the  is due in March 31April",
+      "sha256": "43d93f877fc931d6e8b6d3006032518d5043772b203e7a5936eb816099a9555c",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Payment of the  is due in March 31April"
+    },
+    "OOHistory-changed-insertion-after.docx": {
+      "action": "accept",
+      "expected": "Payment of a milestone fee 90 is due in April",
+      "sha256": "0861e00bf6fd69cef002cc0accd23ddfc4387ef2bf31c2a77d7ce911b97e08c0",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Payment of a milestone fee 90 is due in April"
+    },
+    "OOHistory-changed-insertion-before.docx": {
+      "action": "accept",
+      "expected": "Payment of the milestone fee 40 is due in April",
+      "sha256": "43d93f877fc931d6e8b6d3006032518d5043772b203e7a5936eb816099a9555c",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Payment of the milestone fee 40 is due in April"
+    },
+    "OOHistory-gone-endnote-after.docx": {
+      "action": "accept",
+      "expected": "",
+      "sha256": "728225c3ba8cf209c78016c14b1a94e620d9739962695876cbef7fb294047e48",
+      "story": "endnote",
+      "unchanged_on_disk": true,
+      "word": ""
+    },
+    "OOHistory-gone-endnote-before.docx": {
+      "action": "accept",
+      "expected": "Confidential",
+      "sha256": "def8072ec9d5a5de04681a9f899c81f6d78cfedb97ad10d0d1d073f52094b4ad",
+      "story": "endnote",
+      "unchanged_on_disk": true,
+      "word": "Confidential"
+    },
+    "OOHistory-gone-footnote-after.docx": {
+      "action": "accept",
+      "expected": "",
+      "sha256": "a2d9854e6697fdefdc12427878b76d847c0bda56e959b7f88840c89196863157",
+      "story": "footnote",
+      "unchanged_on_disk": true,
+      "word": ""
+    },
+    "OOHistory-gone-footnote-before.docx": {
+      "action": "accept",
+      "expected": "Confidential",
+      "sha256": "ef155e1c385ee32e5f92b7b9932f8795881b05b07171887d3eb5e49c44daf562",
+      "story": "footnote",
+      "unchanged_on_disk": true,
+      "word": "Confidential"
+    },
+    "OOHistory-gone-header-after.docx": {
+      "action": "accept",
+      "expected": "",
+      "sha256": "9dbf064233c84164718810293fe257b4736bdbbe2c2efd4ba920adc49152c27f",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": ""
+    },
+    "OOHistory-gone-header-before.docx": {
+      "action": "accept",
+      "expected": "Confidential",
+      "sha256": "69650ded168499e66c005269bed8a6bc6eee45f7364cd33157e65e84dbe06b99",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Confidential"
+    },
+    "OOHistory-kept-revisions-after.docx": {
+      "action": "reject",
+      "expected": "Payment of a  is due in March 31April",
+      "sha256": "928703b547887abae03c829b6532a0af25c2be3b2d777aa96fc7da0cc674504f",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Payment of a  is due in March 31April"
+    },
+    "OOHistory-kept-revisions-before.docx": {
+      "action": "reject",
+      "expected": "Payment of the  is due in March 31April",
+      "sha256": "43d93f877fc931d6e8b6d3006032518d5043772b203e7a5936eb816099a9555c",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Payment of the  is due in March 31April"
+    },
+    "OOHistory-tracked-deletion-after.docx": {
+      "action": "reject",
+      "expected": "Confidentiality agreement",
+      "sha256": "c548073e59cd2a8172513ff6efd6d32623d4a7e95a2e7ba16710464c9da52fe1",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Confidentiality agreement"
+    },
+    "OOHistory-tracked-deletion-before.docx": {
+      "action": "reject",
+      "expected": "Confidentiality agreement",
+      "sha256": "69650ded168499e66c005269bed8a6bc6eee45f7364cd33157e65e84dbe06b99",
+      "story": "header",
+      "unchanged_on_disk": true,
+      "word": "Confidentiality agreement"
+    }
+  },
+  "macos": "27.3",
+  "word": "16.118"
+}

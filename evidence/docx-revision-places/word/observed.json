@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-22",
+  "files": {
+    "OOPlaces-mixed-notes-after.docx": {
+      "action": "accept",
+      "content_sha256": "20c843d00059bec624570d127fb3ded8f7ebe96660a3fc6283770fc412c5c9c0",
+      "expected": "Payment must include tax today | Payment must include all tax",
+      "round": 1,
+      "saved_content_sha256": "509ebab96d2a2d95de6f4f91d0ac32c7d57dacd7d4cec0f70effd71069e73ca6",
+      "sha256": "3debd6ed86001d5337a118c028080930d9e48a24553fec7e73ae2902eeba4ad5",
+      "unchanged_on_disk": true,
+      "where": "notes",
+      "word": "Payment must include tax today | Payment must include all tax"
+    },
+    "OOPlaces-mixed-notes-before.docx": {
+      "action": "accept",
+      "content_sha256": "69fbc7f5e321420d2a1ca9ba1957b385f92f1ca860eda991f91d9958bfef6201",
+      "expected": "Payment must include tax | Payment must include all fees",
+      "round": 1,
+      "saved_content_sha256": "953135d0d99ecbd61a2f7f0f3b6422458aae98aff1b697227b17c94055bca2be",
+      "sha256": "4d2d53738dae4b613e5ae9864d4a8b1439505d4f66b81114f8002be8913f3cea",
+      "unchanged_on_disk": true,
+      "where": "notes",
+      "word": "Payment must include tax | Payment must include all fees"
+    },
+    "OOPlaces-moved-after.docx": {
+      "action": "reject",
+      "content_sha256": "e531caa822bbd7121d0f61a2756326bc912a49ab2f4166eed08d4c90fb109605",
+      "expected": "From to 12 3 days",
+      "round": 1,
+      "saved_content_sha256": "df5200bb282fce5b735d89473ee9a48516eadc8fe7b063db29795cfb28ef5dde",
+      "sha256": "d979f3af054c6a5c5fcb2d13ff987a351252d7a93e785c16a32210031f2ee2fd",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "From to 12 3 days"
+    },
+    "OOPlaces-moved-before.docx": {
+      "action": "reject",
+      "content_sha256": "c0d427cbced9ebb45d96b73c0ea38292a7582ce25044eb1bb6c0eba2f4faa46a",
+      "expected": "From 12 to 3 days",
+      "round": 1,
+      "saved_content_sha256": "66b073ad391836f80265f96b746a68d9710442666145abea8cbe2a4b6d1babcc",
+      "sha256": "0564fee0e0258aa023d330b9f8f41565f3151e947c6841357d3b46489212cbfe",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "From 12 to 3 days"
+    },
+    "OOPlaces-neighbours-after.docx": {
+      "action": "reject",
+      "content_sha256": "aba01bdf0e2ae248bc2e7041b67e3f9ef69ee3fab143a65ecea53598be5bc11c",
+      "expected": "A very good offer",
+      "round": 2,
+      "saved_content_sha256": "69b84d1e75cb1187bff441a07562bed96575840d752bd15633181c59d0ecf59f",
+      "sha256": "77f02422cd3f2ca00771345d87371e69dad765d0cffce2cd58fe7be9ad893a05",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "A very good offer"
+    },
+    "OOPlaces-neighbours-before.docx": {
+      "action": "reject",
+      "content_sha256": "847cde63324fffbbdedd589797a9001c63b997a5ccfaff820b3e25ae689f094a",
+      "expected": "A good very offer",
+      "round": 2,
+      "saved_content_sha256": "1fc0cc36cc9afdc3265813a9ef920442aa81fc78c070365cf9fb0d70abe98efd",
+      "sha256": "a500b2b5970032ead656063465611b798d1327770f2ae766bbe5d9fb817c4817",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "A good very offer"
+    },
+    "OOPlaces-replacement-order-after.docx": {
+      "action": "reject",
+      "content_sha256": "c0968dc6816b9496848c15d638bc0c27b23046ec63868421cbf456d51b0c6780",
+      "expected": "Due in March 2027",
+      "round": 1,
+      "saved_content_sha256": "e39efaee596049bdb842784e43a66bd573b05f1186b43bbe1a58daf1e33c5be5",
+      "sha256": "73aa35038a650c41189059184b84e1322614f48523e5e341889392711a04e9a0",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "Due in March 2027"
+    },
+    "OOPlaces-replacement-order-before.docx": {
+      "action": "reject",
+      "content_sha256": "35f4cdf1a96efdbd208f0eb8ed41b28388183c7dd5043f26cc158896e98bf555",
+      "expected": "Due in March 2027",
+      "round": 1,
+      "saved_content_sha256": "c41efb1d1230cfda82d6fec925658004222044f046969706dd397740fdc284b5",
+      "sha256": "24089d97ff643afedcf2bb231667b1e9910bafe4f95b34d66a4b008642745fda",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "Due in March 2027"
+    },
+    "OOPlaces-shifted-after.docx": {
+      "action": "reject",
+      "content_sha256": "65e0190fdc0406a09442f041855e84ba73fb20e584af5b463ec1148d03c77291",
+      "expected": "From 1 to 23 days",
+      "round": 1,
+      "saved_content_sha256": "5ef16cdafe7aa40d8feb1de3a51ef40f1f6650433d53e7d7ee1d47c780fa368f",
+      "sha256": "6b3e801809adf847303dd400f57ba26338c1ac00ab62a7472c3e028bd75d729d",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "From 1 to 23 days"
+    },
+    "OOPlaces-shifted-before.docx": {
+      "action": "reject",
+      "content_sha256": "c0d427cbced9ebb45d96b73c0ea38292a7582ce25044eb1bb6c0eba2f4faa46a",
+      "expected": "From 12 to 3 days",
+      "round": 1,
+      "saved_content_sha256": "bfa2c4bb2abc5df8e95d2347b8cd0fb2305312422b71e3a1b75f5d039fcdd9eb",
+      "sha256": "0564fee0e0258aa023d330b9f8f41565f3151e947c6841357d3b46489212cbfe",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "From 12 to 3 days"
+    },
+    "OOPlaces-space-after-after.docx": {
+      "action": "reject",
+      "content_sha256": "2953dd228a9a0e520ecc17ce9afa83cab1025de3c9a9ec83c0486556ec908d2a",
+      "expected": "The old feesare due",
+      "round": 2,
+      "saved_content_sha256": "144f62d82ffdee719ec645c86ac17c7ebbde8202d2e9acf7bc99d69576890dd6",
+      "sha256": "e99f623816819458551accdaa1d3ac2024123d7c8cf9ed8fcb1ea762aed57f81",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The old feesare due"
+    },
+    "OOPlaces-space-after-before.docx": {
+      "action": "reject",
+      "content_sha256": "c60ae1005dfb223be9dc8cf6236bb63d6ab0a11d91636cbac281160c528a9571",
+      "expected": "The old fees are due",
+      "round": 2,
+      "saved_content_sha256": "1e3f9de2b2c85aa9b5890b897f5609e6509c61f518fd82cc010ff039ef0834c8",
+      "sha256": "e947684368f8b74ee0a2705b4364ac4b9430612fadbb1c6d275771356d79dbe7",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The old fees are due"
+    },
+    "OOPlaces-space-after.docx": {
+      "action": "reject",
+      "content_sha256": "78671a2e796ae7db85440fe3733b28ad380f3bb3b5d1d8078ec63e0714cfbe45",
+      "expected": "The goods are nowhere today",
+      "round": 1,
+      "saved_content_sha256": "52c75952f58087f275568028d920290337eb5aec32841627a83f6d009b1b65c5",
+      "sha256": "e37ecd16c6104d9146452e8ab64472387aa49a18c171d367fa3ca87a283e097b",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The goods are nowhere today"
+    },
+    "OOPlaces-space-before-after.docx": {
+      "action": "reject",
+      "content_sha256": "a02d7ad24ac8c42c874a83534a89b5801bfc94b584ee8861c66a5a6d0bf94435",
+      "expected": "The oldfees are due",
+      "round": 2,
+      "saved_content_sha256": "fa7af1a78ec0afe841e294f8f6d62b766732bd01b0a071873b50ab4a9f2710ec",
+      "sha256": "15d41f2d2177df2cf98feca753ca18f7444845b036139b0412cc24281cfaa504",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The oldfees are due"
+    },
+    "OOPlaces-space-before-before.docx": {
+      "action": "reject",
+      "content_sha256": "9864788d67e53a97c85ef7a47e372c716cef09a7d8f3fcba73da7266a690dac4",
+      "expected": "The old fees are due",
+      "round": 2,
+      "saved_content_sha256": "66dcf61a4cdfc6817a9f45053777e92a9ec01ceecdeb4ca37631f2a2edea520d",
+      "sha256": "b0ebe97f2f154c3c0124e67b3e0683174721684cd8075b2a2571c2182abed103",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The old fees are due"
+    },
+    "OOPlaces-space-before.docx": {
+      "action": "reject",
+      "content_sha256": "3b61cca80ce33f1a58da1145913c0887b7d1d0c1fc2b138b4ab51a978369c6e9",
+      "expected": "The goods are now here today",
+      "round": 1,
+      "saved_content_sha256": "3a3b9ccb50836b102f956a384edcf851b07f2589d3ddfc7c088a0717fd01c16c",
+      "sha256": "a0bb4bcb62f574b00386bd481418801aa7bfe05a745e40291988bbf0b20b1644",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The goods are now here today"
+    },
+    "OOPlaces-space-outside-after.docx": {
+      "action": "reject",
+      "content_sha256": "26b4d693df616d6069d50b607f7b542d164f87dfe68fd5d354e706cde3ec5196",
+      "expected": "The old fees are due",
+      "round": 2,
+      "saved_content_sha256": "be760d850d6ca89e45af08348855a3f7c45b32d26b770b32ca8f1d5c558d76bf",
+      "sha256": "36630f88efdf38c79da793db9343c993a05e16ffe19f4b6d82addb77dcd663df",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The old fees are due"
+    },
+    "OOPlaces-space-outside-before.docx": {
+      "action": "reject",
+      "content_sha256": "9864788d67e53a97c85ef7a47e372c716cef09a7d8f3fcba73da7266a690dac4",
+      "expected": "The old fees are due",
+      "round": 2,
+      "saved_content_sha256": "2e19cd528327a4efbcc65b9854b5abe4f469e50a3df3df2f9535f713bc692177",
+      "sha256": "b0ebe97f2f154c3c0124e67b3e0683174721684cd8075b2a2571c2182abed103",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "The old fees are due"
+    },
+    "OOPlaces-swapped-after.docx": {
+      "action": "reject",
+      "content_sha256": "1602948a5c82f815d4bbfad98d26364aced5e778a273412cf9e6e17fd41fdeeb",
+      "expected": "From 3 to 12 days",
+      "round": 1,
+      "saved_content_sha256": "3dba6a693c45a967bce97427d249bb3fd6a074880aa66c6c58f824c4b191765d",
+      "sha256": "0552dda8a9d08f154cb724ec826786aae9e4d56e6294b20256da3e3c86715851",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "From 3 to 12 days"
+    },
+    "OOPlaces-swapped-before.docx": {
+      "action": "reject",
+      "content_sha256": "8e06cfbe17e4fa41b187b732d3816011c4b4ce7bdf87e7e438ed8bec46e47450",
+      "expected": "From 12 to 3 days",
+      "round": 1,
+      "saved_content_sha256": "22397b298dab1e561fa3180d2bb14230393dd27fbf3e2172b2db3db4a7661d76",
+      "sha256": "b39a4a723de7fedb21a9d28eee54808f61b7a1e897fe536ab36be4b9cfe4d5c1",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "From 12 to 3 days"
+    },
+    "OOPlaces-text-box-after.docx": {
+      "action": "accept",
+      "content_sha256": "8813108f45e79e5efbd1a0dccd4f8988e0b0c4369f18e8021c9751749ca8dea9",
+      "expected": "April",
+      "round": 1,
+      "saved_content_sha256": "5c72d230ad224fca4496f93795dd3b4b218ba03a7cd3aec17205a81791807a0f",
+      "sha256": "ce90d87cb72491ec76905aa96104b8d5b27e9e5d3cbfeb1fd865ae91be411294",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "April/"
+    },
+    "OOPlaces-text-box-before.docx": {
+      "action": "accept",
+      "content_sha256": "9eab95909f792de3dc1ddcd96ddbd02c8af3797605dda5bedde06100ce1f6b83",
+      "expected": "March",
+      "round": 1,
+      "saved_content_sha256": "2b305f800e0c91d5764ffebb8a9215ae998bb827a4a177c1b1c85a42f5fa0bdb",
+      "sha256": "9208ca57d43081fb53ad28a14f8b4affd99af4ba837fef9ec11e5a287702c43f",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "March/"
+    },
+    "OOPlaces-touching-insertions-after.docx": {
+      "action": "reject",
+      "content_sha256": "41a47e232ded65fdaf9bc92fa7a4533f99b501bb2d00c9de010bbe468a10b274",
+      "expected": "is in May",
+      "round": 1,
+      "saved_content_sha256": "65d9ecb9df1eb1b6ce9618b59f8edb06bdde3562de04e969e567e95bfc04596a",
+      "sha256": "d1aedfb7aff33d3ca0c439e16851e875fdddd5edf1460f0c6acdc8d44aeadefc",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "is in May"
+    },
+    "OOPlaces-touching-insertions-before.docx": {
+      "action": "reject",
+      "content_sha256": "38d73683263bf32b39a8bc7a2cca6a0f3bdf677494c584ff93cd859d0f404368",
+      "expected": "is in May",
+      "round": 1,
+      "saved_content_sha256": "8a1144a04c63ee7dcfa1a1148715d0d77660345fe24f76ec3be91557161a71a2",
+      "sha256": "1126103d75d416794f815e44d9a3094f58a8c7345d26c6daf65b706fab26f5bd",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "is in May"
+    },
+    "OOPlaces-whole-insertions-after.docx": {
+      "action": "accept",
+      "content_sha256": "38d73683263bf32b39a8bc7a2cca6a0f3bdf677494c584ff93cd859d0f404368",
+      "expected": "Net fee is due in May",
+      "round": 1,
+      "saved_content_sha256": "41d8cf1f33fe58aac9224b1fa38b469d1d1a5c5b1f648136485cc9c98698ec24",
+      "sha256": "1126103d75d416794f815e44d9a3094f58a8c7345d26c6daf65b706fab26f5bd",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "Net fee is due in May"
+    },
+    "OOPlaces-whole-insertions-before.docx": {
+      "action": "accept",
+      "content_sha256": "6c9915dc84c2e36ba3f131bcb9110d1c9fb16c483823e1dc69d5b7e331d16cb4",
+      "expected": "Net service fee due in May",
+      "round": 1,
+      "saved_content_sha256": "d60b131e8131bf3de83106a424ad19fdba3d91cbddaaa0929c7e25c63faf3f11",
+      "sha256": "7109fbd654af8e2a191c9ae1e0ebcfec6581cdc6686f7705d514ff3e04b2d2d5",
+      "unchanged_on_disk": true,
+      "where": "header",
+      "word": "Net service fee due in May"
+    }
+  },
+  "macos": "27.3",
+  "word": "16.118"
+}

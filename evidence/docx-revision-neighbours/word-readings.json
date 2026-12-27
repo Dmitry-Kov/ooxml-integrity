@@ -1,0 +1,242 @@
+{
+ "deleted-header/after": {
+  "accept": "Please review the sales contract before the deadline specified in the agreement.",
+  "content_sha256": "c40e710a4895f581b41ac1b90ad77fc40d2b776933ac6986e72cb5391b606d34",
+  "reject": "Please review the originalsales contract before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-header/before": {
+  "accept": "Please review the  contract before the deadline specified in the agreement.",
+  "content_sha256": "f20690a8274bacd51d88b12bef830c12c5f73bb255daf3d04f819a2e7ce8f07e",
+  "reject": "Please review the original contract before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-header/control": {
+  "accept": "Please review the  sales contract before the deadline specified in the agreement.",
+  "content_sha256": "cc24ebf09fcd4d58f9b85fe00bb32820082e2a1721d3d004148afd4f3ad26deb",
+  "reject": "Please review the original sales contract before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-header/mirror": {
+  "accept": "Please review the signed contract before the deadline specified in the agreement.",
+  "content_sha256": "7c615c603017d08123cf0f654ac3c1d1e75ea5abd9f3fa7e3153a2403d7e3174",
+  "reject": "Please review the signedoriginal contract before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-header/mirror-control": {
+  "accept": "Please review the signed  contract before the deadline specified in the agreement.",
+  "content_sha256": "690cf18782c2d84a57e8852e619a906ab0d383fa9726d1b019002d57b5273444",
+  "reject": "Please review the signed original contract before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-header/replace": {
+  "accept": "Please review the sales agreement before the deadline specified in the agreement.",
+  "content_sha256": "1468fd6f6d27f1e770903d2c90ff91e35a28b59ce413a3743cf1e4555cb580c0",
+  "reject": "Please review the originalsales agreement before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-header/same": {
+  "accept": "Please review the contract before the deadline specified in the agreement.",
+  "content_sha256": "6c088782ec8fdf0645b0c746697d10140cc46f980a64768c5a4fe0d93efe87a6",
+  "reject": "Please review the originalcontract before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "deleted-notes/after": {
+  "accept": "Please review the sales contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "eeb2c52070572007c41dd67c2c441b3a9360eef681a2ddcdf3e534da1e2ed83b",
+  "reject": "Please review the originalsales contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "deleted-notes/before": {
+  "accept": "Please review the  contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "db6740a90beb0ffd169775f91027b337d512a306da5e615898d4584be2625cc3",
+  "reject": "Please review the original contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "deleted-notes/control": {
+  "accept": "Please review the  sales contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "a2edab41941f903aeeab77164a2456cc25b22ea8ec2b4856493176f12ed0e383",
+  "reject": "Please review the original sales contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "deleted-notes/mirror": {
+  "accept": "Please review the signed contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "e7fd2e8f1464c365280e64d8c669f345b16f5634b6aeaf423c19074bf2a58792",
+  "reject": "Please review the signedoriginal contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "deleted-notes/mirror-control": {
+  "accept": "Please review the signed  contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "c1142553c93de73bc7d63e612202c537955d201845cbc13a6373d344cb496cd0",
+  "reject": "Please review the signed original contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "deleted-notes/replace": {
+  "accept": "Please review the sales agreement before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "0c4947c3602f49fa245568fe1b5787301f5e1b8d9753f49c3eaaa7a590882c3a",
+  "reject": "Please review the originalsales agreement before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "deleted-notes/same": {
+  "accept": "Please review the contract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "2337caa92e99f6e349941ab04f45a5afe4146b51a980c5360ac568db4ab4dfcb",
+  "reject": "Please review the originalcontract before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-header/after": {
+  "accept": "Please approve our final estimate before the deadline specified in the agreement.",
+  "content_sha256": "5947494c5c1a4702883820e1b140b85947118070a2fe0eb4a39432f5818758d9",
+  "reject": "Please approve ourestimate before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-header/before": {
+  "accept": "Please approve the  final invoice before the deadline specified in the agreement.",
+  "content_sha256": "7c98fe48b48fab6bd7c238b868f69b0cdeba36009446fe167a85bf69af637b6f",
+  "reject": "Please approve the invoice before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-header/control": {
+  "accept": "Please approve our  final estimate before the deadline specified in the agreement.",
+  "content_sha256": "8e4a4f838b97c9ccdc958a48b7e67ef4a537e0aaa90bcfa311f2aa687ee847b9",
+  "reject": "Please approve our estimate before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-header/left": {
+  "accept": "Please approve our final invoice before the deadline specified in the agreement.",
+  "content_sha256": "5d1c1c3a617d6d120c6a0530276601663ec1cf2823e9c48976e87657d7565685",
+  "reject": "Please approve ourinvoice before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-header/right": {
+  "accept": "Please approve the final estimate before the deadline specified in the agreement.",
+  "content_sha256": "8f7388e2643e716516a5aee67e38bfa39ef0108351fdb686d2ed4a4580d82431",
+  "reject": "Please approve theestimate before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-header/same": {
+  "accept": "Please approve the final invoice before the deadline specified in the agreement.",
+  "content_sha256": "33e1ffa67aabbaee389d3284fda37e372fdbd4d0e4cbc7c7f4a7574aff6dc311",
+  "reject": "Please approve theinvoice before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-header/split": {
+  "accept": "Please approve our final estimate before the deadline specified in the agreement.",
+  "content_sha256": "058a5460d5dd69dbfd75fd7b4b3529a1c2fe31fd272b2b0e9ce3bd6208d3b63f",
+  "reject": "Please approve ourestimate before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "phrase-notes/after": {
+  "accept": "Please approve our final estimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "b3952fdc054a64057052b84800b3de7bbd7d2127a3e6315301d055f424a0cf94",
+  "reject": "Please approve ourestimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-notes/before": {
+  "accept": "Please approve the  final invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "a013c6f041fe094fc5bfb0b6df091e58c746d78e8d3cd986f9f780f51de0d815",
+  "reject": "Please approve the invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-notes/control": {
+  "accept": "Please approve our  final estimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "16b4e198263a6c12d3598bc0ffb9b8795dd9afd8f72f6bfd12c65b87e67e60d9",
+  "reject": "Please approve our estimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-notes/left": {
+  "accept": "Please approve our final invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "928d4a4491e66d8bea12d25337c12f77e42d6a8c69b4ad397b1a4305070221e8",
+  "reject": "Please approve ourinvoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-notes/right": {
+  "accept": "Please approve the final estimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "3d03ebfd3b0baf8f7183c56da0001a8e2bb76d28bba4aa718b6d2c97f8dc142d",
+  "reject": "Please approve theestimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-notes/same": {
+  "accept": "Please approve the final invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "fcc09b125590f016f631914536a6a7a7e0b9c62233687c2ab9432796360c7033",
+  "reject": "Please approve theinvoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "phrase-notes/split": {
+  "accept": "Please approve our final estimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "c22088267f677f48d5297fb8e90a85c70ce13a3d7d9b36bbf8b166cc60934929",
+  "reject": "Please approve ourestimate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "spacer-header/after": {
+  "accept": "Please confirm the  invoice before the deadline specified in the agreement.",
+  "content_sha256": "4163622a9c30f140760c16635243bb8c3a1a13e15815530f5e81a0c023a41423",
+  "reject": "Please confirm the invoice before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "spacer-header/before": {
+  "accept": "Please confirm the payment  date before the deadline specified in the agreement.",
+  "content_sha256": "e512a07558db3beaa677a433c27700faecdf83b13525cfc02bfcc0105a26b7b9",
+  "reject": "Please confirm the payment date before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "spacer-header/broken": {
+  "accept": "Please confirm the invoice before the deadline specified in the agreement.",
+  "content_sha256": "ddad17c3dc35e779513eb6bb4b6e39f55032d4829627ecd2edb440d65c6cd0b0",
+  "reject": "Please confirm theinvoice before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "spacer-header/control": {
+  "accept": "Please confirm the payment  amount before the deadline specified in the agreement.",
+  "content_sha256": "33f5505c25f56927267c5e4104c374dcbc79755660c4f62dd36984e574cf64f4",
+  "reject": "Please confirm the payment amount before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "spacer-header/same": {
+  "accept": "Please confirm the payment date before the deadline specified in the agreement.",
+  "content_sha256": "3e1296ad5d8a90ea17ae490003c49b967e3fa09eec2a48a2c3e422a00e1a8c31",
+  "reject": "Please confirm the paymentdate before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "spacer-header/split": {
+  "accept": "Please confirm the  invoice before the deadline specified in the agreement.",
+  "content_sha256": "34484e509add0154e1df2e44d4bd97af1f78dd9de4c814c4fa8b1d3a7ea6cc72",
+  "reject": "Please confirm the invoice before the deadline specified in the agreement.",
+  "word": "16.118"
+ },
+ "spacer-notes/after": {
+  "accept": "Please confirm the  invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "d36792bd54525009221c62d12817fd367bb61e3bfb32f50700b33eac636a5692",
+  "reject": "Please confirm the invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "spacer-notes/before": {
+  "accept": "Please confirm the payment  date before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "43ab42f6096b8e066020dabbb221fd8d16140c52d81baa680672f003c73b122b",
+  "reject": "Please confirm the payment date before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "spacer-notes/broken": {
+  "accept": "Please confirm the invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "5ecd877fbab7215da7898015babc4d84db66b15daa5b66c7790a8d5623ba0254",
+  "reject": "Please confirm theinvoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "spacer-notes/control": {
+  "accept": "Please confirm the payment  amount before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "3d93a31983c329270d1f52f1b92a4494fec844437c084ace7ea18c1d7cd5b8b9",
+  "reject": "Please confirm the payment amount before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "spacer-notes/same": {
+  "accept": "Please confirm the payment date before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "bb3f9f9fd1035ee508aa03f868888cdac20fbfe207d0c0608a873a1a666953c2",
+  "reject": "Please confirm the paymentdate before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ },
+ "spacer-notes/split": {
+  "accept": "Please confirm the  invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "content_sha256": "373b0f49f4454c29ae01b04c05ca490da39def90a61449bb1c7f7f859cac7f90",
+  "reject": "Please confirm the invoice before the deadline specified in the agreement. | Measured across the reference corpus, Q2 2026.",
+  "word": "16.118"
+ }
+}

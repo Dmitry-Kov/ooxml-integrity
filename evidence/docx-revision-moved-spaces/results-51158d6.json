@@ -1,0 +1,405 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "lines": {
+    "past no word that stayed": {
+      "deleted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 236
+      },
+      "deleted, in capitals around the old place, new words around the new one": {
+        "WARN": 240
+      },
+      "deleted, in capitals around the old place, other capitals around the new one": {
+        "WARN": 236
+      },
+      "deleted, in capitals around the old place, the same words around the new one": {
+        "WARN": 126
+      },
+      "deleted, new words around the old place, in capitals around the new one": {
+        "WARN": 244
+      },
+      "deleted, new words around the old place, new words around the new one": {
+        "WARN": 248
+      },
+      "deleted, new words around the old place, other capitals around the new one": {
+        "WARN": 244
+      },
+      "deleted, new words around the old place, the same words around the new one": {
+        "WARN": 130
+      },
+      "deleted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 236
+      },
+      "deleted, other capitals around the old place, new words around the new one": {
+        "WARN": 240
+      },
+      "deleted, other capitals around the old place, other capitals around the new one": {
+        "WARN": 236
+      },
+      "deleted, other capitals around the old place, the same words around the new one": {
+        "WARN": 126
+      },
+      "inserted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 236
+      },
+      "inserted, in capitals around the old place, new words around the new one": {
+        "WARN": 240
+      },
+      "inserted, in capitals around the old place, other capitals around the new one": {
+        "WARN": 236
+      },
+      "inserted, in capitals around the old place, the same words around the new one": {
+        "WARN": 126
+      },
+      "inserted, new words around the old place, in capitals around the new one": {
+        "WARN": 244
+      },
+      "inserted, new words around the old place, new words around the new one": {
+        "WARN": 248
+      },
+      "inserted, new words around the old place, other capitals around the new one": {
+        "WARN": 244
+      },
+      "inserted, new words around the old place, the same words around the new one": {
+        "WARN": 130
+      },
+      "inserted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 236
+      },
+      "inserted, other capitals around the old place, new words around the new one": {
+        "WARN": 240
+      },
+      "inserted, other capitals around the old place, other capitals around the new one": {
+        "WARN": 236
+      },
+      "inserted, other capitals around the old place, the same words around the new one": {
+        "WARN": 126
+      }
+    },
+    "past one word that stayed": {
+      "deleted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 110
+      },
+      "deleted, in capitals around the old place, new words around the new one": {
+        "WARN": 110
+      },
+      "deleted, in capitals around the old place, other capitals around the new one": {
+        "WARN": 110
+      },
+      "deleted, in capitals around the old place, the same words around the new one": {
+        "WARN": 118
+      },
+      "deleted, new words around the old place, in capitals around the new one": {
+        "WARN": 106
+      },
+      "deleted, new words around the old place, new words around the new one": {
+        "WARN": 106
+      },
+      "deleted, new words around the old place, other capitals around the new one": {
+        "WARN": 106
+      },
+      "deleted, new words around the old place, the same words around the new one": {
+        "WARN": 118
+      },
+      "deleted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 110
+      },
+      "deleted, other capitals around the old place, new words around the new one": {
+        "WARN": 110
+      },
+      "deleted, other capitals around the old place, other capitals around the new one": {
+        "WARN": 110
+      },
+      "deleted, other capitals around the old place, the same words around the new one": {
+        "WARN": 118
+      },
+      "deleted, the same words around the old place, in capitals around the new one": {
+        "WARN": 244
+      },
+      "deleted, the same words around the old place, new words around the new one": {
+        "WARN": 248
+      },
+      "deleted, the same words around the old place, other capitals around the new one": {
+        "WARN": 244
+      },
+      "deleted, the same words around the old place, the same words around the new one": {
+        "WARN": 130
+      },
+      "inserted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 110
+      },
+      "inserted, in capitals around the old place, new words around the new one": {
+        "WARN": 110
+      },
+      "inserted, in capitals around the old place, other capitals around the new one": {
+        "ERROR": 2,
+        "WARN": 108
+      },
+      "inserted, in capitals around the old place, the same words around the new one": {
+        "ERROR": 118
+      },
+      "inserted, new words around the old place, in capitals around the new one": {
+        "WARN": 106
+      },
+      "inserted, new words around the old place, new words around the new one": {
+        "WARN": 106
+      },
+      "inserted, new words around the old place, other capitals around the new one": {
+        "ERROR": 1,
+        "WARN": 105
+      },
+      "inserted, new words around the old place, the same words around the new one": {
+        "ERROR": 118
+      },
+      "inserted, other capitals around the old place, in capitals around the new one": {
+        "ERROR": 1,
+        "WARN": 109
+      },
+      "inserted, other capitals around the old place, new words around the new one": {
+        "ERROR": 1,
+        "WARN": 109
+      },
+      "inserted, other capitals around the old place, other capitals around the new one": {
+        "ERROR": 3,
+        "WARN": 107
+      },
+      "inserted, other capitals around the old place, the same words around the new one": {
+        "ERROR": 118
+      },
+      "inserted, the same words around the old place, in capitals around the new one": {
+        "ERROR": 134,
+        "WARN": 110
+      },
+      "inserted, the same words around the old place, new words around the new one": {
+        "ERROR": 130,
+        "WARN": 118
+      },
+      "inserted, the same words around the old place, other capitals around the new one": {
+        "ERROR": 134,
+        "WARN": 110
+      },
+      "inserted, the same words around the old place, the same words around the new one": {
+        "ERROR": 130
+      }
+    },
+    "past two words or more that stayed": {
+      "deleted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 434
+      },
+      "deleted, in capitals around the old place, new words around the new one": {
+        "WARN": 430
+      },
+      "deleted, in capitals around the old place, other capitals around the new one": {
+        "WARN": 434
+      },
+      "deleted, in capitals around the old place, the same words around the new one": {
+        "WARN": 536
+      },
+      "deleted, new words around the old place, in capitals around the new one": {
+        "WARN": 430
+      },
+      "deleted, new words around the old place, new words around the new one": {
+        "WARN": 426
+      },
+      "deleted, new words around the old place, other capitals around the new one": {
+        "WARN": 430
+      },
+      "deleted, new words around the old place, the same words around the new one": {
+        "WARN": 532
+      },
+      "deleted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 434
+      },
+      "deleted, other capitals around the old place, new words around the new one": {
+        "WARN": 430
+      },
+      "deleted, other capitals around the old place, other capitals around the new one": {
+        "WARN": 434
+      },
+      "deleted, other capitals around the old place, the same words around the new one": {
+        "WARN": 536
+      },
+      "deleted, the same words around the old place, in capitals around the new one": {
+        "WARN": 536
+      },
+      "deleted, the same words around the old place, new words around the new one": {
+        "WARN": 532
+      },
+      "deleted, the same words around the old place, other capitals around the new one": {
+        "WARN": 536
+      },
+      "deleted, the same words around the old place, the same words around the new one": {
+        "WARN": 650
+      },
+      "inserted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 434
+      },
+      "inserted, in capitals around the old place, new words around the new one": {
+        "WARN": 430
+      },
+      "inserted, in capitals around the old place, other capitals around the new one": {
+        "ERROR": 4,
+        "WARN": 430
+      },
+      "inserted, in capitals around the old place, the same words around the new one": {
+        "ERROR": 536
+      },
+      "inserted, new words around the old place, in capitals around the new one": {
+        "WARN": 430
+      },
+      "inserted, new words around the old place, new words around the new one": {
+        "WARN": 426
+      },
+      "inserted, new words around the old place, other capitals around the new one": {
+        "ERROR": 4,
+        "WARN": 426
+      },
+      "inserted, new words around the old place, the same words around the new one": {
+        "ERROR": 532
+      },
+      "inserted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 434
+      },
+      "inserted, other capitals around the old place, new words around the new one": {
+        "WARN": 430
+      },
+      "inserted, other capitals around the old place, other capitals around the new one": {
+        "ERROR": 4,
+        "WARN": 430
+      },
+      "inserted, other capitals around the old place, the same words around the new one": {
+        "ERROR": 536
+      },
+      "inserted, the same words around the old place, in capitals around the new one": {
+        "ERROR": 40,
+        "WARN": 496
+      },
+      "inserted, the same words around the old place, new words around the new one": {
+        "WARN": 532
+      },
+      "inserted, the same words around the old place, other capitals around the new one": {
+        "ERROR": 40,
+        "WARN": 496
+      },
+      "inserted, the same words around the old place, the same words around the new one": {
+        "ERROR": 650
+      }
+    },
+    "the space stayed": {
+      "deleted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 851
+      },
+      "deleted, in capitals around the old place, new words around the new one": {
+        "WARN": 780
+      },
+      "deleted, in capitals around the old place, other capitals around the new one": {
+        "WARN": 780
+      },
+      "deleted, in capitals around the old place, the same words around the new one": {
+        "WARN": 780
+      },
+      "deleted, new words around the old place, in capitals around the new one": {
+        "WARN": 780
+      },
+      "deleted, new words around the old place, new words around the new one": {
+        "WARN": 851
+      },
+      "deleted, new words around the old place, other capitals around the new one": {
+        "WARN": 780
+      },
+      "deleted, new words around the old place, the same words around the new one": {
+        "WARN": 780
+      },
+      "deleted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 780
+      },
+      "deleted, other capitals around the old place, new words around the new one": {
+        "WARN": 780
+      },
+      "deleted, other capitals around the old place, other capitals around the new one": {
+        "WARN": 851
+      },
+      "deleted, other capitals around the old place, the same words around the new one": {
+        "WARN": 780
+      },
+      "deleted, the same words around the old place, in capitals around the new one": {
+        "WARN": 780
+      },
+      "deleted, the same words around the old place, new words around the new one": {
+        "WARN": 780
+      },
+      "deleted, the same words around the old place, other capitals around the new one": {
+        "WARN": 780
+      },
+      "deleted, the same words around the old place, the same words around the new one": {
+        "WARN": 851
+      },
+      "inserted, in capitals around the old place, in capitals around the new one": {
+        "WARN": 851
+      },
+      "inserted, in capitals around the old place, new words around the new one": {
+        "WARN": 780
+      },
+      "inserted, in capitals around the old place, other capitals around the new one": {
+        "WARN": 780
+      },
+      "inserted, in capitals around the old place, the same words around the new one": {
+        "WARN": 780
+      },
+      "inserted, new words around the old place, in capitals around the new one": {
+        "WARN": 780
+      },
+      "inserted, new words around the old place, new words around the new one": {
+        "WARN": 851
+      },
+      "inserted, new words around the old place, other capitals around the new one": {
+        "WARN": 780
+      },
+      "inserted, new words around the old place, the same words around the new one": {
+        "WARN": 780
+      },
+      "inserted, other capitals around the old place, in capitals around the new one": {
+        "WARN": 780
+      },
+      "inserted, other capitals around the old place, new words around the new one": {
+        "WARN": 780
+      },
+      "inserted, other capitals around the old place, other capitals around the new one": {
+        "WARN": 851
+      },
+      "inserted, other capitals around the old place, the same words around the new one": {
+        "WARN": 780
+      },
+      "inserted, the same words around the old place, in capitals around the new one": {
+        "WARN": 780
+      },
+      "inserted, the same words around the old place, new words around the new one": {
+        "WARN": 780
+      },
+      "inserted, the same words around the old place, other capitals around the new one": {
+        "WARN": 780
+      },
+      "inserted, the same words around the old place, the same words around the new one": {
+        "WARN": 851
+      }
+    }
+  },
+  "total": {
+    "past no word that stayed": {
+      "not": 5084
+    },
+    "past one word that stayed": {
+      "not": 3506,
+      "right": 890
+    },
+    "past two words or more that stayed": {
+      "not": 13134,
+      "right": 2346
+    },
+    "the space stayed": {
+      "right": 25528
+    }
+  }
+}

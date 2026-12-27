@@ -1,0 +1,18 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    194051,
+    194052
+  ],
+  "texts_per_seed": 20000,
+  "now": {
+    "joined": {
+      "none did: ERROR": 14,
+      "none did: WARN": 33889,
+      "two characters met or parted unseen: ERROR": 3958
+    },
+    "moved_spaces": {
+      "the other is reported": 6000
+    }
+  }
+}

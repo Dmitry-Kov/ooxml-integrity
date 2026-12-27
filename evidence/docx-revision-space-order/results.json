@@ -1,0 +1,145 @@
+{
+  "changed": {
+    "3 spaces, every row | one is gone | WARN -> ERROR": 24,
+    "4 spaces, every row | one is gone | WARN -> ERROR": 354,
+    "random, a word between two is taken out and one is narrower | all are there | WARN -> ERROR": 12,
+    "random, a word between two is taken out and one is narrower | one is gone | WARN -> ERROR": 5,
+    "random, a word between two is taken out | all are there | ERROR -> WARN": 1,
+    "random, a word between two is taken out | one is gone | WARN -> ERROR": 44,
+    "random, one is narrower | one is gone | WARN -> ERROR": 8,
+    "random, words replaced | one is gone | WARN -> ERROR": 80
+  },
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "lines": {
+    "2 spaces, every row | all are there": {
+      "earlier": {
+        "WARN": 126
+      },
+      "now": {
+        "WARN": 126
+      }
+    },
+    "2 spaces, every row | one is gone": {
+      "earlier": {
+        "ERROR": 252
+      },
+      "now": {
+        "ERROR": 252
+      }
+    },
+    "3 spaces, every row | all are there": {
+      "earlier": {
+        "WARN": 810
+      },
+      "now": {
+        "WARN": 810
+      }
+    },
+    "3 spaces, every row | one is gone": {
+      "earlier": {
+        "ERROR": 2406,
+        "WARN": 24
+      },
+      "now": {
+        "ERROR": 2430
+      }
+    },
+    "4 spaces, every row | all are there": {
+      "earlier": {
+        "WARN": 5022
+      },
+      "now": {
+        "WARN": 5022
+      }
+    },
+    "4 spaces, every row | one is gone": {
+      "earlier": {
+        "ERROR": 19734,
+        "WARN": 354
+      },
+      "now": {
+        "ERROR": 20088
+      }
+    },
+    "random, a word between two is taken out and one is narrower | all are there": {
+      "earlier": {
+        "ERROR": 108,
+        "WARN": 193
+      },
+      "now": {
+        "ERROR": 120,
+        "WARN": 181
+      }
+    },
+    "random, a word between two is taken out and one is narrower | one is gone": {
+      "earlier": {
+        "ERROR": 274,
+        "WARN": 5
+      },
+      "now": {
+        "ERROR": 279
+      }
+    },
+    "random, a word between two is taken out | all are there": {
+      "earlier": {
+        "ERROR": 11,
+        "WARN": 1597
+      },
+      "now": {
+        "ERROR": 10,
+        "WARN": 1598
+      }
+    },
+    "random, a word between two is taken out | one is gone": {
+      "earlier": {
+        "ERROR": 1605,
+        "WARN": 44
+      },
+      "now": {
+        "ERROR": 1649
+      }
+    },
+    "random, one is narrower | all are there": {
+      "earlier": {
+        "ERROR": 2,
+        "WARN": 923
+      },
+      "now": {
+        "ERROR": 2,
+        "WARN": 923
+      }
+    },
+    "random, one is narrower | one is gone": {
+      "earlier": {
+        "ERROR": 923,
+        "WARN": 8
+      },
+      "now": {
+        "ERROR": 931
+      }
+    },
+    "random, words replaced | all are there": {
+      "earlier": {
+        "ERROR": 2,
+        "WARN": 5195
+      },
+      "now": {
+        "ERROR": 2,
+        "WARN": 5195
+      }
+    },
+    "random, words replaced | one is gone": {
+      "earlier": {
+        "ERROR": 5030,
+        "WARN": 80
+      },
+      "now": {
+        "ERROR": 5110
+      }
+    }
+  },
+  "seed": 194101
+}
