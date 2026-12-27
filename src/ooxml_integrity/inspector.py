@@ -13,7 +13,7 @@ import re
 import zipfile
 from collections import Counter
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Any, Callable, Iterable, Iterator
 from urllib.parse import unquote, urlsplit
 
 from lxml import etree
@@ -49,7 +49,7 @@ from .comments import (
 )
 from .content_types import covered, media_type, part_key, related as related_content_types
 from .xmlutil import (
-    alternative_branch, text_contexts,
+    alternative_branch, text_contexts, word_children, word_find, word_reads,
 )
 from .review_ids import decimal_id
 from .revision_integrity import deleted_whitespace, move_findings
@@ -70,8 +70,26 @@ def _invalid_id(raw: str | None) -> str:
     return f"non-decimal w:id (value={raw!r})"
 
 
+def _number(value: str | None) -> str | None:
+    """A list id or level as a number: "02" is 2. Other text stays as written."""
+    return decimal_id(value) or value
+
+
 def _w(tag: str) -> str:
     return f"{{{NS['w']}}}{tag}"
+
+
+def numbering_references(document) -> Iterator[tuple[Any, str | None]]:
+    """The w:numPr that name a list where Word reads them, and the id as written.
+
+    `docx.numbering` coverage counts these, so it says what NUM001-NUM004 looked at.
+    ECMA-376 numId: 0 never points to a numbering instance; it removes numbering
+    inherited from the style hierarchy.
+    """
+    for properties in document.iter(_w("numPr")):
+        found = word_find(properties, _w("numId"))
+        if found is not None and _number(found.get(_w("val"))) != "0" and word_reads(properties):
+            yield properties, found.get(_w("val"))
 
 
 def _r(tag: str) -> str:
@@ -780,53 +798,52 @@ class Inspector:
                       f"{part} is related as numbering but has the wrong root {num.tag!r}",
                       part=part or "")
             return
-        nums: dict[str, str | None] = {}
-        abstracts: dict[str, set] = {}
-        overrides: dict[str, set] = {}
+        # Keyed by number, so of two definitions with one number the last counts.
+        # The values of `nums` and all messages keep the ids as written. Every
+        # part of a list may stand in mc:AlternateContent; FID019 resolves lists
+        # through the same functions.
+        nums: dict[str | None, str | None] = {}
+        abstracts: dict[str | None, set] = {}
+        overrides: dict[str | None, set] = {}
         if num is not None:
-            for n in num.findall(_w("num")):
-                a = n.find(_w("abstractNumId"))
-                nums[n.get(_w("numId"))] = a.get(_w("val")) if a is not None else None
+            for n in word_children(num, _w("num")):
+                a = word_find(n, _w("abstractNumId"))
+                number = _number(n.get(_w("numId")))
+                nums[number] = a.get(_w("val")) if a is not None else None
                 # a w:lvlOverride may carry a complete w:lvl for this instance
-                overrides[n.get(_w("numId"))] = {
-                    o.get(_w("ilvl")) for o in n.findall(_w("lvlOverride"))
-                    if o.find(_w("lvl")) is not None
+                overrides[number] = {
+                    _number(o.get(_w("ilvl"))) for o in word_children(n, _w("lvlOverride"))
+                    if word_find(o, _w("lvl")) is not None
                 }
-            for a in num.findall(_w("abstractNum")):
-                abstracts[a.get(_w("abstractNumId"))] = {
-                    lv.get(_w("ilvl")) for lv in a.findall(_w("lvl"))
+            nums.pop("0", None)  # numId 0 is no list, even if one is defined
+            for a in word_children(num, _w("abstractNum")):
+                abstracts[_number(a.get(_w("abstractNumId")))] = {
+                    _number(lv.get(_w("ilvl"))) for lv in word_children(a, _w("lvl"))
                 }
             self._inherit_numbering_style_levels(num, nums, abstracts, styles)
 
-        for npr in doc.iter(_w("numPr")):
-            nid_el = npr.find(_w("numId"))
-            if nid_el is None:
-                continue
-            nid = nid_el.get(_w("val"))
-            if nid == "0":
-                # ECMA-376 numId: 0 never points to a numbering instance; it
-                # removes numbering inherited from the style hierarchy.
-                continue
+        for npr, nid in numbering_references(doc):
+            number = _number(nid)
             where = self._xpath(npr)
             if num is None:
                 self._add("NUM001", ERROR,
                           f"paragraph references numId={nid} but no numbering "
                           "part is related - the list becomes plain text", where)
                 continue
-            if nid not in nums:
+            if number not in nums:
                 self._add("NUM002", ERROR,
                           f"numId={nid} undefined in numbering.xml - numbering "
                           "disappears", where)
                 continue
-            aid = nums[nid]
-            if aid not in abstracts:
+            aid = nums[number]
+            if _number(aid) not in abstracts:
                 self._add("NUM003", ERROR,
                           f"numId={nid} -> abstractNumId={aid}, which does not exist",
                           where)
                 continue
-            ilvl_el = npr.find(_w("ilvl"))
+            ilvl_el = word_find(npr, _w("ilvl"))
             lvl = ilvl_el.get(_w("val")) if ilvl_el is not None else "0"
-            if lvl not in abstracts[aid] | overrides.get(nid, set()):
+            if _number(lvl) not in abstracts[_number(aid)] | overrides.get(number, set()):
                 self._add("NUM004", WARN,
                           f"level ilvl={lvl} undefined in abstractNum {aid}", where)
 
@@ -839,29 +856,30 @@ class Inspector:
         w:numStyleLink. Resolve through w:styleLink first, then through the
         numbering style's own numId in styles.xml.
         """
+        definitions = {_number(a.get(_w("abstractNumId"))): a
+                       for a in word_children(num, _w("abstractNum"))}
         by_style: dict[str, set] = {}
-        for a in num.findall(_w("abstractNum")):
-            link = a.find(_w("styleLink"))
+        for aid, a in definitions.items():
+            link = word_find(a, _w("styleLink"))
             if link is not None and link.get(_w("val")):
-                by_style[link.get(_w("val"))] = abstracts.get(
-                    a.get(_w("abstractNumId")), set())
-        for a in num.findall(_w("abstractNum")):
-            link = a.find(_w("numStyleLink"))
+                by_style[link.get(_w("val"))] = abstracts.get(aid, set())
+        for aid, a in definitions.items():
+            link = word_find(a, _w("numStyleLink"))
             if link is None or not link.get(_w("val")):
                 continue
             name = link.get(_w("val"))
             levels = by_style.get(name)
             if levels is None and styles is not None:
-                for style in styles.findall(_w("style")):
+                for style in word_children(styles, _w("style")):
                     if style.get(_w("styleId")) != name:
                         continue
-                    nid = style.find(f'{_w("pPr")}/{_w("numPr")}/{_w("numId")}')
-                    target = nums.get(nid.get(_w("val"))) if nid is not None else None
-                    if target is not None and target != a.get(_w("abstractNumId")):
+                    nid = word_find(style, _w("pPr"), _w("numPr"), _w("numId"))
+                    target = (_number(nums.get(_number(nid.get(_w("val")))))
+                              if nid is not None else None)
+                    if target is not None and target != aid:
                         levels = abstracts.get(target)
                     break
             if levels:
-                aid = a.get(_w("abstractNumId"))
                 abstracts[aid] = abstracts.get(aid, set()) | levels
 
     def check_footnotes(self) -> None:

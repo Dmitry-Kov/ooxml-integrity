@@ -1,0 +1,17 @@
+{
+  "python": "3.12.16",
+  "files": 1903,
+  "findings": 1743,
+  "findings_sha256": "b70d2624a153f8caedbb3bde9522a26e9c3c365bd778159fe56f760533b083fc",
+  "files_with_a_broken_branch": 188,
+  "outcomes": {
+    "choice is read, choice is broken: right": 188,
+    "choice is read, fallback is broken: right": 188,
+    "fallback is read, choice is broken: right": 188,
+    "fallback is read, fallback is broken: right": 188
+  },
+  "coverage_references": {
+    "files": 202,
+    "total": 2219
+  }
+}

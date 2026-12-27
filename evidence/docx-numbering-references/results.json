@@ -1,0 +1,71 @@
+{
+  "python": "3.12.16",
+  "files": 1903,
+  "findings": 1743,
+  "findings_sha256": "b70d2624a153f8caedbb3bde9522a26e9c3c365bd778159fe56f760533b083fc",
+  "files_with_a_broken_branch": 188,
+  "outcomes": {
+    "http://schemas.microsoft.com/office/drawing/2010/main: choice is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2010/main: choice is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex: choice is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex: choice is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2016/5/11/chartex: fallback is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2016/5/11/chartex: fallback is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2016/5/14/chartex: fallback is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/drawing/2016/5/14/chartex: fallback is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/mac/drawingml/2008/main: fallback is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.microsoft.com/office/mac/drawingml/2008/main: fallback is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/chart: choice is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/chart: choice is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing: choice is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing: choice is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/diagram: choice is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/diagram: choice is read, fallback is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing: choice is read, choice is broken": {
+      "right": 188
+    },
+    "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing: choice is read, fallback is broken": {
+      "right": 188
+    }
+  },
+  "coverage": {
+    "references": 2172,
+    "files": 188
+  },
+  "w:numId in w:numPr, in any branch": {
+    "a list": 2178,
+    "zero": 47
+  }
+}

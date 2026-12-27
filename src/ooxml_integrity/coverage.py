@@ -41,6 +41,7 @@ from .comments import (
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
+from .inspector import numbering_references
 from .literal_entities import surfaces as entity_surfaces
 from .revision_integrity import move_nodes
 from .fidelity import (
@@ -369,8 +370,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     except (ValueError, etree.XMLSyntaxError) as e:
         number_error = str(e)
     number_tree = trees.get(number_part) if number_part is not None else None
-    number_refs = (sum(1 for _ in document.iter(W + "numPr"))
-                   if document is not None else 0)
+    number_refs = sum(1 for _ in numbering_references(document)) if document is not None else 0
     if document is None:
         numbering = _item("docx.numbering", CoverageStatus.SKIPPED, gap)
     elif number_error:
@@ -396,7 +396,8 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     elif not number_refs:
         numbering = _item(
             "docx.numbering", CoverageStatus.NOT_PRESENT,
-            "no numbered-list properties were present", 0,
+            "no numbered-list properties were present" if next(document.iter(W + "numPr"), None) is None else
+            "no numbered-list property names a list where Word reads it", 0,
         )
     elif number_tree is None:
         numbering = _item(
