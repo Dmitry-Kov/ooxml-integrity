@@ -1,0 +1,52 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    2025,
+    2026
+  ],
+  "documents_per_seed": 6000,
+  "outcomes": {
+    "levels traded: ids kept": {
+      "right count": 1365
+    },
+    "levels traded: no ids": {
+      "right count": 1365
+    },
+    "names move on, levels traded: ids kept": {
+      "right count": 547
+    },
+    "names move on, levels traded: no ids": {
+      "right count": 547
+    },
+    "names move on, side by side, levels traded: ids kept": {
+      "right count": 1329
+    },
+    "names move on, side by side, levels traded: no ids": {
+      "damage missed": 7,
+      "error with a wrong count": 259,
+      "false error": 361,
+      "right count": 702
+    },
+    "names move on, side by side: ids kept": {
+      "right count": 1606
+    },
+    "names move on, side by side: no ids": {
+      "damage missed": 19,
+      "error with a wrong count": 324,
+      "false error": 427,
+      "right count": 836
+    },
+    "names move on: ids kept": {
+      "right count": 647
+    },
+    "names move on: no ids": {
+      "right count": 647
+    },
+    "neither: ids kept": {
+      "right count": 1661
+    },
+    "neither: no ids": {
+      "right count": 1661
+    }
+  }
+}

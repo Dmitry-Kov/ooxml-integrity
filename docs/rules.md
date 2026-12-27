@@ -48,7 +48,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `TXT001` | XML edge whitespace in main-document `w:t` without effective `xml:space="preserve"` |
 | `TXT002` | WARN: literal numeric punctuation/symbol spellings after XML decoding, suggesting double escaping; [scope and intent ambiguity](review-edit-warnings.md) |
 | `TXT003` | Unreleased, WARN. Leading or trailing XML whitespace in `w:delText` lacks effective `xml:space="preserve"`. Rejecting the change may join words. [Word examples and controls](../evidence/docx-revision-integrity/README.md). |
-| `FID000` | requested source comparison could not run |
+| `FID000` | requested source comparison could not run, or (unreleased) could not compare every list marker; `extra.surface` then names that part. [How list markers are found](../evidence/docx-list-marker-resolution/README.md) |
 | `FID001` | The count of a tracked construct fell relative to the source. Tracked constructs include endnote references and section breaks since 0.10.0. |
 | `FID002` | INFO. The count rose relative to the source. Since 0.15.0 this includes the first occurrence in the main document. |
 | `FID003` | Drop in text volume relative to the source. |

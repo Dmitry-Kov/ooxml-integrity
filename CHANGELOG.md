@@ -6,9 +6,28 @@
   so that Word prints `&#8226;` in front of every item. This is an error and can
   fail the default gate. It needs `--against` and a paragraph that shows the
   marker. `TXT002` still warns about one file alone. Coverage gains
-  `docx.fidelity.list-markers`. Together with the change below, the default gate
-  blocks 57 of 69 damaged review-history captures. The 28 outputs with this
-  damage come from one tool version.
+  `docx.fidelity.list-markers`.
+  [Which marker a paragraph shows](evidence/docx-list-marker-resolution/README.md)
+  follows what Word for Mac showed for 128 synthetic paragraphs. If the source's
+  numbering, or the edited file's numbering or styles, cannot be read, the
+  comparison ends in `FID000` ERROR and its other findings are kept. When the
+  source already defined both the bullet and its spelled-out text,
+  [what the same paragraphs showed before](evidence/docx-list-marker-matching/README.md)
+  decides, not how many levels define each. [Each item is found again](evidence/docx-list-marker-items/README.md)
+  by its text, its `w14:paraId` and its list, also when texts repeat or
+  [an item takes over the name of another one](evidence/docx-list-marker-names/README.md),
+  [a year alone](evidence/docx-list-marker-labels/README.md) and
+  [rows of any length](evidence/docx-list-marker-rows/README.md) included, also when
+  [one item lost its id](evidence/docx-list-marker-partial-ids/README.md),
+  [a paragraph without one came](evidence/docx-list-marker-new-paragraphs/README.md) or
+  [sentences differ in one word](evidence/docx-list-marker-similar-sentences/README.md).
+  Where texts and ids name different paragraphs,
+  [the reading with fewer changes](evidence/docx-list-marker-two-readings/README.md) counts,
+  [with a paragraph that has no id](evidence/docx-list-marker-paragraphs-without-ids/README.md) or without one.
+  The text of a marker is read from the branch of `mc:AlternateContent` that Word reads.
+  Together with the change below, the default gate blocks 57 of 69 damaged
+  review-history captures. The 28 outputs with this damage come from one tool
+  version.
 
 - A header, footer, footnote or endnote [reworded without tracking](evidence/docx-story-rewording/README.md)
   is now a warning (`FID005`–`FID007`). It stays an error when fewer than half

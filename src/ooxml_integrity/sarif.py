@@ -99,7 +99,7 @@ RULE_METADATA: dict[str, tuple[Severity, str]] = {
     "TXT001": (WARN, "Text run has leading or trailing XML whitespace without xml:space=\"preserve\"."),
     "TXT002": (WARN, "Decoded text contains literal numeric character entity spellings (possible double escaping)."),
     "TXT003": (WARN, "Deleted text has unprotected XML edge whitespace that can be lost on rejection."),
-    "FID000": (ERROR, "Requested --against source fidelity comparison could not be performed."),
+    "FID000": (ERROR, "Requested --against source fidelity comparison could not be performed or completed."),
     "FID001": (ERROR, "Construct count decreased relative to the source document."),
     "FID002": (INFO, "Construct count increased relative to the source document."),
     "FID003": (ERROR, "Main-document visible and tracked-deleted text volume dropped below 95% of source."),

@@ -14,6 +14,12 @@ Word prints `&#8226;` in place of the bullet. Fix the writer, or
 it is being fixed. Coverage v1 adds `docx.fidelity.list-markers`, and baseline v4
 still applies. [Cases and measurements](../evidence/docx-list-markers/README.md).
 
+A comparison also fails, with `FID000`, when the source's numbering part cannot be
+read, or when the source defines list markers and the edited file's numbering or
+styles cannot be read. Version 0.15.0 did not compare markers and passed such a
+source. `compare()` returns this finding with the others instead of raising.
+A source without a numbering part is compared as before.
+
 An untracked rewording of a header, footer, footnote or endnote
 (`FID005`–`FID007`) is now a WARN and no longer fails the default gate. Losing the
 text stays an ERROR. **If a header or note must not change**, use

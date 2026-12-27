@@ -1,0 +1,785 @@
+{
+  "date": "2026-12-22",
+  "files": {
+    "OOMarkers-alternate-none-known.docx": {
+      "content_sha256": "9647acc2c32306010d6c63a2b1c3262956233dc1f525262e4d4055904ed3b4af",
+      "expected": {
+        "no-fallback": "?"
+      },
+      "round": 4,
+      "sha256": "2b281dbc43a763952c1c8b030d89bc927fe42af793e6b0994f64634ddfb20b6c",
+      "word": {
+        "no-fallback": ""
+      }
+    },
+    "OOMarkers-alternate-structure.docx": {
+      "content_sha256": "01667e653cea3ec2f61897aae0b5865d34315f88599c72537f9b77b1bdf1e9b1",
+      "expected": {
+        "level": "L-CHOICE",
+        "num": "A1",
+        "numid": "A1",
+        "numpr": "A1",
+        "numpr-unknown": "L-CHOICE",
+        "style-numpr": "A1"
+      },
+      "round": 1,
+      "sha256": "de03bd9d32232b5e258948ed0c26231913448727d4696e9260452fbe480a3aff",
+      "word": {
+        "level": "L-CHOICE",
+        "num": "A1",
+        "numid": "A1",
+        "numpr": "A1",
+        "numpr-unknown": "L-CHOICE",
+        "style-numpr": "A1"
+      }
+    },
+    "OOMarkers-alternate-text-second.docx": {
+      "content_sha256": "f678dde1c5826d2ff0ccdc02367453ec4f692d8224179462e951dfef8c604eb5",
+      "expected": {
+        "second-choice": "SECOND"
+      },
+      "round": 1,
+      "sha256": "0b62353426edfc7f76d210bb848dc62c0148f2f67bc11ed817536757a853a6e9",
+      "word": {
+        "second-choice": "SECOND"
+      }
+    },
+    "OOMarkers-alternate-text-unknown.docx": {
+      "content_sha256": "6d7c45b7cfbd6e393ea5f170694c185847056534299ad3b5e7e82e6668f89e0d",
+      "expected": {
+        "unknown-choice": "FALLBACK"
+      },
+      "round": 1,
+      "sha256": "7b76645d32159b9dd00f03459f622f14254f27e393b261f000b3ccbb5806d9ce",
+      "word": {
+        "unknown-choice": "FALLBACK"
+      }
+    },
+    "OOMarkers-alternate-text.docx": {
+      "content_sha256": "3f28f495a97113982831353602c77db460484b6041c9973f6302f9c1be89ae8a",
+      "expected": {
+        "known-choice": "CHOICE"
+      },
+      "round": 1,
+      "sha256": "563b0b36357b042b23f3cf8a3d5a237daf8d5ace87675a5e4a75bf1621d4656b",
+      "word": {
+        "known-choice": "CHOICE"
+      }
+    },
+    "OOMarkers-alternate-two-names.docx": {
+      "content_sha256": "ed99a0313c394dd0abf3346b7843e95a0cab03542b37b5da866198a1a1aefb58",
+      "expected": {
+        "needs-both": "FALLBACK"
+      },
+      "round": 4,
+      "sha256": "9a63869be24e75abf5e44c936db2055978cfc03a5c93af94ebc09a07ac5a682b",
+      "word": {
+        "needs-both": "FALLBACK"
+      }
+    },
+    "OOMarkers-cancelled-then-leveled.docx": {
+      "content_sha256": "c4ec6dbd41bef1179f93b71ea602b0c7e73cd4d157c621f071a96d487c9df2f0",
+      "expected": {
+        "again": ""
+      },
+      "round": 2,
+      "sha256": "be09c318242e1ef4cbad8e2f4ed008522b48b20fb9a2727a8cedf005b0fd79c8",
+      "word": {
+        "again": ""
+      }
+    },
+    "OOMarkers-claims-by-level-only.docx": {
+      "content_sha256": "2d97afd42f08e1d8471983d6bba3ac4fc33ed75c950ba436ab131112b269f936",
+      "expected": {
+        "first": "A1",
+        "item": "A0",
+        "second": "?"
+      },
+      "round": 3,
+      "sha256": "c4c3e637936a9168925fa6b4aab93f3487a9b1fc3b44397b4dcb6fcbeaad096a",
+      "word": {
+        "first": "A1",
+        "item": "A0",
+        "second": ""
+      }
+    },
+    "OOMarkers-claims-child-of-second.docx": {
+      "content_sha256": "99970b6c7bba23e1b68a674dcb4deebbf3cb9b4b7b23e9fbcfc64ec6aa2750fe",
+      "expected": {
+        "child": "?",
+        "moved": "?"
+      },
+      "round": 3,
+      "sha256": "37b5de30b37fe3227346cc208b1dc046a5d446260e0ee1a54f24fd5fc97f5df2",
+      "word": {
+        "child": "",
+        "moved": ""
+      }
+    },
+    "OOMarkers-claims-child-repeats.docx": {
+      "content_sha256": "ebe2888587e5410c45129c9d3523f35ec9b70be7ee0c28590d93bfdecc5a3bd0",
+      "expected": {
+        "first": "A1",
+        "second": "?"
+      },
+      "round": 3,
+      "sha256": "7391a398a854c21899516d725d50aecdf695be19678e7723bd5b62eb628f4824",
+      "word": {
+        "first": "A1",
+        "second": "A1"
+      }
+    },
+    "OOMarkers-claims-default-style.docx": {
+      "content_sha256": "24423512ba75e399712840128eb548a40239774e4d0cd647c0f6a07267b5cbb1",
+      "expected": {
+        "free": "?",
+        "normal": "A1",
+        "under": "?"
+      },
+      "round": 4,
+      "sha256": "b9be2eebd7aee5b5c9f8a0f5f55a69243d8cfce73f27abb621629c5c8442a7bd",
+      "word": {
+        "free": "",
+        "normal": "A1",
+        "under": "A1"
+      }
+    },
+    "OOMarkers-claims-direct.docx": {
+      "content_sha256": "9ac7712cbac0f8446e1d7e2763a3d46fcd0071cdc0a0a4b49c7038ed5f4b4c56",
+      "expected": {
+        "direct": "A1",
+        "direct-level-on-second": "?",
+        "direct-on-second": "A1"
+      },
+      "round": 3,
+      "sha256": "aec4c0a9ad30927d4f302f66e91e3bef9af6258e11c8fdfeafda44336da597c8",
+      "word": {
+        "direct": "A1",
+        "direct-level-on-second": "",
+        "direct-on-second": "A1"
+      }
+    },
+    "OOMarkers-claims-first-unused.docx": {
+      "content_sha256": "7725fa9bf2cbc174322f0877424bc70d778ee9cc3a3d0441a097b974e7169a12",
+      "expected": {
+        "second": "?"
+      },
+      "round": 3,
+      "sha256": "bf2100cab08d7b724b2bedd6a1a3932c1ae823a10709584c7a8666b546c4f6bd",
+      "word": {
+        "second": ""
+      }
+    },
+    "OOMarkers-claims-linked-second.docx": {
+      "content_sha256": "f005a84ab92a66133dfd33f040c56f685320e07cf9bcc36947bf28c34174b155",
+      "expected": {
+        "first": "?",
+        "second": "?"
+      },
+      "round": 3,
+      "sha256": "3155f078cb97f148097d548ef1e253afc4837fd912534a54a42431cd4ed29362",
+      "word": {
+        "first": "",
+        "second": "A1"
+      }
+    },
+    "OOMarkers-claims-other-abstract.docx": {
+      "content_sha256": "39c296e42c4e35dc90fdcf75ff7acbde329aee334eabaf630b3b51e35954d372",
+      "expected": {
+        "first": "A1",
+        "second": "B1"
+      },
+      "round": 3,
+      "sha256": "999ee53228d157d9c05f343aa3c8c08e8055337406dd9e6debc8aa58701110cd",
+      "word": {
+        "first": "A1",
+        "second": "B1"
+      }
+    },
+    "OOMarkers-claims-other-level.docx": {
+      "content_sha256": "cc0f543791d4866afc4b11bbe75cea1ca1b5eb449a3cb7c8ce6b48b86effa71d",
+      "expected": {
+        "first": "A1",
+        "second": "A0"
+      },
+      "round": 3,
+      "sha256": "82f3ba72047635c2bca19d8fb3818a8db92dfbc339e9628d5e6eaade13eb3515",
+      "word": {
+        "first": "A1",
+        "second": "A0"
+      }
+    },
+    "OOMarkers-claims-overridden.docx": {
+      "content_sha256": "fe19cc258ab207ad6e2b1eb8ba282947f1585fb92f612edc405c7990ac8dd392",
+      "expected": {
+        "first": "A1",
+        "second": "?"
+      },
+      "round": 3,
+      "sha256": "bb92090d08ddc6a327c48a1b101f73f8a83445796f033ae142e13065cb6d74ee",
+      "word": {
+        "first": "A1",
+        "second": ""
+      }
+    },
+    "OOMarkers-claims-same-abstract.docx": {
+      "content_sha256": "ef5ba46f219d8e30ad78104d9b82cb70e4233939b88a0cb14f11af0ba38c34b3",
+      "expected": {
+        "first": "?",
+        "second": "?"
+      },
+      "round": 3,
+      "sha256": "3b9f521b542ff23af443fb02fadea62e2a5e45619cdfa9a40fff300b97f62efc",
+      "word": {
+        "first": "A1",
+        "second": ""
+      }
+    },
+    "OOMarkers-claims-three.docx": {
+      "content_sha256": "50bb4cdbdd74de3570f508a26f97ad6e6df076f3f2ca442b4ae91bf2a131c074",
+      "expected": {
+        "first": "A1",
+        "second": "",
+        "third": "?"
+      },
+      "round": 3,
+      "sha256": "fe6d8e3da0e86d63a9f8ba84d4415bd861bf5fa4cc8455794176dead1423556f",
+      "word": {
+        "first": "A1",
+        "second": "",
+        "third": ""
+      }
+    },
+    "OOMarkers-claims-through-list-style.docx": {
+      "content_sha256": "1c954ccccb31507da0a8d251f3e16eba6db0706b68a2548d7fedf9823df4817f",
+      "expected": {
+        "first": "H1",
+        "second": "?"
+      },
+      "round": 4,
+      "sha256": "f6d1e1d4c8f4fea205ae4afa2e0e394405cbf0784a6837d80a00f7df64733a0b",
+      "word": {
+        "first": "H1",
+        "second": "H1"
+      }
+    },
+    "OOMarkers-claims-use-order.docx": {
+      "content_sha256": "50b2a9e61bb92f5e8d130a16cd74f6b1c44345dfdb97e93f36adf459eb49d65a",
+      "expected": {
+        "first": "A1",
+        "second": ""
+      },
+      "round": 3,
+      "sha256": "4e423c74847981f58d5a98e992e43557bacad8fe518849e8e64847393d350b85",
+      "word": {
+        "first": "A1",
+        "second": ""
+      }
+    },
+    "OOMarkers-default-style.docx": {
+      "content_sha256": "f796df53a6b1ec3f6f9b67d58a9936e05aba7b4778f84335cc92326f56525097",
+      "expected": {
+        "based-on-default": "A1",
+        "default-style": "A1",
+        "default-style-cancelled": ""
+      },
+      "round": 1,
+      "sha256": "adbed716d3c8d0982028f56a9cd4903b3bacd9b0dea69af1b3305d45ab476b71",
+      "word": {
+        "based-on-default": "A1",
+        "default-style": "A1",
+        "default-style-cancelled": ""
+      }
+    },
+    "OOMarkers-defaults-and-styles.docx": {
+      "content_sha256": "13fcb9e995a08e774f6fc2c93072106c737e3c89ff4447c93a022401d4b4a3a4",
+      "expected": {
+        "cancelled": "",
+        "cancelled-directly": "",
+        "leveled": "A0",
+        "listed": "?"
+      },
+      "round": 2,
+      "sha256": "1332e2a75fb4a146efdb9713208ca40e603b0d72000f3a0927a7366e701c6e84",
+      "word": {
+        "cancelled": "",
+        "cancelled-directly": "",
+        "leveled": "A0",
+        "listed": ""
+      }
+    },
+    "OOMarkers-defaults-claim.docx": {
+      "content_sha256": "c8d377fc179032b3c4d51c91289180523d52bc98b59c372ac82c53d0b4808b5d",
+      "expected": {
+        "free": "?",
+        "normal": "A1",
+        "other": "?",
+        "under": "?"
+      },
+      "round": 4,
+      "sha256": "497f2866d9c49ef83832aae2ea3b33a07120eba82e1e49d69915c77b10e48779",
+      "word": {
+        "free": "",
+        "normal": "A1",
+        "other": "",
+        "under": "A1"
+      }
+    },
+    "OOMarkers-defaults-other-list.docx": {
+      "content_sha256": "9616fd0be609d9ad4a5ca6b8d6652b92eb8050221913f6613e1c0c5ebe89966b",
+      "expected": {
+        "both": "?",
+        "defaults": "A1",
+        "listed": "?"
+      },
+      "round": 3,
+      "sha256": "951555110956b26235310887a41f7c781483bd967d156825b10174272d855662",
+      "word": {
+        "both": "B0",
+        "defaults": "A1",
+        "listed": "B1"
+      }
+    },
+    "OOMarkers-defaults-same-level.docx": {
+      "content_sha256": "a9cb412aba4c559f16cb5dd3088a7fe06ede77806f61471fb5d2ed483e72c53d",
+      "expected": {
+        "other": "?",
+        "same": "?"
+      },
+      "round": 3,
+      "sha256": "95a9e0110b68654a6a08aadd2a50ad7a1959b1bea90a16ed74df56021b63c1c8",
+      "word": {
+        "other": "A0",
+        "same": "A1"
+      }
+    },
+    "OOMarkers-document-defaults.docx": {
+      "content_sha256": "e200df9cdfbbd3a89f8d83d8fbf603fea30c4e3af2e2c6581ef5b26e8ff1ec32",
+      "expected": {
+        "defaults": "A1",
+        "defaults-cancelled": "",
+        "defaults-level": "A0"
+      },
+      "round": 1,
+      "sha256": "1884337d902efe7f8946d219ff4bedba3dc0ea0290ede7c573f04354730a6767",
+      "word": {
+        "defaults": "A1",
+        "defaults-cancelled": "",
+        "defaults-level": "A0"
+      }
+    },
+    "OOMarkers-duplicate-abstract.docx": {
+      "content_sha256": "11c3803d45082be5d985edbb9a294c0db781a6ea43a3ec18d186ae5bb1c15ea3",
+      "expected": {
+        "duplicate-abstract": "A0"
+      },
+      "round": 1,
+      "sha256": "dcaf23b181d4930fc093a39cec39cc7d4c7c8789fbfbdc22e850fd5dcd80eb9c",
+      "word": {
+        "duplicate-abstract": "B0"
+      }
+    },
+    "OOMarkers-duplicate-level.docx": {
+      "content_sha256": "53345fab826c500e77525cefa539e069d45f7237a56dd0a36823ffad57b44f86",
+      "expected": {
+        "duplicate-level": "A0"
+      },
+      "round": 1,
+      "sha256": "b5526cb57951f33c5278a934c716315ad41d567a7c54c822f0573596f1771803",
+      "word": {
+        "duplicate-level": "B0"
+      }
+    },
+    "OOMarkers-duplicate-num.docx": {
+      "content_sha256": "251904b5bf87ddba72b4279c7ce84c730e6760b27a8ed659a75d90e9bd2baff4",
+      "expected": {
+        "first-spelling": "A0",
+        "second-spelling": "A0"
+      },
+      "round": 1,
+      "sha256": "285a2e8a69c6f326d6bc7c21eed0530a02b86a148911aa741ed1b917fa5b778b",
+      "word": {
+        "first-spelling": "B0",
+        "second-spelling": "B0"
+      }
+    },
+    "OOMarkers-ids-and-styles.docx": {
+      "content_sha256": "963620640d074eedd2f4ecd81e36c4332e9a6478dedfd981b58d1f33e65956ec",
+      "expected": {
+        "abstract-padded": "P0",
+        "direct": "A1",
+        "direct-cancels": "",
+        "direct-level-only": "A1",
+        "direct-list-only": "A1",
+        "direct-list-only-linked": "A2",
+        "direct-padded": "A1",
+        "direct-padded-cancels": "",
+        "level-padded": "P1",
+        "linked-level": "A3",
+        "linked-level-child": "A2",
+        "linked-level-over-ilvl": "A2",
+        "list-style": "H0",
+        "list-style-level": "H1",
+        "list-style-without-stylelink": "A1",
+        "num-padded": "A0",
+        "override": "O0",
+        "override-other-level": "A1",
+        "override-padded": "Z0",
+        "override-start-only": "A0",
+        "style": "A0",
+        "style-cancels": "",
+        "style-child": "A1",
+        "style-level": "A1",
+        "style-padded": "A1",
+        "undefined-level": "",
+        "undefined-list": ""
+      },
+      "round": 1,
+      "sha256": "b533cee337d30c937a474a15097cfed4bcf175bc57d7eece7f4aac0f8cd5b677",
+      "word": {
+        "abstract-padded": "P0",
+        "direct": "A1",
+        "direct-cancels": "",
+        "direct-level-only": "A1",
+        "direct-list-only": "A1",
+        "direct-list-only-linked": "O0",
+        "direct-padded": "A1",
+        "direct-padded-cancels": "",
+        "level-padded": "P1",
+        "linked-level": "",
+        "linked-level-child": "",
+        "linked-level-over-ilvl": "",
+        "list-style": "H0",
+        "list-style-level": "H1",
+        "list-style-without-stylelink": "",
+        "num-padded": "A0",
+        "override": "O0",
+        "override-other-level": "A1",
+        "override-padded": "Z0",
+        "override-start-only": "A0",
+        "style": "A0",
+        "style-cancels": "",
+        "style-child": "A1",
+        "style-level": "A1",
+        "style-padded": "",
+        "undefined-level": "",
+        "undefined-list": "1."
+      }
+    },
+    "OOMarkers-link-undefined-own-levels.docx": {
+      "content_sha256": "81bf6597e96d3e2fb1b50ec3fa577c802ae18de717a7fcc86440c11bb66dcc82",
+      "expected": {
+        "own": "?"
+      },
+      "round": 4,
+      "sha256": "ac2d3cc8f525ce9465676fe2fd537fde8402442227b86726ccc6b352c572a4a5",
+      "word": {
+        "own": "OWN0"
+      }
+    },
+    "OOMarkers-list-style-and-own-levels.docx": {
+      "content_sha256": "9fd5f20cbf0d052b2bd165917d6af3ce4eb275b76e2fa5af49a72bf9c7292ebf",
+      "expected": {
+        "level-0": "?"
+      },
+      "round": 2,
+      "sha256": "a254fe3344cedb710f4b7e5c17698223f07c84d5b2d0533b2b8aa120e725620a",
+      "word": {
+        "level-0": "H0"
+      }
+    },
+    "OOMarkers-list-style-overridden.docx": {
+      "content_sha256": "6046c5e12deefea1160d27f93cd8618d2f8df5a72651bf35aa40566a2ed46c71",
+      "expected": {
+        "level-0": "H0",
+        "level-1": "OWN-OVERRIDE"
+      },
+      "round": 2,
+      "sha256": "a99c260770675f0c1b396e1d5b27530e69e124f7b398128545d7e37bf9684378",
+      "word": {
+        "level-0": "H0",
+        "level-1": "OWN-OVERRIDE"
+      }
+    },
+    "OOMarkers-list-style-to-plain-abstract.docx": {
+      "content_sha256": "6571bb94977f6f460999324c1a928d5a409d93cce6889a68aa2912276863dd2f",
+      "expected": {
+        "level-0": "?",
+        "level-1": "?"
+      },
+      "round": 2,
+      "sha256": "e012c7867ce5b182fed08307c242f6043a369adb61e6d8aed8c43854071d9be1",
+      "word": {
+        "level-0": "",
+        "level-1": ""
+      }
+    },
+    "OOMarkers-list-style-undefined.docx": {
+      "content_sha256": "f71d06afa93020edf99129dde1daa34563aa53a6a86381adc9f5df630dd0f352",
+      "expected": {
+        "level-0": ""
+      },
+      "round": 2,
+      "sha256": "d143d5fc14a2e522995c355457f15d706c98ec038ee25cf03fe20f017b4c474a",
+      "word": {
+        "level-0": ""
+      }
+    },
+    "OOMarkers-loser-by-level-only.docx": {
+      "content_sha256": "423fd610a78a048a01531c03865348201ba27df098918a41c2fc0ebbc824f3cf",
+      "expected": {
+        "second": "?"
+      },
+      "round": 4,
+      "sha256": "710cd2900e5ca43132a8119c558f1c4dd6d3b41c48d9d475ab485b30b331bc2a",
+      "word": {
+        "second": ""
+      }
+    },
+    "OOMarkers-loser-child-other-list.docx": {
+      "content_sha256": "dfa4057abb3be82e84c712f0bd65eaf7112b4d419af6e0ea05d20a856998b117",
+      "expected": {
+        "child": "?"
+      },
+      "round": 4,
+      "sha256": "56c62f5f9f0a1bc926ad97c6d203c3a3419e2da12018676fadaccc8400de1d50",
+      "word": {
+        "child": "B0"
+      }
+    },
+    "OOMarkers-loser-direct-list.docx": {
+      "content_sha256": "878aa45bcb8d8c8cff2ee653810e2825ccdbfd560939d2c6189a52108cabad0a",
+      "expected": {
+        "direct": "?"
+      },
+      "round": 4,
+      "sha256": "b2af22524fe7b946a8d89a504ad895e800b2148df6f47f41be65fcb334a471d8",
+      "word": {
+        "direct": "B0"
+      }
+    },
+    "OOMarkers-loser-other-number.docx": {
+      "content_sha256": "7fc2f75ac59e6cde8902903654e284e75679e28450ca63ed2f06b2f3e6b40166",
+      "expected": {
+        "second": "?"
+      },
+      "round": 4,
+      "sha256": "e6c3dc0012a8696d6b8b590e84508966c82c0c89bfde76f83711cc61e438e763",
+      "word": {
+        "second": ""
+      }
+    },
+    "OOMarkers-loser-with-list-parent.docx": {
+      "content_sha256": "a5e978e34a6bb31e7f20004d76b2fe8b28f5aa14dc8132ddf3fb0ae06bbad575",
+      "expected": {
+        "base": "A0",
+        "second": "?"
+      },
+      "round": 4,
+      "sha256": "ece5e88acd78738dfefeabfd5a08df8f190dca4a8bebee81dc79397032c06083",
+      "word": {
+        "base": "A0",
+        "second": ""
+      }
+    },
+    "OOMarkers-override-id-differs.docx": {
+      "content_sha256": "e4470a3940006c33e3cb2ccb3b0c59b863a1e0281f47fe8c0e8e20f82553f646",
+      "expected": {
+        "level-0": "?",
+        "level-1": "?"
+      },
+      "round": 2,
+      "sha256": "66a8a2a19ebcc9ddd64803ed44627a2229d41903631c54416ea086f06e28d812",
+      "word": {
+        "level-0": "",
+        "level-1": "A1"
+      }
+    },
+    "OOMarkers-override-inner-without-id.docx": {
+      "content_sha256": "029685a0899a1aaa65f3aa2eaa79daa5651b498866b8d766ddf649b26ce1edfd",
+      "expected": {
+        "level-0": "?"
+      },
+      "round": 4,
+      "sha256": "9130f631d743d3967dbdc75495f9b33cccfb75a3ceac87df15648c4969988ef7",
+      "word": {
+        "level-0": "INNER"
+      }
+    },
+    "OOMarkers-override-without-text.docx": {
+      "content_sha256": "4b548d4990876630874ea1c3bba3a112a3601e4698c0f61a80ea0d659f08e6a6",
+      "expected": {
+        "level-0": ""
+      },
+      "round": 2,
+      "sha256": "6269bc73c5dc7ae0897d439cacf9734a68943c3b77f6fe300f8afe81f8a04597",
+      "word": {
+        "level-0": ""
+      }
+    },
+    "OOMarkers-signed-id.docx": {
+      "content_sha256": "5ffe33cfcc1fd7f7e19367b18eef2f6755d25c3fb44ce1a54cc0de1234cfd756",
+      "expected": {
+        "plus": "A1"
+      },
+      "round": 1,
+      "sha256": "ff3dd7c8689e6f3bf4340cfe46ddd2fdee6ed9796728caf9ae6d7b98c8eac0ac",
+      "word": {
+        "plus": "A1"
+      }
+    },
+    "OOMarkers-style-link-agrees.docx": {
+      "content_sha256": "a7f1a68ec77895e6d607696c183e31d799e56a8dba608ed44520beda337da370",
+      "expected": {
+        "child": "A1",
+        "linked": "A1"
+      },
+      "round": 2,
+      "sha256": "c2fcfb153e970c353388c84b0c73800f1dd97c42c6616e7db5cd8e569e42ae9b",
+      "word": {
+        "child": "A1",
+        "linked": "A1"
+      }
+    },
+    "OOMarkers-style-link-direct-list.docx": {
+      "content_sha256": "f9bb30c1559cbd445657c9381345b0534e93cb86c71e31861d54307769344326",
+      "expected": {
+        "direct-both": "O0",
+        "direct-list": "O1"
+      },
+      "round": 2,
+      "sha256": "fed1e771cccbb97333a5ed282970bf0657897d653f947f2f0de4b8e9ed95c23d",
+      "word": {
+        "direct-both": "O0",
+        "direct-list": "O1"
+      }
+    },
+    "OOMarkers-style-link-disagrees.docx": {
+      "content_sha256": "d4d374021681f31d69f231a01c9c75145e01f72c97bb4a4eddf8185485d98527",
+      "expected": {
+        "child": "?",
+        "linked": "?"
+      },
+      "round": 2,
+      "sha256": "f0b6668e37338b029a10cd3de410c62eba64980316d0798e0363af56e83a9ee7",
+      "word": {
+        "child": "A2",
+        "linked": "A2"
+      }
+    },
+    "OOMarkers-style-link-only.docx": {
+      "content_sha256": "023e31799e6f49fc8b4fb77c66f0068a3c231eab548a5553726093d2b343a63d",
+      "expected": {
+        "linked": ""
+      },
+      "round": 2,
+      "sha256": "3372b066f56399a0edef18c7d78d813153e9421591e9f2d79832bf8f25f1935b",
+      "word": {
+        "linked": ""
+      }
+    },
+    "OOMarkers-style-link-without-level.docx": {
+      "content_sha256": "320615f781fa34d0bb4554d0c2df0d79ea0f09ef66e47dfb05b584f9e346a6df",
+      "expected": {
+        "child": "?",
+        "linked": "?"
+      },
+      "round": 2,
+      "sha256": "d47fc91696da1023d30f07f8456f149b3bb63c7ec97afcaa3654c05363c29dfc",
+      "word": {
+        "child": "A0",
+        "linked": "A0"
+      }
+    },
+    "OOMarkers-style-with-level.docx": {
+      "content_sha256": "9f96da016b7f4cb24bfb332adf4f46fc15ae50ed45e747f113ec9fe62e776d36",
+      "expected": {
+        "item": "A1"
+      },
+      "round": 2,
+      "sha256": "7ec78cd3bdeb6627437b4b9b6dfeaf9a8546a5ce9be27c1a5648431dabe79598",
+      "word": {
+        "item": "A1"
+      }
+    },
+    "OOMarkers-style-with-padded-level.docx": {
+      "content_sha256": "5e900be34a0808f55e028d330d658bbb2a3ed4558fc0621d9e435e414c6b2b7e",
+      "expected": {
+        "item": "A1"
+      },
+      "round": 2,
+      "sha256": "7f784e808b6f6b5326fc88192740e930c074efd92db7e40ddd91a0a4bceb0930",
+      "word": {
+        "item": "A1"
+      }
+    },
+    "OOMarkers-table-style.docx": {
+      "content_sha256": "04a3fbb3b06c6c31c24fa5a166ef10310f48194224df920fc42fd3a75e718b56",
+      "expected": {
+        "table-style": "?"
+      },
+      "round": 4,
+      "sha256": "a5613c807525444f7bd5be550e80312d181ddae1de1e0ca248960d3817cf0120",
+      "word": {
+        "table-style": "A1"
+      }
+    },
+    "OOMarkers-two-styles-one-level.docx": {
+      "content_sha256": "d8e021243e834d9cd6fa5c42c90e69255a15f7dc5fb82e612b4a0cbe139bafd6",
+      "expected": {
+        "first": "A1",
+        "second": "A1"
+      },
+      "round": 2,
+      "sha256": "422b84faa514c0cf815f991eeb275d5d741a4a35c7de694e615c2bffc646bfb1",
+      "word": {
+        "first": "A1",
+        "second": ""
+      }
+    },
+    "OOMarkers-zero-defined.docx": {
+      "content_sha256": "1f6a447fe6523ee9ca7d06c70da97b6be3cded9f485d1579c234ad0279b6223f",
+      "expected": {
+        "zero-direct": "",
+        "zero-over-style": "",
+        "zero-style": ""
+      },
+      "round": 1,
+      "sha256": "553e9dec2722a131224ad7634a645e57d20f26eb352705bd180db8fdb47db9dd",
+      "word": {
+        "zero-direct": "",
+        "zero-over-style": "",
+        "zero-style": ""
+      }
+    }
+  },
+  "macos": "27.3",
+  "public": {
+    "libreoffice/sw/qa/extras/ooxmlexport/data/para-style-num-level.docx": {
+      "markers": [
+        "a."
+      ],
+      "sha256": "10c1e4ef360cd2b84c28921a4a3f33fb49b829c2456a50d47bbf771daefd4605"
+    },
+    "libreoffice/sw/qa/extras/ooxmlexport/data/tdf141966_chapterNumberTortureTest.docx": {
+      "markers": [
+        "",
+        "",
+        "1st.i.a.1.I",
+        "2nd",
+        "",
+        "2nd.i",
+        "2nd.ii",
+        "2nd.ii.a.1",
+        "",
+        "",
+        "",
+        "2nd.ii.a.1.I",
+        "",
+        ""
+      ],
+      "sha256": "52d861b9e29b69e5e9625f1e9014622be3dbdf42542cbcb5bf85e03fa4b5d855"
+    }
+  },
+  "word": "16.118"
+}

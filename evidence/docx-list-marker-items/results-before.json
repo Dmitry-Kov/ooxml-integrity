@@ -1,0 +1,48 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    1951,
+    1952,
+    1953,
+    1954
+  ],
+  "documents_per_seed": 6000,
+  "outcomes": {
+    "ids kept, a list shown keeps no item": {
+      "damage missed": 130,
+      "error with a wrong count": 433,
+      "false error": 217,
+      "right count": 2239
+    },
+    "ids kept, each list shown keeps an item": {
+      "damage missed": 98,
+      "error with a wrong count": 1150,
+      "false error": 695,
+      "right count": 11457
+    },
+    "new ids, a list shown keeps no item": {
+      "damage missed": 130,
+      "error with a wrong count": 433,
+      "false error": 217,
+      "right count": 2239
+    },
+    "new ids, each list shown keeps an item": {
+      "damage missed": 98,
+      "error with a wrong count": 1150,
+      "false error": 695,
+      "right count": 11457
+    },
+    "no ids, a list shown keeps no item": {
+      "damage missed": 130,
+      "error with a wrong count": 433,
+      "false error": 217,
+      "right count": 2239
+    },
+    "no ids, each list shown keeps an item": {
+      "damage missed": 98,
+      "error with a wrong count": 1150,
+      "false error": 695,
+      "right count": 11457
+    }
+  }
+}

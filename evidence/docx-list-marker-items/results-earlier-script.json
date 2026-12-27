@@ -1,0 +1,116 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "lxml": "6.2.1",
+    "python": "3.12.16"
+  },
+  "public_corpora": {
+    "compared with itself": 1811,
+    "compared with itself, FID019": 0,
+    "escaped copy": 327,
+    "escaped copy, FID019": 89,
+    "escaped copy, FID019 without TXT002": 69,
+    "escaped copy, a body paragraph names the marker": 61,
+    "escaped copy, a body paragraph names the marker, no FID019": 0,
+    "not comparable": 40,
+    "not saved by python-docx or not comparable afterwards": 24,
+    "python-docx copy": 1787,
+    "python-docx copy, FID019": 0
+  },
+  "public_levels": {
+    "all to all: FID019": 0,
+    "documents": 327,
+    "documents that show a symbol marker": 89,
+    "nothing to all: FID019": 89,
+    "nothing to shown: FID019": 89,
+    "nothing to unused: FID019": 0,
+    "shown to all: FID019": 0,
+    "shown to unused: FID019": 0,
+    "unused to all: FID019": 89,
+    "unused to shown: FID019": 89
+  },
+  "public_resolution": {
+    "compared with itself": 1811,
+    "compared with itself, FID000 or FID019": 0,
+    "main_text_read_differently": [
+      {
+        "paragraphs_before": 1,
+        "paragraphs_now": 1,
+        "path": "libreoffice/sw/qa/extras/ooxmlexport/data/para-style-num-level.docx"
+      },
+      {
+        "paragraphs_before": 10,
+        "paragraphs_now": 7,
+        "path": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf141966_chapterNumberTortureTest.docx"
+      }
+    ],
+    "not comparable": 40,
+    "shows a list marker": 222
+  },
+  "random_documents": {
+    "documents": 5000,
+    "outcomes": {
+      "a list shown keeps no item: right count": 529,
+      "each list shown keeps an item: right count": 4471
+    },
+    "seed": 195
+  },
+  "review_history": {
+    "FID019": {
+      "damaged: docx-cli": 28
+    },
+    "FID019 is the only error": {
+      "damaged: docx-cli": 24
+    },
+    "groups": {
+      "completed_control": {
+        "attempts": 60,
+        "default_error": 6,
+        "default_warn": 14,
+        "distinct_outputs": 30,
+        "planned_error": 0,
+        "planned_warn": 0
+      },
+      "completed_preserved_external": {
+        "attempts": 477,
+        "default_error": 56,
+        "default_warn": 116,
+        "distinct_outputs": 296,
+        "planned_error": 12,
+        "planned_warn": 12
+      },
+      "damaged": {
+        "attempts": 69,
+        "default_error": 57,
+        "default_warn": 61,
+        "distinct_outputs": 39,
+        "planned_error": 67,
+        "planned_warn": 69
+      },
+      "incomplete_preserved": {
+        "attempts": 30,
+        "default_error": 4,
+        "default_warn": 8,
+        "distinct_outputs": 13,
+        "planned_error": 22,
+        "planned_warn": 26
+      }
+    },
+    "sha256": "18d4cf8ffdd57cd12186e9ed8d4ddda9c7a6f29e32afa80503f2b8a3ee0e57d3"
+  },
+  "word_pairs": {
+    "counted as protocol": 8,
+    "pairs": 8,
+    "word": "16.118"
+  },
+  "word_resolution": {
+    "different_now": [
+      "ids-and-styles: undefined-list"
+    ],
+    "documents": 55,
+    "first version: as Word": 62,
+    "now: as Word": 127,
+    "paragraphs": 128,
+    "word": "16.118"
+  }
+}

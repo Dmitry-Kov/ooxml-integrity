@@ -1,0 +1,422 @@
+{
+ "fy-clean/after": {
+  "content_sha256": "0d5c70900fc20958d1e9012292c9cbc305b2e705742d464106559fce8e73a222",
+  "items": [
+   [
+    "&#8226;",
+    "FY2026"
+   ],
+   [
+    "•",
+    "FY2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-clean/before": {
+  "content_sha256": "9d0405327781d252b36bbe4d26fd54b86773a23ebfa7c9f2085773167ab4b852",
+  "items": [
+   [
+    "&#8226;",
+    "FY2025"
+   ],
+   [
+    "•",
+    "FY2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-control/after": {
+  "content_sha256": "63bb12421846d4bb24d3ea22371d627b6a06572688beb7664ef035baea24446a",
+  "items": [
+   [
+    "&#8226;",
+    "FY2028"
+   ],
+   [
+    "&#8226;",
+    "FY2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-control/before": {
+  "content_sha256": "b69cea04d1dec5d5f3cd72f70310819cc288a8bf01abe1cb6041e0e797cbccb1",
+  "items": [
+   [
+    "•",
+    "FY2025"
+   ],
+   [
+    "&#8226;",
+    "FY2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-list-only/after": {
+  "content_sha256": "1cb8a9c8e98b7de819f5b41686d6c7d36fa91f47ef2f477200b09851c8fb68ad",
+  "items": [
+   [
+    "&#8226;",
+    "FY2025"
+   ],
+   [
+    "&#8226;",
+    "FY2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-list-only/before": {
+  "content_sha256": "b69cea04d1dec5d5f3cd72f70310819cc288a8bf01abe1cb6041e0e797cbccb1",
+  "items": [
+   [
+    "•",
+    "FY2025"
+   ],
+   [
+    "&#8226;",
+    "FY2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-loss/after": {
+  "content_sha256": "a119a3ca1d7034054b172eb9c3e371fde83436ce0a843d31b3116f8bc2b5a6dd",
+  "items": [
+   [
+    "&#8226;",
+    "FY2026"
+   ],
+   [
+    "&#8226;",
+    "FY2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-loss/before": {
+  "content_sha256": "b69cea04d1dec5d5f3cd72f70310819cc288a8bf01abe1cb6041e0e797cbccb1",
+  "items": [
+   [
+    "•",
+    "FY2025"
+   ],
+   [
+    "&#8226;",
+    "FY2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-none/after": {
+  "content_sha256": "20e8cc9fb2bf4a16ee0bdb0527d4786a8f56d16cb4f83d9395bec9749f7ec67c",
+  "items": [
+   [
+    "•",
+    "FY2026"
+   ],
+   [
+    "&#8226;",
+    "FY2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "fy-none/before": {
+  "content_sha256": "b69cea04d1dec5d5f3cd72f70310819cc288a8bf01abe1cb6041e0e797cbccb1",
+  "items": [
+   [
+    "•",
+    "FY2025"
+   ],
+   [
+    "&#8226;",
+    "FY2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-clean/after": {
+  "content_sha256": "6721e718ea282021115b14cfbb36205fd5787b1a70a98b48572b56028efce51a",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-clean/before": {
+  "content_sha256": "12a860111587d77679948858ad841e113ca69971dddc3e416d1d5fce7ad8b491",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-control/after": {
+  "content_sha256": "df1800071dd27facf8b02b4c07af1e87d7a1e6cffca7737a3010f69231673c71",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2028"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-control/before": {
+  "content_sha256": "dac7a0a02d2c873a28f42def8b3f84a393cdae61d31e15304e4246aaffa4e328",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-list-only/after": {
+  "content_sha256": "751832b18df500189509105ecdcdbb98b5cfaeec86bc0599b717519067b1d22b",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-list-only/before": {
+  "content_sha256": "dac7a0a02d2c873a28f42def8b3f84a393cdae61d31e15304e4246aaffa4e328",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-loss/after": {
+  "content_sha256": "1ab8bc8cfd61e5f515255994396965fc7a148463784115d969f6baa3f0bef341",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-loss/before": {
+  "content_sha256": "dac7a0a02d2c873a28f42def8b3f84a393cdae61d31e15304e4246aaffa4e328",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-none/after": {
+  "content_sha256": "ff08712aa411234648eda64138ce47a385bf2ebac1b9b0e4eae23401abb2c02b",
+  "items": [
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "label-none/before": {
+  "content_sha256": "dac7a0a02d2c873a28f42def8b3f84a393cdae61d31e15304e4246aaffa4e328",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-clean/after": {
+  "content_sha256": "e17f8f0c96e950d0bb0334c9719c27bd5df1b688b0bfc81cfff3ac24c615d5ef",
+  "items": [
+   [
+    "&#8226;",
+    "2026"
+   ],
+   [
+    "•",
+    "2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-clean/before": {
+  "content_sha256": "4bd6d656f838f6e4f6335a0c7cc4e332fd2324bcaa07cf541a1f4fc007207cbc",
+  "items": [
+   [
+    "&#8226;",
+    "2025"
+   ],
+   [
+    "•",
+    "2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-control/after": {
+  "content_sha256": "036ae93db91a58b82f78c3184416bc5d3fa4275789bd7d37bf48216541a66bc2",
+  "items": [
+   [
+    "&#8226;",
+    "2028"
+   ],
+   [
+    "&#8226;",
+    "2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-control/before": {
+  "content_sha256": "14b5a04cadc67895a5c9890b3f23a73c659cd2866c62bfde5fe476e58f68778d",
+  "items": [
+   [
+    "•",
+    "2025"
+   ],
+   [
+    "&#8226;",
+    "2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-list-only/after": {
+  "content_sha256": "6cd0ab6782ca88287febe9c9cdd1c52e479bb907c507e1593ec8716d22c1589a",
+  "items": [
+   [
+    "&#8226;",
+    "2025"
+   ],
+   [
+    "&#8226;",
+    "2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-list-only/before": {
+  "content_sha256": "14b5a04cadc67895a5c9890b3f23a73c659cd2866c62bfde5fe476e58f68778d",
+  "items": [
+   [
+    "•",
+    "2025"
+   ],
+   [
+    "&#8226;",
+    "2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-loss/after": {
+  "content_sha256": "faff684c908b06334cdfcf7b1f301a1372b589701889c8783fc0f818cd687448",
+  "items": [
+   [
+    "&#8226;",
+    "2026"
+   ],
+   [
+    "&#8226;",
+    "2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-loss/before": {
+  "content_sha256": "14b5a04cadc67895a5c9890b3f23a73c659cd2866c62bfde5fe476e58f68778d",
+  "items": [
+   [
+    "•",
+    "2025"
+   ],
+   [
+    "&#8226;",
+    "2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-none/after": {
+  "content_sha256": "4f14c0172ef85fad80006e4b52ebd509aa1726fa520f0ee6bb18ba14c5feab6a",
+  "items": [
+   [
+    "•",
+    "2026"
+   ],
+   [
+    "&#8226;",
+    "2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "year-none/before": {
+  "content_sha256": "14b5a04cadc67895a5c9890b3f23a73c659cd2866c62bfde5fe476e58f68778d",
+  "items": [
+   [
+    "•",
+    "2025"
+   ],
+   [
+    "&#8226;",
+    "2026"
+   ]
+  ],
+  "word": "16.118"
+ }
+}

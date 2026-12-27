@@ -124,6 +124,79 @@ def alternative_branch(el) -> bool:
     return False
 
 
+#: Namespaces Word reads, spelled in full. Any other makes an mc:Choice one it
+#: skips, also when it looks alike: of the word processing shapes Word reads those
+#: of 2010 and not those of 2008. Word for Mac 16.118 was asked about each with a
+#: choice that requires it (evidence/word-choice-branches). That Word writes a
+#: namespace itself is not enough: it declares two that it skips here.
+KNOWN_TO_WORD = frozenset(f"http://schemas.microsoft.com/office/{name}" for name in """
+    2019/extlst drawing/2007/8/2/chart drawing/2010/main drawing/2014/chartex
+    drawing/2015/10/21/chartex drawing/2015/9/8/chartex drawing/2016/5/10/chartex
+    drawing/2016/5/12/chartex drawing/2016/5/13/chartex drawing/2016/5/9/chartex
+    drawing/2016/ink drawing/2017/model3d thememl/2012/main word/2006/wordml
+    word/2010/wordml word/2010/wordprocessingCanvas word/2010/wordprocessingDrawing
+    word/2010/wordprocessingGroup word/2010/wordprocessingInk word/2010/wordprocessingShape
+    word/2012/wordml word/2015/wordml/symex word/2016/wordml/cid word/2018/wordml
+    word/2018/wordml/cex word/2020/wordml/sdtdatahash word/2023/wordml/word16du
+    word/2024/wordml/sdtformatlock
+    """.split()) | frozenset(f"http://schemas.openxmlformats.org/{name}" for name in """
+    drawingml/2006/chart drawingml/2006/chartDrawing drawingml/2006/diagram
+    drawingml/2006/main drawingml/2006/picture drawingml/2006/spreadsheetDrawing
+    drawingml/2006/wordprocessingDrawing markup-compatibility/2006 officeDocument/2006/math
+    officeDocument/2006/relationships schemaLibrary/2006/main wordprocessingml/2006/main
+    """.split()) | {"urn:schemas-microsoft-com:office:office", "urn:schemas-microsoft-com:office:word",
+                    "urn:schemas-microsoft-com:vml"}
+
+
+def word_branch(group):
+    """The branch of an mc:AlternateContent that Word reads, or None.
+
+    That is the first mc:Choice of whose required namespaces it knows every one,
+    else the mc:Fallback. `alternative_branch` takes the first branch whatever it
+    requires; where the choice decides what a reference resolves to, follow Word
+    instead.
+    """
+    namespace = ALTERNATE_CONTENT.rpartition("}")[0] + "}"
+    for branch in group:
+        if branch.tag == namespace + "Fallback":
+            return branch
+        if branch.tag == namespace + "Choice":
+            required = (branch.get("Requires") or "").split()
+            if required and all(branch.nsmap.get(prefix) in KNOWN_TO_WORD for prefix in required):
+                return branch
+    return None
+
+
+def word_children(node, tag: str):
+    """Children of `node` with this tag, also those in a branch Word reads."""
+    for child in node:
+        if child.tag == tag:
+            yield child
+        elif child.tag == ALTERNATE_CONTENT:
+            branch = word_branch(child)
+            if branch is not None:
+                yield from word_children(branch, tag)
+
+
+def word_find(node, *tags: str):
+    """The first descendant along a path of tags, as `word_children` finds them."""
+    for tag in tags:
+        if node is None:
+            return None
+        node = next(word_children(node, tag), None)
+    return node
+
+
+def word_reads(node) -> bool:
+    """Whether Word reads `node`: no ancestor is a branch it skips."""
+    child, parent = node, node.getparent()
+    while parent is not None:
+        if parent.tag == ALTERNATE_CONTENT and word_branch(parent) is not child:
+            return False
+        child, parent = parent, parent.getparent()
+    return True
+
+
 def extract_fallback(root):
     """Detach later representations into a separate tree, or return None.
 

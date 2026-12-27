@@ -1,0 +1,1425 @@
+{
+ "python": "3.12.16",
+ "stories": 12337,
+ "lines": {
+  "one history": {
+   "all new | names | one came": {
+    "right": 54
+   },
+   "all new | names | one moved past others": {
+    "right": 60
+   },
+   "all new | names | one went": {
+    "right": 42
+   },
+   "all new | names | two traded places": {
+    "right": 60
+   },
+   "all new | other sentences | one came": {
+    "right": 54
+   },
+   "all new | other sentences | one moved past others": {
+    "right": 60
+   },
+   "all new | other sentences | one went": {
+    "right": 42
+   },
+   "all new | other sentences | two traded places": {
+    "right": 60
+   },
+   "all new | sentences, a city differs | one came": {
+    "right": 54
+   },
+   "all new | sentences, a city differs | one moved past others": {
+    "right": 60
+   },
+   "all new | sentences, a city differs | one went": {
+    "right": 42
+   },
+   "all new | sentences, a city differs | two traded places": {
+    "right": 44,
+    "wrong pair": 16
+   },
+   "all new | sentences, a year differs | one came": {
+    "right": 54
+   },
+   "all new | sentences, a year differs | one moved past others": {
+    "right": 60
+   },
+   "all new | sentences, a year differs | one went": {
+    "right": 42
+   },
+   "all new | sentences, a year differs | two traded places": {
+    "right": 44,
+    "wrong pair": 16
+   },
+   "all new | years | one came": {
+    "right": 54
+   },
+   "all new | years | one moved past others": {
+    "right": 60
+   },
+   "all new | years | one went": {
+    "right": 42
+   },
+   "all new | years | two traded places": {
+    "right": 44,
+    "wrong pair": 16
+   },
+   "all new; some items read the same | answers | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "all new; some items read the same | answers | one came": {
+    "right": 25
+   },
+   "all new; some items read the same | answers | one went": {
+    "right": 9
+   },
+   "all new; some items read the same | other sentences | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "all new; some items read the same | other sentences | one came": {
+    "right": 25
+   },
+   "all new; some items read the same | other sentences | one went": {
+    "right": 9
+   },
+   "all new; some items read the same | sentences, a city differs | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "all new; some items read the same | sentences, a city differs | one came": {
+    "right": 25
+   },
+   "all new; some items read the same | sentences, a city differs | one went": {
+    "right": 9
+   },
+   "given out again, are the old ones in order | names | one came": {
+    "right": 59,
+    "wrong pair": 16
+   },
+   "given out again, are the old ones in order | names | one went": {
+    "right": 43,
+    "wrong pair": 9
+   },
+   "given out again, are the old ones in order | other sentences | one came": {
+    "right": 80
+   },
+   "given out again, are the old ones in order | other sentences | one went": {
+    "right": 56
+   },
+   "given out again, are the old ones in order | sentences, a city differs | one came": {
+    "right": 75
+   },
+   "given out again, are the old ones in order | sentences, a city differs | one went": {
+    "right": 52
+   },
+   "given out again, are the old ones in order | sentences, a year differs | one came": {
+    "right": 75
+   },
+   "given out again, are the old ones in order | sentences, a year differs | one went": {
+    "right": 52
+   },
+   "given out again, are the old ones in order | years | one came": {
+    "right": 56,
+    "wrong pair": 19
+   },
+   "given out again, are the old ones in order | years | one went": {
+    "right": 32,
+    "wrong pair": 20
+   },
+   "given out again, are the old ones in order, and a paragraph came | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and a paragraph came | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and a paragraph came | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph came | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph came | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph came | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph got other words | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and a paragraph got other words | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and a paragraph got other words | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph got other words | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph got other words | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph got other words | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph lost its id | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and a paragraph lost its id | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and a paragraph lost its id | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph lost its id | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph lost its id | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph lost its id | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph went | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and a paragraph went | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and a paragraph went | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph went | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and a paragraph went | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and a paragraph went | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and all items were translated | other sentences | a line above the list came": {
+    "not found": 6
+   },
+   "given out again, are the old ones in order, and all items were translated | other sentences | a line above the list went": {
+    "not found": 6
+   },
+   "given out again, are the old ones in order, and all items were translated | other sentences | an item came": {
+    "not found": 12
+   },
+   "given out again, are the old ones in order, and an empty paragraph came | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and an empty paragraph came | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and an empty paragraph came | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and an empty paragraph came | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and an empty paragraph came | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and an empty paragraph came | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and an item of another list became an ordinary paragraph | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and an item of another list became an ordinary paragraph | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and an item of another list became an ordinary paragraph | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and an item of another list became an ordinary paragraph | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and an item of another list became an ordinary paragraph | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and an item of another list became an ordinary paragraph | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and an item of another list lost its id | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and an item of another list lost its id | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and an item of another list lost its id | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and an item of another list lost its id | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and an item of another list lost its id | sentences, a city differs | one came": {
+    "right": 1,
+    "wrong pair": 3
+   },
+   "given out again, are the old ones in order, and an item of another list lost its id | sentences, a city differs | one went": {
+    "right": 1,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and nothing else happened here | names | they moved by one": {
+    "right": 8
+   },
+   "given out again, are the old ones in order, and nothing else happened here | other sentences | they moved by one": {
+    "right": 8
+   },
+   "given out again, are the old ones in order, and nothing else happened here | sentences, a city differs | they moved by one": {
+    "right": 2,
+    "wrong pair": 6
+   },
+   "given out again, are the old ones in order, and one item got another word | other sentences | a line above the list came": {
+    "right": 18
+   },
+   "given out again, are the old ones in order, and one item got another word | other sentences | a line above the list went": {
+    "right": 18
+   },
+   "given out again, are the old ones in order, and one item got another word | other sentences | an item came": {
+    "right": 38
+   },
+   "given out again, are the old ones in order, and one item got another word | other sentences | an item went": {
+    "right": 20
+   },
+   "given out again, are the old ones in order, and one item was translated | other sentences | a line above the list came": {
+    "not found": 18
+   },
+   "given out again, are the old ones in order, and one item was translated | other sentences | a line above the list went": {
+    "not found": 18
+   },
+   "given out again, are the old ones in order, and one item was translated | other sentences | an item came": {
+    "not found": 28,
+    "right": 10
+   },
+   "given out again, are the old ones in order, and one item was translated | other sentences | an item went": {
+    "not found": 16,
+    "right": 4
+   },
+   "given out again, are the old ones in order, and two equal lines stand there | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, are the old ones in order, and two equal lines stand there | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order, and two equal lines stand there | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and two equal lines stand there | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order, and two equal lines stand there | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, are the old ones in order, and two equal lines stand there | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, are the old ones in order; one is missing | names | one came first": {
+    "right": 1,
+    "wrong pair": 5
+   },
+   "given out again, are the old ones in order; one is missing | other sentences | one came first": {
+    "right": 6
+   },
+   "given out again, are the old ones in order; one is missing | sentences, a city differs | one came first": {
+    "wrong pair": 6
+   },
+   "given out again, are the old ones in order; one is missing | sentences, a year differs | one came first": {
+    "wrong pair": 6
+   },
+   "given out again, are the old ones in order; one is missing | years | one came first": {
+    "right": 1,
+    "wrong pair": 5
+   },
+   "given out again, are the old ones in order; some items read the same | answers | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order; some items read the same | answers | one came": {
+    "right": 22,
+    "wrong pair": 3
+   },
+   "given out again, are the old ones in order; some items read the same | answers | one went": {
+    "right": 8,
+    "wrong pair": 1
+   },
+   "given out again, are the old ones in order; some items read the same | other sentences | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "given out again, are the old ones in order; some items read the same | other sentences | one came": {
+    "right": 25
+   },
+   "given out again, are the old ones in order; some items read the same | other sentences | one went": {
+    "right": 9
+   },
+   "given out again, are the old ones in order; some items read the same | sentences, a city differs | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "given out again, are the old ones in order; some items read the same | sentences, a city differs | one came": {
+    "right": 25
+   },
+   "given out again, are the old ones in order; some items read the same | sentences, a city differs | one went": {
+    "right": 9
+   },
+   "given out again, count | names | one came": {
+    "right": 70,
+    "wrong pair": 10
+   },
+   "given out again, count | names | one moved past others": {
+    "right": 60,
+    "wrong pair": 20
+   },
+   "given out again, count | names | one went": {
+    "right": 50,
+    "wrong pair": 6
+   },
+   "given out again, count | names | two traded places": {
+    "right": 80
+   },
+   "given out again, count | other sentences | one came": {
+    "right": 80
+   },
+   "given out again, count | other sentences | one moved past others": {
+    "right": 80
+   },
+   "given out again, count | other sentences | one went": {
+    "right": 56
+   },
+   "given out again, count | other sentences | two traded places": {
+    "right": 80
+   },
+   "given out again, count | sentences, a city differs | one came": {
+    "right": 80
+   },
+   "given out again, count | sentences, a city differs | one moved past others": {
+    "right": 60,
+    "wrong pair": 20
+   },
+   "given out again, count | sentences, a city differs | one went": {
+    "right": 56
+   },
+   "given out again, count | sentences, a city differs | two traded places": {
+    "right": 60,
+    "wrong pair": 20
+   },
+   "given out again, count | sentences, a year differs | one came": {
+    "right": 80
+   },
+   "given out again, count | sentences, a year differs | one moved past others": {
+    "right": 60,
+    "wrong pair": 20
+   },
+   "given out again, count | sentences, a year differs | one went": {
+    "right": 56
+   },
+   "given out again, count | sentences, a year differs | two traded places": {
+    "right": 60,
+    "wrong pair": 20
+   },
+   "given out again, count | years | one came": {
+    "right": 69,
+    "wrong pair": 11
+   },
+   "given out again, count | years | one moved past others": {
+    "right": 60,
+    "wrong pair": 20
+   },
+   "given out again, count | years | one went": {
+    "right": 46,
+    "wrong pair": 10
+   },
+   "given out again, count | years | two traded places": {
+    "wrong pair": 80
+   },
+   "given out again, count, and a paragraph came | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, count, and a paragraph came | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, count, and a paragraph came | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph came | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph came | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph came | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph got other words | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, count, and a paragraph got other words | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, count, and a paragraph got other words | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph got other words | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph got other words | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph got other words | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph lost its id | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, count, and a paragraph lost its id | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, count, and a paragraph lost its id | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph lost its id | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph lost its id | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph lost its id | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph went | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, count, and a paragraph went | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, count, and a paragraph went | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph went | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and a paragraph went | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and a paragraph went | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count, and all items were translated | other sentences | a line above the list came": {
+    "not found": 6
+   },
+   "given out again, count, and all items were translated | other sentences | a line above the list went": {
+    "not found": 6
+   },
+   "given out again, count, and all items were translated | other sentences | an item came": {
+    "not found": 12
+   },
+   "given out again, count, and an empty paragraph came | names | one came": {
+    "right": 4
+   },
+   "given out again, count, and an empty paragraph came | names | one went": {
+    "right": 3
+   },
+   "given out again, count, and an empty paragraph came | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and an empty paragraph came | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and an empty paragraph came | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and an empty paragraph came | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count, and an item of another list became an ordinary paragraph | names | one came": {
+    "right": 4
+   },
+   "given out again, count, and an item of another list became an ordinary paragraph | names | one went": {
+    "right": 3
+   },
+   "given out again, count, and an item of another list became an ordinary paragraph | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and an item of another list became an ordinary paragraph | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and an item of another list became an ordinary paragraph | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and an item of another list became an ordinary paragraph | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count, and an item of another list lost its id | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, count, and an item of another list lost its id | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, count, and an item of another list lost its id | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and an item of another list lost its id | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and an item of another list lost its id | sentences, a city differs | one came": {
+    "right": 1,
+    "wrong pair": 3
+   },
+   "given out again, count, and an item of another list lost its id | sentences, a city differs | one went": {
+    "right": 1,
+    "wrong pair": 2
+   },
+   "given out again, count, and nothing else happened here | names | they moved by one": {
+    "right": 8
+   },
+   "given out again, count, and nothing else happened here | other sentences | they moved by one": {
+    "right": 8
+   },
+   "given out again, count, and nothing else happened here | sentences, a city differs | they moved by one": {
+    "right": 2,
+    "wrong pair": 6
+   },
+   "given out again, count, and nothing else happened here | sentences, a year differs | they moved by one": {
+    "right": 2,
+    "wrong pair": 6
+   },
+   "given out again, count, and nothing else happened here | years | they moved by one": {
+    "right": 2,
+    "wrong pair": 6
+   },
+   "given out again, count, and one item got another word | other sentences | a line above the list came": {
+    "right": 18
+   },
+   "given out again, count, and one item got another word | other sentences | a line above the list went": {
+    "right": 18
+   },
+   "given out again, count, and one item got another word | other sentences | an item came": {
+    "right": 38
+   },
+   "given out again, count, and one item got another word | other sentences | an item went": {
+    "right": 20
+   },
+   "given out again, count, and one item was translated | other sentences | a line above the list came": {
+    "not found": 18
+   },
+   "given out again, count, and one item was translated | other sentences | a line above the list went": {
+    "not found": 18
+   },
+   "given out again, count, and one item was translated | other sentences | an item came": {
+    "not found": 28,
+    "right": 10
+   },
+   "given out again, count, and one item was translated | other sentences | an item went": {
+    "not found": 16,
+    "right": 4
+   },
+   "given out again, count, and two equal lines stand there | names | one came": {
+    "right": 2,
+    "wrong pair": 2
+   },
+   "given out again, count, and two equal lines stand there | names | one went": {
+    "right": 2,
+    "wrong pair": 1
+   },
+   "given out again, count, and two equal lines stand there | other sentences | one came": {
+    "right": 4
+   },
+   "given out again, count, and two equal lines stand there | other sentences | one went": {
+    "right": 3
+   },
+   "given out again, count, and two equal lines stand there | sentences, a city differs | one came": {
+    "right": 4
+   },
+   "given out again, count, and two equal lines stand there | sentences, a city differs | one went": {
+    "right": 3
+   },
+   "given out again, count; one is missing | names | one came first": {
+    "right": 1,
+    "wrong pair": 5
+   },
+   "given out again, count; one is missing | other sentences | one came first": {
+    "right": 6
+   },
+   "given out again, count; one is missing | sentences, a city differs | one came first": {
+    "wrong pair": 6
+   },
+   "given out again, count; one is missing | sentences, a year differs | one came first": {
+    "wrong pair": 6
+   },
+   "given out again, count; one is missing | years | one came first": {
+    "right": 1,
+    "wrong pair": 5
+   },
+   "given out again, count; some items read the same | answers | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "given out again, count; some items read the same | answers | one came": {
+    "right": 25
+   },
+   "given out again, count; some items read the same | answers | one went": {
+    "right": 9
+   },
+   "given out again, count; some items read the same | other sentences | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "given out again, count; some items read the same | other sentences | one came": {
+    "right": 25
+   },
+   "given out again, count; some items read the same | other sentences | one went": {
+    "right": 9
+   },
+   "given out again, count; some items read the same | sentences, a city differs | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "given out again, count; some items read the same | sentences, a city differs | one came": {
+    "right": 25
+   },
+   "given out again, count; some items read the same | sentences, a city differs | one went": {
+    "right": 9
+   },
+   "kept | names | one came": {
+    "right": 54
+   },
+   "kept | names | one came with a text of the row": {
+    "right": 42,
+    "wrong pair": 12
+   },
+   "kept | names | one got other words": {
+    "right": 21
+   },
+   "kept | names | one is no item any more": {
+    "right": 21
+   },
+   "kept | names | one lost its id": {
+    "right": 21
+   },
+   "kept | names | one moved with its id": {
+    "right": 70
+   },
+   "kept | names | one was emptied": {
+    "right": 21
+   },
+   "kept | names | one went": {
+    "right": 20
+   },
+   "kept | names, all of them move on | nothing else": {
+    "right": 12
+   },
+   "kept | names, all of them move on | one came": {
+    "right": 108
+   },
+   "kept | names, all of them move on | one came with a text of the row": {
+    "right": 74,
+    "wrong pair": 29
+   },
+   "kept | names, all of them move on | one got other words": {
+    "right": 42
+   },
+   "kept | names, all of them move on | one is no item any more": {
+    "right": 42
+   },
+   "kept | names, all of them move on | one lost its id": {
+    "not found": 2,
+    "right": 40
+   },
+   "kept | names, all of them move on | one moved with its id": {
+    "right": 140
+   },
+   "kept | names, all of them move on | one was emptied": {
+    "right": 42
+   },
+   "kept | names, all of them move on | one went": {
+    "right": 27,
+    "wrong pair": 9
+   },
+   "kept | other sentences | one came": {
+    "right": 54
+   },
+   "kept | other sentences | one got other words": {
+    "right": 21
+   },
+   "kept | other sentences | one is no item any more": {
+    "right": 21
+   },
+   "kept | other sentences | one lost its id": {
+    "right": 21
+   },
+   "kept | other sentences | one moved with its id": {
+    "right": 70
+   },
+   "kept | other sentences | one was emptied": {
+    "right": 21
+   },
+   "kept | other sentences | one went": {
+    "right": 20
+   },
+   "kept | sentences, a city differs | one came": {
+    "right": 54
+   },
+   "kept | sentences, a city differs | one came with a text of the row": {
+    "right": 33,
+    "wrong pair": 21
+   },
+   "kept | sentences, a city differs | one got other words": {
+    "right": 21
+   },
+   "kept | sentences, a city differs | one is no item any more": {
+    "right": 21
+   },
+   "kept | sentences, a city differs | one lost its id": {
+    "right": 21
+   },
+   "kept | sentences, a city differs | one moved with its id": {
+    "right": 70
+   },
+   "kept | sentences, a city differs | one was emptied": {
+    "right": 21
+   },
+   "kept | sentences, a city differs | one went": {
+    "right": 20
+   },
+   "kept | sentences, a city differs, all of them move on | nothing else": {
+    "right": 12
+   },
+   "kept | sentences, a city differs, all of them move on | one came": {
+    "right": 108
+   },
+   "kept | sentences, a city differs, all of them move on | one came with a text of the row": {
+    "right": 72,
+    "wrong pair": 31
+   },
+   "kept | sentences, a city differs, all of them move on | one got other words": {
+    "right": 42
+   },
+   "kept | sentences, a city differs, all of them move on | one is no item any more": {
+    "not found": 2,
+    "right": 2,
+    "wrong pair": 38
+   },
+   "kept | sentences, a city differs, all of them move on | one lost its id": {
+    "right": 42
+   },
+   "kept | sentences, a city differs, all of them move on | one moved with its id": {
+    "right": 140
+   },
+   "kept | sentences, a city differs, all of them move on | one was emptied": {
+    "right": 12,
+    "wrong pair": 30
+   },
+   "kept | sentences, a city differs, all of them move on | one went": {
+    "right": 10,
+    "wrong pair": 26
+   },
+   "kept | sentences, a year differs | one came": {
+    "right": 54
+   },
+   "kept | sentences, a year differs | one came with a text of the row": {
+    "right": 33,
+    "wrong pair": 21
+   },
+   "kept | sentences, a year differs | one got other words": {
+    "right": 21
+   },
+   "kept | sentences, a year differs | one is no item any more": {
+    "right": 21
+   },
+   "kept | sentences, a year differs | one lost its id": {
+    "right": 21
+   },
+   "kept | sentences, a year differs | one moved with its id": {
+    "right": 70
+   },
+   "kept | sentences, a year differs | one was emptied": {
+    "right": 21
+   },
+   "kept | sentences, a year differs | one went": {
+    "right": 20
+   },
+   "kept | sentences, a year differs, all of them move on | nothing else": {
+    "right": 12
+   },
+   "kept | sentences, a year differs, all of them move on | one came": {
+    "right": 108
+   },
+   "kept | sentences, a year differs, all of them move on | one came with a text of the row": {
+    "right": 72,
+    "wrong pair": 31
+   },
+   "kept | sentences, a year differs, all of them move on | one got other words": {
+    "right": 42
+   },
+   "kept | sentences, a year differs, all of them move on | one is no item any more": {
+    "not found": 2,
+    "right": 2,
+    "wrong pair": 38
+   },
+   "kept | sentences, a year differs, all of them move on | one lost its id": {
+    "right": 42
+   },
+   "kept | sentences, a year differs, all of them move on | one moved with its id": {
+    "right": 140
+   },
+   "kept | sentences, a year differs, all of them move on | one was emptied": {
+    "right": 12,
+    "wrong pair": 30
+   },
+   "kept | sentences, a year differs, all of them move on | one went": {
+    "right": 10,
+    "wrong pair": 26
+   },
+   "kept | sentences, a year differs, numbered by hand | one went and one came": {
+    "right": 14,
+    "wrong pair": 18
+   },
+   "kept | years | one came": {
+    "right": 54
+   },
+   "kept | years | one came with a text of the row": {
+    "right": 52,
+    "wrong pair": 2
+   },
+   "kept | years | one got other words": {
+    "right": 21
+   },
+   "kept | years | one is no item any more": {
+    "right": 21
+   },
+   "kept | years | one lost its id": {
+    "right": 21
+   },
+   "kept | years | one moved with its id": {
+    "right": 70
+   },
+   "kept | years | one was emptied": {
+    "right": 21
+   },
+   "kept | years | one went": {
+    "right": 20
+   },
+   "kept | years, all of them move on | nothing else": {
+    "right": 12
+   },
+   "kept | years, all of them move on | one came": {
+    "right": 108
+   },
+   "kept | years, all of them move on | one came with a text of the row": {
+    "right": 97,
+    "wrong pair": 6
+   },
+   "kept | years, all of them move on | one got other words": {
+    "right": 42
+   },
+   "kept | years, all of them move on | one is no item any more": {
+    "right": 42
+   },
+   "kept | years, all of them move on | one lost its id": {
+    "right": 42
+   },
+   "kept | years, all of them move on | one moved with its id": {
+    "right": 140
+   },
+   "kept | years, all of them move on | one was emptied": {
+    "right": 42
+   },
+   "kept | years, all of them move on | one went": {
+    "right": 36
+   },
+   "kept | years, numbered by hand | one went and one came": {
+    "right": 14,
+    "wrong pair": 18
+   },
+   "kept, and all items were translated | other sentences | a line above the list came": {
+    "right": 6
+   },
+   "kept, and all items were translated | other sentences | a line above the list went": {
+    "right": 6
+   },
+   "kept, and all items were translated | other sentences | an item came": {
+    "right": 12
+   },
+   "kept, and one item got another word | other sentences | a line above the list came": {
+    "right": 18
+   },
+   "kept, and one item got another word | other sentences | a line above the list went": {
+    "right": 18
+   },
+   "kept, and one item got another word | other sentences | an item came": {
+    "right": 38
+   },
+   "kept, and one item got another word | other sentences | an item went": {
+    "right": 20
+   },
+   "kept, and one item was translated | other sentences | a line above the list came": {
+    "right": 18
+   },
+   "kept, and one item was translated | other sentences | a line above the list went": {
+    "right": 18
+   },
+   "kept, and one item was translated | other sentences | an item came": {
+    "right": 38
+   },
+   "kept, and one item was translated | other sentences | an item went": {
+    "right": 20
+   },
+   "kept, the source counts | names | a line came above": {
+    "right": 3
+   },
+   "kept, the source counts | names | one went": {
+    "right": 9
+   },
+   "kept, the source counts | names | one went, numbered by hand": {
+    "right": 6,
+    "wrong pair": 3
+   },
+   "kept, the source counts | names, all of them move on | a line came above": {
+    "right": 3
+   },
+   "kept, the source counts | sentences, a year differs | a line came above": {
+    "right": 3
+   },
+   "kept, the source counts | sentences, a year differs | one went": {
+    "right": 9
+   },
+   "kept, the source counts | sentences, a year differs | one went, numbered by hand": {
+    "right": 3,
+    "wrong pair": 6
+   },
+   "kept, the source counts | sentences, a year differs, all of them move on | a line came above": {
+    "right": 3
+   },
+   "kept, the source counts | years | a line came above": {
+    "right": 3
+   },
+   "kept, the source counts | years | one went": {
+    "right": 9
+   },
+   "kept, the source counts | years | one went, numbered by hand": {
+    "right": 9
+   },
+   "kept, the source counts | years, all of them move on | a line came above": {
+    "right": 3
+   },
+   "kept; some items read the same | answers | one got other words": {
+    "right": 19
+   },
+   "kept; some items read the same | answers | one got other words and an equal one came": {
+    "right": 82
+   },
+   "kept; some items read the same | answers | two got each other's text": {
+    "right": 14
+   },
+   "kept; some items read the same | other sentences | one got other words": {
+    "right": 19
+   },
+   "kept; some items read the same | other sentences | one got other words and an equal one came": {
+    "right": 70,
+    "wrong pair": 12
+   },
+   "kept; some items read the same | other sentences | two got each other's text": {
+    "right": 8,
+    "wrong pair": 6
+   },
+   "kept; some items read the same | sentences, a city differs | one got other words": {
+    "right": 19
+   },
+   "kept; some items read the same | sentences, a city differs | one got other words and an equal one came": {
+    "right": 70,
+    "wrong pair": 12
+   },
+   "kept; some items read the same | sentences, a city differs | two got each other's text": {
+    "right": 14
+   },
+   "none | names | one came": {
+    "right": 54
+   },
+   "none | names | one moved past others": {
+    "right": 60
+   },
+   "none | names | one went": {
+    "right": 42
+   },
+   "none | names | two traded places": {
+    "right": 60
+   },
+   "none | other sentences | one came": {
+    "right": 54
+   },
+   "none | other sentences | one moved past others": {
+    "right": 60
+   },
+   "none | other sentences | one went": {
+    "right": 42
+   },
+   "none | other sentences | two traded places": {
+    "right": 60
+   },
+   "none | sentences, a city differs | one came": {
+    "right": 54
+   },
+   "none | sentences, a city differs | one moved past others": {
+    "right": 60
+   },
+   "none | sentences, a city differs | one went": {
+    "right": 42
+   },
+   "none | sentences, a city differs | two traded places": {
+    "right": 44,
+    "wrong pair": 16
+   },
+   "none | sentences, a year differs | one came": {
+    "right": 54
+   },
+   "none | sentences, a year differs | one moved past others": {
+    "right": 60
+   },
+   "none | sentences, a year differs | one went": {
+    "right": 42
+   },
+   "none | sentences, a year differs | two traded places": {
+    "right": 44,
+    "wrong pair": 16
+   },
+   "none | years | one came": {
+    "right": 54
+   },
+   "none | years | one moved past others": {
+    "right": 60
+   },
+   "none | years | one went": {
+    "right": 42
+   },
+   "none | years | two traded places": {
+    "right": 44,
+    "wrong pair": 16
+   },
+   "none, and all items were translated | other sentences | a line above the list came": {
+    "not found": 6
+   },
+   "none, and all items were translated | other sentences | a line above the list went": {
+    "not found": 6
+   },
+   "none, and all items were translated | other sentences | an item came": {
+    "not found": 12
+   },
+   "none, and one item got another word | other sentences | a line above the list came": {
+    "right": 18
+   },
+   "none, and one item got another word | other sentences | a line above the list went": {
+    "right": 18
+   },
+   "none, and one item got another word | other sentences | an item came": {
+    "right": 38
+   },
+   "none, and one item got another word | other sentences | an item went": {
+    "right": 20
+   },
+   "none, and one item was translated | other sentences | a line above the list came": {
+    "not found": 18
+   },
+   "none, and one item was translated | other sentences | a line above the list went": {
+    "not found": 18
+   },
+   "none, and one item was translated | other sentences | an item came": {
+    "not found": 38
+   },
+   "none, and one item was translated | other sentences | an item went": {
+    "not found": 20
+   },
+   "none; some items read the same | answers | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "none; some items read the same | answers | one came": {
+    "right": 25
+   },
+   "none; some items read the same | answers | one went": {
+    "right": 9
+   },
+   "none; some items read the same | other sentences | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "none; some items read the same | other sentences | one came": {
+    "right": 25
+   },
+   "none; some items read the same | other sentences | one went": {
+    "right": 9
+   },
+   "none; some items read the same | sentences, a city differs | a paragraph moved over the list": {
+    "not found": 3,
+    "right": 3
+   },
+   "none; some items read the same | sentences, a city differs | one came": {
+    "right": 25
+   },
+   "none; some items read the same | sentences, a city differs | one went": {
+    "right": 9
+   },
+   "of one list are new, kept in the next | names | one came": {
+    "right": 16,
+    "wrong pair": 26
+   },
+   "of one list are new, kept in the next | names | one went": {
+    "right": 16,
+    "wrong pair": 14
+   },
+   "of one list are new, kept in the next | other sentences | one came": {
+    "right": 22,
+    "wrong pair": 20
+   },
+   "of one list are new, kept in the next | other sentences | one went": {
+    "right": 18,
+    "wrong pair": 12
+   },
+   "of one list are new, kept in the next | other sentences | two traded places": {
+    "right": 12,
+    "wrong pair": 12
+   },
+   "of one list are new, kept in the next | sentences, a city differs | one came": {
+    "right": 22,
+    "wrong pair": 20
+   },
+   "of one list are new, kept in the next | sentences, a city differs | one went": {
+    "right": 18,
+    "wrong pair": 12
+   },
+   "of one list count, kept in the next | names | one came": {
+    "right": 16,
+    "wrong pair": 26
+   },
+   "of one list count, kept in the next | names | one went": {
+    "right": 16,
+    "wrong pair": 14
+   },
+   "of one list count, kept in the next | other sentences | one came": {
+    "right": 22,
+    "wrong pair": 20
+   },
+   "of one list count, kept in the next | other sentences | one went": {
+    "right": 18,
+    "wrong pair": 12
+   },
+   "of one list count, kept in the next | other sentences | two traded places": {
+    "right": 12,
+    "wrong pair": 12
+   },
+   "of one list count, kept in the next | sentences, a city differs | one came": {
+    "right": 22,
+    "wrong pair": 20
+   },
+   "of one list count, kept in the next | sentences, a city differs | one went": {
+    "right": 18,
+    "wrong pair": 12
+   }
+  },
+  "two histories": {
+   "all new; some items read the same | answers | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "all new; some items read the same | other sentences | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "all new; some items read the same | sentences, a city differs | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "given out again, are the old ones in order | names | one came": {
+    "right": 1,
+    "wrong pair": 4
+   },
+   "given out again, are the old ones in order | names | one moved past others": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order | names | one went": {
+    "right": 1,
+    "wrong pair": 3
+   },
+   "given out again, are the old ones in order | names | two traded places": {
+    "right": 80
+   },
+   "given out again, are the old ones in order | other sentences | one moved past others": {
+    "right": 80
+   },
+   "given out again, are the old ones in order | other sentences | two traded places": {
+    "right": 80
+   },
+   "given out again, are the old ones in order | sentences, a city differs | one came": {
+    "right": 5
+   },
+   "given out again, are the old ones in order | sentences, a city differs | one moved past others": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order | sentences, a city differs | one went": {
+    "right": 4
+   },
+   "given out again, are the old ones in order | sentences, a city differs | two traded places": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order | sentences, a year differs | one came": {
+    "right": 5
+   },
+   "given out again, are the old ones in order | sentences, a year differs | one moved past others": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order | sentences, a year differs | one went": {
+    "right": 4
+   },
+   "given out again, are the old ones in order | sentences, a year differs | two traded places": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order | years | one came": {
+    "right": 1,
+    "wrong pair": 4
+   },
+   "given out again, are the old ones in order | years | one moved past others": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order | years | one went": {
+    "wrong pair": 4
+   },
+   "given out again, are the old ones in order | years | two traded places": {
+    "wrong pair": 80
+   },
+   "given out again, are the old ones in order, and nothing else happened here | sentences, a year differs | they moved by one": {
+    "right": 2,
+    "wrong pair": 6
+   },
+   "given out again, are the old ones in order, and nothing else happened here | years | they moved by one": {
+    "right": 2,
+    "wrong pair": 6
+   },
+   "given out again, are the old ones in order; some items read the same | answers | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "given out again, are the old ones in order; some items read the same | other sentences | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "given out again, are the old ones in order; some items read the same | sentences, a city differs | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "given out again, count; some items read the same | answers | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "given out again, count; some items read the same | other sentences | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "given out again, count; some items read the same | sentences, a city differs | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "kept | names | the texts stand in another order": {
+    "right": 60,
+    "wrong pair": 60
+   },
+   "kept | names, all of them move on | one came with a text of the row": {
+    "right": 4,
+    "wrong pair": 1
+   },
+   "kept | names, all of them move on | one went": {
+    "right": 3,
+    "wrong pair": 1
+   },
+   "kept | other sentences | the texts stand in another order": {
+    "wrong pair": 120
+   },
+   "kept | sentences, a city differs | the texts stand in another order": {
+    "right": 120
+   },
+   "kept | sentences, a city differs, all of them move on | one came with a text of the row": {
+    "wrong pair": 5
+   },
+   "kept | sentences, a city differs, all of them move on | one went": {
+    "wrong pair": 4
+   },
+   "kept | sentences, a year differs | one got another id": {
+    "right": 14
+   },
+   "kept | sentences, a year differs | the texts stand in another order": {
+    "right": 120
+   },
+   "kept | sentences, a year differs, all of them move on | one came with a text of the row": {
+    "wrong pair": 5
+   },
+   "kept | sentences, a year differs, all of them move on | one went": {
+    "wrong pair": 4
+   },
+   "kept | sentences, a year differs, numbered by hand | one went and one came": {
+    "right": 6,
+    "wrong pair": 16
+   },
+   "kept | years | one got another id": {
+    "right": 14
+   },
+   "kept | years | the texts stand in another order": {
+    "right": 120
+   },
+   "kept | years, all of them move on | one came with a text of the row": {
+    "right": 5
+   },
+   "kept | years, all of them move on | one went": {
+    "right": 4
+   },
+   "kept | years, numbered by hand | one went and one came": {
+    "right": 6,
+    "wrong pair": 16
+   },
+   "none; some items read the same | answers | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "none; some items read the same | other sentences | one went": {
+    "right": 5,
+    "wrong pair": 5
+   },
+   "none; some items read the same | sentences, a city differs | one went": {
+    "right": 5,
+    "wrong pair": 5
+   }
+  }
+ }
+}

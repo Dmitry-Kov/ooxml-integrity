@@ -1,0 +1,211 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "total": {
+    "false": 1578,
+    "missed": 3508,
+    "right": 151449,
+    "wrong count": 2658
+  },
+  "lines": {
+    "list | another order, ids given out again | sentences | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids given out again | sentences | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | sentences | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | sentences | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | sentences | the heading lost its id": {
+      "right": 413
+    },
+    "list | another order, ids kept | sentences | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids kept | sentences | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | sentences | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | sentences | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | sentences | the heading lost its id": {
+      "right": 413
+    },
+    "list | another order, ids given out again | sentences that differ in one word | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids given out again | sentences that differ in one word | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | sentences that differ in one word | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | sentences that differ in one word | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | sentences that differ in one word | the heading lost its id": {
+      "false": 84,
+      "right": 173,
+      "wrong count": 156
+    },
+    "list | another order, ids kept | sentences that differ in one word | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids kept | sentences that differ in one word | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | sentences that differ in one word | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | sentences that differ in one word | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | sentences that differ in one word | the heading lost its id": {
+      "right": 413
+    },
+    "list | another order, ids given out again | names | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids given out again | names | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | names | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | names | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids given out again | names | the heading lost its id": {
+      "false": 54,
+      "right": 257,
+      "wrong count": 102
+    },
+    "list | another order, ids kept | names | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids kept | names | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | names | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | names | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | names | the heading lost its id": {
+      "right": 413
+    },
+    "list | another order, ids given out again | dates | every paragraph has an id": {
+      "false": 42,
+      "right": 293,
+      "wrong count": 78
+    },
+    "list | another order, ids given out again | dates | an empty paragraph came": {
+      "false": 330,
+      "right": 2311,
+      "wrong count": 618
+    },
+    "list | another order, ids given out again | dates | a line came": {
+      "false": 330,
+      "right": 2311,
+      "wrong count": 618
+    },
+    "list | another order, ids given out again | dates | an item came": {
+      "false": 330,
+      "right": 2311,
+      "wrong count": 618
+    },
+    "list | another order, ids given out again | dates | the heading lost its id": {
+      "false": 84,
+      "right": 173,
+      "wrong count": 156
+    },
+    "list | another order, ids kept | dates | every paragraph has an id": {
+      "right": 413
+    },
+    "list | another order, ids kept | dates | an empty paragraph came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | dates | a line came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | dates | an item came": {
+      "right": 3259
+    },
+    "list | another order, ids kept | dates | the heading lost its id": {
+      "right": 413
+    },
+    "list | moved on under their ids | dates | every paragraph has an id": {
+      "right": 25
+    },
+    "list | moved on under their ids | dates | an empty paragraph came": {
+      "right": 191
+    },
+    "list | moved on under their ids | dates | a line came": {
+      "right": 191
+    },
+    "list | moved on under their ids | dates | an item came": {
+      "right": 191
+    },
+    "list | moved on under their ids | dates | the heading lost its id": {
+      "right": 25
+    },
+    "form | two answers typed again, ids kept | yes or no | nothing else": {
+      "right": 216
+    },
+    "form | two answers typed again, ids kept | yes or no | a question without ids came": {
+      "right": 1728
+    },
+    "form | a question went, ids given out again | yes or no | nothing else": {
+      "missed": 8,
+      "right": 136
+    },
+    "form | a question went, ids given out again | yes or no | a question without ids came": {
+      "missed": 104,
+      "right": 760
+    },
+    "form | two answers typed again, ids kept | levels | nothing else": {
+      "false": 36,
+      "right": 2844,
+      "wrong count": 36
+    },
+    "form | two answers typed again, ids kept | levels | a question without ids came": {
+      "false": 288,
+      "missed": 1452,
+      "right": 32976,
+      "wrong count": 276
+    },
+    "form | a question went, ids given out again | levels | nothing else": {
+      "missed": 18,
+      "right": 468
+    },
+    "form | a question went, ids given out again | levels | a question without ids came": {
+      "missed": 378,
+      "right": 3996
+    },
+    "form | two answers typed again, ids kept | sentences | nothing else": {
+      "right": 1782
+    },
+    "form | two answers typed again, ids kept | sentences | a question without ids came": {
+      "missed": 1152,
+      "right": 20232
+    },
+    "form | a question went, ids given out again | sentences | nothing else": {
+      "missed": 18,
+      "right": 468
+    },
+    "form | a question went, ids given out again | sentences | a question without ids came": {
+      "missed": 378,
+      "right": 3996
+    }
+  }
+}

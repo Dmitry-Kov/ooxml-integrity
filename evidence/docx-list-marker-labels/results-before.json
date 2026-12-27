@@ -1,0 +1,344 @@
+{
+  "python": "3.12.16",
+  "seeds": [
+    5195,
+    5196
+  ],
+  "documents_per_seed": 5000,
+  "outcomes": {
+    "ids counted from 1: digits, apart": {
+      "error with a wrong count": 48,
+      "false error": 79,
+      "right count": 344
+    },
+    "ids counted from 1: digits, apart, other edits": {
+      "damage missed": 2,
+      "error with a wrong count": 122,
+      "false error": 127,
+      "right count": 265
+    },
+    "ids counted from 1: digits, side by side": {
+      "error with a wrong count": 140,
+      "false error": 185,
+      "right count": 431
+    },
+    "ids counted from 1: digits, side by side, other edits": {
+      "damage missed": 2,
+      "error with a wrong count": 170,
+      "false error": 199,
+      "right count": 363
+    },
+    "ids counted from 1: names, apart": {
+      "error with a wrong count": 72,
+      "false error": 79,
+      "right count": 366
+    },
+    "ids counted from 1: names, apart, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 102,
+      "false error": 142,
+      "right count": 220
+    },
+    "ids counted from 1: names, side by side": {
+      "error with a wrong count": 170,
+      "false error": 189,
+      "right count": 444
+    },
+    "ids counted from 1: names, side by side, other edits": {
+      "damage missed": 3,
+      "error with a wrong count": 154,
+      "false error": 195,
+      "right count": 372
+    },
+    "ids counted from 1: sentences, apart": {
+      "right count": 490
+    },
+    "ids counted from 1: sentences, apart, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 72,
+      "false error": 107,
+      "right count": 281
+    },
+    "ids counted from 1: sentences, side by side": {
+      "right count": 795
+    },
+    "ids counted from 1: sentences, side by side, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 124,
+      "false error": 169,
+      "right count": 422
+    },
+    "ids counted from 1: years, apart": {
+      "error with a wrong count": 74,
+      "false error": 93,
+      "right count": 370
+    },
+    "ids counted from 1: years, apart, other edits": {
+      "damage missed": 3,
+      "error with a wrong count": 95,
+      "false error": 123,
+      "right count": 263
+    },
+    "ids counted from 1: years, side by side": {
+      "error with a wrong count": 137,
+      "false error": 221,
+      "right count": 435
+    },
+    "ids counted from 1: years, side by side, other edits": {
+      "error with a wrong count": 173,
+      "false error": 226,
+      "right count": 339
+    },
+    "ids given out again: digits, apart": {
+      "error with a wrong count": 48,
+      "false error": 79,
+      "right count": 344
+    },
+    "ids given out again: digits, apart, other edits": {
+      "damage missed": 2,
+      "error with a wrong count": 131,
+      "false error": 137,
+      "right count": 246
+    },
+    "ids given out again: digits, side by side": {
+      "error with a wrong count": 140,
+      "false error": 185,
+      "right count": 431
+    },
+    "ids given out again: digits, side by side, other edits": {
+      "damage missed": 3,
+      "error with a wrong count": 187,
+      "false error": 220,
+      "right count": 324
+    },
+    "ids given out again: names, apart": {
+      "error with a wrong count": 72,
+      "false error": 79,
+      "right count": 366
+    },
+    "ids given out again: names, apart, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 101,
+      "false error": 154,
+      "right count": 209
+    },
+    "ids given out again: names, side by side": {
+      "error with a wrong count": 170,
+      "false error": 189,
+      "right count": 444
+    },
+    "ids given out again: names, side by side, other edits": {
+      "damage missed": 2,
+      "error with a wrong count": 167,
+      "false error": 218,
+      "right count": 337
+    },
+    "ids given out again: sentences, apart": {
+      "right count": 490
+    },
+    "ids given out again: sentences, apart, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 74,
+      "false error": 115,
+      "right count": 271
+    },
+    "ids given out again: sentences, side by side": {
+      "right count": 795
+    },
+    "ids given out again: sentences, side by side, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 120,
+      "false error": 162,
+      "right count": 433
+    },
+    "ids given out again: years, apart": {
+      "error with a wrong count": 74,
+      "false error": 93,
+      "right count": 370
+    },
+    "ids given out again: years, apart, other edits": {
+      "damage missed": 5,
+      "error with a wrong count": 98,
+      "false error": 135,
+      "right count": 246
+    },
+    "ids given out again: years, side by side": {
+      "error with a wrong count": 137,
+      "false error": 221,
+      "right count": 435
+    },
+    "ids given out again: years, side by side, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 172,
+      "false error": 239,
+      "right count": 326
+    },
+    "ids kept: digits, apart": {
+      "error with a wrong count": 48,
+      "false error": 79,
+      "right count": 344
+    },
+    "ids kept: digits, apart, other edits": {
+      "error with a wrong count": 105,
+      "false error": 99,
+      "right count": 312
+    },
+    "ids kept: digits, side by side": {
+      "error with a wrong count": 140,
+      "false error": 185,
+      "right count": 431
+    },
+    "ids kept: digits, side by side, other edits": {
+      "error with a wrong count": 152,
+      "false error": 181,
+      "right count": 401
+    },
+    "ids kept: names, apart": {
+      "error with a wrong count": 72,
+      "false error": 79,
+      "right count": 366
+    },
+    "ids kept: names, apart, other edits": {
+      "error with a wrong count": 74,
+      "false error": 113,
+      "right count": 278
+    },
+    "ids kept: names, side by side": {
+      "error with a wrong count": 170,
+      "false error": 189,
+      "right count": 444
+    },
+    "ids kept: names, side by side, other edits": {
+      "damage missed": 2,
+      "error with a wrong count": 141,
+      "false error": 176,
+      "right count": 405
+    },
+    "ids kept: sentences, apart": {
+      "right count": 490
+    },
+    "ids kept: sentences, apart, other edits": {
+      "right count": 461
+    },
+    "ids kept: sentences, side by side": {
+      "right count": 795
+    },
+    "ids kept: sentences, side by side, other edits": {
+      "right count": 716
+    },
+    "ids kept: years, apart": {
+      "error with a wrong count": 74,
+      "false error": 93,
+      "right count": 370
+    },
+    "ids kept: years, apart, other edits": {
+      "error with a wrong count": 64,
+      "false error": 94,
+      "right count": 326
+    },
+    "ids kept: years, side by side": {
+      "error with a wrong count": 137,
+      "false error": 221,
+      "right count": 435
+    },
+    "ids kept: years, side by side, other edits": {
+      "error with a wrong count": 162,
+      "false error": 209,
+      "right count": 367
+    },
+    "ids none: digits, apart": {
+      "damage missed": 7,
+      "error with a wrong count": 76,
+      "false error": 138,
+      "right count": 250
+    },
+    "ids none: digits, apart, other edits": {
+      "damage missed": 5,
+      "error with a wrong count": 122,
+      "false error": 116,
+      "right count": 273
+    },
+    "ids none: digits, side by side": {
+      "damage missed": 6,
+      "error with a wrong count": 135,
+      "false error": 185,
+      "right count": 430
+    },
+    "ids none: digits, side by side, other edits": {
+      "damage missed": 5,
+      "error with a wrong count": 148,
+      "false error": 181,
+      "right count": 400
+    },
+    "ids none: names, apart": {
+      "damage missed": 7,
+      "error with a wrong count": 103,
+      "false error": 130,
+      "right count": 277
+    },
+    "ids none: names, apart, other edits": {
+      "damage missed": 1,
+      "error with a wrong count": 104,
+      "false error": 132,
+      "right count": 228
+    },
+    "ids none: names, side by side": {
+      "damage missed": 5,
+      "error with a wrong count": 164,
+      "false error": 189,
+      "right count": 445
+    },
+    "ids none: names, side by side, other edits": {
+      "damage missed": 9,
+      "error with a wrong count": 141,
+      "false error": 176,
+      "right count": 398
+    },
+    "ids none: sentences, apart": {
+      "error with a wrong count": 56,
+      "false error": 92,
+      "right count": 342
+    },
+    "ids none: sentences, apart, other edits": {
+      "damage missed": 3,
+      "error with a wrong count": 77,
+      "false error": 101,
+      "right count": 280
+    },
+    "ids none: sentences, side by side": {
+      "damage missed": 9,
+      "error with a wrong count": 145,
+      "false error": 209,
+      "right count": 432
+    },
+    "ids none: sentences, side by side, other edits": {
+      "damage missed": 4,
+      "error with a wrong count": 146,
+      "false error": 169,
+      "right count": 397
+    },
+    "ids none: years, apart": {
+      "error with a wrong count": 94,
+      "false error": 141,
+      "right count": 302
+    },
+    "ids none: years, apart, other edits": {
+      "damage missed": 5,
+      "error with a wrong count": 96,
+      "false error": 119,
+      "right count": 264
+    },
+    "ids none: years, side by side": {
+      "damage missed": 8,
+      "error with a wrong count": 129,
+      "false error": 221,
+      "right count": 435
+    },
+    "ids none: years, side by side, other edits": {
+      "damage missed": 2,
+      "error with a wrong count": 164,
+      "false error": 209,
+      "right count": 363
+    }
+  }
+}

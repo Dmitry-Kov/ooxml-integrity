@@ -1,0 +1,188 @@
+{
+ "insert-clean/after": {
+  "content_sha256": "f7b5036b60c0c47b965ce55fc6b35ace346cc106b408a5bdee2095baaa58d4b0",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "&#8226;",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "•",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "•",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-clean/before": {
+  "content_sha256": "3816eae83cf168a13d2b13cb735bfbfea1f9bdbb01748f0a54be5db26c72cd55",
+  "items": [
+   [
+    "&#8226;",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "•",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "•",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-clean/no-pad": {
+  "content_sha256": "f26dfe4845aa209b4f176392aef4ee6838c7a17ed56856a16b038e305b04480a",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "&#8226;",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "•",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "•",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-count/after": {
+  "content_sha256": "c2fec4cd24241789aee3fa46592eacb3e5bb115b7599054f67bcba1674e644ee",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "&#8226;",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "&#8226;",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "•",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-count/before": {
+  "content_sha256": "3816eae83cf168a13d2b13cb735bfbfea1f9bdbb01748f0a54be5db26c72cd55",
+  "items": [
+   [
+    "&#8226;",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "•",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "•",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-loss/after": {
+  "content_sha256": "7b39c0b2497a9d3eef1899dd5a0d7238a8066c342ef19955b954fb113284ef16",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "•",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "&#8226;",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "&#8226;",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-loss/before": {
+  "content_sha256": "231626fc9f9830fbea6622594892868e4a55c19e65833bc9218ee216dfc198af",
+  "items": [
+   [
+    "•",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "•",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "&#8226;",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-loss/id-pad": {
+  "content_sha256": "9861431e65ebb8beae3302398044ea9fcea525f2396176adc25eba3257963b74",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "•",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "&#8226;",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "&#8226;",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ },
+ "insert-loss/no-pad": {
+  "content_sha256": "bd6528ccb651136140e14a40b3974061b4c3788dd6b7e25dd2c6eda313b36900",
+  "items": [
+   [
+    "•",
+    "Confirm delivery with the account manager."
+   ],
+   [
+    "•",
+    "Collect signed certificates from the vendor."
+   ],
+   [
+    "&#8226;",
+    "Pay invoices within thirty business days."
+   ],
+   [
+    "&#8226;",
+    "Archive approved records for seven years."
+   ]
+  ],
+  "word": "16.118"
+ }
+}

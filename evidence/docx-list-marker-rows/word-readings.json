@@ -1,0 +1,1762 @@
+{
+ "full-9-clean/after": {
+  "content_sha256": "b7d4271bf92fc7654080af5b4ff2a9d569473a2316f43ae888ed8d123a81cf00",
+  "items": [
+   [
+    "&#8226;",
+    "February"
+   ],
+   [
+    "•",
+    "March"
+   ],
+   [
+    "•",
+    "April"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "June"
+   ],
+   [
+    "•",
+    "July"
+   ],
+   [
+    "•",
+    "August"
+   ],
+   [
+    "•",
+    "September"
+   ],
+   [
+    "•",
+    "October"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "full-9-clean/before": {
+  "content_sha256": "bc78d724220fc9e6e01f93fd76834609b7a528c94a89d38a6d3bf8562332da9b",
+  "items": [
+   [
+    "&#8226;",
+    "January"
+   ],
+   [
+    "•",
+    "February"
+   ],
+   [
+    "•",
+    "March"
+   ],
+   [
+    "•",
+    "April"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "June"
+   ],
+   [
+    "•",
+    "July"
+   ],
+   [
+    "•",
+    "August"
+   ],
+   [
+    "•",
+    "September"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "full-9-loss/after": {
+  "content_sha256": "2cc23829809c92a7d064e0f60d1fa213f10dea37f15670af610d2865093f8249",
+  "items": [
+   [
+    "•",
+    "February"
+   ],
+   [
+    "•",
+    "March"
+   ],
+   [
+    "•",
+    "April"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "June"
+   ],
+   [
+    "•",
+    "July"
+   ],
+   [
+    "•",
+    "August"
+   ],
+   [
+    "&#8226;",
+    "September"
+   ],
+   [
+    "&#8226;",
+    "October"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "full-9-loss/before": {
+  "content_sha256": "d6dcbc81ca0bc2b5bcdaec56cf0b1d50c359f67c3314c449ffa09fffb6444159",
+  "items": [
+   [
+    "•",
+    "January"
+   ],
+   [
+    "•",
+    "February"
+   ],
+   [
+    "•",
+    "March"
+   ],
+   [
+    "•",
+    "April"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "June"
+   ],
+   [
+    "•",
+    "July"
+   ],
+   [
+    "•",
+    "August"
+   ],
+   [
+    "&#8226;",
+    "September"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-10-clean/after": {
+  "content_sha256": "9ab936864e06ee687451b3419ca47f136fce32fbe7d738ca6f90a9751717ebec",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ],
+   [
+    "•",
+    "Oct"
+   ],
+   [
+    "•",
+    "Nov"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-10-clean/before": {
+  "content_sha256": "acc7ee7dea10724892cf477a97dfd3f6f04b836ce5fd1a91c646cdf4dbd20964",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ],
+   [
+    "•",
+    "Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-10-loss/after": {
+  "content_sha256": "62896cf62e810757a772dc0024dd1c1782ce0b85bcf71907b34a7d636c276359",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ],
+   [
+    "&#8226;",
+    "Oct"
+   ],
+   [
+    "&#8226;",
+    "Nov"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-10-loss/before": {
+  "content_sha256": "1795519283ff64793192c70d30751b1ab00c0d74b3753a432e0a78f906ba4614",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ],
+   [
+    "&#8226;",
+    "Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-8-clean/after": {
+  "content_sha256": "6e5260704ab45ce73bd884347db883540d0ef839529023bc98191b556170d810",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-8-clean/before": {
+  "content_sha256": "fd249ab0cc538fc2bf0eb4e9283859158198b1725c7dd0e3f5e387b3f7b4cd36",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-8-loss/after": {
+  "content_sha256": "6ba45d589febcc3509f1aef4f6cc784b9cb49800831b6eae2f7c741cf7b4c456",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "&#8226;",
+    "Aug"
+   ],
+   [
+    "&#8226;",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-8-loss/before": {
+  "content_sha256": "4c39ac02b6fe1d9db548927b4a31aa90a41035aae63a8e3e4e0b24f64d273ef6",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "&#8226;",
+    "Aug"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-clean/after": {
+  "content_sha256": "7c7875c9d14da9be0982f09da36348d1c6b966286f1ec2776300bebf92f61ad5",
+  "items": [
+   [
+    "&#8226;",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ],
+   [
+    "•",
+    "Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-clean/before": {
+  "content_sha256": "0fe334f016c73a0bc070ad69a4b7ccabb5276d27d1a48b2e5934af979fe7d251",
+  "items": [
+   [
+    "&#8226;",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-list/after": {
+  "content_sha256": "993643ad54d966310c2b618ce7a916e719657521ee344be7a664f9f1b83b9490",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "&#8226;",
+    "Aug"
+   ],
+   [
+    "&#8226;",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-list/before": {
+  "content_sha256": "13d4917e390a51e9a0dcb55fb54289ed86d9b240fc4d59d59b1a365c2aaf9f60",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "&#8226;",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-loss/after": {
+  "content_sha256": "32a42eacdd7fdfecf95ec6b567d789a0af7e3f72e17e5be00cf469579bb7175b",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "&#8226;",
+    "Sep"
+   ],
+   [
+    "&#8226;",
+    "Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-loss/before": {
+  "content_sha256": "13d4917e390a51e9a0dcb55fb54289ed86d9b240fc4d59d59b1a365c2aaf9f60",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "&#8226;",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-text/after": {
+  "content_sha256": "d5d2b391a01505112d8d478e9c2ae65a51738e009dbe63a2809c9dd2a5cb9ab8",
+  "items": [
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "•",
+    "Sep"
+   ],
+   [
+    "&#8226;",
+    "Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "month-9-text/before": {
+  "content_sha256": "13d4917e390a51e9a0dcb55fb54289ed86d9b240fc4d59d59b1a365c2aaf9f60",
+  "items": [
+   [
+    "•",
+    "Jan"
+   ],
+   [
+    "•",
+    "Feb"
+   ],
+   [
+    "•",
+    "Mar"
+   ],
+   [
+    "•",
+    "Apr"
+   ],
+   [
+    "•",
+    "May"
+   ],
+   [
+    "•",
+    "Jun"
+   ],
+   [
+    "•",
+    "Jul"
+   ],
+   [
+    "•",
+    "Aug"
+   ],
+   [
+    "&#8226;",
+    "Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-8-clean/after": {
+  "content_sha256": "4fc52dfe26685b0167e03afa48b280c74c60f0033fe11839a7029708a8714ae7",
+  "items": [
+   [
+    "&#8226;",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "•",
+    "8"
+   ],
+   [
+    "•",
+    "9"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-8-clean/before": {
+  "content_sha256": "432e41f59c668aa777c5e4ed8a180c9f8c953ee0fb88a758ea59b90f4993521e",
+  "items": [
+   [
+    "&#8226;",
+    "1"
+   ],
+   [
+    "•",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "•",
+    "8"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-8-loss/after": {
+  "content_sha256": "3ac4c70ee4021c1270b5d32098e7b9752babad0dff6405b41a8a02036140bc57",
+  "items": [
+   [
+    "•",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "&#8226;",
+    "8"
+   ],
+   [
+    "&#8226;",
+    "9"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-8-loss/before": {
+  "content_sha256": "da395e8d2b8e7dec0c4f72fc8620794da337812424815455b9c6f0fcc4791097",
+  "items": [
+   [
+    "•",
+    "1"
+   ],
+   [
+    "•",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "&#8226;",
+    "8"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-9-clean/after": {
+  "content_sha256": "b2955edb7ab628a85f81128d9a5e50c48d7b4ae099cfa7edecb36f46dd9e42dd",
+  "items": [
+   [
+    "&#8226;",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "•",
+    "8"
+   ],
+   [
+    "•",
+    "9"
+   ],
+   [
+    "•",
+    "10"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-9-clean/before": {
+  "content_sha256": "db576830fe830f547475389c84a321a988d3f90bbd23bda21ee334d6cf4198fd",
+  "items": [
+   [
+    "&#8226;",
+    "1"
+   ],
+   [
+    "•",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "•",
+    "8"
+   ],
+   [
+    "•",
+    "9"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-9-loss/after": {
+  "content_sha256": "2ff2503b36ca4785324c07f93dd0278896a57b29c4fe77f117ca6b986c20d794",
+  "items": [
+   [
+    "•",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "•",
+    "8"
+   ],
+   [
+    "&#8226;",
+    "9"
+   ],
+   [
+    "&#8226;",
+    "10"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "number-9-loss/before": {
+  "content_sha256": "e28809ca913fe799d3940b6f87a24b413391d1b2734473e8e9a6bfaf8c4e0448",
+  "items": [
+   [
+    "•",
+    "1"
+   ],
+   [
+    "•",
+    "2"
+   ],
+   [
+    "•",
+    "3"
+   ],
+   [
+    "•",
+    "4"
+   ],
+   [
+    "•",
+    "5"
+   ],
+   [
+    "•",
+    "6"
+   ],
+   [
+    "•",
+    "7"
+   ],
+   [
+    "•",
+    "8"
+   ],
+   [
+    "&#8226;",
+    "9"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "sentence-9-clean/after": {
+  "content_sha256": "775f47a4f63dcd3038d73ec36f85a354a529f19862c67f2f9b8eb86cccc8a1ca",
+  "items": [
+   [
+    "&#8226;",
+    "Plan for Feb"
+   ],
+   [
+    "•",
+    "Plan for Mar"
+   ],
+   [
+    "•",
+    "Plan for Apr"
+   ],
+   [
+    "•",
+    "Plan for May"
+   ],
+   [
+    "•",
+    "Plan for Jun"
+   ],
+   [
+    "•",
+    "Plan for Jul"
+   ],
+   [
+    "•",
+    "Plan for Aug"
+   ],
+   [
+    "•",
+    "Plan for Sep"
+   ],
+   [
+    "•",
+    "Plan for Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "sentence-9-clean/before": {
+  "content_sha256": "40171c5f36cbbd54e83161d8e6e53fd4c797a5122a7541a446a5b707c0a712bd",
+  "items": [
+   [
+    "&#8226;",
+    "Plan for Jan"
+   ],
+   [
+    "•",
+    "Plan for Feb"
+   ],
+   [
+    "•",
+    "Plan for Mar"
+   ],
+   [
+    "•",
+    "Plan for Apr"
+   ],
+   [
+    "•",
+    "Plan for May"
+   ],
+   [
+    "•",
+    "Plan for Jun"
+   ],
+   [
+    "•",
+    "Plan for Jul"
+   ],
+   [
+    "•",
+    "Plan for Aug"
+   ],
+   [
+    "•",
+    "Plan for Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "sentence-9-loss/after": {
+  "content_sha256": "62c629dbc34d1bb2a4f64bbc60e08d234d2bade808224eb16e63458ca935c878",
+  "items": [
+   [
+    "•",
+    "Plan for Feb"
+   ],
+   [
+    "•",
+    "Plan for Mar"
+   ],
+   [
+    "•",
+    "Plan for Apr"
+   ],
+   [
+    "•",
+    "Plan for May"
+   ],
+   [
+    "•",
+    "Plan for Jun"
+   ],
+   [
+    "•",
+    "Plan for Jul"
+   ],
+   [
+    "•",
+    "Plan for Aug"
+   ],
+   [
+    "&#8226;",
+    "Plan for Sep"
+   ],
+   [
+    "&#8226;",
+    "Plan for Oct"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "sentence-9-loss/before": {
+  "content_sha256": "bb6500a5f590a1acdfeae1344b8f0b0cb39a518fef7cf4d08574b833ce9cb9f2",
+  "items": [
+   [
+    "•",
+    "Plan for Jan"
+   ],
+   [
+    "•",
+    "Plan for Feb"
+   ],
+   [
+    "•",
+    "Plan for Mar"
+   ],
+   [
+    "•",
+    "Plan for Apr"
+   ],
+   [
+    "•",
+    "Plan for May"
+   ],
+   [
+    "•",
+    "Plan for Jun"
+   ],
+   [
+    "•",
+    "Plan for Jul"
+   ],
+   [
+    "•",
+    "Plan for Aug"
+   ],
+   [
+    "&#8226;",
+    "Plan for Sep"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-0-clean/after": {
+  "content_sha256": "9ed84f4e7b72b1ad2b95fef37332c444930564839ca3570ba62666b0d514902a",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-0-clean/before": {
+  "content_sha256": "be2f1a04911c770a4d729da47e96967c092c812cd6a8044f55dbe9c3344a4185",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-0-loss/after": {
+  "content_sha256": "f06872b0be7ca91248fd7b4f6f5deef2aa7018f3be4b0570378bf61a1074197e",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2026"
+   ],
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-0-loss/before": {
+  "content_sha256": "be2f1a04911c770a4d729da47e96967c092c812cd6a8044f55dbe9c3344a4185",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-0-move/after": {
+  "content_sha256": "99fb73fe4a8a708d19ad753058e816c529692e280170702a8e06d6ea985e45cb",
+  "items": [
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-0-move/before": {
+  "content_sha256": "be2f1a04911c770a4d729da47e96967c092c812cd6a8044f55dbe9c3344a4185",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-1-clean/after": {
+  "content_sha256": "26975a3c5b477633fc31147fd0e4c234f9218bd0bcf8cdc96cf9de934357af24",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-1-clean/before": {
+  "content_sha256": "fc8fe495eb8683910d5b1c77de8d293487b3569a98d77f1b780a5ee4eb579a00",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-1-loss/after": {
+  "content_sha256": "ad618e84f674913daeea0667f55a3ffa3fa61ec80dd7d98ca00cfabeca192e45",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2026"
+   ],
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-1-loss/before": {
+  "content_sha256": "fc8fe495eb8683910d5b1c77de8d293487b3569a98d77f1b780a5ee4eb579a00",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-1-move/after": {
+  "content_sha256": "f492a9d5b32152adae6ff2301efdd6918cbcb2decdd2702b8bf703eb72c32d45",
+  "items": [
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-fee-1-move/before": {
+  "content_sha256": "fc8fe495eb8683910d5b1c77de8d293487b3569a98d77f1b780a5ee4eb579a00",
+  "items": [
+   [
+    "&#8226;",
+    "Fees for 2025"
+   ],
+   [
+    "•",
+    "Fees for 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-0-clean/after": {
+  "content_sha256": "aeee4b60fb4e5fdeac946a04b8249c090fb0c9eca2e0735ddc23965cae19748d",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-0-clean/before": {
+  "content_sha256": "7ff3cc5c5fcc6f44be3dc59332cf4f42f966c5b33c8e6428313d2e39e957dac5",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-0-loss/after": {
+  "content_sha256": "a918183a5ecb1bea89a53666e6f82b23f71235272f51330a915866543f334f0a",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-0-loss/before": {
+  "content_sha256": "7ff3cc5c5fcc6f44be3dc59332cf4f42f966c5b33c8e6428313d2e39e957dac5",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-0-move/after": {
+  "content_sha256": "de10a19051aa923c21da8408451c1042e51592096064ef4f37eec2eb2a92ee1d",
+  "items": [
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-0-move/before": {
+  "content_sha256": "7ff3cc5c5fcc6f44be3dc59332cf4f42f966c5b33c8e6428313d2e39e957dac5",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-1-clean/after": {
+  "content_sha256": "2ec542d7863770e03b858fd16f8d6e5520317531ef485b7070844074dcb697dc",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-1-clean/before": {
+  "content_sha256": "d195679fe7defb93059465b959e63312e5f142289bbe0efca0cd781bff284490",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-1-loss/after": {
+  "content_sha256": "53065aee6e7579d8d76c814025003d841987ce209ef8dd06077d4daf255d855a",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-1-loss/before": {
+  "content_sha256": "d195679fe7defb93059465b959e63312e5f142289bbe0efca0cd781bff284490",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-1-move/after": {
+  "content_sha256": "7f5000683f09fbc97e955cbb13368adf1a619ab066ad8ae0f9bbf364082b0e99",
+  "items": [
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "swap-year-1-move/before": {
+  "content_sha256": "d195679fe7defb93059465b959e63312e5f142289bbe0efca0cd781bff284490",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Totals"
+   ]
+  ],
+  "word": "16.118"
+ }
+}

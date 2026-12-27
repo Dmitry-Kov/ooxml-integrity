@@ -1,0 +1,554 @@
+{
+ "levels-clean/after": {
+  "content_sha256": "57b2858ee3681e2f7ca498894d2ea219f391724bfb613413670647cb92e07cd9",
+  "items": [
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-clean/before": {
+  "content_sha256": "6e920255cd25cfb4c6732a1d0c5b944fc074e84f26d481c536796bd7b6f753f9",
+  "items": [
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-definitions/after": {
+  "content_sha256": "42b5545ba9d94363aa1f24f89916bae486fce48ec76c5f4557d20de8d6d49eb7",
+  "items": [
+   [
+    "&#8226;",
+    "Price"
+   ],
+   [
+    "•",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-definitions/before": {
+  "content_sha256": "6e920255cd25cfb4c6732a1d0c5b944fc074e84f26d481c536796bd7b6f753f9",
+  "items": [
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-no-ids/after": {
+  "content_sha256": "f63fff01bbb678b4b585f6b30c81ea6ecc4cae16f97bb1bdb06ce890c3a1e4c0",
+  "items": [
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-no-ids/before": {
+  "content_sha256": "13f275089b36fc1ba4a7ba60ce2827558517a4f420c10d981c8d06fb4f6f3244",
+  "items": [
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-references/after": {
+  "content_sha256": "550c633bf2ac691ee386242519573566cb76bea31f051915d825e963c887d313",
+  "items": [
+   [
+    "&#8226;",
+    "Price"
+   ],
+   [
+    "•",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "levels-references/before": {
+  "content_sha256": "6e920255cd25cfb4c6732a1d0c5b944fc074e84f26d481c536796bd7b6f753f9",
+  "items": [
+   [
+    "•",
+    "Price"
+   ],
+   [
+    "&#8226;",
+    "Tax"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-clean/after": {
+  "content_sha256": "677340558adf824993e50fd7a29bae1ed91f0802534b7d9fea49f840d62b6b86",
+  "items": [
+   [
+    "•",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-clean/before": {
+  "content_sha256": "144f3dc07ae801626746180de175e76d2543e073eac85776f888844590a40155",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-list-only/after": {
+  "content_sha256": "b38024d7d22e8c07208d3afbeeaec3f6d8865d625e2dc0281422c1edf6da97ed",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-list-only/before": {
+  "content_sha256": "144f3dc07ae801626746180de175e76d2543e073eac85776f888844590a40155",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-loss/after": {
+  "content_sha256": "b40fe92023f0cdcb6b30e9fcea27e73e33b897b4505dbd35039165a89ad40533",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-loss/before": {
+  "content_sha256": "144f3dc07ae801626746180de175e76d2543e073eac85776f888844590a40155",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-text-only/after": {
+  "content_sha256": "3a6b7a517f11d8f587b102f2fa4c9de9a1c2d5d71ccee8a7f9faea52255b7a86",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2028"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "roll-text-only/before": {
+  "content_sha256": "144f3dc07ae801626746180de175e76d2543e073eac85776f888844590a40155",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "•",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "stable-clean/after": {
+  "content_sha256": "955b367343afecb94610d68bbf0466888bc75aeb45d6c48b04d732ee516f39b3",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "stable-clean/before": {
+  "content_sha256": "955b367343afecb94610d68bbf0466888bc75aeb45d6c48b04d732ee516f39b3",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "stable-damaged/after": {
+  "content_sha256": "ff64d386d9f69d7541c23fe5df5d4a40cf046355a95c3c9816b7244dcf198098",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "stable-damaged/before": {
+  "content_sha256": "e8407c06203f459045a8bf152bc671ba9d4bef9e3f56f0e64bbabda03cc9dc57",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-clean/after": {
+  "content_sha256": "b943e41a821ffd84e06d975d50017cdca5d2c3856de7b92975adec133c4021bc",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-clean/before": {
+  "content_sha256": "955b367343afecb94610d68bbf0466888bc75aeb45d6c48b04d732ee516f39b3",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-control/after": {
+  "content_sha256": "e784926cc0e1cc3876b167e843724f8349a2abac9ca24cc9c613ff2afb2bd411",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2028"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-control/before": {
+  "content_sha256": "955b367343afecb94610d68bbf0466888bc75aeb45d6c48b04d732ee516f39b3",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-damaged/after": {
+  "content_sha256": "62a8b118fc9db9610579e85bd214845b80cc748756f37ec8642a2dda151b49eb",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-damaged/before": {
+  "content_sha256": "e8407c06203f459045a8bf152bc671ba9d4bef9e3f56f0e64bbabda03cc9dc57",
+  "items": [
+   [
+    "•",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "&#8226;",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-no-id/after": {
+  "content_sha256": "66a459973967a288856841d4768cba9e15e20f10f34e46fb13eb006de257a74d",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2026"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2027"
+   ]
+  ],
+  "word": "16.118"
+ },
+ "years-no-id/before": {
+  "content_sha256": "fa4c8fed8305e298914e5d35b5c827e0c2ebc12c02a6c03160545c3e28cacd3f",
+  "items": [
+   [
+    "&#8226;",
+    "Year 2025"
+   ],
+   [
+    "&#8226;",
+    "Current fees"
+   ],
+   [
+    "•",
+    "Future fees"
+   ],
+   [
+    "•",
+    "Year 2026"
+   ]
+  ],
+  "word": "16.118"
+ }
+}

@@ -1,0 +1,290 @@
+{
+  "environment": {
+    "checker": "0.15.0 development checkout",
+    "python": "3.12.16"
+  },
+  "total": {
+    "false": 3350,
+    "missed": 1576,
+    "right": 35432,
+    "wrong count": 5590
+  },
+  "lines": {
+    "one came | counted | sentences | none": {
+      "right": 518
+    },
+    "one came | counted | sentences | empty": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | counted | sentences | word": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | counted | sentences | with an id": {
+      "right": 1036
+    },
+    "one went | counted | sentences | none": {
+      "right": 432
+    },
+    "one went | counted | sentences | empty": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | counted | sentences | word": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | counted | sentences | with an id": {
+      "right": 864
+    },
+    "one came | given out again | sentences | none": {
+      "false": 34,
+      "missed": 34,
+      "right": 365,
+      "wrong count": 85
+    },
+    "one came | given out again | sentences | empty": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | given out again | sentences | word": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | given out again | sentences | with an id": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one went | given out again | sentences | none": {
+      "false": 60,
+      "missed": 10,
+      "right": 287,
+      "wrong count": 75
+    },
+    "one went | given out again | sentences | empty": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | given out again | sentences | word": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | given out again | sentences | with an id": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one came | counted | names | none": {
+      "right": 518
+    },
+    "one came | counted | names | empty": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | counted | names | word": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | counted | names | with an id": {
+      "right": 1036
+    },
+    "one went | counted | names | none": {
+      "right": 432
+    },
+    "one went | counted | names | empty": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | counted | names | word": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | counted | names | with an id": {
+      "right": 864
+    },
+    "one came | given out again | names | none": {
+      "false": 34,
+      "missed": 34,
+      "right": 365,
+      "wrong count": 85
+    },
+    "one came | given out again | names | empty": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | given out again | names | word": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | given out again | names | with an id": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one went | given out again | names | none": {
+      "false": 60,
+      "missed": 10,
+      "right": 287,
+      "wrong count": 75
+    },
+    "one went | given out again | names | empty": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | given out again | names | word": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | given out again | names | with an id": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one lost its id | given out again | names | none": {
+      "right": 432
+    },
+    "one lost its id | given out again | names | empty": {
+      "right": 864
+    },
+    "one lost its id | given out again | names | word": {
+      "right": 864
+    },
+    "one lost its id | given out again | names | with an id": {
+      "right": 864
+    },
+    "one came | counted | years | none": {
+      "right": 518
+    },
+    "one came | counted | years | empty": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | counted | years | word": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | counted | years | with an id": {
+      "right": 1036
+    },
+    "one went | counted | years | none": {
+      "right": 432
+    },
+    "one went | counted | years | empty": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | counted | years | word": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | counted | years | with an id": {
+      "right": 864
+    },
+    "one came | given out again | years | none": {
+      "false": 34,
+      "missed": 34,
+      "right": 365,
+      "wrong count": 85
+    },
+    "one came | given out again | years | empty": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | given out again | years | word": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one came | given out again | years | with an id": {
+      "false": 68,
+      "missed": 68,
+      "right": 730,
+      "wrong count": 170
+    },
+    "one went | given out again | years | none": {
+      "false": 68,
+      "missed": 14,
+      "right": 265,
+      "wrong count": 85
+    },
+    "one went | given out again | years | empty": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | given out again | years | word": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one went | given out again | years | with an id": {
+      "false": 136,
+      "missed": 28,
+      "right": 530,
+      "wrong count": 170
+    },
+    "one lost its id | given out again | years | none": {
+      "right": 432
+    },
+    "one lost its id | given out again | years | empty": {
+      "right": 864
+    },
+    "one lost its id | given out again | years | word": {
+      "right": 864
+    },
+    "one lost its id | given out again | years | with an id": {
+      "right": 864
+    }
+  }
+}

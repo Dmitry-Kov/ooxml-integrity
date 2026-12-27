@@ -215,6 +215,65 @@ with `extra.branch = "fallback"`. Accepting one of these warnings in a
 baseline leaves the corresponding primary loss visible. Construct counts
 and the main-document text-volume threshold apply within each representation.
 
+After 0.15.0, `FID019` finds the list of a paragraph as Word for Mac does: by
+numeric id, through the paragraph's `w:numPr`, its style chain, the default
+style, `w:docDefaults` and the table style, with `w:lvlOverride`, list style
+links and the branch of `mc:AlternateContent` that Word reads. A level belongs to
+one paragraph style. A note counts only when the text refers to it. When the
+source defines both a marker and its spelled-out text, the paragraphs of the
+edited file are found again in the source, by their text, their `w14:paraId`,
+their list and then their place, and the marker they had there decides, item by
+item. Lists and the levels of a list may be renumbered, ids may be missing or new,
+and items may be added, removed or take over the text of another one. How long a list
+is makes no difference, nor does one id that was lost or replaced, nor a new paragraph
+without an id.
+
+Where the texts and the ids of some paragraphs disagree, both readings are weighed: the
+ids were kept and the texts changed under them, or the ids were given out again and each
+text is the paragraph it was. The one with fewer changes counts, and the ids where both
+need as many. An item that came, went, moved or got other words is one change. So is a
+whole row of labels that moved on, as when each year becomes the next one, and a list that
+was pasted once more. A text of more than three words is not taken for typed again in
+another place, unless the texts of a row differ in at most two words or several items share
+it. Words are counted as a reader does, in any script: an amount is one, also as
+`1 234 567,89`, and so are two Chinese or Japanese characters. Answers that occur under
+several questions go with the question beside them. In a form, the only item under a question
+that is found by its text is the answer to it, when the answer occurs several times or is a
+label that kept its text or its id. A question that is much like the one whose id it has does
+not decide that: years can have moved on in the questions while the answers stayed.
+
+Some files can come from two edits, and then the answer can be a false ERROR, a wrong
+number or a miss:
+
+- without ids, repeated texts and names that move on side by side;
+- labels of up to three words, such as `2025`, when ids were given out again after a
+  paragraph came or went;
+- items that stand in another order, when the old ids were given out again in their old
+  order. Ids that only count, as in 1, 2, 3, are seen to be new, except where two short
+  labels that are alike traded places. A paragraph without an id does not change that;
+- a row that moved on and whose last item went. It reads as if the first one went;
+- a sentence that came first when the old ids were given out again and the last item has
+  none. It reads as a row that moved on;
+- two copies of a sentence, one of them reworded. The other one counts as the old item;
+- items with numbers typed by hand that moved, when ids that count were given out again;
+- an item that alone got other words and another id or none. It counts as a new one.
+
+[Rules](../evidence/docx-list-marker-matching/README.md),
+[items](../evidence/docx-list-marker-items/README.md),
+[names](../evidence/docx-list-marker-names/README.md),
+[short labels](../evidence/docx-list-marker-labels/README.md),
+[long rows](../evidence/docx-list-marker-rows/README.md),
+[lost ids](../evidence/docx-list-marker-partial-ids/README.md),
+[new paragraphs](../evidence/docx-list-marker-new-paragraphs/README.md),
+[similar sentences](../evidence/docx-list-marker-similar-sentences/README.md),
+[two readings and limits](../evidence/docx-list-marker-two-readings/README.md),
+[paragraphs without ids](../evidence/docx-list-marker-paragraphs-without-ids/README.md). Which branch Word
+reads depends on [the namespaces it was asked about](../evidence/word-choice-branches/README.md).
+If the source's numbering part, or the edited file's numbering or styles, cannot be
+read, the comparison reports `FID000` ERROR beside its other findings.
+Conditional formats of table styles are not read.
+[Word's answers and limits](../evidence/docx-list-marker-resolution/README.md).
+
 In 0.4.5, `FID003` adds the edit's new tracked-deletion text
 (`w:delText` beyond the source's amount) to the edited length, so a tracked
 replacement that shortens the main text is not reported as lost. Deletions

@@ -1,0 +1,32 @@
+{
+  "checker": "f427a123e190d99b9052b9abd2b6b839d4d252dd with 3ea80a9 and 3f90149 merged",
+  "public_levels": {
+    "all to all: FID019": 0,
+    "documents": 327,
+    "documents that show a symbol marker": 89,
+    "nothing to all: FID019": 89,
+    "nothing to shown: FID019": 89,
+    "nothing to unused: FID019": 0,
+    "shown to all: FID019": 73,
+    "shown to all: unexpected": 73,
+    "shown to unused: FID019": 0,
+    "unused to all: FID019": 89,
+    "unused to shown: FID019": 22,
+    "unused to shown: unexpected": 67
+  },
+  "random_documents": {
+    "documents": 5000,
+    "outcomes": {
+      "a list shown keeps no item: right count": 356,
+      "a list shown keeps no item: wrong count": 173,
+      "each list shown keeps an item: right count": 3575,
+      "each list shown keeps an item: wrong count": 896
+    },
+    "seed": 195
+  },
+  "word_pairs": {
+    "counted as protocol": 3,
+    "pairs": 8,
+    "word": "16.118"
+  }
+}
