@@ -1,0 +1,3445 @@
+{
+ "checker": "ooxml-integrity 0.15.0",
+ "summary": {
+  "documents": 1887,
+  "anonymized": 1846,
+  "findings reproduced": 1846,
+  "with leak reports": 11,
+  "with leak reports and no raw-text part": 0,
+  "with other changes of structure": 1,
+  "originals that hold": {
+   "SVG picture": 7,
+   "protection password": 6,
+   "shape copy": 240,
+   "shape copy with alternative text": 9,
+   "shape copy with chart": 2,
+   "shape copy with picture": 7,
+   "shape copy with workbook": 1,
+   "signature line": 1
+  },
+  "attributes taken out": {
+   "cryptAlgorithmClass": 6,
+   "cryptAlgorithmSid": 6,
+   "cryptAlgorithmType": 6,
+   "cryptProviderType": 6,
+   "cryptSpinCount": 6,
+   "gfxdata": 1181,
+   "hash": 6,
+   "salt": 6
+  }
+ },
+ "documents": [
+  {
+   "id": "apache-poi/test-data/document/60316.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 6
+   },
+   "other changes": []
+  },
+  {
+   "id": "apache-poi/test-data/document/ExternalEntityInText.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": [
+    "word/document.xml: elements"
+   ]
+  },
+  {
+   "id": "apache-poi/test-data/document/bib-chernigovka.netdo.ru_download_docs_17459.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "apache-poi/test-data/document/bug56076.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "protection password"
+   ],
+   "taken out": {
+    "cryptProviderType": 1,
+    "cryptAlgorithmClass": 1,
+    "cryptAlgorithmType": 1,
+    "cryptAlgorithmSid": 1,
+    "cryptSpinCount": 1,
+    "hash": 1,
+    "salt": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "apache-poi/test-data/document/bug65649.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "apache-poi/test-data/document/protected_sample.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "protection password"
+   ],
+   "taken out": {
+    "cryptProviderType": 1,
+    "cryptAlgorithmClass": 1,
+    "cryptAlgorithmType": 1,
+    "cryptAlgorithmSid": 1,
+    "cryptSpinCount": 1,
+    "hash": 1,
+    "salt": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "apache-poi/test-data/document/shapes-with-text.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 13
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/2010/2010-glow-then-AlternateContent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/2010/2010-mcAlternateContent-MDP.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/2010/2010-mcAlternateContent-in-header.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/2010/2010-mcAlternateContent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/2010/DrawingML_GraphicData_wps.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture",
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/jaxb-binder-issue.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/loadAndSave.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture",
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/numPicBullet-word365-AlternateContent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture"
+   ],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-core-tests/src/test/resources/vml/textbox.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-samples-docx-export-fo/sample-docs/word/textbox_alternates_contrived.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-samples-docx4j/sample-docs/2010/2010-glow-then-AlternateContent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-samples-docx4j/sample-docs/2010/2010-mcAlternateContent-MDP.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-samples-docx4j/sample-docs/2010/2010-mcAlternateContent-in-header.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-samples-docx4j/sample-docs/2010/2010-mcAlternateContent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "docx4j/docx4j-samples-docx4j/sample-docs/2010/DrawingML_GraphicData_wps.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture",
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/128197_compat14.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/128197_compat15.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/AnchorId.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/ColorOverwritten.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/FDO74774.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 144
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/FDO76312.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/LineStyle_DashType.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 7
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/LineStyle_DashType_VML.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/LinkedTextBoxes.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/NoFillAttrInImagedata.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/Shape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/ShapeOverlappingWithSdt.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/TextEffects_Groupshapes.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/WPGbodyPr.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/behinddoc.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/btlr-textbox.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/chart-size.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/content-control-shape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/crop-roundtrip.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dashed_line_custdash_1000th_of_percent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dashed_line_custdash_percentage.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/date_field_in_shape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dkvert.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-gradientfill-theme.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-groupshape-capitalization.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-groupshape-paraspacing.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-groupshape-relsize.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-groupshape-runfonts.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-groupshape-sdt.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-picture-in-textframe.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-rectangle-relsize.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-shape-fillbitmapcrop.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-shape-fillpattern.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 12
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-shape-relsize.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-solidfill-alpha.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/dml-textframe-vertadjust.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/drawingml-flipv.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/effect-extent-line-width.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo53985.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "protection password"
+   ],
+   "taken out": {
+    "cryptProviderType": 1,
+    "cryptAlgorithmClass": 1,
+    "cryptAlgorithmType": 1,
+    "cryptAlgorithmSid": 1,
+    "cryptSpinCount": 1,
+    "hash": 1,
+    "salt": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo65295.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 8
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo65833.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo66688.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo66929.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo67737.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo68607.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo69616.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo69636.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo70942.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo73227.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo73247.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo74401.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo74605.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 104
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo76249.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo77117.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 7
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo77719.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo77725.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo77727.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78420.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78432.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 6
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78651.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78658.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78663.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78882.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78957.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo79008.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo79256.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo80895.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo80897.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo82492.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo83057.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/floattable-anchorpos.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/grouped_link.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/groupshape-picture.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/groupshape-textbox.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/groupshape-trackedchanges.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/image_through_shape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/inline-groupshape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/mce-nested.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 7
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/mce-wpg.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/mce.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/nestedAlternateContent.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/pagerelsize.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/paragraph-mark2.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/rot180-flipv.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/rot270-flipv.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/rot90-fliph.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/shape-3d-effect-preservation.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/shape-effect-preservation.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 7
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/shape-theme-preservation.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/signature-line-all-props-set.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "signature line"
+   ],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tbrl-frame-vml.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tbrl-textbox.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf100751_arrowBothFlip.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf103389.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf103573.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf103975_notPageBreakD.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf105688.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf109184.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf112103_tablebgnofill.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf113183.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf113258_noBeforeAutospacing.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf114882.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf115719.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf115719b.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf119201.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf119800.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf120760_ZOrderInHeader.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf120852_readOnlyProtection.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "protection password"
+   ],
+   "taken out": {
+    "cryptProviderType": 1,
+    "cryptAlgorithmClass": 1,
+    "cryptAlgorithmType": 1,
+    "cryptAlgorithmSid": 1,
+    "cryptSpinCount": 1,
+    "hash": 1,
+    "salt": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf121659_loseColumnBrNextToShape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123324_testRelativeAnchorHeightFromTopMarginHasHeader.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123324_testRelativeAnchorHeightFromTopMarginNoHeader.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123351_UnderlineGroupSapeText.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 27
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123355.docx",
+   "reproduced": true,
+   "leak reports": 7,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123435.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 6
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123610_handle_upright.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf123621.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf124398_groupshapeChart.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with chart"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf124594.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf128646.docx",
+   "reproduced": true,
+   "leak reports": 1,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf129575-docDefault.docx",
+   "reproduced": true,
+   "leak reports": 2,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf129888dml.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf130120.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf130814.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf131594.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf131775_SpacingGroupShapeText.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf131776_StrikeoutGroupShapeText.docx",
+   "reproduced": true,
+   "leak reports": 2,
+   "raw text parts": true,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 7
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf131922_LanguageInGroupShape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf132491_UnderlineColorGroupedShapes.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf132976_testRelativeAnchorWidthFromLeftMargin.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf133045_TestShapeAlignmentRelativeFromTopMargin.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf133070_testRelativeAnchorHeightFromBottomMarginHasFooter.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf133070_testRelativeAnchorHeightFromBottomMarginNoFooter.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf133670_testRelativeAnchorWidthFromRightMargin.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf134784.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf135187.docx",
+   "reproduced": true,
+   "leak reports": 1,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf135923-min.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf135943_shapeWithText_LayoutInCell0_compat15.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf137593.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf137641_RelativeFromTopMargin.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf137655.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf137850_compat14ZOrder.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf137850_compat15ZOrder.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf138739.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf139418.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 45
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf141550.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf142486_LeftMarginShadowLeft.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf143219ContourWrap_stroke_shadow.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf143384_tableInFoot_negativeMargins.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 6
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf143583_emptyParaAtEndOfFootnote.docx",
+   "reproduced": true,
+   "leak reports": 1,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf146802.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 146
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf148671.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf149388.docx",
+   "reproduced": true,
+   "leak reports": 1,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf149388_fly.docx",
+   "reproduced": true,
+   "leak reports": 1,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf149546.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf149551_mongolianVert.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf150966_regularInset.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf152200-field+textbox.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf153613_textboxAfterPgBreak3.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf154478.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 18
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf154481.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 18
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf156484.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf158349_SDTstreamStateStack.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf158451.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf158661_blockSDT.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf159158_zOrder_behindDocA.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf159158_zOrder_behindDocB.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf159158_zOrder_zIndexDuplicate_compat15.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf159158_zOrder_zIndexMax.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf159158_zOrder_zIndexWins.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf160077_layoutInCellB.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 40
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf160827.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf164835_nonDummyLineHeight.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture"
+   ],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf167527_title_letters_cut_from_below.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf167770_marginInsideOutside.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf168017.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "protection password"
+   ],
+   "taken out": {
+    "cryptProviderType": 1,
+    "cryptAlgorithmClass": 1,
+    "cryptAlgorithmType": 1,
+    "cryptAlgorithmSid": 1,
+    "cryptSpinCount": 1,
+    "hash": 1,
+    "salt": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf169802_hidden_shape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf170516_drawingBeforePlainText.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture"
+   ],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf170908_delText.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf38575_fullWidthLine.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf41466_testVmlShapeWithTextbox.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf66398_permissions.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "protection password"
+   ],
+   "taken out": {
+    "cryptProviderType": 1,
+    "cryptAlgorithmClass": 1,
+    "cryptAlgorithmType": 1,
+    "cryptAlgorithmSid": 1,
+    "cryptSpinCount": 1,
+    "hash": 1,
+    "salt": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf73499.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf77236_MissingSolidFill.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf77417.docx",
+   "reproduced": true,
+   "leak reports": 2,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf77796.docx",
+   "reproduced": true,
+   "leak reports": 2,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf80526_word_wrap.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf81100.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf84678.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf87348_linkedTextboxes.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf87569_drawingml.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf87924.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf88496.docx",
+   "reproduced": true,
+   "leak reports": 1,
+   "raw text parts": true,
+   "holds": [],
+   "taken out": {},
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf89165.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf90697_complexBreaksHeaders.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf91260.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf91261.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf92157.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf92724_continuousBreaksComplex.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf95775.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf97371.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf97618_testVmlShapeTextWordWrap.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/test76317_2K10.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/testTdf130167_spilloverHeader.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/testTextBoxZOrder.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/testWPGZOrder.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 27
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/testWPGtextboxes.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/testWordArtWithinDraingtool.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/test_segfault_while_save.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/textbox-rounded-corners.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/textbox-table.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/textbox_picturefill.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/wDateValueFormat.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 11
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/wpg-nested.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 6
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/wps-char-color.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlexport/data/wrap-tight-through.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/btlr-frame-vml.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/dml-groupshape-paraadjust.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/fdo75722-dml.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/groupshape-fontname.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 80
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf100830.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with picture"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf101627.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf112443.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf113946.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf115719b.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 5
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf117843.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf118693.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 16
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf120547.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with alternative text"
+   ],
+   "taken out": {
+    "gfxdata": 7
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf121804.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf124398.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy",
+    "shape copy with chart",
+    "shape copy with workbook"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf124754.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf131841_HighlightColorGroupedShape.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 16
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf134902.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf143219_ContourWrap_rotate.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf85232.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 4
+   },
+   "other changes": []
+  },
+  {
+   "id": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf96674.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/Complex01.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 12
+   },
+   "other changes": []
+  },
+  {
+   "id": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/Document.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 3
+   },
+   "other changes": []
+  },
+  {
+   "id": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/complex2010.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 2
+   },
+   "other changes": []
+  },
+  {
+   "id": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/mcdoc.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "shape copy"
+   ],
+   "taken out": {
+    "gfxdata": 1
+   },
+   "other changes": []
+  },
+  {
+   "id": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/svg.docx",
+   "reproduced": true,
+   "leak reports": 0,
+   "raw text parts": false,
+   "holds": [
+    "SVG picture"
+   ],
+   "taken out": {},
+   "other changes": []
+  }
+ ]
+}

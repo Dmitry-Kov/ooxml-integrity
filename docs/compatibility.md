@@ -43,6 +43,12 @@ Details: [text](../evidence/docx-rewording-history/README.md),
 [spaces at the edge of a revision](../evidence/docx-revision-borders/README.md),
 [its joints](../evidence/docx-revision-joints/README.md).
 
+`anonymize` takes a few attributes out of its copies and replaces values in more
+places, so copies differ from those of 0.15.0. It can also exit 1 where 0.15.0
+exited 0: the leak scan reports a kept value that reads like content, and the
+JSON report marks its `where` with `(kept, no rule)`. Look at that value before
+you share the copy. [Which values](anonymize.md#how-the-result-is-checked).
+
 Check the edited DOCX before saving it in Word. A save can discard an
 unprotected space or rewrite part of a move. [Examples and measurements](../evidence/docx-revision-integrity/README.md)
 show what remains detectable. Broken move ranges, partners and inline

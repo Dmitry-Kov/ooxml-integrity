@@ -2,9 +2,9 @@
 
 A defect report is most useful with the documents that show it, and the
 documents are usually confidential. This module rewrites the content of a
-package and keeps its structure: every element, attribute, id and
-relationship stays where it was, so the checker sees the same package with
-other words in it.
+package and keeps its structure: every element, id and relationship stays
+where it was, and every attribute but the few listed below, so the checker
+sees the same package with other words in it.
 
 What is replaced:
 
@@ -39,6 +39,10 @@ What is replaced:
   Embedded fonts are kept only when their content type declares them as Word
   obfuscated fonts; a font-sounding path alone is not enough.
 
+What is taken out: the second, encoded copy of a drawing or an equation that
+Word writes into an attribute of its VML shape, and the password hash of a
+protected document.
+
 What is kept: the structure itself, built-in style names, font names,
 numbering formats, cell references in chart formulas, paragraph and revision
 ids, and the length and position of words. These copies may still contain
@@ -49,8 +53,9 @@ is written. Afterwards the checker runs on the originals, read before any
 copy is moved into place, and on the results. The report says whether every
 finding was reproduced and whether data bindings still select the same
 node positions, and lists the places where words of the original text
-still occur in the results. docs/anonymize.md is the user's account of the
-same, and evidence/anonymize the measurement.
+still occur in the results, and values that read like content in attributes
+no rule here covers. docs/anonymize.md is the user's account of the same,
+and evidence/anonymize the measurement.
 """
 from __future__ import annotations
 
@@ -101,6 +106,11 @@ DCTERMS = "{http://purl.org/dc/terms/}"
 CP = "{http://schemas.openxmlformats.org/package/2006/metadata/core-properties}"
 THM15 = "{http://schemas.microsoft.com/office/thememl/2012/main}"
 SL = "{http://schemas.openxmlformats.org/schemaLibrary/2006/main}"
+DGM = "{http://schemas.openxmlformats.org/drawingml/2006/diagram}"
+WNE = "{http://schemas.microsoft.com/office/word/2006/wordml}"
+WE = "{http://schemas.microsoft.com/office/webextensions/webextension/2010/11}"
+CR = "{http://schemas.microsoft.com/office/comments/2020/reactions}"
+XSI = "{http://www.w3.org/2001/XMLSchema-instance}"
 
 MAIN_DOCX = (
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
@@ -237,11 +247,41 @@ DATE_ATTRS = frozenset((W + "date", W16DU + "dateUtc", W16CEX + "dateUtc", W + "
 TEXT_ATTRS = frozenset((
     W + "tooltip", W + "anchor", W + "instr", W15 + "userId", W + "ed",
     V + "alt", O + "title", "string", "alt", "title", "descr", "tooltip", "phldrT",
+    # a signature line: who is asked to sign, and what they are told
+    O + "suggestedsigner", O + "suggestedsigner2", O + "suggestedsigneremail",
+    O + "signinginstructions", "signinginstructions", "addlxml",
+    # who reacted to a comment; an online video's embed code; a link's address
+    # that is no address, and its place in the linked document; the bookmark a
+    # custom property is linked to
+    "userId", CR + "userId", "embeddedHtml", "invalidUrl", W + "docLocation", "linkTarget",
+    # the number a list paragraph had before a tracked change
+    W + "original",
+    # macros: a chart shape's, and the document's with their help text
+    "macro", WNE + "macroName", WNE + "menuHelp",
+    XSI + "schemaLocation", XSI + "noNamespaceSchemaLocation",
 ))
-#: Hyperlink addresses written on VML shapes, and where a smart tag type's
-#: recognizer is found.
-HREF_ATTRS = frozenset(("href", O + "href"))
-HREF_ATTRS_ON = {W + "smartTagType": {W + "url"}}
+#: Syntax inside such a value: "%1:3:0:." names level 1, number 3, format 0.
+KEPT_SYNTAX = {W + "original": re.compile(r"%\d+:\d+:\d+:")}
+#: Addresses written on VML shapes and signature lines; and on one element:
+#: where a smart tag type's recognizer is found, the file a picture came
+#: from, the catalogue of a web add-in.
+HREF_ATTRS = frozenset(("href", O + "href", O + "althref", "sigprovurl"))
+HREF_ATTRS_ON = {W + "smartTagType": {W + "url"}, WE + "reference": {"store"},
+                 **{t: {"src"} for t in (
+                     *(V + t for t in ("image", "imagedata", "fill", "stroke")),
+                     *(O + t for t in ("top", "left", "bottom", "right", "column")))}}
+#: Word's name, alternative text, pictures, chart data and embedded workbook
+#: of a shape a second time, as a base64 ZIP on its VML form, and an equation
+#: as XML. They are taken out; the VML shape itself stays.
+SHAPE_COPIES = frozenset((O + "gfxdata", "equationxml"))
+#: The password of a protected document. Word writes a protection without a
+#: password with none of these.
+PASSWORD_ATTRS = frozenset(W + n for n in (
+    "algorithmName", "hashValue", "saltValue", "spinCount", "cryptProviderType",
+    "cryptAlgorithmClass", "cryptAlgorithmType", "cryptAlgorithmSid", "cryptSpinCount",
+    "cryptProvider", "algIdExt", "algIdExtSource", "cryptProviderTypeExt",
+    "cryptProviderTypeExtSource", "hash", "salt"))
+PROTECTIONS = frozenset((W + "documentProtection", W + "writeProtection"))
 #: Attributes that carry text on specific elements.
 TEXT_ATTRS_ON = {
     W + "bookmarkStart": {W + "name"},
@@ -266,9 +306,18 @@ TEXT_ATTRS_ON = {
     W + "placeholder": {W + "val"},
     W + "saveThroughXslt": {W + "solutionID"},
     W + "docPart": {W + "val"},
+    W + "docPartCategory": {W + "val"},
+    W + "description": {W + "val"},
+    W + "title": {W + "val"},
+    W15 + "sectionTitle": {W + "val", W15 + "val"},
+    W + "caption": {W + "name"},
+    W + "autoCaption": {W + "caption"},
     W + "control": {W + "name"},
+    WNE + "mcd": {WNE + "name"},
     CUSTOM + "property": {"name"},
-    # mail merge: data source connection, query and field names
+    # mail merge: data source connection, query and field names, and the key
+    # of each recipient's record
+    W + "uniqueTag": {W + "val"},
     W + "connectString": {W + "val"},
     W + "query": {W + "val"},
     W + "udl": {W + "val"},
@@ -277,18 +326,22 @@ TEXT_ATTRS_ON = {
     W + "addressFieldName": {W + "val"},
     W + "mailSubject": {W + "val"},
     A + "theme": {"name"},
+    A + "custClr": {"name"},
     A + "clrScheme": {"name"},
     A + "fontScheme": {"name"},
     A + "fmtScheme": {"name"},
     THM15 + "themeFamily": {"name"},
+    DGM + "title": {"val"},
+    DGM + "desc": {"val"},
     # ActiveX control properties (captions, values) and web add-in settings
     "{http://schemas.microsoft.com/office/2006/activeX}ocxPr":
         {"{http://schemas.microsoft.com/office/2006/activeX}value"},
-    "{http://schemas.microsoft.com/office/webextensions/webextension/2010/11}property": {"value"},
+    WE + "property": {"value"},
 }
 #: Elements whose own name child is content (form fields, building blocks,
-#: mail merge field maps).
-NAMED_PARENTS = frozenset((W + "ffData", W + "docPartPr", W + "category", W + "fieldMapData"))
+#: mail merge field maps, lists, web frames).
+NAMED_PARENTS = frozenset((W + "ffData", W + "docPartPr", W + "category", W + "fieldMapData",
+                           W + "abstractNum", W + "frame"))
 CNVPR = re.compile(r"\}(?:c)?NvPr$|\}docPr$")
 #: VML shapes repeat the drawing's object name as their id in the fallback
 #: of a DrawingML object. Ids Word generates (``_x0000_s1026``) are kept;
@@ -296,8 +349,13 @@ CNVPR = re.compile(r"\}(?:c)?NvPr$|\}docPr$")
 #: are referenced by id and kept.
 VML_SHAPES = frozenset(V + t for t in (
     "shape", "rect", "roundrect", "oval", "line", "polyline", "arc", "curve", "group", "image"))
+SHAPE_IDS = frozenset(("id", "ID"))  # LibreOffice writes a shape's name as ID
 SHAPE_REFERENCES = frozenset(("ShapeID", W + "shapeid", "idref", O + "spid", "spid"))
 GENERATED_ID = re.compile(r"^_x[0-9A-Fa-f]{4}_[A-Za-z]*\d*$")
+#: The text a number format quotes, and in a text box's style the shape its
+#: text goes on in, by id.
+FORMAT_LITERAL = re.compile(r'"[^"]*"')
+NEXT_TEXTBOX = re.compile(r"(?<=mso-next-textbox:#)[^;]+")
 
 PROTECTED = re.compile(r"&(?:amp;)?#(?:[0-9]+|[xX][0-9a-fA-F]+);")
 URL_SCHEME = re.compile(r"^(?:https?|mailto|file|ftp|ftps|news|tel):(?://)?", re.I)
@@ -406,16 +464,28 @@ def placeholder(name: str) -> bytes | None:
     return None
 
 
+def _declared_type(name: str, defaults: dict[str, str], overrides: dict[str, str]) -> str:
+    """The content type `name` is declared with, less any parameters."""
+    kind = overrides.get(part_key(name))
+    if kind is None:
+        kind = defaults.get(name.rsplit(".", 1)[-1].lower(), "")
+    return kind.split(";", 1)[0].strip().lower()
+
+
 def _embedded_font(name: str, defaults: dict[str, str], overrides: dict[str, str]) -> bool:
     """Whether `name` is declared as Word's obfuscated embedded font.
 
     The content type is authoritative. A filename under ``word/fonts/`` or a
     font extension alone must not keep arbitrary binary content in the copy.
     """
-    kind = overrides.get(part_key(name))
-    if kind is None:
-        kind = defaults.get(name.rsplit(".", 1)[-1].lower(), "")
-    return kind.split(";", 1)[0].strip().lower() == EMBEDDED_FONT_TYPE
+    return _declared_type(name, defaults, overrides) == EMBEDDED_FONT_TYPE
+
+
+def _svg(name: str, defaults: dict[str, str], overrides: dict[str, str]) -> bool:
+    """Whether `name` is an SVG picture. It is XML, but its content is a
+    drawing, so it is replaced as a picture however it is written."""
+    return (name.lower().endswith(".svg")
+            or _declared_type(name, defaults, overrides) == "image/svg+xml")
 
 
 class Refused(ValueError):
@@ -443,6 +513,13 @@ def user_attribute(tag: str, attr: str) -> bool:
     namespace. The namespace of the part it is in does not matter."""
     namespace = _namespace(attr)
     return custom_namespace(namespace if namespace is not None else _namespace(tag))
+
+
+def external(node, target: str) -> bool:
+    """Whether a relationship's target is no part of the package: an address,
+    or a place in the document ("#bookmark"), which some tools write without
+    a target mode."""
+    return node.get("TargetMode") == "External" or target.startswith("#")
 
 
 def uri_attribute(tag: str, attr: str) -> bool:
@@ -714,6 +791,16 @@ def _fits_i4(digits: str, *, negative: bool) -> bool:
     return (len(magnitude), magnitude) <= (len(limit), limit)
 
 
+def _shortcut(value: str) -> tuple[bytes, str] | None:
+    """The type and the text of a wne:argValue: base64 of two bytes and
+    UTF-16; None for a value of another form."""
+    try:
+        data = base64.b64decode(value, validate=True)
+        return data[:2], data[2:].decode("utf-16-le")
+    except ValueError:  # not base64, or not UTF-16
+        return None
+
+
 class Mapper:
     """One replacement table for every file of one run."""
 
@@ -814,6 +901,23 @@ class Mapper:
     def formula(self, value: str) -> str:
         """A chart formula: sheet names replaced, cell references kept."""
         return SHEET_NAME.sub(lambda m: m.group(1) + self.text(m.group(2)) + m.group(1), value)
+
+    def number_format(self, value: str) -> str:
+        """A number format: the text it quotes replaced, its codes kept."""
+        return FORMAT_LITERAL.sub(lambda m: self.text(m.group()), value)
+
+    def box_style(self, value: str) -> str:
+        """A VML style: the id of the next linked text box follows that shape's."""
+        return NEXT_TEXTBOX.sub(
+            lambda m: m.group() if GENERATED_ID.match(m.group()) else self.text(m.group()), value)
+
+    def shortcut(self, value: str) -> str:
+        """What a keyboard shortcut applies, such as a style's name."""
+        decoded = _shortcut(value)
+        if decoded is None:
+            return self.text(value)
+        head, text = decoded
+        return base64.b64encode(head + self.text(text).encode("utf-16-le")).decode("ascii")
 
     def namespace(self, uri: str) -> str:
         """A custom namespace URI: its words replaced, a known scheme kept."""
@@ -973,6 +1077,15 @@ class Mapper:
         return len(self._words)
 
 
+#: Attributes of Office's own elements that hold a name inside other syntax:
+#: how it is replaced, and what the leak scan reads of the result.
+PARTIAL_ATTRS: dict[str, tuple[Callable[[Mapper, str], str], Callable[[str], str]]] = {
+    "formatCode": (Mapper.number_format, lambda v: " ".join(FORMAT_LITERAL.findall(v))),
+    "textlink": (Mapper.formula, lambda v: v),
+    "style": (Mapper.box_style, lambda v: " ".join(NEXT_TEXTBOX.findall(v))),
+    WNE + "argValue": (Mapper.shortcut, lambda v: (_shortcut(v) or (b"", v))[1]),
+}
+
 INSERTIONS = frozenset((W + "ins", W + "moveTo"))
 
 
@@ -1124,6 +1237,8 @@ def _anonymize_tree(root, mapper: Mapper, part: str, known: set | None) -> set:
         elif node.tag in FORMULA_TEXT and node.text:
             node.text = mapper.formula(node.text)
             done.add(node)
+        elif node.tag == C + "formatCode" and node.text:
+            node.text = mapper.number_format(node.text)
         _attributes(node, mapper, unknown, part)
 
     for key in order:
@@ -1144,7 +1259,9 @@ def _anonymize_tree(root, mapper: Mapper, part: str, known: set | None) -> set:
 
 STYLES_PARTS = re.compile(r"^word/(?:glossary/)?(?:styles|stylesWithEffects)\.xml$")
 STYLE_REFS = frozenset(W + t for t in (
-    "pStyle", "rStyle", "tblStyle", "basedOn", "next", "link", "numStyleLink", "styleLink"))
+    "pStyle", "rStyle", "tblStyle", "basedOn", "next", "link", "numStyleLink", "styleLink",
+    # the settings' defaults, and a building block's own style
+    "clickAndTypeStyle", "defaultTableStyle", "style"))
 ON = ("1", "true", "on")
 
 
@@ -1243,6 +1360,23 @@ def text_attribute(node, name: str) -> bool:
     return name in ("name", "descr", "title") and CNVPR.search(node.tag) is not None
 
 
+def taken_out(tag: str, name: str) -> bool:
+    """An attribute the copies do not have: an encoded copy of the shape it is
+    on, or the password of a protected document."""
+    return (name == O + "gfxdata" or (name in SHAPE_COPIES and tag.startswith(V))
+            or (name in PASSWORD_ATTRS and tag in PROTECTIONS))
+
+
+def person_attribute(tag: str, name: str) -> bool:
+    """An author, or who reacted to a comment (written with a prefix or not)."""
+    return name in AUTHOR_ATTRS or (tag.startswith(CR) and _local(name) == "userName")
+
+
+def date_attribute(tag: str, name: str) -> bool:
+    """The date of a revision, a comment or a reaction to one."""
+    return name in DATE_ATTRS or (tag.startswith(CR) and _local(name) == "dateUtc")
+
+
 def _attributes(node, mapper: Mapper, unknown: bool, part: str) -> None:
     if node.tag in DATA_BINDINGS:
         xpath, mappings = mapper.binding(node.get(W + "xpath"), node.get(W + "prefixMappings"))
@@ -1257,23 +1391,28 @@ def _attributes(node, mapper: Mapper, unknown: bool, part: str) -> None:
     elif node.tag in STYLE_REFS and node.get(W + "val") in mapper.custom_styles:
         node.set(W + "val", mapper.text(node.get(W + "val")))
     elif (node.tag in (W + "name", W + "aliases") and parent is not None
-          and parent.tag == W + "style" and parent.get(W + "customStyle") in ON
-          and node.get(W + "val")):
+          and parent.tag == W + "style" and node.get(W + "val")
+          # an alias is the user's own, also on a built-in style
+          and (node.tag == W + "aliases" or parent.get(W + "customStyle") in ON)):
         node.set(W + "val", mapper.text(node.get(W + "val")))
     author = node.get(W + "author")
     for name, value in node.attrib.items():
-        if name in AUTHOR_ATTRS:
+        if taken_out(node.tag, name):
+            del node.attrib[name]
+        elif person_attribute(node.tag, name):
             node.set(name, mapper.person(value))
         elif name in INITIALS_ATTRS:
             node.set(name, mapper.initials(value, author))
-        elif name in DATE_ATTRS:
+        elif date_attribute(node.tag, name):
             node.set(name, mapper.date(value))
         elif node.tag == REL + "Relationship" and name == "Target":
-            if node.get("TargetMode") == "External":
+            if external(node, value):
                 node.set(name, mapper.target(value))
-        elif ((name == "id" and node.tag in VML_SHAPES) or name in SHAPE_REFERENCES) \
+        elif ((name in SHAPE_IDS and node.tag in VML_SHAPES) or name in SHAPE_REFERENCES) \
                 and not GENERATED_ID.match(value):
             node.set(name, mapper.text(value))
+        elif name in PARTIAL_ATTRS and not (unknown or user_attribute(node.tag, name)):
+            node.set(name, PARTIAL_ATTRS[name][0](mapper, value))
         elif name in HREF_ATTRS or name in HREF_ATTRS_ON.get(node.tag, ()):
             node.set(name, mapper.target(value))
         elif uri_attribute(node.tag, name):
@@ -1281,7 +1420,7 @@ def _attributes(node, mapper: Mapper, unknown: bool, part: str) -> None:
                 node.set(name, mapper.namespace(value))
         elif text_attribute(node, name):
             node.set(name, mapper.instruction(value) if name == W + "instr"
-                     else mapper.text(value))
+                     else mapper.text(value, KEPT_SYNTAX.get(name)))
         elif ((unknown or user_attribute(node.tag, name))
               and not name.startswith(RESERVED_NAMESPACES)):
             node.set(name, mapper.text(value))
@@ -1317,10 +1456,24 @@ def _raw_user_attribute(element: str, name: str, custom: set[str]) -> bool:
     return ":" in owner and owner.partition(":")[0] in custom
 
 
+def _by_local(table: dict[str, set[str]]) -> dict[str, set[str]]:
+    """A table by element, with local names: elements of two namespaces that
+    share a name (a custom property, a web add-in's) share their attributes."""
+    out: dict[str, set[str]] = collections.defaultdict(set)
+    for element, attrs in table.items():
+        out[_local(element)] |= {_local(a) for a in attrs}
+    return dict(out)
+
+
 _TEXT_LOCALS = frozenset(_local(n) for n in TEXT_ATTRS)
-_TEXT_ON_LOCALS = {_local(e): {_local(a) for a in attrs} for e, attrs in TEXT_ATTRS_ON.items()}
+_TEXT_ON_LOCALS = _by_local(TEXT_ATTRS_ON)
+_KEPT_SYNTAX_LOCALS = {_local(n): syntax for n, syntax in KEPT_SYNTAX.items()}
+_PARTIAL_LOCALS = {_local(n): rules for n, rules in PARTIAL_ATTRS.items()}
 _HREF_LOCALS = frozenset(_local(n) for n in HREF_ATTRS)
-_HREF_ON_LOCALS = {_local(e): {_local(a) for a in attrs} for e, attrs in HREF_ATTRS_ON.items()}
+_HREF_ON_LOCALS = _by_local(HREF_ATTRS_ON)
+_SHAPE_COPY_LOCALS = frozenset(_local(n) for n in SHAPE_COPIES)
+_PASSWORD_LOCALS = frozenset(_local(n) for n in PASSWORD_ATTRS)
+_PROTECTION_LOCALS = frozenset(_local(t) for t in PROTECTIONS)
 _VML_LOCALS = frozenset(_local(t) for t in VML_SHAPES)
 _SHAPE_REFERENCE_LOCALS = frozenset(_local(n) for n in SHAPE_REFERENCES)
 _STYLE_REF_LOCALS = frozenset(_local(t) for t in STYLE_REFS)
@@ -1344,6 +1497,12 @@ def _raw_text(element: str, local: str, parent: tuple[str, dict] | None) -> bool
             or (element == "name" and local == "val" and parent is not None
                 and parent[0] in _NAMED_PARENT_LOCALS)
             or (element in ("docPr", "cNvPr") and local in ("name", "descr", "title")))
+
+
+def _raw_taken_out(element: str, local: str) -> bool:
+    """taken_out() for raw markup, by local names."""
+    return (local in _SHAPE_COPY_LOCALS
+            or (local in _PASSWORD_LOCALS and element in _PROTECTION_LOCALS))
 
 
 def _raw_tag(markup: str) -> tuple[str, dict[str, str]]:
@@ -1444,8 +1603,8 @@ def _lexical(data: bytes, mapper: Mapper) -> bytes:
             xpath, mappings = (values.get(k) for k in ("xpath", "prefixMappings"))
             bound = dict(zip(("xpath", "prefixMappings"), mapper.binding(
                 xpath and html.unescape(xpath), mappings and html.unescape(mappings))))
-        style_name = (element in ("name", "aliases") and parent is not None
-                      and parent[0] == "style" and parent[1].get("customStyle") in ON)
+        style_name = parent is not None and parent[0] == "style" and (
+            element == "aliases" or (element == "name" and parent[1].get("customStyle") in ON))
 
         def attribute(match):
             space, name, quoted = match.groups()
@@ -1460,20 +1619,28 @@ def _lexical(data: bytes, mapper: Mapper) -> bytes:
                 inner = target(inner)
             elif _raw_user_attribute(raw, name, custom):
                 inner = chars(inner)
-            elif local == "author":
+            elif _raw_taken_out(element, local):
+                return ""
+            elif local in ("author", "userName"):
                 inner = mapper.person(inner)
             elif local == "initials":
                 inner = mapper.initials(inner)
             elif local in ("date", "dateUtc", "fullDate"):
                 inner = mapper.date(inner)
             elif element == "Relationship" and local == "Target":
-                if values.get("TargetMode") != "External":
+                if values.get("TargetMode") != "External" and not inner.startswith("#"):
                     return match.group(0)
                 inner = target(inner)
-            elif (local == "id" and element in _VML_LOCALS) or local in _SHAPE_REFERENCE_LOCALS:
+            elif (local in SHAPE_IDS and element in _VML_LOCALS) or local in _SHAPE_REFERENCE_LOCALS:
                 if GENERATED_ID.match(html.unescape(inner)):
                     return match.group(0)
                 inner = chars(inner)
+            elif local in _PARTIAL_LOCALS:
+                plain = html.unescape(inner)
+                masked = _PARTIAL_LOCALS[local][0](mapper, plain)
+                if masked == plain:
+                    return match.group(0)
+                inner = _escape(masked, quoted[0])
             elif local in _HREF_LOCALS:
                 inner = target(inner)
             elif element == "lvlText" and local == "val":
@@ -1484,7 +1651,7 @@ def _lexical(data: bytes, mapper: Mapper) -> bytes:
                     return match.group(0)
                 inner = chars(inner)
             elif _raw_text(element, local, parent) or (style_name and local == "val"):
-                inner = chars(inner)
+                inner = chars(inner, _KEPT_SYNTAX_LOCALS.get(local))
             else:
                 return match.group(0)
             return f"{space}{name}={quoted[0]}{inner}{quoted[0]}"
@@ -1724,6 +1891,9 @@ def _anonymize_package(source: Path, output: Path, mapper: Mapper,
             data = parts.get(name, b"")
             if info.is_dir():
                 pass
+            elif _svg(name, defaults, overrides):
+                data = placeholder("picture.svg") or b""
+                result.placeholders.append(name)
             elif _is_xml(name, defaults, overrides):
                 try:
                     root = fromstring(data)
@@ -1954,7 +2124,11 @@ STRUCTURE = frozenset((
     ("brkBinSub", "val"), ("idmap", "ext"), ("shapedefaults", "ext"),
     ("shapelayout", "ext"), ("docGrid", "type"), ("pitch", "val"),
     ("font", "typeface"), ("latin", "typeface"), ("ea", "typeface"), ("cs", "typeface"),
-    ("font", "name"), ("altName", "val"),
+    ("font", "name"), ("altName", "val"), ("compatSetting", "name"), ("compatSetting", "uri"),
+    ("noLineBreaksBefore", "val"), ("noLineBreaksAfter", "val"), ("numFmt", "format"),
+    ("checkedState", "font"), ("uncheckedState", "font"), ("presenceInfo", "providerId"),
+    ("fill", "method"), ("if", "axis"), ("if", "ptType"), ("param", "val"),
+    ("dataModelExt", "minVer"),
 ))
 
 
@@ -1965,7 +2139,8 @@ STRUCTURE = frozenset((
 STRUCTURE_ATTRS = frozenset((
     "space", "uri", "itemID", "storeItemID", "eqn", "typeface",
     "hint", "type", "ext", "style", "inset", "path", "modelId", "lang", "namespaceuri",
-    "Ignorable", "ShapeID", "shapeid", "idref", "spid", "ID"))
+    "Ignorable", "ShapeID", "shapeid", "idref", "spid", "ID",
+    "color2", "colors", "mods", "wrapcoords"))
 STRUCTURE_ELEMENTS = frozenset(("lang", "themeFontLang", "rFonts", "lvlText", "font", "altName",
                                 "docPartGallery", "mathFont", "lid", "sym", "dateFormat"))
 
@@ -2027,6 +2202,33 @@ def _binding_words(xpath: str | None, mappings: str | None,
     return found, kept
 
 
+_GUID = re.compile(r"\{?[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}?")
+_ADDRESS = re.compile(r"\w@\w|\b[A-Za-z]:[\\/]|\\\\|://|<")
+_ENCODED = re.compile(r"[A-Za-z0-9+/=\s]{48,}")
+_LETTERS = re.compile(r"(?<!\S)[^\s\d]*[^\W\d_]{2}")
+#: Added to the place of a value the scan reports by its form alone.
+KEPT_VALUE = " (kept, no rule)"
+
+
+def _like_content(value: str, replacements: set[str] | frozenset[str]) -> bool:
+    """Whether a kept value reads like something a person or a tool wrote and
+    not like a name or number of the format: an address, a path, markup,
+    encoded data, letters beyond ASCII, or two words. A value whose words were
+    all drawn in this run has been replaced.
+
+    The other checks look for words of the text in places this module knows,
+    and the rules replace the same places: this one reads the places neither
+    knows about."""
+    if len(value) < 4 or _GUID.fullmatch(value):
+        return False
+    if not (_ADDRESS.search(value) or _ENCODED.fullmatch(value)
+            or any(ord(c) > 127 and c.isalpha() for c in value)
+            or len(_LETTERS.findall(value)) >= 2):
+        return False
+    return any(token not in replacements for token in _tokens(URL_SCHEME.sub("", value, count=1))
+               if any(c.isalpha() for c in token))
+
+
 def _field_arguments(value: str) -> str:
     """Read field content independently from the replacement pattern.
 
@@ -2038,18 +2240,21 @@ def _field_arguments(value: str) -> str:
     return re.sub(r"\b(?:https?|mailto|ftp|file):", " ", value)
 
 
-def _replaced(node, attr: str, value: str) -> str | None:
+def _replaced(node, attr: str, value: str, unknown: bool) -> str | None:
     """The part of an attribute's value that anonymize replaces word by word
     wherever it occurs, or None: an external address (a hyperlink on a VML
     shape, a relationship's external target), a custom namespace URI or a
     schema location, each but for the scheme the replacement keeps
     (Mapper.target); an attribute replaced as text (text_attribute), but for
-    a field instruction's syntax; an attribute in a firm's namespace, and the
-    values of custom XML markup and smart tags."""
+    a field instruction's syntax; the name inside other syntax
+    (PARTIAL_ATTRS); an attribute in a firm's namespace, and the values of
+    custom XML markup and smart tags."""
     tag = node.tag
-    if (attr in HREF_ATTRS or (uri_attribute(tag, attr) and custom_namespace(value))
-            or (tag == REL + "Relationship" and attr == "Target"
-                and node.get("TargetMode") == "External")):
+    if attr in PARTIAL_ATTRS and not (unknown or user_attribute(tag, attr)):
+        return PARTIAL_ATTRS[attr][1](value)
+    if (attr in HREF_ATTRS or attr in HREF_ATTRS_ON.get(tag, ())
+            or (uri_attribute(tag, attr) and custom_namespace(value))
+            or (tag == REL + "Relationship" and attr == "Target" and external(node, value))):
         return URL_SCHEME.sub("", value, count=1)
     if text_attribute(node, attr):
         return _field_arguments(value) if attr == W + "instr" else value
@@ -2077,7 +2282,11 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
     names the format defines (``left``, ``auto``, ``Normal``), which a
     document's text may use too; there two consecutive words of the text are
     reported, so free text copied into an attribute this module does not
-    know is found and an enumeration is not. Hits in the kept structure
+    know is found and an enumeration is not. In a part it can parse, such a
+    value is also reported when it reads like content whose words are not in
+    the text (_like_content), once each, its place marked KEPT_VALUE. An
+    attribute that is always taken out (taken_out) is reported where it is
+    present: its words cannot be read. Hits in the kept structure
     listed in STRUCTURE, and in the prefixes and binding steps of standard
     namespaces, are counted, not reported. Each report names the file, part
     and element or attribute, never the words, so it can be shared.
@@ -2144,9 +2353,15 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                             found += single(URL_SCHEME.sub("", value, count=1))
                         elif _raw_user_attribute(element, key, custom):
                             found += single(value) + single(_local(key))
-                        elif local in _HREF_LOCALS or (local_element == "Relationship"
-                                                       and local == "Target"
-                                                       and values.get("TargetMode") == "External"):
+                        elif _raw_taken_out(local_element, local):  # type: ignore[arg-type]
+                            found += 1
+                        elif local in _PARTIAL_LOCALS:
+                            found += single(_PARTIAL_LOCALS[local][1](html.unescape(value)))
+                        elif (local in _HREF_LOCALS
+                              or local in _HREF_ON_LOCALS.get(local_element or "", ())
+                              or (local_element == "Relationship" and local == "Target"
+                                  and (values.get("TargetMode") == "External"
+                                       or value.startswith("#")))):
                             found += single(URL_SCHEME.sub("", value, count=1))
                         elif _raw_text(local_element, local,  # type: ignore[arg-type]
                                        markup_state.parent):
@@ -2184,12 +2399,15 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                 if node.tag in INSTRUCTION_TAGS and text:
                     # field types and switches are kept on purpose
                     text = _field_arguments(text)
+                quoted = node.tag == C + "formatCode"  # its codes are kept
+                if quoted:
+                    text = " ".join(FORMAT_LITERAL.findall(text or ""))
                 found = single(text) + single(node.tail)
                 if _custom_i4(node) and text:
                     digits = text.strip().lstrip("+-")
                     if digits in vocabulary and digits not in replacements:
                         hits[(index, name, label)] += 1
-                if found and _located(node.tag, None):
+                if found and not quoted and _located(node.tag, None):
                     structural += found
                 elif found:
                     hits[(index, name, label)] += found
@@ -2205,6 +2423,9 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                     if binding and attr in (W + "xpath", W + "prefixMappings"):
                         continue
                     local = etree.QName(attr).localname
+                    if taken_out(node.tag, attr):
+                        hits[(index, name, f"{label}/@{local}")] += 1
+                        continue
                     if attr in names:
                         # custom XML markup and smart tags: a firm's names are
                         # replaced, Office's kept
@@ -2214,7 +2435,7 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                         else:
                             structural += found
                         continue
-                    replaced = _replaced(node, attr, value)
+                    replaced = _replaced(node, attr, value, unknown)
                     if replaced is not None:
                         found = single(replaced)
                         if found:
@@ -2225,6 +2446,11 @@ def leak_scan(paths: Sequence[Path], vocabulary: set[str], phrases: set[tuple[st
                         structural += found
                     elif found:
                         hits[(index, name, f"{label}/@{local}")] += found
+                    elif (not unknown and not _located(node.tag, local)
+                          and not person_attribute(node.tag, attr)
+                          and not attr.startswith(RESERVED_NAMESPACES)
+                          and _like_content(value, replacements)):
+                        hits[(index, name, f"{label}/@{local}{KEPT_VALUE}")] += 1
     return ([{"file": i + 1, "part": part, "where": where, "words": n}
              for (i, part, where), n in sorted(hits.items())], structural)
 
@@ -2313,12 +2539,19 @@ class Report:
         elif self.bindings:
             lines.append(f"  data bindings kept: no change detected in node positions "
                          f"for {self.bindings} binding(s)")
-        if self.leaks:
-            lines.append("  words of the original text are still present in:")
-            for leak in self.leaks:
+        kept = [leak for leak in self.leaks if leak["where"].endswith(KEPT_VALUE)]
+        for heading, unit, leaks in (
+                ("words of the original text are still present in:", "word(s)",
+                 [leak for leak in self.leaks if leak not in kept]),
+                ("values that read like content were kept as they are, for want of a rule, in:",
+                 "value(s)", kept)):
+            if leaks:
+                lines.append(f"  {heading}")
+            for leak in leaks:
+                where = leak["where"].removesuffix(KEPT_VALUE)
                 lines.append(f"    {self.outputs[leak['file'] - 1].name} {leak['part']} "
-                             f"{leak['where']}: {leak['words']} word(s)")
-        else:
+                             f"{where}: {leak['words']} {unit}")
+        if not self.leaks:
             lines.append("  no residual words detected by the scan")
         lines.append("Sensitive data may remain in hidden fields, metadata and part names. "
                      "Use a synthetic example for public reports.")
