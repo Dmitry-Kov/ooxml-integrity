@@ -100,9 +100,14 @@ identical comments still leaves a finding visible if both vanish. The key
 also includes the rule's severity before project overrides. Exact counts
 stay out of the key. A drop from 2 to 1 can match a drop from 200 to 199, but
 neither matches a drop to zero. Use an expectation when the count matters.
-A backup copy of a text box is a warning both when it was reworded and when it
-is gone, so after 0.15.0 the key of a lost backup in a header, footer or note
-ends in `change=missing`.
+After 0.15.0 the key of a header, footer or note that is gone ends in
+`change=missing`, also for the backup copy of a text box. An entry that accepted
+a rewording does not hide a later loss.
+
+`FID003` has no amount in its key below a tenth of the text. From there on, after
+0.15.0, the key names the tenths that are gone: accepting a loss of 8% accepts
+neither 12% nor 90%. If the loss moves to another tenth, up or down, the
+finding returns.
 
 For `FID018`, the key of a revision that is gone is the one 0.15.0 wrote. When
 something is left of it, that text and its place are part of the key. Accepting
@@ -225,7 +230,7 @@ expectation usually names carry these:
 
 | code | `extra` keys | values |
 | --- | --- | --- |
-| `FID001`, `FID002` | `tag`, `before`, `after` | `tag` is the counted element: `commentReference`, `footnoteReference`, `endnoteReference` and `sectPr` (both 0.10.0), `ins`, `del`, `sdt`, `drawing`, `tbl`, `hyperlink`, `pStyle`, `rStyle`, `numPr`, `tblHeader`; the counts are numbers |
+| `FID001`, `FID002` | `tag`, `before`, `after` | `tag` is the counted element: `commentReference`, `footnoteReference`, `endnoteReference` and `sectPr` (both 0.10.0), `ins`, `del`, `moveFromRangeStart` for a tracked move (unreleased), `sdt`, `drawing`, `tbl`, `hyperlink`, `pStyle`, `rStyle`, `numPr`, `tblHeader`; the counts are numbers |
 | `FID003` | `before`, `after`, `tracked_deleted` | main-document text lengths in characters; `tracked_deleted`, when present, the text the edit kept as new tracked deletions |
 | `FID004`-`FID006` | `body`, `author`, `lost`, `in_source` | `body` is the comment, footnote or endnote text, whitespace-normalised; for notes also `change` (unreleased), as for `FID007`, in a backup copy of a text box too |
 | `FID007` | `story_kind`, `variant`, `body`, `change`, `lost`, `in_source` | `header` or `footer`; `default`, `first` or `even`; `change` (unreleased) is `changed` for a rewording, a WARN, and `missing` for a loss, an ERROR |

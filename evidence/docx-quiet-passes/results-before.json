@@ -1,0 +1,167 @@
+{
+ "captures": {
+  "completed_control": {
+   "attempts": 60,
+   "default_error": 6,
+   "default_warn": 14,
+   "distinct_outputs": 30,
+   "planned_error": 0,
+   "planned_warn": 0
+  },
+  "completed_preserved_external": {
+   "attempts": 477,
+   "default_error": 56,
+   "default_warn": 116,
+   "distinct_outputs": 296,
+   "planned_error": 12,
+   "planned_warn": 12
+  },
+  "damaged": {
+   "attempts": 69,
+   "default_error": 57,
+   "default_warn": 61,
+   "distinct_outputs": 39,
+   "planned_error": 67,
+   "planned_warn": 69
+  },
+  "incomplete_preserved": {
+   "attempts": 30,
+   "default_error": 4,
+   "default_warn": 8,
+   "distinct_outputs": 13,
+   "planned_error": 22,
+   "planned_warn": 26
+  }
+ },
+ "checker": "0.15.0",
+ "public": {
+  "cases": {
+   "a word changed in a header or footer": {
+    "FID007 warn": 113,
+    "documents": 114,
+    "with an error": 0
+   },
+   "itself": {
+    "documents": 1840,
+    "with an error": 0
+   },
+   "moves accepted": {
+    "FID001 error": 1,
+    "FID001 warn": 1,
+    "FID003 error": 10,
+    "FID016 warn": 1,
+    "documents": 10,
+    "with an error": 10
+   },
+   "moves rejected": {
+    "FID001 error": 1,
+    "FID001 warn": 1,
+    "FID003 error": 9,
+    "FID016 warn": 1,
+    "documents": 10,
+    "with an error": 10
+   },
+   "one header in every section": {
+    "FID007 error": 6,
+    "FID007 warn": 6,
+    "FID008 error": 1,
+    "FID008 warn": 2,
+    "documents": 12,
+    "with an error": 6
+   },
+   "saved by python-docx": {
+    "documents": 1816,
+    "with an error": 0
+   }
+  },
+  "documents": 1887,
+  "moves": {
+   "TC-table-DnD-move.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "TC-table-Separate-Move.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "TC-table-rowDND-front.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "TC-table-rowDND.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "Tika-792.docx": {
+    "moves accepted": [
+     "FID001 error",
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID001 error"
+    ]
+   },
+   "tdf104797.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "tdf123460.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "tdf149711.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   },
+   "tdf150166.docx": {
+    "moves accepted": [
+     "FID001 warn",
+     "FID003 error",
+     "FID016 warn"
+    ],
+    "moves rejected": [
+     "FID001 warn",
+     "FID003 error",
+     "FID016 warn"
+    ]
+   },
+   "tdf165933.docx": {
+    "moves accepted": [
+     "FID003 error"
+    ],
+    "moves rejected": [
+     "FID003 error"
+    ]
+   }
+  },
+  "unreadable": 47
+ }
+}

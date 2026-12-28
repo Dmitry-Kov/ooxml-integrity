@@ -13,7 +13,7 @@ import functools
 import itertools
 import posixpath
 import re
-from collections.abc import Iterator
+from collections.abc import Container, Iterator
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Any, NamedTuple
@@ -78,6 +78,8 @@ TRACKED: tuple[tuple[str, str, Severity], ...] = (
     ("endnoteReference", "endnote references", ERROR),
     ("ins", "tracked insertions", ERROR),
     ("del", "tracked deletions", ERROR),
+    # One range for each move, however many w:moveFrom hold its text.
+    ("moveFromRangeStart", "tracked moves", ERROR),
     ("sdt", "content controls", ERROR),
     ("drawing", "images and charts", ERROR),
     ("tbl", "tables", ERROR),
@@ -653,7 +655,8 @@ def _by_content(items: list[_Text]) -> list[int]:
 
 def _unmatched(source: list[_Text], edited: list[_Text], *,
                review_losses: list[_ReviewLoss] | None = None,
-               reworded: collections.Counter | None = None) -> collections.Counter:
+               reworded: collections.Counter | None = None,
+               not_new: Container = ()) -> collections.Counter:
     """Current texts of source items that no edited item accounts for.
 
     An item is kept when an edited item has the same current text. A source
@@ -670,7 +673,8 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
     separately checks the revision record of unique current-text matches.
 
     `reworded`, when given, receives how many of the returned items still stand
-    in the edited file with their text changed (see `_reworded`).
+    in the edited file with their text changed (see `_reworded`). An edited
+    item whose current text is in `not_new` is no rewording of another one.
     """
     source = [source[n] for n in _by_content(source)]
     edited = [edited[n] for n in _by_content(edited)]
@@ -679,6 +683,7 @@ def _unmatched(source: list[_Text], edited: list[_Text], *,
     lost = collections.Counter(item[0] for i, item in enumerate(source) if i not in assignment.edited_of)
     if reworded is not None and lost:
         def compare_texts(left, right):
+            right = [j for j in right if edited[j][0] not in not_new]
             found = _reworded_pairs([source[i] for i in left], [edited[j] for j in right])
             # Equal source items share one answer, however many there are.
             answers = {id(alike): alike for alike in found.values()}
@@ -1359,9 +1364,12 @@ def _body_counts(root) -> _BodyCounts:
         return _BodyCounts({}, 0, 0, {})
     counts = {tag: _count(root, tag) for tag, _, _ in TRACKED}
     # FID003 measures characters in w:t and w:delText; tabs, breaks and
-    # symbols belong to the paragraph comparison.
-    text = sum(len(t.text or "") for t in root.iter(W + "t"))
-    deleted = sum(len(t.text or "") for t in root.iter(W + "delText"))
+    # symbols belong to the paragraph comparison. A tracked move holds its
+    # text twice. It counts once, in w:moveTo, where it stands now; the copy
+    # in w:moveFrom, which some tools write as deleted text, is not text kept.
+    left_behind = {t for moved in root.iter(W + "moveFrom") for t in moved.iter(W + "t", W + "delText")}
+    text, deleted = (sum(len(t.text or "") for t in root.iter(W + tag) if t not in left_behind)
+                     for tag in ("t", "delText"))
     signatures = {tag: _revision_text_signature(root, tag) for tag in ("ins", "del")}
     return _BodyCounts(counts, text, deleted, signatures)
 
@@ -1598,9 +1606,12 @@ def _story_losses(source: _StoryView, edited: _StoryView) -> list[Finding]:
     reworded: collections.Counter = collections.Counter()
     review_losses: list[_ReviewLoss] = []
     for slot in sorted({identity[:2] for identity, _, _ in source.texts}):
-        unmatched.update(_unmatched([s for s in source.texts if s[0][:2] == slot],
-                                    [e for e in edited.texts if e[0][:2] == slot],
-                                    review_losses=review_losses, reworded=reworded))
+        shown = [s for s in source.texts if s[0][:2] == slot]
+        # A header the source already shows in another section is no rewording
+        # of this one: it stands in the place of the header that is lost.
+        unmatched.update(_unmatched(shown, [e for e in edited.texts if e[0][:2] == slot],
+                                    review_losses=review_losses, reworded=reworded,
+                                    not_new={s[0] for s in shown}))
     in_source = collections.Counter(
         identity for identity, _, _ in source.texts)
     for (kind, variant, body), n in in_source.items():

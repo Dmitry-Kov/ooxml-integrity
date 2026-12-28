@@ -55,6 +55,14 @@
   the words beside its new place are new.
   The order of the notes in the file does not affect the result, also
   when some notes were edited with tracking and others without.
+- The comparison no longer passes over [four kinds of loss](evidence/docx-quiet-passes/README.md).
+  Accepting or rejecting someone's pending tracked move is an ERROR (`FID001`)
+  in a text of any length. A tracked move no longer makes up for text
+  that is gone, since `FID003` counts its text once. A section that shows another
+  section's header is a loss and not a rewording. A baseline entry for a small
+  text loss, or one 0.15.0 wrote for a reworded header or note, no longer hides a
+  larger loss. Some baseline entries
+  [have to be recorded again](docs/compatibility.md#unreleased-changes-since-0150).
 - `FID018` also reports a pending revision that [holds other text or stands in
   another place](evidence/docx-revision-places/README.md) while the visible text
   stayed the same: a replaced digit, `12` and `3` that became `1` and `23`, or a

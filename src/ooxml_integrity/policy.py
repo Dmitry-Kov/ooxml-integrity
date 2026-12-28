@@ -412,6 +412,13 @@ def fingerprint(file: str, f: Finding) -> str:
                 stable = f"story={kind}/{variant}:body-sha256={digest}"
             elif body:
                 stable = f"body-sha256={digest}"
+    elif f.code == "FID003":
+        # An accepted loss accepts no larger one: the key names the tenths of
+        # the text that went. Below one tenth it is the key 0.15.0 wrote.
+        before, after = f.extra.get("before", 0), f.extra.get("after", 0) + f.extra.get("tracked_deleted", 0)
+        tenths = 10 * (before - after) // before if before else 0
+        if tenths > 0:
+            stable = f"lost-tenths={tenths}"
     elif f.code == "FID008":
         tag = f.extra.get("tag", "")
         kind = f.extra.get("story_kind", "")
@@ -495,11 +502,10 @@ def fingerprint(file: str, f: Finding) -> str:
         # must not absorb an error, even if policy maps both to one level.
         level = f.original_severity or f.severity
         fields.append(f"level={level.value}")
-    if (f.code in _BODY_LOSSES and f.extra.get("branch") == "fallback"
-            and f.extra.get("change") == "missing"):
-        # A backup copy is a warning whether it was reworded or lost, so the
-        # level cannot keep an accepted rewording from hiding a loss. Marking
-        # the loss leaves the key of a rewording as 0.15.0 wrote it.
+    if f.code in _BODY_LOSSES and f.extra.get("change") == "missing":
+        # 0.15.0 recorded a rewording with the key of a loss, and a backup copy
+        # is a warning in both cases. Marking the loss keeps such an entry
+        # from hiding it.
         fields.append("change=missing")
     return "::".join(_fingerprint_field(value) for value in fields)
 

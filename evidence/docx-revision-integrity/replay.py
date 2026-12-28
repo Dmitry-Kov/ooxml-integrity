@@ -13,20 +13,27 @@ HERE = Path(__file__).resolve().parent
 KIT = HERE.parent / "docx-redlines-320"
 
 
-def expected(row):
-    """Predict only the additions from independently recorded XML observations.
+def expected(row, moved_before=False):
+    """Predict only the changes from independently recorded XML observations.
 
     Each comparison here has at most one named move and one range per side.
     All bare deletions in this set have unprotected literal trailing spaces.
+    `moved_before` tells that the source has a tracked move. When its struck-out
+    side is gone, a later change reports the lost move as FID001 and no longer
+    counts that second copy of the text as lost (../docx-quiet-passes/README.md).
     """
+    findings = row["findings"].split()
     sides = row["moveFrom"], row["moveTo"]
     additions = ["TXT003/warn"] * int(row["bare_del"])
     additions += ["REV005/error" for side in sides if side.endswith("-missing")]
     if bool(sides[0]) != bool(sides[1]):
         additions.append("REV006/error")
+    if moved_before and not row["moveFrom"]:
+        additions.append("FID001/error")
+        findings = [f for f in findings if f != "FID003/error"]
     return dict(
         row,
-        findings=" ".join(sorted(row["findings"].split() + additions)),
+        findings=" ".join(sorted(findings + additions)),
         exit="1" if any(a.endswith("/error") for a in additions) else row["exit"],
     )
 
@@ -47,15 +54,20 @@ def check_outputs(probe, runs=None):
     for path in sorted(paths):
         engine, case = path.parent.name, path.stem
         row = index[engine, case]
-        result = probe["measure"](probe["original"](case), path)
-        probe["check_row"](expected(row), result)
+        original = probe["original"](case)
+        moved_before = any(r["kind"] == "moveFrom" for r in probe["inspect"](original)["ranges"])
+        result = probe["measure"](original, path)
+        probe["check_row"](expected(row, moved_before), result)
         counts = stats.setdefault(engine, Counter())
         counts["outputs"] += 1
         codes = {pair.split("/")[0] for pair in result["findings"].split()}
         hits = codes.intersection({"TXT003", "REV005", "REV006", "REV007"})
         counts.update(hits)
         counts["any"] += bool(hits)
-        counts["new_exit_1"] += row["exit"] == "0" and result["exit"] == 1
+        # Exits these four rules change, as redlines.json records them.
+        counts["new_exit_1"] += row["exit"] == "0" and result["exit"] == 1 and any(
+            a.endswith("/error") and a not in row["findings"].split() for a in result["findings"].split()
+            if a.split("/")[0] in hits)
     return stats
 
 
