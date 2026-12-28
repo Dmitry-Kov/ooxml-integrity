@@ -371,6 +371,18 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         number_error = str(e)
     number_tree = trees.get(number_part) if number_part is not None else None
     number_refs = sum(1 for _ in numbering_references(document)) if document is not None else 0
+    by_style, style_gap = 0, ""
+    if document is not None and not number_error and (
+            number_part is None or number_tree is not None and number_tree.tag == W + "numbering"):
+        try:
+            style_part = styles_part(parts, names=name_set, main=main)
+            style_tree = trees.get(style_part) if style_part is not None else None
+            if style_part is not None and (style_tree is None or style_tree.tag != W + "styles"):
+                raise ValueError(f"{style_part} could not be read as styles")
+            by_style = len(list_markers.lists_by_style(document, number_tree, style_tree))
+        except (ValueError, etree.XMLSyntaxError) as e:
+            style_gap = f"; lists that only a style names were not evaluated: {e}"
+    named = f" and {by_style} list(s) that only a style names" if by_style else ""
     if document is None:
         numbering = _item("docx.numbering", CoverageStatus.SKIPPED, gap)
     elif number_error:
@@ -393,23 +405,23 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             "not evaluated",
             number_refs,
         )
-    elif not number_refs:
+    elif not number_refs and not by_style:
         numbering = _item(
-            "docx.numbering", CoverageStatus.NOT_PRESENT,
-            "no numbered-list properties were present" if next(document.iter(W + "numPr"), None) is None else
-            "no numbered-list property names a list where Word reads it", 0,
+            "docx.numbering", CoverageStatus.SKIPPED if style_gap else CoverageStatus.NOT_PRESENT,
+            ("no numbered-list properties were present" if next(document.iter(W + "numPr"), None) is None else
+             "no numbered-list property names a list where Word reads it") + style_gap, 0,
         )
     elif number_tree is None:
         numbering = _item(
             "docx.numbering", CoverageStatus.CHECKED,
-            f"evaluated {number_refs} reference(s) against no definitions: "
-            "no numbering part is related",
-            number_refs,
+            f"evaluated {number_refs} reference(s){named} against no definitions: "
+            f"no numbering part is related{style_gap}",
+            number_refs + by_style,
         )
     else:
         numbering = _item(
             "docx.numbering", CoverageStatus.CHECKED,
-            f"evaluated {number_refs} numbered-list properties", number_refs,
+            f"evaluated {number_refs} numbered-list properties{named}{style_gap}", number_refs + by_style,
         )
     items.append(numbering)
     for kind, resolve_part, read_tree in (
@@ -766,8 +778,9 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             CoverageStatus.SKIPPED if problem else
             CoverageStatus.CHECKED if before.defined else CoverageStatus.NOT_PRESENT,
             problem or (
-                "source list markers were compared for characters escaped again; "
-                "other marker changes are not reported" if before.defined else
+                "source list markers were compared for characters escaped again and, in the main "
+                "text, for items that lost the one of their style; other marker changes are not "
+                "reported" if before.defined else
                 "the source defines no list markers"),
             len(before.defined),
         ))

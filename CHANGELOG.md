@@ -8,6 +8,12 @@
   joined or rewritten stays INFO, and so does one that was replaced by another subject.
   **With `--fail-on warn`, declare a removal you asked for:**
   `--expect "FID014:change=removed,before=..."`.
+- Lists that only a [paragraph style numbers](evidence/docx-style-lists/README.md) are
+  checked. `NUM001`-`NUM003` (ERROR) also follow the list a style names, so **an edited
+  file can fail the default gate** that passed before. The new `FID020` (WARN) names
+  items that no longer show the number or bullet of their style.
+- A comparison ends in `FID000` ERROR when the source defines list markers and its styles
+  cannot be read. Before, only the styles of the edited file mattered.
 
 ## 0.16.0 — 2026-12-28
 

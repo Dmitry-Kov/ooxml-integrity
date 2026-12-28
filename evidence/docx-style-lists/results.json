@@ -1,0 +1,330 @@
+{
+ "checker": "0.16.0",
+ "python": "3.12.16",
+ "saved outputs": {
+  "pairs": {
+   "producer corpus": 220,
+   "existing revisions": 30,
+   "saved editor outputs": 168,
+   "agent runs": 8,
+   "review-history benchmark": 636
+  },
+  "not compared": [
+   [
+    "producer corpus",
+    "multi-section-01--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-02--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-03--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-04--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-05--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "windows-multi-section-01--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "windows-multi-section-02--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "online-multi-section-01--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "online-multi-section-02--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "review-history benchmark",
+    "docxengine-1/K5-S1-comment",
+    "Namespace prefix w14 for paraId on p is not defined, line 7, column 121 (<string>, line 7)"
+   ],
+   [
+    "review-history benchmark",
+    "docxengine-2/K5-S1-comment",
+    "Namespace prefix w14 for paraId on p is not defined, line 7, column 121 (<string>, line 7)"
+   ]
+  ],
+  "with a finding": []
+ },
+ "public documents": {
+  "files": 1902,
+  "read": 1844,
+  "with such a list": 61,
+  "items": 447,
+  "check finds a list of a style undefined": [],
+  "saved by python-docx": 1807,
+  "saved by python-docx, with a finding": [],
+  "edits": {
+   "reworded": {
+    "files": 60,
+    "any finding above info": 4,
+    "found": 0,
+    "to look at": []
+   },
+   "removed": {
+    "files": 60,
+    "any finding above info": 60,
+    "found": 0,
+    "to look at": []
+   },
+   "followed": {
+    "files": 60,
+    "any finding above info": 4,
+    "found": 0,
+    "to look at": []
+   },
+   "reworded_and_followed": {
+    "files": 60,
+    "any finding above info": 4,
+    "found": 0,
+    "to look at": []
+   },
+   "swapped": {
+    "files": 45,
+    "any finding above info": 2,
+    "found": 0,
+    "to look at": []
+   },
+   "renumbered": {
+    "files": 61,
+    "any finding above info": 4,
+    "found": 0,
+    "to look at": []
+   },
+   "own_lists": {
+    "files": 61,
+    "any finding above info": 4,
+    "found": 0,
+    "to look at": []
+   },
+   "renamed": {
+    "files": 60,
+    "any finding above info": 4,
+    "found": 0,
+    "to look at": []
+   },
+   "restyled_tracked": {
+    "files": 56,
+    "any finding above info": 2,
+    "found": 0,
+    "to look at": []
+   },
+   "definition_gone": {
+    "files": 61,
+    "any finding above info": 61,
+    "found": 61,
+    "to look at": []
+   },
+   "abstract_gone": {
+    "files": 61,
+    "any finding above info": 61,
+    "found": 61,
+    "to look at": []
+   },
+   "part_unrelated": {
+    "files": 61,
+    "any finding above info": 61,
+    "found": 61,
+    "to look at": []
+   },
+   "forgotten": {
+    "files": 61,
+    "any finding above info": 61,
+    "found": 61,
+    "every item counted": 61,
+    "to look at": []
+   },
+   "restyled": {
+    "files": 56,
+    "any finding above info": 56,
+    "found": 56,
+    "names the item and no other": 56,
+    "to look at": []
+   },
+   "list_zero": {
+    "files": 60,
+    "any finding above info": 60,
+    "found": 60,
+    "names the item and no other": 60,
+    "to look at": []
+   },
+   "restyled_and_reworded": {
+    "files": 56,
+    "any finding above info": 55,
+    "found": 55,
+    "names the item and no other": 55,
+    "to look at": [
+     "2120112713.docx"
+    ]
+   },
+   "another_list": {
+    "files": 41,
+    "any finding above info": 18,
+    "found": 18,
+    "to look at": [
+     "OpenDoPE Specification v3 WD 2026 09 18.docx",
+     "rFonts.docx",
+     "themeFontLang.docx",
+     "NumberingImplicitNumId.docx",
+     "090716_Studentische_Arbeit_VWS.docx",
+     "2120112713.docx",
+     "WordOK.docx",
+     "special_styles.docx",
+     "tdf108493.docx",
+     "tdf133605.docx",
+     "tdf133605_2.docx",
+     "tdf135164_cancelledNumbering.docx",
+     "tdf149089.docx",
+     "tdf160518_allowHyphenationAtTrackBottom.docx",
+     "tdf160518_useWord2013TrackBottomHyphenation.docx",
+     "tdf95495.docx",
+     "tdf95848.docx",
+     "tdf154319-ToC_with_s_and_d.docx"
+    ]
+   }
+  }
+ },
+ "real documents": {
+  "files": 7,
+  "read": 7,
+  "with such a list": 1,
+  "items": 2,
+  "check finds a list of a style undefined": [],
+  "saved by python-docx": 6,
+  "saved by python-docx, with a finding": [],
+  "edits": {
+   "reworded": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "removed": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "followed": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "reworded_and_followed": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "swapped": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "renumbered": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "own_lists": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "renamed": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "restyled_tracked": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   },
+   "definition_gone": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "to look at": []
+   },
+   "abstract_gone": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "to look at": []
+   },
+   "part_unrelated": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "to look at": []
+   },
+   "forgotten": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "every item counted": 1,
+    "to look at": []
+   },
+   "restyled": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "names the item and no other": 1,
+    "to look at": []
+   },
+   "list_zero": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "names the item and no other": 1,
+    "to look at": []
+   },
+   "restyled_and_reworded": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 1,
+    "names the item and no other": 1,
+    "to look at": []
+   },
+   "another_list": {
+    "files": 1,
+    "any finding above info": 1,
+    "found": 0,
+    "to look at": []
+   }
+  }
+ },
+ "speed": {
+  "document": "fedramp_ssp_appx_a_moderate.docx",
+  "seconds, best of 7": 2.093
+ }
+}

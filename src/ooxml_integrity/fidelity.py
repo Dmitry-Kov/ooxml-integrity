@@ -21,7 +21,7 @@ from urllib.parse import unquote, urlsplit
 
 from lxml import etree
 
-from . import comment_anchors, list_markers, revision_borders
+from . import comment_anchors, list_items, list_markers, revision_borders
 from .assignment import Assignment
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
@@ -1399,8 +1399,11 @@ class _Snapshot:
     anchors: dict[comment_anchors.Comment, comment_anchors.Anchor]
 
 
-def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Snapshot:
-    """Read one bounded package, retain only the fidelity facts, then release it."""
+def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits, *,
+              list_items: bool = False) -> _Snapshot:
+    """Read one bounded package, retain only the fidelity facts, then release it.
+
+    `list_items`: the source has list items to look for, see `list_markers.read`."""
     pkg: LoadedPackage | None = None
     comments_root = None
     if isinstance(path, LoadedPackage):
@@ -1533,7 +1536,10 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             references.read(story, notes)
             shown_in[note_part] = list(list_markers.noted(raw_doc, raw_notes, story[:-1]))
     markers = list_markers.read(parts, cached_trees, names=names, main=main,
-                                stories=itertools.chain.from_iterable(shown_in.values()))
+                                stories=itertools.chain.from_iterable(shown_in.values()),
+                                # Without mc:AlternateContent both read the same paragraphs.
+                                texts=[p.current for p in paragraphs["document"]] if fallback is None else None,
+                                items=list_items)
     return _Snapshot(
         _body_counts(doc), _body_counts(fallback), bodies, fallback_bodies, authors,
         stories,
@@ -1729,7 +1735,7 @@ def compare(source: PackageSource | LoadedPackage,
     `extra["surface"]`, beside those of the rest of the comparison.
     """
     source_snapshot = _snapshot(source, limits)
-    edited_snapshot = _snapshot(edited, limits)
+    edited_snapshot = _snapshot(edited, limits, list_items=source_snapshot.markers.by_style)
     out = _construct_changes(source_snapshot.primary, edited_snapshot.primary)
     out.extend(_fallback_warning(f)
                for f in _construct_changes(source_snapshot.fallback, edited_snapshot.fallback)
@@ -1829,6 +1835,7 @@ def compare(source: PackageSource | LoadedPackage,
         source_snapshot.references, edited_snapshot.references,
     ))
     out.extend(list_markers.assess(source_snapshot.markers, edited_snapshot.markers))
+    out.extend(list_items.assess(source_snapshot.markers, edited_snapshot.markers))
     out.extend(assess_revision_text_views(
         source_snapshot.inline_revision_text, edited_snapshot.inline_revision_text,
         part=source_snapshot.main,

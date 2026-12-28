@@ -16,6 +16,22 @@ and baseline entries for it keep matching: a baseline written by 0.16.0 holds th
 removed paragraphs it saw, and goes on accepting them.
 [Cases and measurements](../evidence/docx-lost-paragraphs/README.md).
 
+`NUM001`–`NUM003` also report a list that only a paragraph style names, when the list is
+not defined and a paragraph with text uses the style. **This ERROR can fail the default
+gate on output that passed before.** There is one finding for each style and list, in
+the styles part. `--introduced` sets it aside if the source has the same mistake.
+
+New `FID020` WARN: list items that showed a number or bullet of their style in the source
+show none in the edited file. The default gate does not change; a job with
+`--fail-on warn` can stop. Declare a change you asked for with
+`--expect FID020:style=NAME`.
+
+A comparison now also fails, with `FID000`, when the source defines list markers and its
+styles cannot be read: they tell which paragraphs were list items. Coverage of
+`docx.numbering` counts the lists that styles name, so a document without any `w:numPr`
+in its text can be `checked` where it was `not-present`.
+[Cases and measurements](../evidence/docx-style-lists/README.md).
+
 ## Upgrading from 0.15.0 to 0.16.0
 
 `FID019` (ERROR when a comparison finds a list marker escaped a second time) can
