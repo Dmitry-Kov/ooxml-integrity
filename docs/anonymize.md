@@ -74,9 +74,9 @@ word by word:
 - **A second copy of a shape or an equation.** Next to a VML shape Word can
   store the same shape as an encoded ZIP file (`o:gfxdata`), with its name,
   alternative text, pictures, and a chart's data and workbook. An equation
-  picture can hold the equation as XML (`equationxml`). The VML shape stays,
-  but without the second copy it can look plainer, and a chart inside it can
-  be missing.
+  picture can hold the equation as XML (`equationxml`). The VML shape stays.
+  In [a check with Word for Mac](../evidence/anonymize-attributes/word-check/README.md)
+  such copies opened normally, with their shapes and charts in place.
 - **The password of a protected document**: its hash, salt and algorithm in
   `w:documentProtection` and `w:writeProtection`. The kind of protection and
   whether it is enforced stay, so the copy is protected without a password.
@@ -203,6 +203,9 @@ covers the attributes that are taken out and the check of kept values.
   - the program an embedded object belongs to (`ProgID`), the frame a link
     opens in, and relationship ids and types a tool invented.
 
+- The number a `LISTNUM` field shows can change, because the digits in its
+  arguments are replaced. Word can then list a numbering change that the
+  original does not have.
 - `.docx` only. A deck is not anonymized: replacing words changes the widths
   the layout checks measure. Strict Open XML is refused, as the checker does
   not read it either.

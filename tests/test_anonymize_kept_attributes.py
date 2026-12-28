@@ -294,6 +294,18 @@ def test_a_keyboard_shortcut_still_names_the_style_it_applies(tmp_path):
     assert f'wne:argValue="{argument(name)}"' in copy and "no base64" not in copy
 
 
+@PARSED_AND_RAW
+def test_a_former_list_number_stays_a_number(tmp_path, tail):
+    # Word compares it with the number it shows, and reports a change where they differ
+    numbers = ["1.", "4)", "(a)", "IV.", "2.3.1", "%1:3:0:.%2:12:4:)"]
+    copy = copy_of(tmp_path, "".join(
+        f'<w:p><w:pPr><w:numPr><w:numberingChange w:id="{i}" w:original="{n}"/></w:numPr></w:pPr></w:p>'
+        for i, n in enumerate([*numbers, f"{MARK} 7."])) + tail)
+    kept = re.findall(r'w:original="([^"]*)"', copy)
+    assert kept[:-1] == numbers
+    assert re.fullmatch(r"[A-Z][a-z]{7} 7\.", kept[-1]) and MARK not in kept[-1]
+
+
 def test_the_syntax_around_the_replaced_words_stays(tmp_path):
     copy = copy_of(
         tmp_path,

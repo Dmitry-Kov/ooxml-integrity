@@ -83,9 +83,9 @@ picture and one a signature line. None holds a reaction to a comment.
 
 - These are test documents of other projects. They do not show how often such
   values occur in confidential documents.
-- No copy was opened in Word or LibreOffice. That a shape's second copy and a
-  password can go rests on documents Word wrote without them. How a shape with a
-  chart inside looks without its second copy was not checked.
+- Sixteen copies were [opened in Word for Mac](word-check/README.md), none in
+  LibreOffice. The check led to one correction: former list numbers are kept. It
+  touches one public document and no pair here, and its row is the same.
 - The form of a reaction to a comment was not checked against a real file or the
   schema. Its names are covered with a prefix and without one.
 - The probe puts every attribute into the main document and covers one version of

@@ -260,8 +260,10 @@ TEXT_ATTRS = frozenset((
     "macro", WNE + "macroName", WNE + "menuHelp",
     XSI + "schemaLocation", XSI + "noNamespaceSchemaLocation",
 ))
-#: Syntax inside such a value: "%1:3:0:." names level 1, number 3, format 0.
-KEPT_SYNTAX = {W + "original": re.compile(r"%\d+:\d+:\d+:")}
+#: What stays of such a value: a former number, "4.", "(a)", "IV." or
+#: "%1:3:0:." (level 1, number 3, format 0). Word compares it with the number it
+#: shows now, and lists a change that is none when it differs.
+KEPT_SYNTAX = {W + "original": re.compile(r"\d+|(?<![^\W_])(?:[A-Za-z]|[ivxlcdm]+|[IVXLCDM]+)(?![^\W_])")}
 #: Addresses written on VML shapes and signature lines; and on one element:
 #: where a smart tag type's recognizer is found, the file a picture came
 #: from, the catalogue of a web add-in.
