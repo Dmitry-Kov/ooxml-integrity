@@ -20,6 +20,7 @@ from ooxml_integrity import fidelity
 from ooxml_integrity.fidelity import W, _StoryView, _story_losses, _text_fact, _unmatched
 from ooxml_integrity.policy import apply_baseline, make_baseline
 from ooxml_integrity.xmlutil import fromstring
+from test_header_footer_fidelity import _make, _story as story
 
 FOOTNOTES = "word/footnotes.xml"
 HEADER = "word/header1.xml"
@@ -122,6 +123,48 @@ def _slots(*texts):
 def test_every_lost_occurrence_must_be_reworded_to_warn(edited, expected):
     found = _story_losses(_slots("Draft 7", "Draft 7"), _slots(*edited))
     assert [(f.severity.value, f.extra["lost"]) for f in found] == expected
+
+
+ALPHA, BETA, GAMMA = (f"Client {name} confidential offer" for name in ("Alpha", "Beta", "Gamma"))
+
+
+@pytest.mark.parametrize(("source", "edited", "expected"), [
+    # The section of one client shows the header of another one.
+    ((ALPHA, BETA), (BETA, BETA), [(ALPHA, "error")]),
+    ((ALPHA, BETA, GAMMA), (BETA, BETA, BETA), [(ALPHA, "error"), (GAMMA, "error")]),
+    ((ALPHA, ALPHA, BETA), (ALPHA, BETA, BETA), [(ALPHA, "error")]),
+    # A header with new words is a rewording, also beside one that was swapped.
+    ((ALPHA, BETA), (ALPHA.replace("offer", "draft"), BETA), [(ALPHA, "warn")]),
+    ((ALPHA, BETA), (ALPHA.replace("offer", "draft"), BETA.replace("offer", "draft")),
+     [(ALPHA, "warn"), (BETA, "warn")]),
+    ((ALPHA, BETA), ("Client Delta confidential offer",) * 2, [(ALPHA, "warn"), (BETA, "warn")]),
+    ((ALPHA, BETA, GAMMA), (ALPHA.replace("offer", "draft Alpha"), GAMMA, GAMMA),
+     [(ALPHA, "warn"), (BETA, "error")]),
+])
+def test_another_sections_header_is_no_rewording(source, edited, expected):
+    found = _story_losses(_slots(*source), _slots(*edited))
+    assert sorted((f.extra["body"], f.severity.value) for f in found) == expected
+    assert all(f.extra["change"] == {"warn": "changed", "error": "missing"}[f.severity.value] for f in found)
+
+
+def test_a_section_with_another_sections_header_fails_the_default_gate(base_docx, tmp_path):
+    def two_sections(name, first, second, texts=(ALPHA, BETA)):
+        return _make(base_docx, tmp_path / name,
+                     [[("header", "default", first)], [("header", "default", second)]],
+                     {f"rIdH{n}": ("header", f"headerH{n}.xml", story("header", text))
+                      for n, text in enumerate(texts, 1)})
+    source = two_sections("source.docx", "rIdH1", "rIdH2")
+    gate = ("--against", str(source), "--introduced", "--no-config")
+    swapped = two_sections("swapped.docx", "rIdH2", "rIdH2")
+    assert run_cli("check", str(swapped), *gate).returncode == 1
+    reworded = two_sections("reworded.docx", "rIdH1", "rIdH2", (ALPHA.replace("offer", "draft"), BETA))
+    assert run_cli("check", str(reworded), *gate).returncode == 0
+
+
+def test_a_note_can_be_reworded_to_what_another_one_says():
+    # one note is not shown in place of another one, as a header is
+    assert _reworded(["See Smith 2019, page 4", "See Smith 2019, page 5"],
+                     ["See Smith 2019, page 5", "See Smith 2019, page 5"])[1] == {"See Smith 2019, page 4": 1}
 
 
 def _notes(*texts):

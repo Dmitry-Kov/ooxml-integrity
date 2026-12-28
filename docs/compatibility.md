@@ -29,6 +29,18 @@ an edit no longer matches, because the key holds the severity: with
 `--fail-on warn`, review the finding and record it again.
 [Cases and measurements](../evidence/docx-story-rewording/README.md).
 
+Accepting or rejecting a pending tracked move in the main text now always fails
+the default gate (`FID001` ERROR with the tag `moveFromRangeStart`). Declare a
+requested one with `--expect FID001:tag=moveFromRangeStart`. In a header or footer
+it already failed with `FID007`; `FID008` with the same tag now comes with it. A new
+tracked move in the main text adds one `FID002` INFO.
+`FID003` counts moved text once, so it can appear where a move used to make up for
+lost text, and disappears where a move was accepted and nothing was lost.
+**Baseline v4 entries to record again:** those 0.15.0 wrote for a lost or reworded
+header, footer or note (`FID005`–`FID007`), and those for a text loss (`FID003`) of a
+tenth or more. Each such finding returns once.
+[Cases and measurements](../evidence/docx-quiet-passes/README.md).
+
 `FID018` now also fails when a pending revision holds other text, lost a space
 between two words or stands in another place, and the visible text stayed the
 same. A baseline v4 entry 0.15.0 recorded for a revision that is gone still
