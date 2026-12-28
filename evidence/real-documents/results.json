@@ -1,0 +1,957 @@
+{
+ "checker": "0.16.0",
+ "python": "3.12.16",
+ "summary": {
+  "requested: one word": {
+   "documents": 6,
+   "error": 0,
+   "warn or error": 0
+  },
+  "requested: one word, tracked": {
+   "documents": 6,
+   "error": 0,
+   "warn or error": 0
+  },
+  "requested: paragraph added": {
+   "documents": 6,
+   "error": 0,
+   "warn or error": 0
+  },
+  "requested: heading reworded": {
+   "documents": 5,
+   "error": 0,
+   "warn or error": 0
+  },
+  "requested: text control filled": {
+   "documents": 2,
+   "error": 0,
+   "warn or error": 0
+  },
+  "requested: header or footer reworded": {
+   "documents": 5,
+   "error": 0,
+   "warn or error": 5
+  },
+  "requested: opened and saved by python-docx": {
+   "documents": 6,
+   "error": 0,
+   "warn or error": 0
+  },
+  "losses: footnote reference": {
+   "documents": 2,
+   "error": 2,
+   "warn or error": 2
+  },
+  "losses: content control unwrapped": {
+   "documents": 5,
+   "error": 5,
+   "warn or error": 5
+  },
+  "losses: picture": {
+   "documents": 5,
+   "error": 5,
+   "warn or error": 5
+  },
+  "losses: table": {
+   "documents": 6,
+   "error": 6,
+   "warn or error": 6
+  },
+  "losses: hyperlink unwrapped": {
+   "documents": 5,
+   "error": 1,
+   "warn or error": 5
+  },
+  "losses: bookmark a field points at": {
+   "documents": 0,
+   "error": 0,
+   "warn or error": 0
+  },
+  "losses: header of a section": {
+   "documents": 5,
+   "error": 5,
+   "warn or error": 5
+  },
+  "losses: list definition": {
+   "documents": 5,
+   "error": 5,
+   "warn or error": 5
+  },
+  "losses: clause of 200 characters or more": {
+   "documents": 6,
+   "error": 0,
+   "warn or error": 0
+  }
+ },
+ "documents": [
+  {
+   "file": "fedramp_sar.docx",
+   "sha256": "8bfddb9d35a23341131dcdee7052478efc102f78f0feaad115ffd0833b68964b",
+   "bytes": 654526,
+   "paragraphs": 670,
+   "characters": 45011,
+   "by itself": [],
+   "requested": {
+    "one word": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.1
+    },
+    "one word, tracked": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID002",
+      "FID012",
+      "FID014"
+     ],
+     "seconds": 0.1
+    },
+    "paragraph added": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.1
+    },
+    "heading reworded": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.1
+    },
+    "header or footer reworded": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID007 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.11
+    },
+    "opened and saved by python-docx": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [],
+     "seconds": 0.1
+    }
+   },
+   "losses": {
+    "footnote reference": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FTN002 error"
+     ],
+     "info": [],
+     "seconds": 0.1
+    },
+    "content control unwrapped": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [],
+     "seconds": 0.1
+    },
+    "picture": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.1
+    },
+    "table": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FID001 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.1
+    },
+    "hyperlink unwrapped": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID001 warn"
+     ],
+     "info": [],
+     "seconds": 0.1
+    },
+    "header of a section": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID007 error",
+      "FID008 error",
+      "FID008 warn"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.1
+    },
+    "list definition": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "NUM002 error"
+     ],
+     "info": [],
+     "seconds": 0.1
+    },
+    "clause of 200 characters or more": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.1
+    }
+   },
+   "anonymize": {
+    "passed": true,
+    "findings reproduced": true,
+    "reports": []
+   }
+  },
+  {
+   "file": "fedramp_ssp_appx_a_moderate.docx",
+   "sha256": "c10efd457111f9f54c6ab08fb7a8ce46d6ae6535a782a412b6a807a97b315db3",
+   "bytes": 1334317,
+   "paragraphs": 8961,
+   "characters": 416964,
+   "by itself": [],
+   "requested": {
+    "one word": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 2.68
+    },
+    "one word, tracked": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID002",
+      "FID012",
+      "FID014"
+     ],
+     "seconds": 2.6
+    },
+    "paragraph added": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 2.59
+    },
+    "heading reworded": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 2.61
+    },
+    "header or footer reworded": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID007 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 2.62
+    },
+    "opened and saved by python-docx": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [],
+     "seconds": 2.65
+    }
+   },
+   "losses": {
+    "content control unwrapped": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [],
+     "seconds": 2.56
+    },
+    "picture": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 2.57
+    },
+    "table": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FID001 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 2.57
+    },
+    "hyperlink unwrapped": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID001 warn"
+     ],
+     "info": [],
+     "seconds": 2.58
+    },
+    "header of a section": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID007 error",
+      "FID008 error"
+     ],
+     "info": [
+      "FID014",
+      "REL003"
+     ],
+     "seconds": 2.58
+    },
+    "list definition": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "NUM002 error"
+     ],
+     "info": [],
+     "seconds": 2.59
+    },
+    "clause of 200 characters or more": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 2.6
+    }
+   },
+   "anonymize": {
+    "passed": true,
+    "findings reproduced": true,
+    "reports": []
+   }
+  },
+  {
+   "file": "fedramp_ssp_rev5.docx",
+   "sha256": "e6b7ebb88115f2c810ff8416d5e164315af381422dce6f53196345a972f90033",
+   "bytes": 697977,
+   "paragraphs": 968,
+   "characters": 68396,
+   "by itself": [],
+   "requested": {
+    "one word": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.15
+    },
+    "one word, tracked": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID002",
+      "FID012",
+      "FID014"
+     ],
+     "seconds": 0.15
+    },
+    "paragraph added": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.15
+    },
+    "heading reworded": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.15
+    },
+    "header or footer reworded": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID007 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.15
+    },
+    "opened and saved by python-docx": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [],
+     "seconds": 0.16
+    }
+   },
+   "losses": {
+    "content control unwrapped": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [],
+     "seconds": 0.15
+    },
+    "picture": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.15
+    },
+    "table": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FID001 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.15
+    },
+    "hyperlink unwrapped": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID001 warn"
+     ],
+     "info": [],
+     "seconds": 0.15
+    },
+    "header of a section": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID007 error",
+      "FID008 error",
+      "FID008 warn"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.15
+    },
+    "list definition": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "NUM002 error"
+     ],
+     "info": [],
+     "seconds": 0.15
+    },
+    "clause of 200 characters or more": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.16
+    }
+   },
+   "anonymize": {
+    "passed": false,
+    "findings reproduced": true,
+    "reports": [
+     "(part name)"
+    ]
+   }
+  },
+  {
+   "file": "hc_diagnostic_nonlab.docx",
+   "sha256": "efd254f60327044fba0a6641affaff1df76f74a50899b5939ca28d7815f1f1a2",
+   "bytes": 70169,
+   "paragraphs": 312,
+   "characters": 42974,
+   "by itself": [],
+   "requested": {
+    "one word": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.08
+    },
+    "one word, tracked": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID002",
+      "FID012",
+      "FID014"
+     ],
+     "seconds": 0.08
+    },
+    "paragraph added": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.08
+    },
+    "header or footer reworded": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID007 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.08
+    },
+    "opened and saved by python-docx": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [],
+     "seconds": 0.08
+    }
+   },
+   "losses": {
+    "footnote reference": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FTN002 error"
+     ],
+     "info": [],
+     "seconds": 0.08
+    },
+    "hyperlink unwrapped": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID001 warn"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.08
+    },
+    "header of a section": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID007 error",
+      "FID008 error"
+     ],
+     "info": [
+      "FID014",
+      "REL003"
+     ],
+     "seconds": 0.08
+    },
+    "list definition": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "NUM002 error"
+     ],
+     "info": [],
+     "seconds": 0.08
+    },
+    "clause of 200 characters or more": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.08
+    }
+   },
+   "anonymize": {
+    "passed": true,
+    "findings reproduced": true,
+    "reports": []
+   }
+  },
+  {
+   "file": "odot_uic_drywell.dotx",
+   "sha256": "a38109b250d368d7fc52671d9ba700e3fc472d456b1e89fe13456ba3f5e83f29",
+   "bytes": 99276,
+   "paragraphs": 184,
+   "characters": 5989,
+   "by itself": [
+    "PKG005 error"
+   ],
+   "requested": {
+    "one word": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "one word, tracked": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID002",
+      "FID012",
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "paragraph added": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "heading reworded": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "text control filled": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "header or footer reworded": {
+     "error": false,
+     "warn": true,
+     "findings": [
+      "FID007 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "opened and saved by python-docx": {
+     "not made": "ValueError"
+    }
+   },
+   "losses": {
+    "content control unwrapped": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [],
+     "seconds": 0.04
+    },
+    "picture": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.04
+    },
+    "table": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    },
+    "hyperlink unwrapped": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [
+      "REL003"
+     ],
+     "seconds": 0.04
+    },
+    "list definition": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "NUM002 error"
+     ],
+     "info": [],
+     "seconds": 0.04
+    },
+    "clause of 200 characters or more": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.04
+    }
+   },
+   "anonymize": {
+    "passed": false,
+    "findings reproduced": true,
+    "reports": [
+     "(part name)"
+    ]
+   }
+  },
+  {
+   "file": "on_juries_form1.docx",
+   "sha256": "7a02a64fd090b85a4b38a87af3232922576ae1c321de1311f45dd659316ded31",
+   "bytes": 44694,
+   "paragraphs": 170,
+   "characters": 2647,
+   "by itself": [],
+   "requested": {
+    "opened and saved by python-docx": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [],
+     "seconds": 0.03
+    }
+   },
+   "losses": {
+    "picture": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FID001 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.03
+    },
+    "table": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FID003 error"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.02
+    }
+   },
+   "anonymize": {
+    "passed": true,
+    "findings reproduced": true,
+    "reports": []
+   }
+  },
+  {
+   "file": "wawd_esi_agreement.docx",
+   "sha256": "0a105d27ede4e6e4359b4ef15b55c1a8fd63eaa98353cab4cbcdf35a1382f034",
+   "bytes": 53716,
+   "paragraphs": 79,
+   "characters": 15401,
+   "by itself": [],
+   "requested": {
+    "one word": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.13
+    },
+    "one word, tracked": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID002",
+      "FID012",
+      "FID014"
+     ],
+     "seconds": 0.13
+    },
+    "paragraph added": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.13
+    },
+    "heading reworded": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.13
+    },
+    "text control filled": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.13
+    },
+    "opened and saved by python-docx": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [],
+     "seconds": 0.13
+    }
+   },
+   "losses": {
+    "content control unwrapped": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error"
+     ],
+     "info": [],
+     "seconds": 0.13
+    },
+    "table": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID001 error",
+      "FID001 warn"
+     ],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.13
+    },
+    "header of a section": {
+     "error": true,
+     "warn": true,
+     "findings": [
+      "FID007 error",
+      "FID007 warn",
+      "FID008 error",
+      "FID008 warn"
+     ],
+     "info": [
+      "FID014",
+      "REL003"
+     ],
+     "seconds": 0.13
+    },
+    "clause of 200 characters or more": {
+     "error": false,
+     "warn": false,
+     "findings": [],
+     "info": [
+      "FID014"
+     ],
+     "seconds": 0.13
+    }
+   },
+   "anonymize": {
+    "passed": true,
+    "findings reproduced": true,
+    "reports": []
+   }
+  }
+ ]
+}
