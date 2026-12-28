@@ -91,6 +91,33 @@ def test_a_story_no_section_shows_any_more_is_an_error(base_docx, tmp_path):
     assert _story(compare(base_docx, edited), "FID007") == [("error", "missing")]
 
 
+@pytest.mark.parametrize("new", [
+    # A word was reworded, and the reviewer's pending words lost the space at their end.
+    _run(" Measured across the reference corpora, ") + _ins("not the pilot,") + _run("Q2 2026."),
+    # Words were only taken out.
+    _run(" Measured across the reference corpus, ") + _ins("not the pilot, "),
+    # The note is there and says something else.
+    _run(" See the pricing schedule."),
+    "",
+], ids=["space", "words", "other text", "empty"])
+def test_a_note_that_lost_something_is_not_called_gone(base_docx, tmp_path, new):
+    pending = _run(" Measured across the reference corpus, ") + _ins("not the pilot, ") + _run("Q2 2026.")
+    source = _edit(base_docx, tmp_path / "source.docx", FOOTNOTES, pending)
+    found, = [f for f in compare(source, _edit(base_docx, tmp_path / "edited.docx", FOOTNOTES, new))
+              if f.code == "FID005"]
+    assert (found.severity, found.extra["change"]) == (ERROR, "missing")
+    assert found.message.startswith(
+        "a source footnote is missing from the edited file or lost text or a pending revision. "
+        'Its text in the source was: "Measured across the reference corpus, not the pilot, Q2 2..."')
+
+
+def test_a_lost_comment_is_still_called_gone(base_docx, tmp_path):
+    old = "Confirm this figure against the source table before circulation."
+    found, = [f for f in compare(base_docx, _edit(
+        base_docx, tmp_path / "edited.docx", "word/comments.xml", "Checked.", old)) if f.code == "FID004"]
+    assert found.message.startswith("a comment present in the source is gone from the edited file")
+
+
 def test_a_reworded_comment_stays_an_error(base_docx, tmp_path):
     old = "Confirm this figure against the source table before circulation."
     edited = _edit(base_docx, tmp_path / "edited.docx", "word/comments.xml",

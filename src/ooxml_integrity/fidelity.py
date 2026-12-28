@@ -1770,6 +1770,15 @@ def compare(source: PackageSource | LoadedPackage,
                         part=source_snapshot.body_locations.get(part, part), extra=extra,
                     ))
                     continue
+                # The note can still stand there and have lost one space of
+                # a pending revision, so say no more than FID007 does.
+                out.append(Finding(
+                    code, ERROR,
+                    f"a source {label} is missing from the edited file or lost text or a "
+                    f'pending revision{times}. Its text in the source was: "{snippet}"',
+                    part=source_snapshot.body_locations.get(part, part), extra=extra,
+                ))
+                continue
             out.append(Finding(
                 code, ERROR,
                 f"a {label} present in the source is gone from the edited "
