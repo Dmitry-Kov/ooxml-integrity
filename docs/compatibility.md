@@ -3,9 +3,9 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.15.0 release notes](releases/0.15.0.md) before changing a version pin.
+[0.16.0 release notes](releases/0.16.0.md) before changing a version pin.
 
-## Unreleased changes since 0.15.0
+## Upgrading from 0.15.0 to 0.16.0
 
 `FID019` (ERROR when a comparison finds a list marker escaped a second time) can
 fail the default gate on output that passed before. The document is damaged:
@@ -29,6 +29,18 @@ an edit no longer matches, because the key holds the severity: with
 `--fail-on warn`, review the finding and record it again.
 [Cases and measurements](../evidence/docx-story-rewording/README.md).
 
+Accepting or rejecting a pending tracked move in the main text now always fails
+the default gate (`FID001` ERROR with the tag `moveFromRangeStart`). Declare a
+requested one with `--expect FID001:tag=moveFromRangeStart`. In a header or footer
+it already failed with `FID007`; `FID008` with the same tag now comes with it. A new
+tracked move in the main text adds one `FID002` INFO.
+`FID003` counts moved text once, so it can appear where a move used to make up for
+lost text, and disappears where a move was accepted and nothing was lost.
+**Baseline v4 entries to record again:** those 0.15.0 wrote for a lost or reworded
+header, footer or note (`FID005`–`FID007`), and those for a text loss (`FID003`) of a
+tenth or more. Each such finding returns once.
+[Cases and measurements](../evidence/docx-quiet-passes/README.md).
+
 `FID018` now also fails when a pending revision holds other text, lost a space
 between two words or stands in another place, and the visible text stayed the
 same. A baseline v4 entry 0.15.0 recorded for a revision that is gone still
@@ -42,6 +54,12 @@ Details: [text](../evidence/docx-rewording-history/README.md),
 [places and spaces](../evidence/docx-revision-places/README.md),
 [spaces at the edge of a revision](../evidence/docx-revision-borders/README.md),
 [its joints](../evidence/docx-revision-joints/README.md).
+
+`anonymize` takes a few attributes out of its copies and replaces values in more
+places, so copies differ from those of 0.15.0. It can also exit 1 where 0.15.0
+exited 0: the leak scan reports a kept value that reads like content, and the
+JSON report marks its `where` with `(kept, no rule)`. Look at that value before
+you share the copy. [Which values](anonymize.md#how-the-result-is-checked).
 
 Check the edited DOCX before saving it in Word. A save can discard an
 unprotected space or rewrite part of a move. [Examples and measurements](../evidence/docx-revision-integrity/README.md)
@@ -613,13 +631,13 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.15.0 | Meaning |
+| Output | Version in 0.16.0 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.15.0"` | Installed checker package version and multi-file `files[]` envelope. There is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.16.0"` | Installed checker package version and multi-file `files[]` envelope. There is no separate top-level JSON schema version. |
 | [`check --summary-only`](ci-summary.md) | No version field | Aggregate counts and verdict. Record the package version separately. |
 | `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.15.0"` | Capability schema and checker package, respectively. |
+| `doctor --json` | `schema_version: 1` and `version: "0.16.0"` | Capability schema and checker package, respectively. |
 | Baseline file | `version: 4` | Counted finding identities. [Migration from v1–v3](configuration.md#migrate-to-baseline-v4). |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 
@@ -715,7 +733,7 @@ overrides. Other keys ignore severity. Moving a file or changing a reported
 location can make a finding new. An extra occurrence beyond its recorded
 count remains visible.
 
-Reading v1, v2 or v3 exits with code `2` in 0.15.0.
+Reading v1, v2 or v3 exits with code `2` since 0.15.0.
 [Review and regenerate the baseline](configuration.md#migrate-to-baseline-v4)
 before re-enabling it in CI.
 

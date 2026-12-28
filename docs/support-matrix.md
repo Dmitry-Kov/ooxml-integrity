@@ -1,9 +1,9 @@
 # Support matrix
 
-This page describes [0.15.0](releases/0.15.0.md), including its changes from `0.14.2`.
+This page describes [0.16.0](releases/0.16.0.md), including its changes from `0.15.0`.
 The browser footer identifies its installed version.
 
-**Unreleased** — [Deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
+**0.16.0** — [Deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
 have partial coverage in the primary view of the main document and related
 headers, footers, footnotes and endnotes. `TXT003` checks XML edge whitespace
 in `w:delText`, including inherited preservation. `REV005`–`REV007` check
@@ -11,13 +11,17 @@ ordered boundaries by direction and ID, partners by name and inline wrapper
 placement. They allow different source and destination text. They cannot
 recover whitespace or a whole move if all traces have disappeared.
 
-**Unreleased** — [`CMT010`](../evidence/docx-comment-order/README.md) warns
+**0.16.0** — [`CMT010`](../evidence/docx-comment-order/README.md) warns
 on a reversed comment range. It requires a unique definition and one start,
 end and reference for that ID in the story part. The markers may span
 paragraphs but must share the same enclosing note or text box, if any.
 Only the first branch of `mc:AlternateContent` counts. The check allows
 point comments and does not test reference placement or the intended text.
 
+Version 0.16.0 also reports a list marker that an edit escaped again (`FID019`),
+counts tracked moves, warns about a reworded header, footer or note instead of
+failing (`FID005`–`FID007`), and resolves styles and numbering through the main
+document's relationships (`STY003`, `NUM005`).
 Version 0.15.0 reports the first occurrence of a tracked construct in the
 main Word document as `FID002` INFO. It adds [aggregate CI output](ci-summary.md)
 and requires [baseline v4](configuration.md#migrate-to-baseline-v4), which
@@ -184,7 +188,7 @@ threshold when the requested comparison could not run.
 
 | surface | status | current scope |
 | --- | --- | --- |
-| Main-document construct counts | **Supported** | Compares counts of comment and footnote references, insertions, deletions, content controls, drawings, tables, hyperlinks, paragraph and character style references, numbered-list properties and table-header markers among descendants of the main document, with primary and backup representations counted separately. Since 0.10.0 it also counts endnote references (ERROR) and section breaks (WARN; the `w:sectPr` a tracked section change keeps as its record is not one). VML pictures (`w:pict`) are not counted: a producer may write or drop the VML fallback of a drawing, and no save of such a file was measured. Loss and addition are reported separately. A lower insertion/deletion count is exempt only for positively matched plain inline coalescence; [scope and conservative fallbacks](../evidence/docx-fid001-coalescence/README.md). This does not compare all revision payloads when counts match. |
+| Main-document construct counts | **Supported** | Compares counts of comment and footnote references, insertions, deletions, content controls, drawings, tables, hyperlinks, paragraph and character style references, numbered-list properties and table-header markers among descendants of the main document, with primary and backup representations counted separately. Since 0.10.0 it also counts endnote references (ERROR) and section breaks (WARN; the `w:sectPr` a tracked section change keeps as its record is not one). VML pictures (`w:pict`) are not counted: a producer may write or drop the VML fallback of a drawing, and no save of such a file was measured. Since 0.16.0 it also counts tracked moves (ERROR) by their `w:moveFromRangeStart`; a move without range markers is not counted. Loss and addition are reported separately. A lower insertion/deletion count is exempt only for positively matched plain inline coalescence; [scope and conservative fallbacks](../evidence/docx-fid001-coalescence/README.md). This does not compare all revision payloads when counts match. |
 | Main-document revision text (0.4.2 FID009) | **Partial** | With equal same-kind wrapper counts, compares nonempty literal text in direct paragraph-level insertions/deletions. IDs, formatting, metadata and wrapper boundaries are not identities. Nested/empty/non-text revisions skip that kind; searches have a fixed work budget. Incidental wording elsewhere can mask loss. [Coverage and explicit limits](../evidence/docx-revision-text/README.md). |
 | Literal numeric punctuation/symbol spellings (TXT002) | **Partial** | Parsed Word story text and conventional numbering level values are scanned for literal numeric references. These can be deliberate examples; split-node spellings and other Unicode categories are outside the heuristic. WARN only. [Scope](review-edit-warnings.md). |
 | Tracked changes added (0.4.9 FID012) | **Supported** | Per story (`word/document.xml`, each effective header/footer slot, and the related footnotes and endnotes parts), lists the insertions, deletions and moves whose kind, author and effective date (`w16du:dateUtc` before `w:date`) no story revision in the source had, grouped by kind and author. Splitting or joining an existing revision adds nothing. INFO only. An edit stamped with an existing revision's author and date is not listed; comments' revisions are not read. |
@@ -194,10 +198,10 @@ threshold when the requested comparison could not run.
 | Growth attributed to pending main-story insertions (FID011) | **Partial** | Plain source insertion context groups are projected after rejecting new revision contexts. Preserved source text plus surplus under old author/date metadata produces WARN. Altered/unsupported groups skip; same-metadata new wrappers and intentional continuations cannot be distinguished. [Scope and coverage](review-edit-warnings.md). |
 | Footnote/endnote revision presence (0.4.2 FID010) | **Partial** | In the related footnotes and endnotes parts, compares how many notes retain insertion/deletion markup within nonempty, equally populated normalized text groups (`w:t` plus `w:delText`). IDs and within-note fragment counts may change. Empty/changed groups are skipped; partial removal within one note and reassignment across identical note text can be missed. Wrong note-part roots prevent comparison. [Scope and coverage](../evidence/docx-note-revisions/README.md). |
 | Swapped comment anchors (FID017) | **Partial** | Reports one reciprocal swap between two comments with preserved authors and unique, unchanged text. Each range and its reference must be in a single main-document paragraph whose normalized text is unique and unchanged. The selected text must occur exactly once in that paragraph. Paragraph numbers help locate both selections after renumbering or inserting text above them. One-way moves, ambiguous matches, paragraphs with fields, pending text revisions or drawings, text boxes, headers, footers and notes are outside this comparison. |
-| Pending edits with unchanged text (FID018) | **Partial** | For uniquely matched current text in comments, notes and header/footer slots, compares the number of non-space characters by revision kind, author and date (`w16du:dateUtc` takes precedence over `w:date`). A decrease can reveal an accepted edit or a change in attribution. After 0.15.0 replaced or reordered characters, a removed or added space between them and another place in the text are reported too. An insertion or a deletion of nothing but a space is compared as well. Characters added to a revision are not reported, nor is the order of a deletion and an insertion that touch, nor a space that matters only when neighbouring revisions are decided differently. Repeated identical texts, ambiguous matches and items without visible text are outside this check. [Scope and Word check](../evidence/docx-revision-places/README.md), [spaces](../evidence/docx-revision-borders/README.md). |
-| List markers escaped again (unreleased FID019) | **Partial** | Compares the `w:lvlText` markers shown by paragraphs of the main document, effective headers and footers, and notes with those the source defines. Reports ERROR when one decodes, once, to a source marker. A list is found through the paragraph's `w:numPr`, its style chain, `w:lvlOverride` and list style links. Other marker, number format and list changes are not compared. [Scope and corpus run](../evidence/docx-list-markers/README.md). |
+| Pending edits with unchanged text (FID018) | **Partial** | For uniquely matched current text in comments, notes and header/footer slots, compares the number of non-space characters by revision kind, author and date (`w16du:dateUtc` takes precedence over `w:date`). A decrease can reveal an accepted edit or a change in attribution. Since 0.16.0 replaced or reordered characters, a removed or added space between them and another place in the text are reported too. An insertion or a deletion of nothing but a space is compared as well. Characters added to a revision are not reported, nor is the order of a deletion and an insertion that touch, nor a space that matters only when neighbouring revisions are decided differently. Repeated identical texts, ambiguous matches and items without visible text are outside this check. [Scope and Word check](../evidence/docx-revision-places/README.md), [spaces](../evidence/docx-revision-borders/README.md). |
+| List markers escaped again (0.16.0 FID019) | **Partial** | Compares the `w:lvlText` markers shown by paragraphs of the main document, effective headers and footers, and notes with those the source defines. Reports ERROR when one decodes, once, to a source marker. A list is found through the paragraph's `w:numPr`, its style chain, `w:lvlOverride` and list style links. Other marker, number format and list changes are not compared. [Scope and corpus run](../evidence/docx-list-markers/README.md). |
 | Comment, footnote and endnote bodies | **Supported** | Compares normalised body text as a multiset, independent of item ids. Comments, footnotes and endnotes follow the main document's typed relationships in each input; renaming any of these parts preserves identity and lost-body locations name the source part. An unresolved comments, footnotes or endnotes relationship/target, or comment/footnote/endnote anchors without that relationship, prevents comparison (`ValueError` from `compare()`, `FID000` in `verify(..., against=...)` and CLI `--against`). Whitespace-only reflow is ignored; losing one of two identical bodies is still detected. A body without pending insertions, deletions or moves also matches its tracked edit (below). |
-| Header/footer story text | **Supported** | Resolves `default`, `first` and `even` header/footer references from every current `w:sectPr` through `word/_rels/document.xml.rels`, including [same-type inheritance from the preceding section](https://learn.microsoft.com/en-us/office/open-xml/word/how-to-replace-the-header-in-a-word-processing-document). Compares normalised descendant `w:t` text as a multiset of effective section slots; a story without pending insertions, deletions or moves also matches its tracked edit (below). Relationship ids and part names may change, and shared parts may be split or merged without a finding. Explicitly referenced empty stories remain distinct because they can suppress an inherited story. Activation through `w:titlePg` and `w:evenAndOddHeaders` is not modelled separately; referenced first/even stories are preserved conservatively even when those display options are off. |
+| Header/footer story text | **Supported** | Resolves `default`, `first` and `even` header/footer references from every current `w:sectPr` through `word/_rels/document.xml.rels`, including [same-type inheritance from the preceding section](https://learn.microsoft.com/en-us/office/open-xml/word/how-to-replace-the-header-in-a-word-processing-document). Compares normalised descendant `w:t` text as a multiset of effective section slots; a story without pending insertions, deletions or moves also matches its tracked edit (below). Relationship ids and part names may change, and shared parts may be split or merged without a finding. Explicitly referenced empty stories remain distinct because they can suppress an inherited story. Activation through `w:titlePg` and `w:evenAndOddHeaders` is not modelled separately; referenced first/even stories are preserved conservatively even when those display options are off. Since 0.16.0 a rewording is a WARN; a text that another section of the source already showed in the same kind of slot is not a rewording but a loss. Two headers that trade places are not reported. |
 | Header/footer tracked constructs | **Partial** | Within the same effective story slots, compares counts of the constructs listed for main-document fidelity: comments and footnotes, insertions and deletions, content controls, drawings, tables, hyperlinks, style references, numbering and table-header markers. This preserves supported audit/structure signals but is not a semantic comparison of fields, settings, section geometry or rendered appearance. |
 | Footnote/endnote constructs | **Not checked** | Hyperlinks, drawings, tables and content controls inside notes are not counted against the source, and a comment anchor lost inside a note is reported only by `CMT005` when its comment is left with no anchor. Among the 582 public DOCX files with a footnotes part, checked for 0.4.9, three or four hold each of those constructs in their notes and none holds a comment anchor. |
 | Main-document text volume | **Partial** | Reports when concatenated descendant `w:t` text in `word/document.xml`, plus text the edit added to tracked deletions, falls below 95% of the source's `w:t` length. This is a coarse loss detector, not a semantic diff. |
@@ -215,7 +219,7 @@ with `extra.branch = "fallback"`. Accepting one of these warnings in a
 baseline leaves the corresponding primary loss visible. Construct counts
 and the main-document text-volume threshold apply within each representation.
 
-After 0.15.0, `FID019` finds the list of a paragraph as Word for Mac does: by
+Since 0.16.0, `FID019` finds the list of a paragraph as Word for Mac does: by
 numeric id, through the paragraph's `w:numPr`, its style chain, the default
 style, `w:docDefaults` and the table style, with `w:lvlOverride`, list style
 links and the branch of `mc:AlternateContent` that Word reads. A level belongs to
@@ -279,6 +283,8 @@ In 0.4.5, `FID003` adds the edit's new tracked-deletion text
 replacement that shortens the main text is not reported as lost. Deletions
 already pending in the source are not counted and cannot hide an untracked loss;
 the message states how many characters were counted this way.
+Since 0.16.0 the text of a tracked move counts once, where it stands now
+(`w:moveTo`); its copy in `w:moveFrom` is neither text nor a kept deletion.
 
 In 0.4.6, a comment, footnote, endnote or header/footer story
 with no insertion, deletion or move of its own in the source also matches an
@@ -296,7 +302,7 @@ revisions (kind, author, date) and paragraph marks. A tracked edit next to a
 pending revision is therefore not reported; accepting, rejecting or re-dating a
 pending revision, or an untracked change, still is.
 
-After 0.15.0, an untracked change to a footnote, endnote, header or footer is a
+Since 0.16.0, an untracked change to a footnote, endnote, header or footer is a
 WARN when an edited item of the same kind (and, for headers and footers, the same
 slot) keeps at least half of the source's visible words and every pending
 revision, and the edit did not only take words out. Anything less is an ERROR.

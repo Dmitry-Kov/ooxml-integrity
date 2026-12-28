@@ -80,8 +80,37 @@ path was under `word/fonts/` or its name ended in `.odttf`, `.ttf`, `.otf` or
 `.fntdata`, without checking the part's content type. A picture, embedded
 workbook, object or other binary at such a path was copied unchanged, and
 the leak scan does not read binary parts, so the report said no residual
-words were found. Copies made through 0.15.0 should be regenerated with a
-version that checks the content type; use synthetic documents where possible.
+words were found.
+
+The same versions kept these values in attributes and SVG pictures, also with
+exit 0 and "no residual words":
+
+- **A hidden second copy of a shape.** Word can store a shape a second time
+  inside an attribute (`o:gfxdata`), as an encoded ZIP file. The copy kept it
+  whole: the shape's name and alternative text, its pictures, and a chart's
+  data with the embedded Excel workbook. It is not listed among the package's
+  parts. An equation picture can hold the equation the same way (`equationxml`).
+- **A signature line**: the suggested signer's name, title, e-mail address
+  and the instructions to the signer.
+- **A reaction to a comment**: the person's name and account, and the real
+  date. Every other date is moved by one offset, so that date can give the
+  offset away.
+- **The password hash and salt** of a protected document.
+- **An SVG picture** with a `DOCTYPE` or broken markup, whole; the names of
+  other SVG elements.
+- **Names and addresses in rarer places**: aliases of built-in styles, the
+  style ids the settings name, list names, caption labels, descriptions and
+  categories of building blocks, titles of repeating sections, web frames,
+  theme colours and SmartArt layouts, LibreOffice shape names, linked text
+  boxes, the file path of a linked picture, the embed code of an online video,
+  text quoted in number formats, macro names, shapes in charts, keyboard
+  shortcuts of styles, the catalogue path of a web add-in, schema locations,
+  the place a link points to in a document, former list numbers and the record
+  keys of a mail merge.
+
+Copies made through 0.15.0 should be regenerated with 0.16.0 or later; use
+synthetic documents where possible. [What can still stay](docs/anonymize.md#limits)
+is listed with the command.
 
 ### Copies made by 0.5.0 to 0.8.1
 

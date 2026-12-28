@@ -1,0 +1,136 @@
+{
+ "broken_control": {
+  "document": "evidence/review-history-benchmark/captures/codex-1/K5-S1-comment.docx",
+  "sha256": "486966298c2b252f847f0c094d7a6a12be3ae7c1701b0f4344f111f2f4994838"
+ },
+ "pairs": [
+  {
+   "n": "01",
+   "document": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf124398.docx",
+   "contains": "a chart and its Excel workbook only in a shape's second copy",
+   "passed": true,
+   "original_sha256": "40949e852ad9c2fe53afda28bef908bc3ebfd87f2085e1b8e8de7667037c5e9f",
+   "copy_sha256": "8ff74686e83940016fe0d5e1566a7a6a6cb4035c09f0461ab419d4ff0f4d3a9a"
+  },
+  {
+   "n": "02",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf124398_groupshapeChart.docx",
+   "contains": "a chart in a group of shapes, and its second copy",
+   "passed": true,
+   "original_sha256": "c4c60fcb3248472d7b1748959b801319dc717ed6166b031f2a1f00197c516519",
+   "copy_sha256": "a152a3ffc563defaa4bee3e2324c2f9fda80a036c6d01421ec7a9d87d3b145de"
+  },
+  {
+   "n": "03",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/groupshape-picture.docx",
+   "contains": "a picture and alternative text in a group's second copy",
+   "passed": true,
+   "original_sha256": "587930f8e751cf551557ddca7bee981f0f7c5a3a78cebdf05b86a04972d33e81",
+   "copy_sha256": "7a679ecd9190212a30e58c3e2d9b79c64106552722293001f941fee43bb434c3"
+  },
+  {
+   "n": "04",
+   "document": "apache-poi/test-data/document/60316.docx",
+   "contains": "alternative text in a shape's second copy, written by Word 16",
+   "passed": true,
+   "original_sha256": "0bfd17f6ccbf1d410278fcd9141c6007b521ebb0cba53276eddb52bdd16c4769",
+   "copy_sha256": "3c2d66212bb0b3e48dcc5684c2a690ab710df008e5dfba0ddf767c4b638e3abe"
+  },
+  {
+   "n": "05",
+   "document": "apache-poi/test-data/document/protected_sample.docx",
+   "contains": "a protection password",
+   "passed": true,
+   "original_sha256": "688b994faa8c909d7d3fc3f48fdccce538426affb1cf562d107a2847ec561beb",
+   "copy_sha256": "f6c387073cfa4eb8aa43686e022cc09553e6ef119e7f26d502850f9554c0ef81"
+  },
+  {
+   "n": "06",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf66398_permissions.docx",
+   "contains": "a protection password beside editable ranges",
+   "passed": true,
+   "original_sha256": "afff8bfed68b98b06b43c662d2e55e4dbfe1d09b94868f981f181e160c04ee27",
+   "copy_sha256": "4d018efe1bb4f4e6ff4a78ca9c1b3d9bc04bcb84a2e30b3128d85efda3d043a6"
+  },
+  {
+   "n": "07",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/signature-line-all-props-set.docx",
+   "contains": "a signature line",
+   "passed": true,
+   "original_sha256": "788c6f69163c90a8775e75061581fd68a7786b3a18322de2bf1467ab9aab9b8d",
+   "copy_sha256": "34872027293637336e84eee3339693340cc15e6797f6f50b61a4c9a0ac82ff87"
+  },
+  {
+   "n": "08",
+   "document": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/svg.docx",
+   "contains": "an SVG picture with its PNG",
+   "passed": true,
+   "original_sha256": "1ce06ef88f89c5e14d1d22cd8e4b3a5f70951e7bd53e19053d4942873333d21d",
+   "copy_sha256": "d5951681a11e1f962ca503258fff19a4bc9bccb6983869f1e3a5c4047e38527b"
+  },
+  {
+   "n": "09",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf89731.docx",
+   "contains": "a style id in the settings and a former list number",
+   "passed": true,
+   "original_sha256": "4cd35ae2e80f890f57da8efac0eead7a2caaafdda8abb79f27021d8e32d43977",
+   "copy_sha256": "e1985dc9d5e0df8f5d5287caddcdc4eb593da8bfce3b2ef72c7c14532b9f32fd"
+  },
+  {
+   "n": "10",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf117504_numberingIndent.docx",
+   "contains": "list names",
+   "passed": true,
+   "original_sha256": "de540bc9ac03efe855e67df408090740f2345abbc119c1a3b03d7f2adf725241",
+   "copy_sha256": "ed3eb219b095f7aea43fc5585b44daac2920b2edcdcd4d51b8ed19f1d47f2a1b"
+  },
+  {
+   "n": "11",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78432.docx",
+   "contains": "linked text boxes that name each other",
+   "passed": true,
+   "original_sha256": "90a25a03e5e81cc88f865599e1ee1c40642d4bb37ab2818c56ff148488d183de",
+   "copy_sha256": "3b1c83904bac9224207d66d4ab0596f90dfd4899acc4bce2e3f14853475daaa6"
+  },
+  {
+   "n": "12",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/chart-prop.docx",
+   "contains": "chart number formats",
+   "passed": true,
+   "original_sha256": "8743d336c0c6f99947756d6f41b0a4d9b93ec46bc2e3f1a5f5ac90d3ce1e683c",
+   "copy_sha256": "ca6c73820185a86d461fc58879b3861ab39f281c4c6b276acda2b53c67e0151c"
+  },
+  {
+   "n": "13",
+   "document": "libreoffice/sw/qa/extras/ooxmlimport/data/n820504.docx",
+   "contains": "a web add-in",
+   "passed": true,
+   "original_sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+   "copy_sha256": "fc8c79a2100a7e52fe121f438abd31628a9a562031ca50925d726028d3a56836"
+  },
+  {
+   "n": "14",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/mailmerge.docx",
+   "contains": "record keys of a mail merge",
+   "passed": true,
+   "original_sha256": "94f76ba6a717d33eb1bd48e122ca25fc3aedff3b87498165dc7ed78595535e19",
+   "copy_sha256": "9fb49755051cbe9d6de2fd02c5bc4136f862b0c4b1731b54614b8321fc29e7ec"
+  },
+  {
+   "n": "15",
+   "document": "reaction (synthetic)",
+   "contains": "a reaction to a comment",
+   "passed": true,
+   "original_sha256": "e51ebfdb9811803c8d7718cb02b3b5cef1c575892b9e6a7b3ba68ea763b34dfd",
+   "copy_sha256": "18b8539752ea23d783a56a9710978d9d6b69043147afbcf5191bb777809cc912"
+  },
+  {
+   "n": "16",
+   "document": "shortcut (synthetic)",
+   "contains": "a keyboard shortcut for a custom style",
+   "passed": true,
+   "original_sha256": "b10f8cfe7cb56ed5a108df15b0bbd2b879a8879cf74a5ae297e7edd265894fdb",
+   "copy_sha256": "5dda7fcbba9c9e2b9a96b2a3bd0b372752ca575f9d69da859cdc75881d015651"
+  }
+ ]
+}

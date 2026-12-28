@@ -84,7 +84,7 @@ DOCX reports:
   `docx.comments`,
   `docx.revisions`, `docx.tables`, `docx.content-controls`, and
   `docx.text-whitespace`;
-- `docx.deleted-whitespace` and `docx.move-ranges` (unreleased) for
+- `docx.deleted-whitespace` and `docx.move-ranges` (0.16.0) for
   [deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
 - `docx.literal-entities` for the scoped numeric punctuation/symbol spelling
   heuristic; [limitations](review-edit-warnings.md);
@@ -94,7 +94,7 @@ DOCX reports:
   `docx.fidelity.insertion-attribution`,
   `docx.fidelity.note-revisions`, `docx.fidelity.note-bodies`,
   `docx.fidelity.headers-footers`, and `docx.fidelity.list-markers`
-  (unreleased).
+  (0.16.0).
 
 The new items count primary-view `w:delText` elements and move markers
 (range starts, ends and inline wrappers) respectively across the main

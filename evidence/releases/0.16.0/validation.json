@@ -1,0 +1,39 @@
+{
+  "version": "0.16.0",
+  "prepared_on": "2026-12-28",
+  "base_head": "1a864ef4d598c25110714632a19559e4a1858dc8",
+  "checker_commit": "a3c222adedc50abff93ad7e7f313476dea339bc7",
+  "scope": "Local candidate built with uv and hatchling, wheel from sdist. The package sources match the checker commit. The release notes in the sdist also hold the link to this record, added after that commit. The release workflow builds and tests its own archives.",
+  "python": "3.12.16",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "tools": {
+    "pytest": "9.2.0",
+    "mypy": "2.4.1",
+    "ruff": "0.16.10",
+    "fonttools": "4.69.1",
+    "lxml": "6.2.1",
+    "packaging": "26.4"
+  },
+  "local_archive_sha256": {
+    "ooxml_integrity-0.16.0-py3-none-any.whl": "2701bd5b91ab38af63629eb903519f572f1dcb515a4ab44221f6a8c9e350a7b6",
+    "ooxml_integrity-0.16.0.tar.gz": "75e9a14a523cabc5b509049e70d5041acbe82310a2ae2f19f8b41a0a7ddf9a60"
+  },
+  "checks": {
+    "pytest": "6540 passed, 7 skipped, in three parallel parts of 89, 83 and 135 seconds",
+    "skips": "One optional macOS agent runtime was unavailable. Six font substitution cases require installed fonts to be absent.",
+    "sdist_pytest": "4375 passed, 403 skipped, in three parallel parts of 61, 55 and 86 seconds",
+    "ruff": "Passed",
+    "mypy": "Passed",
+    "reference_deck": "corpus/deck.pptx: reports exactly the 11 expected findings",
+    "frozen_checker": "16 passed, 6531 deselected in 12.02s",
+    "metadata": "Identical wheel METADATA and sdist PKG-INFO with README parity. Both passed twine 7.0.0 check --strict.",
+    "wheel_smoke": "Passed in a fresh environment.",
+    "sdist_smoke": "Passed in a separate fresh environment.",
+    "reproducible_build": "0.15.0 rebuilt from its tag with the same tools has the hashes of the published wheel and sdist."
+  },
+  "not_run_locally": [
+    "The browser suite: Node is not installed on this machine",
+    "Other operating systems and Python versions",
+    "Remote Action via the unpublished tag"
+  ]
+}

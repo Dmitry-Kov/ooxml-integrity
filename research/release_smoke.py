@@ -1,7 +1,7 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.15.0
+    python research/release_smoke.py --version 0.16.0
 These CLI checks run without Office, network access or font files.
 """
 from __future__ import annotations
@@ -130,7 +130,7 @@ def main():
             assert moved[part].count(old) == 1
             moved[part] = moved[part].replace(old, old.replace(b"document", b"document22"))
         assert found(variant("moved.docx", moved)) == []
-        # After 0.15.0 "02" is list 2, also when its target stands in mc:AlternateContent.
+        # Since 0.16.0 "02" is list 2, also when its target stands in mc:AlternateContent.
         target = b'<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'
         assert base["word/numbering.xml"].count(target) == 1
         for number, codes in ((b"1", []), (b"99", ["NUM003", "NUM003"])):
@@ -242,7 +242,7 @@ def main():
                f'<w:ins w:id="902" {rev}><w:r><w:t>8</w:t></w:r></w:ins>'.encode(), 0,
              [("FID012", "info", "header/default: 1 new tracked insertion by Editor"),
               ("FID012", "info", "header/default: 1 new tracked deletion by Editor")]),
-            # After 0.15.0 a rewording warns; losing the text is still an error.
+            # Since 0.16.0 a rewording warns; losing the text is still an error.
             ("header-untracked.docx", b"<w:r><w:t>Reference Agreement - Draft 8</w:t></w:r>",
              0, [("FID007", "warn", None)]),
             ("header-emptied.docx", b"<w:r><w:t></w:t></w:r>",
@@ -255,7 +255,7 @@ def main():
             assert [(f["code"], f["severity"], f["message"] if f["code"] == "FID012" else None)
                     for f in report["files"][0]["findings"] if f["code"] != "FID014"] == expected
 
-        # After 0.15.0 accepting other text in a pending deletion does not accept its loss.
+        # Since 0.16.0 accepting other text in a pending deletion does not accept its loss.
         note_run = b" Measured across the reference corpus, Q2 2026."
         assert base["word/footnotes.xml"].count(note_run) == 1
 
@@ -288,7 +288,7 @@ def main():
         escaped = base["word/numbering.xml"].replace(b'w:val="&#8226;"', b'w:val="&amp;#8226;"')
         assert found(variant("escaped-bullet.docx", {**base, "word/numbering.xml": escaped})) == [
             ("TXT002", "warn")]
-        # After 0.15.0 the source shows that the edit escaped it.
+        # Since 0.16.0 the source shows that the edit escaped it.
         report = json.loads(cli("check", variant("escaped-bullet.docx", {
             **base, "word/numbering.xml": escaped}), "--against", source, "--no-config",
             "--json", code=1).stdout)

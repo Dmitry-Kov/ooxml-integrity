@@ -14,9 +14,9 @@ from ooxml_integrity import ERROR, WARN, Finding, Policy
 from ooxml_integrity.archive import read_package
 from ooxml_integrity.comments import W
 from ooxml_integrity.fidelity import (
-    TRACKED, _BodyCounts, _StoryView, _construct_changes, _fallback_warning, _story_losses,
+    TRACKED, _BodyCounts, _StoryView, _construct_changes, _fallback_warning, _story_losses, _text_loss,
 )
-from ooxml_integrity.policy import apply_baseline, make_baseline
+from ooxml_integrity.policy import apply_baseline, fingerprint, make_baseline
 from ooxml_integrity.xmlutil import fromstring
 
 
@@ -77,6 +77,65 @@ def test_body_loss_scope_and_severity(code, part, fallback):
     assert not hidden(partial, loss(3, 2))
     adjusted, _ = Policy(severity={code: "info"}).apply("edited.docx", [partial])
     assert hidden(partial, adjusted[0])
+
+
+@pytest.mark.parametrize("code,part", [
+    ("FID005", "word/footnotes.xml"), ("FID006", "word/endnotes.xml"), ("FID007", "word/header1.xml")])
+def test_an_entry_0_15_0_recorded_for_a_rewording_does_not_hide_a_loss(code, part):
+    extra = {"body": "Client Alpha", "lost": 1, "in_source": 1}
+    if code == "FID007":
+        extra.update(story_kind="header", variant="default")
+    # 0.15.0 gave a rewording and a loss the same ERROR and did not tell them apart
+    recorded = Finding(code, ERROR, "changed or gone", part=part, extra=extra)
+    reworded = replace(recorded, severity=WARN, extra={**extra, "change": "changed"})
+    missing = replace(recorded, extra={**extra, "change": "missing"})
+    assert not hidden(recorded, missing)
+    # Entries this version records: each accepts its own kind of change only.
+    assert hidden(missing, missing) and hidden(reworded, reworded)
+    assert not hidden(reworded, missing) and not hidden(missing, reworded)
+
+
+def test_a_comment_loss_keeps_the_entry_0_15_0_recorded():
+    comment = Finding("FID004", ERROR, "gone", part="word/comments.xml",
+                      extra={"body": "Check fee", "author": "Ann", "lost": 1, "in_source": 1})
+    assert fingerprint("a.docx", comment).endswith("::loss=total::level=error")
+
+
+def _volume(before, after, tracked=0):
+    finding, = _text_loss(_BodyCounts({}, before, 0, {}), _BodyCounts({}, after, tracked, {}))
+    return finding
+
+
+@pytest.mark.parametrize("fallback", [False, True])
+def test_an_accepted_text_loss_does_not_hide_a_larger_one(fallback):
+    wrap = _fallback_warning if fallback else (lambda f: f)
+    small, large, all_gone = (wrap(_volume(1000, n)) for n in (920, 100, 0))
+    assert not hidden(small, large) and not hidden(large, all_gone) and not hidden(small, all_gone)
+    # The same loss, a little more or less, is the same finding.
+    assert hidden(small, wrap(_volume(1000, 915))) and hidden(large, wrap(_volume(1010, 95)))
+    # Text kept as a tracked deletion is not lost: 1000 to 700 with 220 kept is 8%.
+    assert hidden(small, wrap(_volume(1000, 700, 220)))
+
+
+def test_a_small_text_loss_keeps_the_entry_0_15_0_recorded():
+    assert fingerprint("a.docx", _volume(1000, 920)) == "a.docx::FID003::"
+
+
+def test_cli_a_baselined_text_loss_reopens_when_most_of_the_text_goes(tmp_path):
+    def write(path, paragraphs):
+        doc = Document()
+        for n in range(paragraphs):
+            doc.add_paragraph(f"Clause {n:02} binds both parties until the term ends.")
+        doc.save(path)
+    source, edited, known = (tmp_path / n for n in ("source.docx", "edited.docx", "known.json"))
+    write(source, 50)
+    write(edited, 46)
+    gate = ("check", str(edited), "--against", str(source), "--no-config")
+    assert run_cli(*gate).returncode == 1
+    assert run_cli(*gate, "--write-baseline", str(known)).returncode == 0
+    assert run_cli(*gate, "--baseline", str(known)).returncode == 0
+    write(edited, 5)
+    assert run_cli(*gate, "--baseline", str(known)).returncode == 1
 
 
 @pytest.mark.parametrize("kind,body", [("header", ""), ("footer", "Shared footer")])
