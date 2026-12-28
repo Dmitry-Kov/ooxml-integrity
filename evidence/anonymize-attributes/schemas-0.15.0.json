@@ -1,0 +1,1055 @@
+{
+ "checker": "ooxml-integrity 0.15.0",
+ "summary": {
+  "string attributes": 825,
+  "replaced or taken out": 183,
+  "kept and reported": 0,
+  "kept silently": 642
+ },
+ "kept silently": {
+  "Ignorable": [
+   "AlternateContent",
+   "Choice",
+   "Fallback",
+   "document"
+  ],
+  "MustUnderstand": [
+   "AlternateContent",
+   "Choice",
+   "Fallback"
+  ],
+  "ObjectID": [
+   "OLEObject"
+  ],
+  "ProcessContent": [
+   "AlternateContent",
+   "Choice",
+   "Fallback"
+  ],
+  "ProgID": [
+   "OLEObject"
+  ],
+  "Requires": [
+   "AlternateContent",
+   "Choice"
+  ],
+  "SelectedStyle": [
+   "Sources"
+  ],
+  "StyleName": [
+   "Sources"
+  ],
+  "URI": [
+   "Sources"
+  ],
+  "action": [
+   "hlinkClick",
+   "hlinkHover",
+   "hlinkMouseOver"
+  ],
+  "addlxml": [
+   "signatureline"
+  ],
+  "adj": [
+   "shape",
+   "shapetype"
+  ],
+  "algIdExtSource": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "algorithmName": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "altLang": [
+   "defRPr",
+   "endParaRPr",
+   "rPr"
+  ],
+  "althref": [
+   "bottom",
+   "column",
+   "fill",
+   "imagedata",
+   "left",
+   "right",
+   "stroke",
+   "top"
+  ],
+  "appName": [
+   "activeWritingStyle"
+  ],
+  "arcsize": [
+   "roundrect"
+  ],
+  "ascii": [
+   "rFonts"
+  ],
+  "axis": [
+   "forEach",
+   "if",
+   "presOf"
+  ],
+  "backdepth": [
+   "extrusion"
+  ],
+  "bidi": [
+   "lang",
+   "themeFontLang"
+  ],
+  "blacklevel": [
+   "image",
+   "imagedata"
+  ],
+  "blip": [
+   "shape"
+  ],
+  "bmk": [
+   "defRPr",
+   "endParaRPr",
+   "rPr"
+  ],
+  "borderbottomcolor": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "borderleftcolor": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "borderrightcolor": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "bordertopcolor": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "bottomLeft": [
+   "bottom"
+  ],
+  "bottomRight": [
+   "bottom"
+  ],
+  "brightness": [
+   "extrusion"
+  ],
+  "caption": [
+   "autoCaption"
+  ],
+  "char": [
+   "buChar"
+  ],
+  "characterSet": [
+   "charset"
+  ],
+  "chromakey": [
+   "arc",
+   "curve",
+   "image",
+   "imagedata",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "class": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "cnt": [
+   "forEach",
+   "if",
+   "presOf"
+  ],
+  "color": [
+   "bottom",
+   "column",
+   "extrusion",
+   "fill",
+   "left",
+   "right",
+   "shadow",
+   "stroke",
+   "top"
+  ],
+  "color2": [
+   "bottom",
+   "column",
+   "fill",
+   "left",
+   "right",
+   "shadow",
+   "stroke",
+   "top"
+  ],
+  "colors": [
+   "colormru",
+   "fill"
+  ],
+  "connectangles": [
+   "path"
+  ],
+  "connectlocs": [
+   "path"
+  ],
+  "constrainbounds": [
+   "diagram"
+  ],
+  "contentType": [
+   "audioFile",
+   "equationxml",
+   "ink",
+   "videoFile"
+  ],
+  "control1": [
+   "curve"
+  ],
+  "control2": [
+   "curve"
+  ],
+  "coordorigin": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "coordsize": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "cropbottom": [
+   "image",
+   "imagedata"
+  ],
+  "cropleft": [
+   "image",
+   "imagedata"
+  ],
+  "cropright": [
+   "image",
+   "imagedata"
+  ],
+  "croptop": [
+   "image",
+   "imagedata"
+  ],
+  "cryptProvider": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "cryptProviderTypeExtSource": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "cs": [
+   "rFonts",
+   "relIds"
+  ],
+  "csCatId": [
+   "prSet"
+  ],
+  "csTypeId": [
+   "prSet"
+  ],
+  "dashstyle": [
+   "bottom",
+   "column",
+   "left",
+   "right",
+   "stroke",
+   "top"
+  ],
+  "data": [
+   "idmap"
+  ],
+  "defStyle": [
+   "layoutDef",
+   "layoutDefHdr"
+  ],
+  "diffusity": [
+   "extrusion"
+  ],
+  "distance": [
+   "callout"
+  ],
+  "dllVersion": [
+   "activeWritingStyle"
+  ],
+  "dm": [
+   "relIds"
+  ],
+  "docLocation": [
+   "hyperlink"
+  ],
+  "drop": [
+   "callout"
+  ],
+  "eastAsia": [
+   "lang",
+   "rFonts",
+   "themeFontLang"
+  ],
+  "edge": [
+   "extrusion"
+  ],
+  "embed": [
+   "blip",
+   "snd",
+   "wavAudioFile"
+  ],
+  "embosscolor": [
+   "imagedata"
+  ],
+  "eqn": [
+   "f"
+  ],
+  "equationxml": [
+   "shape"
+  ],
+  "extrusioncolor": [
+   "colormenu"
+  ],
+  "facet": [
+   "extrusion"
+  ],
+  "fieldCodes": [
+   "objectEmbed",
+   "objectLink"
+  ],
+  "fillcolor": [
+   "arc",
+   "background",
+   "colormenu",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapedefaults",
+   "shapetype"
+  ],
+  "fmla": [
+   "gd"
+  ],
+  "focus": [
+   "fill"
+  ],
+  "focusposition": [
+   "fill"
+  ],
+  "focussize": [
+   "fill"
+  ],
+  "font": [
+   "checkedState",
+   "sym",
+   "symEx",
+   "uncheckedState"
+  ],
+  "forName": [
+   "constr",
+   "rule"
+  ],
+  "foredepth": [
+   "extrusion"
+  ],
+  "format": [
+   "numFmt"
+  ],
+  "formatCode": [
+   "numFmt",
+   "pt"
+  ],
+  "from": [
+   "curve",
+   "line"
+  ],
+  "gain": [
+   "image",
+   "imagedata"
+  ],
+  "gamma": [
+   "image",
+   "imagedata"
+  ],
+  "gap": [
+   "callout"
+  ],
+  "gdRefAng": [
+   "ahPolar"
+  ],
+  "gdRefR": [
+   "ahPolar"
+  ],
+  "gdRefX": [
+   "ahXY"
+  ],
+  "gdRefY": [
+   "ahXY"
+  ],
+  "gfxdata": [
+   "shape"
+  ],
+  "hAnsi": [
+   "rFonts"
+  ],
+  "hash": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "hashValue": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "hideLastTrans": [
+   "forEach",
+   "if",
+   "presOf"
+  ],
+  "href": [
+   "imagedata"
+  ],
+  "i": [
+   "ink"
+  ],
+  "id": [
+   "OLEObject",
+   "altChunk",
+   "attachedTemplate",
+   "background",
+   "bottom",
+   "chart",
+   "contentPart",
+   "contentPart",
+   "contentPart",
+   "control",
+   "dataSource",
+   "embedBold",
+   "embedBoldItalic",
+   "embedItalic",
+   "embedRegular",
+   "externalData",
+   "fill",
+   "fill",
+   "footerReference",
+   "headerReference",
+   "headerSource",
+   "hlinkClick",
+   "hlinkHover",
+   "hlinkMouseOver",
+   "hyperlink",
+   "imagedata",
+   "imagedata",
+   "left",
+   "legacyDrawingHF",
+   "longDesc",
+   "movie",
+   "objectEmbed",
+   "objectLink",
+   "path",
+   "permEnd",
+   "permStart",
+   "printerSettings",
+   "r",
+   "recipientData",
+   "right",
+   "saveThroughXslt",
+   "shadow",
+   "shapetype",
+   "skew",
+   "sourceFileName",
+   "src",
+   "stroke",
+   "stroke",
+   "subDoc",
+   "tc",
+   "tc",
+   "textbox",
+   "textdata",
+   "textpath",
+   "top",
+   "userShapes"
+  ],
+  "idcntr": [
+   "rel"
+  ],
+  "iddest": [
+   "rel"
+  ],
+  "idsrc": [
+   "rel"
+  ],
+  "imagesize": [
+   "bottom",
+   "column",
+   "left",
+   "right",
+   "stroke",
+   "top"
+  ],
+  "inset": [
+   "textbox"
+  ],
+  "invalidUrl": [
+   "hlinkClick",
+   "hlinkHover",
+   "hlinkMouseOver"
+  ],
+  "lang": [
+   "activeWritingStyle",
+   "defRPr",
+   "desc",
+   "endParaRPr",
+   "noLineBreaksAfter",
+   "noLineBreaksBefore",
+   "rPr",
+   "title"
+  ],
+  "length": [
+   "callout"
+  ],
+  "lightlevel": [
+   "extrusion"
+  ],
+  "lightlevel2": [
+   "extrusion"
+  ],
+  "lightposition": [
+   "extrusion"
+  ],
+  "lightposition2": [
+   "extrusion"
+  ],
+  "limo": [
+   "path"
+  ],
+  "link": [
+   "audioFile",
+   "blip",
+   "quickTimeFile",
+   "videoFile"
+  ],
+  "linkTarget": [
+   "property"
+  ],
+  "lo": [
+   "relIds"
+  ],
+  "loCatId": [
+   "prSet"
+  ],
+  "loTypeId": [
+   "prSet"
+  ],
+  "macro": [
+   "cxnSp",
+   "cxnSp",
+   "graphicFrame",
+   "graphicFrame",
+   "pic",
+   "pic",
+   "sp",
+   "sp"
+  ],
+  "map": [
+   "h"
+  ],
+  "master": [
+   "shapetype"
+  ],
+  "matrix": [
+   "shadow",
+   "skew"
+  ],
+  "minVer": [
+   "colorsDef",
+   "colorsDefHdr",
+   "layoutDef",
+   "layoutDefHdr",
+   "styleDef",
+   "styleDefHdr"
+  ],
+  "moveWith": [
+   "layoutNode"
+  ],
+  "name": [
+   "autoCaption",
+   "caption",
+   "characteristic",
+   "choose",
+   "compatSetting",
+   "cont",
+   "custClr",
+   "effectDag",
+   "else",
+   "font",
+   "forEach",
+   "gd",
+   "if",
+   "layoutNode",
+   "lsdException",
+   "snd",
+   "styleLbl",
+   "wavAudioFile"
+  ],
+  "offset": [
+   "shadow",
+   "skew"
+  ],
+  "offset2": [
+   "shadow"
+  ],
+  "opacity": [
+   "arc",
+   "bottom",
+   "column",
+   "curve",
+   "fill",
+   "image",
+   "left",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "right",
+   "roundrect",
+   "shadow",
+   "shape",
+   "shapetype",
+   "stroke",
+   "top"
+  ],
+  "opacity2": [
+   "fill"
+  ],
+  "orientation": [
+   "extrusion"
+  ],
+  "origin": [
+   "fill",
+   "shadow",
+   "skew"
+  ],
+  "original": [
+   "numberingChange"
+  ],
+  "path": [
+   "shape",
+   "shapetype"
+  ],
+  "pict": [
+   "imagedata"
+  ],
+  "points": [
+   "polyline"
+  ],
+  "polar": [
+   "h"
+  ],
+  "position": [
+   "fill",
+   "h"
+  ],
+  "presId": [
+   "cxn"
+  ],
+  "presName": [
+   "prSet"
+  ],
+  "presStyleLbl": [
+   "prSet"
+  ],
+  "progId": [
+   "objectEmbed",
+   "objectLink"
+  ],
+  "providerId": [
+   "presenceInfo"
+  ],
+  "ptType": [
+   "forEach",
+   "if",
+   "presOf"
+  ],
+  "qs": [
+   "relIds"
+  ],
+  "qsCatId": [
+   "prSet"
+  ],
+  "qsTypeId": [
+   "prSet"
+  ],
+  "radiusrange": [
+   "h"
+  ],
+  "recolortarget": [
+   "imagedata"
+  ],
+  "ref": [
+   "effect",
+   "forEach"
+  ],
+  "refForName": [
+   "constr"
+  ],
+  "relid": [
+   "fill",
+   "imagedata",
+   "stroke"
+  ],
+  "rotationangle": [
+   "extrusion"
+  ],
+  "rotationcenter": [
+   "extrusion"
+  ],
+  "salt": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "saltValue": [
+   "documentProtection",
+   "writeProtection"
+  ],
+  "schemaLanguage": [
+   "schema"
+  ],
+  "script": [
+   "font"
+  ],
+  "shadowcolor": [
+   "colormenu"
+  ],
+  "shapeId": [
+   "objectEmbed",
+   "objectLink"
+  ],
+  "signinginstructions": [
+   "signatureline"
+  ],
+  "sigprovurl": [
+   "signatureline"
+  ],
+  "size": [
+   "fill"
+  ],
+  "skewamt": [
+   "extrusion"
+  ],
+  "specularity": [
+   "extrusion"
+  ],
+  "src": [
+   "bottom",
+   "column",
+   "fill",
+   "image",
+   "imagedata",
+   "left",
+   "right",
+   "stroke",
+   "top"
+  ],
+  "st": [
+   "forEach",
+   "if",
+   "presOf"
+  ],
+  "step": [
+   "forEach",
+   "if",
+   "presOf"
+  ],
+  "strokecolor": [
+   "arc",
+   "colormenu",
+   "curve",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapedefaults",
+   "shapetype"
+  ],
+  "strokeweight": [
+   "arc",
+   "curve",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "style": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapedefaults",
+   "shapetype",
+   "textbox",
+   "textpath"
+  ],
+  "styleId": [
+   "style"
+  ],
+  "styleLbl": [
+   "layoutNode"
+  ],
+  "styleName": [
+   "tableStyle",
+   "tblStyle"
+  ],
+  "suggestedsigner": [
+   "signatureline"
+  ],
+  "suggestedsigner2": [
+   "signatureline"
+  ],
+  "suggestedsigneremail": [
+   "signatureline"
+  ],
+  "tablelimits": [
+   "group"
+  ],
+  "tableproperties": [
+   "group"
+  ],
+  "target": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "optimizeForBrowser",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "textboxrect": [
+   "path"
+  ],
+  "textlink": [
+   "sp",
+   "sp"
+  ],
+  "tgtFrame": [
+   "hlinkClick",
+   "hlinkHover",
+   "hlinkMouseOver",
+   "hyperlink"
+  ],
+  "to": [
+   "curve",
+   "line"
+  ],
+  "topLeft": [
+   "top"
+  ],
+  "topRight": [
+   "top"
+  ],
+  "type": [
+   "callout",
+   "cat",
+   "fld",
+   "shape"
+  ],
+  "typeface": [
+   "buFont",
+   "cs",
+   "ea",
+   "font",
+   "latin",
+   "sym"
+  ],
+  "uniqueId": [
+   "colorsDef",
+   "colorsDefHdr",
+   "layoutDef",
+   "layoutDefHdr",
+   "styleDef",
+   "styleDefHdr"
+  ],
+  "uri": [
+   "ext",
+   "ext",
+   "ext",
+   "graphicData"
+  ],
+  "v": [
+   "clippath",
+   "path"
+  ],
+  "val": [
+   "aliases",
+   "altName",
+   "basedOn",
+   "begChr",
+   "characteristic",
+   "chr",
+   "clickAndTypeStyle",
+   "compatSetting",
+   "dataType",
+   "dateFormat",
+   "decimalSymbol",
+   "defaultTableStyle",
+   "desc",
+   "description",
+   "docPartCategory",
+   "docPartGallery",
+   "documentType",
+   "encoding",
+   "endChr",
+   "header",
+   "lang",
+   "lang",
+   "lid",
+   "link",
+   "listSeparator",
+   "mathFont",
+   "name",
+   "next",
+   "noLineBreaksAfter",
+   "noLineBreaksBefore",
+   "numStyleLink",
+   "pStyle",
+   "rStyle",
+   "sectionTitle",
+   "sepChr",
+   "style",
+   "styleLink",
+   "sz",
+   "tblStyle",
+   "themeFontLang",
+   "title",
+   "title",
+   "uniqueTag"
+  ],
+  "vendorID": [
+   "activeWritingStyle"
+  ],
+  "viewpoint": [
+   "extrusion"
+  ],
+  "viewpointorigin": [
+   "extrusion"
+  ],
+  "vocabulary": [
+   "characteristic"
+  ],
+  "weight": [
+   "bottom",
+   "column",
+   "left",
+   "right",
+   "stroke",
+   "top"
+  ],
+  "wrapcoords": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ],
+  "xrange": [
+   "h"
+  ],
+  "yrange": [
+   "h"
+  ]
+ }
+}

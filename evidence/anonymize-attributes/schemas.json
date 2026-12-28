@@ -1,0 +1,267 @@
+{
+ "checker": "ooxml-integrity 0.15.0",
+ "summary": {
+  "string attributes": 825,
+  "replaced or taken out": 248,
+  "kept and reported": 407,
+  "kept silently": 170
+ },
+ "kept silently": {
+  "Ignorable": [
+   "AlternateContent",
+   "Choice",
+   "Fallback",
+   "document"
+  ],
+  "MustUnderstand": [
+   "AlternateContent",
+   "Choice",
+   "Fallback"
+  ],
+  "ProcessContent": [
+   "AlternateContent",
+   "Choice",
+   "Fallback"
+  ],
+  "ascii": [
+   "rFonts"
+  ],
+  "axis": [
+   "if"
+  ],
+  "bidi": [
+   "lang",
+   "themeFontLang"
+  ],
+  "blip": [
+   "shape"
+  ],
+  "bottomLeft": [
+   "bottom"
+  ],
+  "bottomRight": [
+   "bottom"
+  ],
+  "color2": [
+   "bottom",
+   "column",
+   "fill",
+   "left",
+   "right",
+   "shadow",
+   "stroke",
+   "top"
+  ],
+  "colors": [
+   "colormru",
+   "fill"
+  ],
+  "cs": [
+   "rFonts",
+   "relIds"
+  ],
+  "dm": [
+   "relIds"
+  ],
+  "eastAsia": [
+   "lang",
+   "rFonts",
+   "themeFontLang"
+  ],
+  "embed": [
+   "blip",
+   "snd",
+   "wavAudioFile"
+  ],
+  "eqn": [
+   "f"
+  ],
+  "font": [
+   "checkedState",
+   "sym",
+   "uncheckedState"
+  ],
+  "format": [
+   "numFmt"
+  ],
+  "formatCode": [
+   "numFmt",
+   "pt"
+  ],
+  "hAnsi": [
+   "rFonts"
+  ],
+  "href": [
+   "imagedata"
+  ],
+  "id": [
+   "OLEObject",
+   "altChunk",
+   "attachedTemplate",
+   "bottom",
+   "chart",
+   "contentPart",
+   "contentPart",
+   "contentPart",
+   "control",
+   "dataSource",
+   "embedBold",
+   "embedBoldItalic",
+   "embedItalic",
+   "embedRegular",
+   "externalData",
+   "footerReference",
+   "headerReference",
+   "headerSource",
+   "hlinkClick",
+   "hlinkHover",
+   "hlinkMouseOver",
+   "hyperlink",
+   "left",
+   "legacyDrawingHF",
+   "longDesc",
+   "movie",
+   "objectEmbed",
+   "objectLink",
+   "printerSettings",
+   "recipientData",
+   "right",
+   "saveThroughXslt",
+   "sourceFileName",
+   "src",
+   "subDoc",
+   "top",
+   "userShapes"
+  ],
+  "inset": [
+   "textbox"
+  ],
+  "lang": [
+   "activeWritingStyle",
+   "defRPr",
+   "desc",
+   "endParaRPr",
+   "noLineBreaksAfter",
+   "noLineBreaksBefore",
+   "rPr",
+   "title"
+  ],
+  "link": [
+   "audioFile",
+   "blip",
+   "quickTimeFile",
+   "videoFile"
+  ],
+  "lo": [
+   "relIds"
+  ],
+  "name": [
+   "compatSetting",
+   "font",
+   "lsdException"
+  ],
+  "path": [
+   "shape",
+   "shapetype"
+  ],
+  "pict": [
+   "imagedata"
+  ],
+  "providerId": [
+   "presenceInfo"
+  ],
+  "ptType": [
+   "if"
+  ],
+  "qs": [
+   "relIds"
+  ],
+  "script": [
+   "font"
+  ],
+  "style": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapedefaults",
+   "shapetype",
+   "textbox",
+   "textpath"
+  ],
+  "styleId": [
+   "style"
+  ],
+  "textlink": [
+   "sp",
+   "sp"
+  ],
+  "topLeft": [
+   "top"
+  ],
+  "topRight": [
+   "top"
+  ],
+  "type": [
+   "callout",
+   "cat",
+   "fld",
+   "shape"
+  ],
+  "typeface": [
+   "buFont",
+   "cs",
+   "ea",
+   "font",
+   "latin",
+   "sym"
+  ],
+  "uri": [
+   "ext",
+   "ext",
+   "ext",
+   "graphicData"
+  ],
+  "val": [
+   "aliases",
+   "altName",
+   "basedOn",
+   "dateFormat",
+   "docPartGallery",
+   "lang",
+   "lang",
+   "lid",
+   "link",
+   "mathFont",
+   "name",
+   "next",
+   "noLineBreaksAfter",
+   "noLineBreaksBefore",
+   "numStyleLink",
+   "pStyle",
+   "rStyle",
+   "styleLink",
+   "tblStyle",
+   "themeFontLang"
+  ],
+  "wrapcoords": [
+   "arc",
+   "curve",
+   "group",
+   "image",
+   "line",
+   "oval",
+   "polyline",
+   "rect",
+   "roundrect",
+   "shape",
+   "shapetype"
+  ]
+ }
+}

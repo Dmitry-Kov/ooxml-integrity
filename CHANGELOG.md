@@ -102,6 +102,16 @@
   requested rejection while still checking for lost messages. The regression
   tests use saved WordCraft, ibisOffice and Jubarte outputs.
 
+- **Security fix** — `anonymize` no longer keeps hidden copies and names in
+  attributes it did not know. A shape's encoded second copy (`o:gfxdata`),
+  which can hold pictures and a chart's whole Excel workbook, and the password
+  hash of a protected document are taken out. Signature lines, reactions to
+  comments, SVG pictures, aliases of built-in styles and about twenty rarer
+  places are replaced. The leak scan now also reports a kept value that reads
+  like content, so a run can exit 1 where it passed before.
+  Copies made by 0.5.0 through 0.15.0 [can hold all of this](SECURITY.md#anonymized-copies):
+  make them again. [What was measured](evidence/anonymize-attributes/README.md),
+  [what can still stay](docs/anonymize.md#limits).
 - **Security fix** — `anonymize` keeps a binary part as an embedded font only
   when its content type is
   `application/vnd.openxmlformats-officedocument.obfuscatedFont`. Pictures or

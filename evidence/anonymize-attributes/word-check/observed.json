@@ -1,0 +1,506 @@
+{
+ "application": "Microsoft Word for Mac 16.118.1 (16.118.26121929)",
+ "system": "macOS 27.3.1",
+ "checked_on": "2026-12-28",
+ "anonymizer": "835b258, before the correction of former list numbers",
+ "broken_control": "refused: Word offered to recover it; answered No; then it reported an error",
+ "hashes_unchanged": true,
+ "pairs": [
+  {
+   "n": "01",
+   "document": "libreoffice/sw/qa/extras/ooxmlimport/data/tdf124398.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "chart and text box stand in the same places"
+  },
+  {
+   "n": "02",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf124398_groupshapeChart.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 18,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 2,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 18,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 2,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "both charts are there"
+  },
+  {
+   "n": "03",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/groupshape-picture.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "only a WMF picture was visible, and it is an empty picture now"
+  },
+  {
+   "n": "04",
+   "document": "apache-poi/test-data/document/60316.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 18,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 18,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "same layout"
+  },
+  {
+   "n": "05",
+   "document": "apache-poi/test-data/document/protected_sample.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 2,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "allow only reading"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 2,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "allow only reading"
+   },
+   "result": "passed",
+   "seen": "same layout; protected without a password"
+  },
+  {
+   "n": "06",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf66398_permissions.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 3,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "allow only reading"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 3,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "allow only reading"
+   },
+   "result": "passed",
+   "seen": "same layout, editable range marked; protected without a password"
+  },
+  {
+   "n": "07",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/signature-line-all-props-set.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 3,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 3,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "the signature line is a picture: it is empty now, its text went with it"
+  },
+  {
+   "n": "08",
+   "document": "open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestFiles/svg.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "the picture is an empty one now"
+  },
+  {
+   "n": "09",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf89731.docx",
+   "original": {
+    "pages": 6,
+    "paragraphs": 190,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 4,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 6,
+    "paragraphs": 190,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 4,
+    "comments": 0,
+    "revisions": 4,
+    "protection": "no document protection"
+   },
+   "result": "different",
+   "seen": "first page: a change is marked in the margin of the copy"
+  },
+  {
+   "n": "10",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/tdf117504_numberingIndent.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 1,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 1,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "same layout, comment in the margin"
+  },
+  {
+   "n": "11",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/fdo78432.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 3,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 3,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "arrows and text box stand in the same places"
+  },
+  {
+   "n": "12",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/chart-prop.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "chart is there"
+  },
+  {
+   "n": "13",
+   "document": "libreoffice/sw/qa/extras/ooxmlimport/data/n820504.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 13,
+    "tables": 1,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 13,
+    "tables": 1,
+    "sections": 1,
+    "shapes": 1,
+    "inline shapes": 0,
+    "fields": 0,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "same layout"
+  },
+  {
+   "n": "14",
+   "document": "libreoffice/sw/qa/extras/ooxmlexport/data/mailmerge.docx",
+   "original": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 1,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 1,
+    "tables": 0,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 1,
+    "comments": 0,
+    "revisions": 0,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "both ask for the missing data source; not a repair"
+  },
+  {
+   "n": "15",
+   "document": "reaction (synthetic)",
+   "original": {
+    "pages": 1,
+    "paragraphs": 32,
+    "tables": 1,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 1,
+    "comments": 3,
+    "revisions": 8,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 32,
+    "tables": 1,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 0,
+    "fields": 1,
+    "comments": 3,
+    "revisions": 8,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "same comments and changes in the margin; the reaction is shown in neither"
+  },
+  {
+   "n": "16",
+   "document": "shortcut (synthetic)",
+   "original": {
+    "pages": 1,
+    "paragraphs": 25,
+    "tables": 1,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 1,
+    "comments": 2,
+    "revisions": 3,
+    "protection": "no document protection"
+   },
+   "copy": {
+    "pages": 1,
+    "paragraphs": 25,
+    "tables": 1,
+    "sections": 1,
+    "shapes": 0,
+    "inline shapes": 1,
+    "fields": 1,
+    "comments": 2,
+    "revisions": 3,
+    "protection": "no document protection"
+   },
+   "result": "passed",
+   "seen": "Word lists one shortcut in both; in the copy it applies the renamed style"
+  }
+ ],
+ "unprotect_without_password": {
+  "05-original": "refused",
+  "05-copy": "protection lifted",
+  "06-original": "refused",
+  "06-copy": "protection lifted"
+ },
+ "pair_09_controls": {
+  "copy by the code before the change (1a864ef)": 4,
+  "copy with only the former numbers put back": 4,
+  "original with only the former numbers changed": 4
+ },
+ "second_pass": {
+  "original": 3,
+  "copy by 835b258": 5,
+  "copy by the corrected rule": 3
+ }
+}

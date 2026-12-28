@@ -1,0 +1,12 @@
+{
+ "pairs": [
+  {
+   "n": "01",
+   "document": "former list number (synthetic)",
+   "contains": "the number a list item had before a change",
+   "passed": true,
+   "original_sha256": "15e138afd71719420e4c05b0475a21fa4e3aece7f1e508ec0bc9b9b93ba0eb9c",
+   "copy_sha256": "e3169f54a967b20df031cf3fd3aa9e19e15a54100f43f3a6bcdda19726f6f4e2"
+  }
+ ]
+}
