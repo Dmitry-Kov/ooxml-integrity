@@ -1,0 +1,967 @@
+{
+ "checker": "0.16.0",
+ "python": "3.12.16",
+ "examples": {
+  "kinds": {
+   "plain-language": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 3
+   },
+   "condensed": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 4
+   },
+   "split": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 0
+   },
+   "merged": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 0
+   },
+   "reordered": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 0
+   },
+   "several-rewritten": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 2
+   },
+   "restructured": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 1
+   },
+   "dropped-alone": {
+    "edits": 4,
+    "with a warning": 4,
+    "names what is gone": 4,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 4
+   },
+   "dropped-beside-rewrite": {
+    "edits": 4,
+    "with a warning": 4,
+    "names what is gone": 4,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 4
+   },
+   "dropped-in-restructure": {
+    "edits": 4,
+    "with a warning": 4,
+    "names what is gone": 4,
+    "names something that is not gone": 1,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 4
+   },
+   "replaced": {
+    "edits": 4,
+    "with a warning": 0,
+    "names what is gone": 0,
+    "names something that is not gone": 0,
+    "alone: FID014 warning": 0,
+    "alone: FID003": 0
+   }
+  },
+  "edits": [
+   {
+    "id": "services-late-payment-plain",
+    "kind": "plain-language",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "lease-deposit-return-plain",
+    "kind": "plain-language",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "business-policy-claim-notice-plain",
+    "kind": "plain-language",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "community-grant-records-plain",
+    "kind": "plain-language",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "processor-breach-notice-condensed",
+    "kind": "condensed",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "garden-leave-condensed",
+    "kind": "condensed",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "corrosive-spill-condensed",
+    "kind": "condensed",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "purchase-inspection-condensed",
+    "kind": "condensed",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "software-licence-restrictions-split",
+    "kind": "split",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "travel-expenses-split",
+    "kind": "split",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "high-risk-medicines-check-split",
+    "kind": "split",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "scottish-lease-repair-split",
+    "kind": "split",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "consultancy-ip-moral-rights-merged",
+    "kind": "merged",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "home-working-equipment-merged",
+    "kind": "merged",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "supply-risk-title-merged",
+    "kind": "merged",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "fleet-premium-grace-merged",
+    "kind": "merged",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "franchise-territory-reordered",
+    "kind": "reordered",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "research-award-reporting-reordered",
+    "kind": "reordered",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "speak-up-policy-reordered",
+    "kind": "reordered",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "plant-hire-reordered",
+    "kind": "reordered",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "annual-sick-leave-several-rewritten",
+    "kind": "several-rewritten",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "saas-availability-several-rewritten",
+    "kind": "several-rewritten",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "subcontract-variations-several-rewritten",
+    "kind": "several-rewritten",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "trial-consent-several-rewritten",
+    "kind": "several-rewritten",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "records-retention-restructured",
+    "kind": "restructured",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "distribution-duties-restructured",
+    "kind": "restructured",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "student-residence-rules-restructured",
+    "kind": "restructured",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "conveyor-lockout-restructured",
+    "kind": "restructured",
+    "gone": [],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "mutual-nda-dropped-alone",
+    "kind": "dropped-alone",
+    "gone": [
+     "If the Recipient is compelled by law or court order to disclose Confidential Inf"
+    ],
+    "warned": [
+     "If the Recipient is compelled by law or court order to disclose Confidential Inf"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "authority-goods-conditions-dropped-alone",
+    "kind": "dropped-alone",
+    "gone": [
+     "The Supplier shall pay each of its subcontractors within 30 days of receiving an"
+    ],
+    "warned": [
+     "The Supplier shall pay each of its subcontractors within 30 days of receiving an"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "isolation-room-rules-dropped-alone",
+    "kind": "dropped-alone",
+    "gone": [
+     "Reusable equipment such as blood pressure cuffs and stethoscopes stays in the ro"
+    ],
+    "warned": [
+     "Reusable equipment such as blood pressure cuffs and stethoscopes stays in the ro"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "term-loan-letter-dropped-alone",
+    "kind": "dropped-alone",
+    "gone": [
+     "Negative pledge. The Borrower shall not create or allow to exist any security ov"
+    ],
+    "warned": [
+     "Negative pledge. The Borrower shall not create or allow to exist any security ov"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "site-catering-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "gone": [
+     "The Caterer shall identify the presence of each of the fourteen major allergens "
+    ],
+    "warned": [
+     "The Caterer shall identify the presence of each of the fourteen major allergens "
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "trademark-licence-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "gone": [
+     "3.3 The Licensee shall promptly notify the Licensor of any suspected infringemen"
+    ],
+    "warned": [
+     "3.3 The Licensee shall promptly notify the Licensor of any suspected infringemen"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "it-acceptable-use-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "gone": [
+     "Removable media such as USB sticks may be connected to company devices only if t"
+    ],
+    "warned": [
+     "Removable media such as USB sticks may be connected to company devices only if t"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "cropland-lease-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "gone": [
+     "Tenant shall control noxious weeds in the fields, fence rows and ditches, and sh"
+    ],
+    "warned": [
+     "Tenant shall control noxious weeds in the fields, fence rows and ditches, and sh"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "hall-hire-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "gone": [
+     "The number of persons in the hall shall not at any time exceed 180, including pe"
+    ],
+    "warned": [
+     "The number of persons in the hall shall not at any time exceed 180, including pe"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "offer-letter-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "gone": [
+     "You will be eligible for a discretionary annual bonus of up to 8% of your base s"
+    ],
+    "warned": [
+     "You will be eligible for a discretionary annual bonus of up to 8% of your base s"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "health-data-sharing-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "gone": [
+     "5.4 The Recipient shall pass any request received from a data subject to the Pro"
+    ],
+    "warned": [
+     "5.4 The Recipient shall pass any request received from a data subject to the Pro"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "medicines-refrigerator-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "gone": [
+     "Food, drink and clinical specimens shall not be stored in the medicines refriger"
+    ],
+    "warned": [
+     "Stock shall be arranged so that the items with the earliest expiry date are used",
+     "Food, drink and clinical specimens shall not be stored in the medicines refriger"
+    ],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": [
+      "FID003 error"
+     ]
+    }
+   },
+   {
+    "id": "ad-agency-exclusivity-replaced",
+    "kind": "replaced",
+    "gone": [
+     "Exclusivity. During the term, Agency will not perform services for any business "
+    ],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "student-bursary-repayment-replaced",
+    "kind": "replaced",
+    "gone": [
+     "If the holder withdraws from the course before the end of a term, the instalment"
+    ],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "home-contents-unoccupied-replaced",
+    "kind": "replaced",
+    "gone": [
+     "Empty home. If nobody will be living in your home for more than 45 days in a row"
+    ],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   },
+   {
+    "id": "confined-space-attendant-replaced",
+    "kind": "replaced",
+    "gone": [
+     "A trained attendant shall remain outside at the point of entry for the whole dur"
+    ],
+    "warned": [],
+    "other": [],
+    "alone": {
+     "lost": [],
+     "other": []
+    }
+   }
+  ]
+ },
+ "saved outputs": {
+  "groups": {
+   "agent runs": {
+    "pairs": 8,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0
+   },
+   "benchmark: completed_control": {
+    "pairs": 60,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0,
+    "declared: with a warning": 0,
+    "declared: newly stopped by --fail-on warn": 0
+   },
+   "benchmark: completed_preserved_external": {
+    "pairs": 477,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0,
+    "declared: with a warning": 0,
+    "declared: newly stopped by --fail-on warn": 0
+   },
+   "benchmark: damaged": {
+    "pairs": 69,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0,
+    "declared: with a warning": 0,
+    "declared: newly stopped by --fail-on warn": 0
+   },
+   "benchmark: incomplete_preserved": {
+    "pairs": 30,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0,
+    "declared: with a warning": 0,
+    "declared: newly stopped by --fail-on warn": 0
+   },
+   "existing revisions": {
+    "pairs": 30,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0
+   },
+   "producer corpus: clean": {
+    "pairs": 120,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0
+   },
+   "producer corpus: seeded defect": {
+    "pairs": 100,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0
+   },
+   "saved editor outputs": {
+    "pairs": 168,
+    "undeclared: with a warning": 0,
+    "undeclared: newly stopped by --fail-on warn": 0
+   }
+  },
+  "with a warning": []
+ },
+ "real documents": {
+  "fedramp_sar.docx": {
+   "requested: one word": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 0.07,
+   "requested: one word, tracked": {
+    "lost": [],
+    "other": []
+   },
+   "requested: paragraph added": {
+    "lost": [],
+    "other": []
+   },
+   "requested: heading reworded": {
+    "lost": [],
+    "other": []
+   },
+   "requested: header or footer reworded": {
+    "lost": [],
+    "other": [
+     "FID007 warn"
+    ]
+   },
+   "requested: opened and saved by python-docx": {
+    "lost": [],
+    "other": []
+   },
+   "clause: dropped": {
+    "lost": [
+     "The following were completed for this assessment: <Choose all that apply: manual"
+    ],
+    "other": []
+   }
+  },
+  "fedramp_ssp_appx_a_moderate.docx": {
+   "requested: one word": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 1.92,
+   "requested: one word, tracked": {
+    "lost": [],
+    "other": []
+   },
+   "requested: paragraph added": {
+    "lost": [],
+    "other": []
+   },
+   "requested: heading reworded": {
+    "lost": [],
+    "other": []
+   },
+   "requested: header or footer reworded": {
+    "lost": [],
+    "other": [
+     "FID007 warn"
+    ]
+   },
+   "requested: opened and saved by python-docx": {
+    "lost": [],
+    "other": []
+   },
+   "clause: dropped": {
+    "lost": [
+     "a. Establish an alternate processing site, including necessary agreements to per"
+    ],
+    "other": []
+   }
+  },
+  "fedramp_ssp_rev5.docx": {
+   "requested: one word": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 0.11,
+   "requested: one word, tracked": {
+    "lost": [],
+    "other": []
+   },
+   "requested: paragraph added": {
+    "lost": [],
+    "other": []
+   },
+   "requested: heading reworded": {
+    "lost": [],
+    "other": []
+   },
+   "requested: header or footer reworded": {
+    "lost": [],
+    "other": [
+     "FID007 warn"
+    ]
+   },
+   "requested: opened and saved by python-docx": {
+    "lost": [],
+    "other": []
+   },
+   "clause: dropped": {
+    "lost": [
+     "This section contains the diagram that represents the authorization boundary, ne"
+    ],
+    "other": []
+   }
+  },
+  "hc_diagnostic_nonlab.docx": {
+   "requested: one word": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 0.06,
+   "requested: one word, tracked": {
+    "lost": [],
+    "other": []
+   },
+   "requested: paragraph added": {
+    "lost": [],
+    "other": []
+   },
+   "requested: header or footer reworded": {
+    "lost": [],
+    "other": [
+     "FID007 warn"
+    ]
+   },
+   "requested: opened and saved by python-docx": {
+    "lost": [],
+    "other": []
+   },
+   "clause: dropped": {
+    "lost": [
+     "The current manufacturing capabilities include the ability to manufacture approx"
+    ],
+    "other": []
+   }
+  },
+  "odot_uic_drywell.dotx": {
+   "requested: one word": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 0.02,
+   "requested: one word, tracked": {
+    "lost": [],
+    "other": []
+   },
+   "requested: paragraph added": {
+    "lost": [],
+    "other": []
+   },
+   "requested: heading reworded": {
+    "lost": [],
+    "other": []
+   },
+   "requested: text control filled": {
+    "lost": [],
+    "other": []
+   },
+   "requested: header or footer reworded": {
+    "lost": [],
+    "other": [
+     "FID007 warn"
+    ]
+   },
+   "clause: dropped": {
+    "lost": [
+     "Generally, drainage systems that outlet to a drywell also include inlets, pipes,"
+    ],
+    "other": []
+   }
+  },
+  "on_juries_form1.docx": {
+   "requested: opened and saved by python-docx": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 0.02
+  },
+  "wawd_esi_agreement.docx": {
+   "requested: one word": {
+    "lost": [],
+    "other": []
+   },
+   "seconds": 0.09,
+   "requested: one word, tracked": {
+    "lost": [],
+    "other": []
+   },
+   "requested: paragraph added": {
+    "lost": [],
+    "other": []
+   },
+   "requested: heading reworded": {
+    "lost": [],
+    "other": []
+   },
+   "requested: text control filled": {
+    "lost": [],
+    "other": []
+   },
+   "requested: opened and saved by python-docx": {
+    "lost": [],
+    "other": []
+   },
+   "clause: dropped": {
+    "lost": [
+     "h. Electronic data (e.g. email, calendars, contact data, and notes) sent to or f"
+    ],
+    "other": []
+   }
+  }
+ },
+ "public documents": {
+  "documents": 1887,
+  "not compared": 44,
+  "saved by python-docx": 1819,
+  "saved by python-docx: FID014 warning": [],
+  "paragraph dropped": 309,
+  "reported": 308,
+  "reported by FID014, the right one": 76,
+  "reported by FID003": 232,
+  "not reported": [
+   "Creating SmartArt with docx4j.docx"
+  ]
+ }
+}

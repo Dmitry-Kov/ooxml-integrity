@@ -5,6 +5,17 @@ releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
 [0.16.0 release notes](releases/0.16.0.md) before changing a version pin.
 
+## Unreleased: after 0.16.0
+
+`FID014` is a WARN when a paragraph is gone from the main text without a tracked
+deletion. It was INFO, so a job with `--fail-on warn` can now stop on output that
+passed before. If the removal was asked for,
+[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate and
+the code do not change, and `FID014` stays INFO for every other change. Expectations
+and baseline entries for it keep matching: a baseline written by 0.16.0 holds the
+removed paragraphs it saw, and goes on accepting them.
+[Cases and measurements](../evidence/docx-lost-paragraphs/README.md).
+
 ## Upgrading from 0.15.0 to 0.16.0
 
 `FID019` (ERROR when a comparison finds a list marker escaped a second time) can
