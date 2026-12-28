@@ -1,0 +1,138 @@
+{
+ "source": "https://github.com/dealfluence/adeu/blob/main/shared/corpus/manifest.json",
+ "read_on": "2026-12-28",
+ "documents": [
+  {
+   "file": "fedramp_ssp_rev4.docx",
+   "title": "FedRAMP System Security Plan (SSP) Moderate Baseline Template (Rev 4)",
+   "org": "GSA / FedRAMP PMO",
+   "url": "https://www.fedramp.gov/resources/documents/rev4/REV_4_FedRAMP-SSP-Moderate-Baseline-Template.docx",
+   "landing_page": null,
+   "bytes": 725342,
+   "sha256": "bb6afaadb0e8dd34205b49a3d14f5301ca17c9a612fe5714b61bdee336c818f6",
+   "left_out": "404, and not among the files of https://www.fedramp.gov/legacy/"
+  },
+  {
+   "file": "fedramp_ssp_appx_a_moderate.docx",
+   "title": "SSP Appendix A: Moderate FedRAMP Security Controls (Rev 5)",
+   "org": "GSA / FedRAMP PMO",
+   "url": "https://www.fedramp.gov/resources/templates/SSP-Appendix-A-Moderate-FedRAMP-Security-Controls.docx",
+   "landing_page": "https://www.fedramp.gov/legacy/",
+   "bytes": 500641,
+   "sha256": "b8b695d3a5b6c013f9d2e3045e6452402b95d006abce2c3695d2de7037ebc56b",
+   "used": {
+    "same_as_listed": false,
+    "bytes": 1334317,
+    "sha256": "c10efd457111f9f54c6ab08fb7a8ce46d6ae6535a782a412b6a807a97b315db3",
+    "url": "https://www.fedramp.gov/legacy/assets/LEGACY%20SSP-Appendix-A-Moderate-FedRAMP-Security-Controls.docx"
+   }
+  },
+  {
+   "file": "fedramp_ssp_rev5.docx",
+   "title": "FedRAMP High Moderate Low LI-SaaS Baseline System Security Plan (SSP) (Rev 5)",
+   "org": "GSA / FedRAMP PMO",
+   "url": "https://www.fedramp.gov/resources/templates/FedRAMP-High-Moderate-Low-LI-SaaS-Baseline-System-Security-Plan-(SSP).docx",
+   "landing_page": "https://www.fedramp.gov/legacy/",
+   "bytes": 220001,
+   "sha256": "e05d7fb0021cf42f7fe15eed5c21362e99a0182ccb6f428b1015babc59226c48",
+   "used": {
+    "same_as_listed": false,
+    "bytes": 697977,
+    "sha256": "e6b7ebb88115f2c810ff8416d5e164315af381422dce6f53196345a972f90033",
+    "url": "https://www.fedramp.gov/legacy/assets/LEGACY_FedRAMP-High-Moderate-Low-LI-SaaS-Baseline-System-Security-Plan-(SSP).docx"
+   }
+  },
+  {
+   "file": "fedramp_sar.docx",
+   "title": "FedRAMP Security Assessment Report (SAR) Template (Rev 5)",
+   "org": "GSA / FedRAMP PMO",
+   "url": "https://www.fedramp.gov/resources/templates/FedRAMP-Security-Assessment-Report-(SAR)-Template.docx",
+   "landing_page": "https://www.fedramp.gov/legacy/",
+   "bytes": 149146,
+   "sha256": "a779218bd12a5c52f26f8a5edd8896fcd8515801975e9a5f7c09f8228864b9a7",
+   "used": {
+    "same_as_listed": false,
+    "bytes": 654526,
+    "sha256": "8bfddb9d35a23341131dcdee7052478efc102f78f0feaad115ffd0833b68964b",
+    "url": "https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP-Security-Assessment-Report-(SAR)-Template.docx"
+   }
+  },
+  {
+   "file": "dau_acquisition_plan.docx",
+   "title": "Acquisition Plan ADDM Template v2.2",
+   "org": "Defense Acquisition University (DoD)",
+   "url": "https://www.dau.edu/sites/default/files/Migrated/CopDocuments/Acquisition%20Plan%20ADDM%20Template%20v2.2.docx",
+   "landing_page": "https://www.dau.edu/artifact/acquisition-plan-template",
+   "bytes": 90993,
+   "sha256": "759aeac72a3b144b1232ea52693ee19cbed4530591b9c7498ad955a935b3b8d5",
+   "left_out": "403, the site refuses a script"
+  },
+  {
+   "file": "ca_talent_recruitment.docx",
+   "title": "Digital Recruitment Template (EN)",
+   "org": "Treasury Board of Canada Secretariat, Office of the CIO / GC Digital Talent",
+   "url": "https://talent.canada.ca/static/documents/Digital_Recruitment_Template_EN.docx",
+   "landing_page": "https://talent.canada.ca/en/directive-on-digital-talent",
+   "bytes": 90730,
+   "sha256": "e8923d989e5bd32855c44102e528a8f8942e5a04b300fa086be751f27e9883ab",
+   "left_out": "the site rejects the request of a script"
+  },
+  {
+   "file": "wawd_esi_agreement.docx",
+   "title": "Model Agreement Regarding Discovery of Electronically Stored Information",
+   "org": "US District Court, Western District of Washington",
+   "url": "https://www.wawd.uscourts.gov/sites/wawd/files/Model%20ESI%20Agreement.docx",
+   "landing_page": "https://www.wawd.uscourts.gov/court-forms",
+   "bytes": 53716,
+   "sha256": "0a105d27ede4e6e4359b4ef15b55c1a8fd63eaa98353cab4cbcdf35a1382f034",
+   "used": {
+    "same_as_listed": true,
+    "bytes": 53716,
+    "sha256": "0a105d27ede4e6e4359b4ef15b55c1a8fd63eaa98353cab4cbcdf35a1382f034"
+   }
+  },
+  {
+   "file": "odot_uic_drywell.dotx",
+   "title": "Facility Specific Manual (FSM) Template - UIC Drywell",
+   "org": "Oregon DOT, Hydraulics / Stormwater Facility Maintenance",
+   "url": "https://www.oregon.gov/odot/hydraulics/Documents/FSM_Template_UIC_Drywell.dotx",
+   "landing_page": "https://www.oregon.gov/odot/hydraulics/pages/stormwater-facility-maintenance.aspx",
+   "bytes": 99276,
+   "sha256": "a38109b250d368d7fc52671d9ba700e3fc472d456b1e89fe13456ba3f5e83f29",
+   "used": {
+    "same_as_listed": true,
+    "bytes": 99276,
+    "sha256": "a38109b250d368d7fc52671d9ba700e3fc472d456b1e89fe13456ba3f5e83f29"
+   }
+  },
+  {
+   "file": "on_juries_form1.docx",
+   "title": "Form 1, Juries Act - Jury Eligibility Form (EN, Feb 2026 web)",
+   "org": "Ontario Ministry of the Attorney General / Ontario Court Forms",
+   "url": "https://ontariocourtforms.on.ca/static/media/uploads/courtforms/jury/1/juries-form-1-en-feb2026-web.docx",
+   "landing_page": "https://ontariocourtforms.on.ca/en/juries-act-forms/1/",
+   "bytes": 44694,
+   "sha256": "7a02a64fd090b85a4b38a87af3232922576ae1c321de1311f45dd659316ded31",
+   "used": {
+    "same_as_listed": true,
+    "bytes": 44694,
+    "sha256": "7a02a64fd090b85a4b38a87af3232922576ae1c321de1311f45dd659316ded31"
+   }
+  },
+  {
+   "file": "hc_diagnostic_nonlab.docx",
+   "title": "Template for manufacturers of molecular and antigen diagnostic COVID-19 tests for non-laboratory use",
+   "org": "Health Canada",
+   "url": "https://www.canada.ca/content/dam/hc-sc/documents/services/drugs-health-products/covid19-industry/medical-devices/testing/antigen-devices/fda-guidance-template-manufacturers-molecular-antigen-diagnostic-tests-non-laboratory-use/diagnostic-nonlab-template-eng.docx",
+   "landing_page": "https://www.canada.ca/en/health-canada/services/drugs-health-products/covid19-industry/medical-devices/testing/antigen-devices/fda-guidance-template-manufacturers-molecular-antigen-diagnostic-tests-non-laboratory-use.html",
+   "bytes": 70169,
+   "sha256": "efd254f60327044fba0a6641affaff1df76f74a50899b5939ca28d7815f1f1a2",
+   "used": {
+    "same_as_listed": true,
+    "bytes": 70169,
+    "sha256": "efd254f60327044fba0a6641affaff1df76f74a50899b5939ca28d7815f1f1a2"
+   }
+  }
+ ],
+ "fetched_on": "2026-12-28"
+}

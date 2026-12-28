@@ -1589,12 +1589,18 @@ def _wide_replacements(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
 
 
 def _paragraph_changes(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
-    """FID014: paragraphs whose text differs, per story, in reading order."""
+    """FID014: paragraphs whose text differs, per story, in reading order.
+
+    A paragraph gone from the main text is a WARN, unless FID003 already
+    reports that much text is gone. Headers and notes have rules of their own.
+    """
     out = []
+    losses = not _text_loss(source.primary, edited.primary)
     stories = set(source.paragraphs) | set(edited.paragraphs)
     for story in sorted(stories, key=lambda s: (_STORY_ORDER.index(s.split("/")[0]), s)):
         out.extend(assess_paragraphs(story, source.paragraphs.get(story, []),
-                                     edited.paragraphs.get(story, [])))
+                                     edited.paragraphs.get(story, []),
+                                     losses=losses and story == "document"))
     return out
 
 

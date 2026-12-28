@@ -28,14 +28,23 @@ it, changes nothing. Paragraphs are aligned in reading order, per story, with th
 unchanged ones as anchors. A changed paragraph is one that stands where a
 source paragraph stood, one for one; a block whose length changed is
 reported as paragraphs removed and added.
+
+A removed paragraph of the main text is a WARN when its content is gone too
+(`_lost`): a clause dropped from a long document is far below the text volume
+FID003 needs. A tracked deletion keeps the text, and a clause that was moved,
+split, joined to another one or rewritten in place is not gone. The rule reads
+words, not meaning: a clause replaced by one about another subject stands "one
+for one" and stays INFO.
 """
 from __future__ import annotations
 
+import collections
 import difflib
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Sequence
 from typing import Any, NamedTuple
 
-from .finding import INFO, Finding
+from .finding import INFO, WARN, Finding
 from .runtext import shown
 from .xmlutil import alternative_branch
 
@@ -45,6 +54,12 @@ _INSERTED = {W + "ins", W + "moveTo"}
 _REMOVED = {W + "del", W + "moveFrom"}
 #: Characters of each text the message quotes; `extra` has them whole.
 SHOWN = 120
+#: A shorter paragraph is a heading, a label or a table cell. It stays INFO.
+LOST_LENGTH = 40
+#: A paragraph is taken for rewritten when new text holds this share of its
+#: words, each weighted by how few paragraphs of the source have it.
+KEPT_SHARE = 0.25
+_WORDS = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]{4,}")
 
 
 class ParagraphText(NamedTuple):
@@ -90,12 +105,68 @@ def _short(text: str) -> str:
     return text if len(text) <= SHOWN else text[:SHOWN - 3] + "..."
 
 
+def _words(text: str) -> set[str]:
+    """Numbers whole, and longer words by their first letters, so that
+    "payable" and "payment" count as one."""
+    return {w if w[0].isdigit() else w[:5] for w in _WORDS.findall(text.lower())}
+
+
+def _lost(old: list[ParagraphText], new: list[ParagraphText],
+          blocks: Sequence[tuple[str, int, int, int, int]]) -> set[int]:
+    """Which paragraphs of the source are gone with their content.
+
+    One is still there when its text stands anywhere in the edited file, in
+    either view, alone or inside another paragraph. It counts as rewritten when
+    as many paragraphs stand in its place as before, or when the new text there,
+    or one new paragraph elsewhere, holds enough of its words. New is a
+    paragraph whose text the source does not have.
+    """
+    known = {text for p in old for text in p if text}
+    fresh = {j: p.current for j, p in enumerate(new) if p.current and p.current not in known}
+    shorter: list[tuple[int, list[str]]] = []
+    everything: str | None = None
+    for op, i1, i2, j1, j2 in blocks:
+        if op in ("equal", "insert"):
+            continue
+        if everything is None:
+            everything = "\n".join(text for p in new for text in p if text)
+        # Text that was only proposed has no original: FID001 and FID002 report its loss.
+        gone = [i for i in range(i1, i2) if len(old[i].current) >= LOST_LENGTH and old[i].original
+                and old[i].current not in everything and old[i].original not in everything]
+        here = [fresh[j] for j in range(j1, j2) if j in fresh]
+        if len(gone) > len(here):
+            shorter += [(i, here) for i in gone]
+    if not shorter:
+        return set()
+    spread = collections.Counter(w for p in old for w in _words(p.current))
+    holders = collections.defaultdict(list)
+    for j, text in fresh.items():
+        for w in _words(text):
+            holders[w].append(j)
+    out = set()
+    for i, here in shorter:
+        words = _words(old[i].current)
+        total = sum(1 / spread[w] for w in words)
+        shares: collections.Counter = collections.Counter()
+        for w in words:
+            for j in holders.get(w, ()):
+                shares[j] += 1 / spread[w]  # type: ignore[assignment]
+        beside = set().union(*map(_words, here)) if here else set()
+        best = max([*shares.values(), sum(1 / spread[w] for w in words & beside)], default=0)
+        if best < KEPT_SHARE * total:
+            out.add(i)
+    return out
+
+
 def _finding(story: str, change: str, number: int,
-             before: ParagraphText | None, after: ParagraphText | None) -> Finding:
+             before: ParagraphText | None, after: ParagraphText | None, lost: bool = False) -> Finding:
     empty = ParagraphText("", "")
     b, a = before or empty, after or empty
     if change == "added":
         what = f"paragraph {number} added: {_short(a.current)!r}"
+    elif lost:
+        what = (f"source paragraph {number} is gone without a tracked deletion, and no new "
+                f"text reads like it: {_short(b.current)!r}")
     elif change == "removed":
         what = f"source paragraph {number} removed: {_short(b.current)!r}"
     elif b.current != a.current:
@@ -104,30 +175,34 @@ def _finding(story: str, change: str, number: int,
         what = (f"paragraph {number} changed with its tracked changes rejected: "
                 f"{_short(b.original)!r} -> {_short(a.original)!r}")
     return Finding(
-        "FID014", INFO, f"{story}: {what}",
+        "FID014", WARN if lost else INFO, f"{story}: {what}",
         where=f"{story}/p{number}" + ("" if change != "removed" else " (source)"),
         extra={"story": story, "change": change,
                "before": b.current, "after": a.current,
-               "before_original": b.original, "after_original": a.original},
+               "before_original": b.original, "after_original": a.original,
+               **({"lost": True} if lost else {})},
     )
 
 
-def assess(story: str, before: list[ParagraphText],
-           after: list[ParagraphText]) -> list[Finding]:
-    """FID014 for one story: the paragraphs that differ, in reading order."""
+def assess(story: str, before: list[ParagraphText], after: list[ParagraphText], *,
+           losses: bool = False) -> list[Finding]:
+    """FID014 for one story: the paragraphs that differ, in reading order.
+    With `losses`, a removed one whose content is gone too is a WARN."""
     # Align the paragraphs that hold text; number them as they stand.
     old = [(n, p) for n, p in enumerate(before, 1) if p.current or p.original]
     new = [(n, p) for n, p in enumerate(after, 1) if p.current or p.original]
     out: list[Finding] = []
     matcher = difflib.SequenceMatcher(None, [p for _, p in old], [p for _, p in new],
                                       autojunk=False)
-    for op, i1, i2, j1, j2 in matcher.get_opcodes():
+    blocks = matcher.get_opcodes()
+    lost = _lost([p for _, p in old], [p for _, p in new], blocks) if losses else set()
+    for op, i1, i2, j1, j2 in blocks:
         if op == "equal":
             continue
         if op == "replace" and i2 - i1 == j2 - j1:
             out.extend(_finding(story, "changed", new[j][0], old[i][1], new[j][1])
                        for i, j in zip(range(i1, i2), range(j1, j2)))
             continue
-        out.extend(_finding(story, "removed", old[i][0], old[i][1], None) for i in range(i1, i2))
+        out.extend(_finding(story, "removed", old[i][0], old[i][1], None, i in lost) for i in range(i1, i2))
         out.extend(_finding(story, "added", new[j][0], None, new[j][1]) for j in range(j1, j2))
     return out

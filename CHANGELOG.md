@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- A paragraph that an edit drops from the main text is now a [warning](evidence/docx-lost-paragraphs/README.md)
+  (`FID014`). Before, a clause below 5% of a long document passed also with
+  `--fail-on warn`. The default gate does not change. A clause that was moved, split,
+  joined or rewritten stays INFO, and so does one that was replaced by another subject.
+  **With `--fail-on warn`, declare a removal you asked for:**
+  `--expect "FID014:change=removed,before=..."`.
+
 ## 0.16.0 — 2026-12-28
 
 The [published package](https://pypi.org/project/ooxml-integrity/0.16.0/),

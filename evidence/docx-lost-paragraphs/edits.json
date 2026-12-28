@@ -1,0 +1,1028 @@
+[
+  {
+    "id": "services-late-payment-plain",
+    "kind": "plain-language",
+    "request": "Rewrite the late payment clause in plain English without changing what it does.",
+    "source": [
+      "5. Charges and payment",
+      "5.1 In consideration of the provision of the Services, the Client shall pay to the Supplier the Charges set out in Schedule 2, which are exclusive of value added tax.",
+      "5.2 The Supplier shall invoice the Client monthly in arrears, and each invoice shall include such supporting information as the Client may reasonably require to verify its accuracy.",
+      "5.3 If the Client fails to make any payment due to the Supplier under this Agreement by the due date for payment, then, without prejudice to the Supplier's other rights and remedies, the Client shall pay interest on the overdue amount at the rate of 4% per annum above the base rate of the Bank of England from time to time, such interest accruing on a daily basis from the due date until the date of actual payment, whether before or after judgment.",
+      "5.4 The Client shall be entitled to withhold payment of any sum which it disputes in good faith, provided that it notifies the Supplier of the dispute within ten Business Days of receipt of the relevant invoice and pays the undisputed balance on time.",
+      "5.5 All sums payable under this Agreement shall be paid in pounds sterling by electronic transfer to the account nominated by the Supplier in writing."
+    ],
+    "edited": [
+      "5. Charges and payment",
+      "5.1 In consideration of the provision of the Services, the Client shall pay to the Supplier the Charges set out in Schedule 2, which are exclusive of value added tax.",
+      "5.2 The Supplier shall invoice the Client monthly in arrears, and each invoice shall include such supporting information as the Client may reasonably require to verify its accuracy.",
+      "5.3 If the Client pays late, it must also pay interest on what it owes. The yearly rate is whatever the Bank of England base rate is at the time, plus 4%. Interest builds up day by day from the date the money should have been paid until the Supplier actually has it, and a court judgment does not stop it running. The Supplier can still use any other right it has against the Client.",
+      "5.4 The Client shall be entitled to withhold payment of any sum which it disputes in good faith, provided that it notifies the Supplier of the dispute within ten Business Days of receipt of the relevant invoice and pays the undisputed balance on time.",
+      "5.5 All sums payable under this Agreement shall be paid in pounds sterling by electronic transfer to the account nominated by the Supplier in writing."
+    ],
+    "lost": []
+  },
+  {
+    "id": "lease-deposit-return-plain",
+    "kind": "plain-language",
+    "request": "Put the paragraph about returning the security deposit into everyday language for tenants.",
+    "source": [
+      "SECURITY DEPOSIT. Upon execution of this Lease, Tenant shall deposit with Landlord the sum of $1,850.00 as security for the faithful performance by Tenant of each and every obligation hereunder.",
+      "Landlord shall, within thirty (30) days following the later of the termination of the tenancy and the surrender of possession of the Premises by Tenant, remit to Tenant the balance of said deposit, together with a written itemization of any sums retained therefrom by reason of unpaid rent or damage to the Premises in excess of ordinary wear and tear.",
+      "UTILITIES. Tenant is responsible for electricity, gas and internet service. Landlord pays for water, sewer and weekly trash collection.",
+      "PETS. No animal may be kept on the Premises without Landlord's prior written consent, except for assistance animals that must be accommodated by law.",
+      "ENTRY. Landlord may enter the Premises for inspection or repair upon not less than twenty-four (24) hours' notice, and without notice in an emergency."
+    ],
+    "edited": [
+      "SECURITY DEPOSIT. Upon execution of this Lease, Tenant shall deposit with Landlord the sum of $1,850.00 as security for the faithful performance by Tenant of each and every obligation hereunder.",
+      "Once the lease is over and Tenant has moved out, whichever happens last, Landlord has 30 days to give back what is left of the deposit. Landlord may keep money only for rent that is still owed or for damage that goes beyond normal use, and must send Tenant a written list showing each amount that was kept.",
+      "UTILITIES. Tenant is responsible for electricity, gas and internet service. Landlord pays for water, sewer and weekly trash collection.",
+      "PETS. No animal may be kept on the Premises without Landlord's prior written consent, except for assistance animals that must be accommodated by law.",
+      "ENTRY. Landlord may enter the Premises for inspection or repair upon not less than twenty-four (24) hours' notice, and without notice in an emergency."
+    ],
+    "lost": []
+  },
+  {
+    "id": "business-policy-claim-notice-plain",
+    "kind": "plain-language",
+    "request": "Make the first claims condition readable for a small business owner.",
+    "source": [
+      "Section 6 – Making a claim",
+      "In the event of any occurrence which may give rise to a claim under this Policy, the Insured shall as soon as reasonably practicable, and in any event not later than 30 days after becoming aware of such occurrence, furnish the Insurer with written particulars thereof and shall not, absent the Insurer's prior written consent, make any admission of liability, offer, promise or payment in connection therewith.",
+      "The Insured must take all reasonable steps to prevent further loss or damage, and the reasonable cost of doing so will be added to the amount payable for the claim.",
+      "An excess of $750 applies to each claim. Where one event gives rise to claims under more than one section of this Policy, only the highest applicable excess is payable.",
+      "Where theft or malicious damage is suspected, the Insured must report the matter to the police without delay and obtain a report number.",
+      "The Insurer may, at its own expense, take over and conduct in the name of the Insured the defence or settlement of any claim made by a third party."
+    ],
+    "edited": [
+      "Section 6 – Making a claim",
+      "If something happens that could lead to a claim, write to us with the details as soon as you reasonably can. The very latest is 30 days after you find out about it. Unless we have first agreed in writing, do not accept blame for what happened and do not offer, promise or pay anyone anything because of it.",
+      "The Insured must take all reasonable steps to prevent further loss or damage, and the reasonable cost of doing so will be added to the amount payable for the claim.",
+      "An excess of $750 applies to each claim. Where one event gives rise to claims under more than one section of this Policy, only the highest applicable excess is payable.",
+      "Where theft or malicious damage is suspected, the Insured must report the matter to the police without delay and obtain a report number.",
+      "The Insurer may, at its own expense, take over and conduct in the name of the Insured the defence or settlement of any claim made by a third party."
+    ],
+    "lost": []
+  },
+  {
+    "id": "community-grant-records-plain",
+    "kind": "plain-language",
+    "request": "Simplify the record-keeping condition so that volunteer treasurers understand it.",
+    "source": [
+      "Conditions of award – Community Energy Fund",
+      "The Grantee shall apply the Grant solely and exclusively towards the Approved Project and shall repay on demand any part of the Grant applied otherwise.",
+      "Proper books of account, vouchers and all other documentation evidencing expenditure of the Grant shall be maintained by the Grantee for a period of not less than seven years subsequent to the final drawdown, and shall be made available for examination by the Department, the Fund's auditors or their duly authorised agents upon the giving of five working days' notice.",
+      "Drawdown is in three tranches: 40% on signature of these conditions, 40% on acceptance of the interim report and 20% on acceptance of the final report.",
+      "No single item of equipment costing more than €5,000 may be bought without three written quotations.",
+      "The Grantee shall acknowledge the support of the Fund on its website and in any publication about the Approved Project.",
+      "The Grantee shall hold public liability insurance of at least €2.6 million for as long as the Approved Project is open to the public."
+    ],
+    "edited": [
+      "Conditions of award – Community Energy Fund",
+      "The Grantee shall apply the Grant solely and exclusively towards the Approved Project and shall repay on demand any part of the Grant applied otherwise.",
+      "You must keep your accounts, receipts and anything else that shows how the money was spent. Hold on to them for at least seven years after the last payment from us. If the Department, our auditors or someone acting for either of them wants to look at them and tells you five working days ahead, you must let them.",
+      "Drawdown is in three tranches: 40% on signature of these conditions, 40% on acceptance of the interim report and 20% on acceptance of the final report.",
+      "No single item of equipment costing more than €5,000 may be bought without three written quotations.",
+      "The Grantee shall acknowledge the support of the Fund on its website and in any publication about the Approved Project.",
+      "The Grantee shall hold public liability insurance of at least €2.6 million for as long as the Approved Project is open to the public."
+    ],
+    "lost": []
+  },
+  {
+    "id": "processor-breach-notice-condensed",
+    "kind": "condensed",
+    "request": "Shorten the personal data breach clause to about half its length and keep every duty.",
+    "source": [
+      "1. The Processor shall process Personal Data only on documented instructions from the Controller, including with regard to transfers to a third country, unless required to do otherwise by Union or Member State law.",
+      "2. The Processor shall ensure that all persons authorised to process Personal Data have committed themselves to confidentiality or are under a statutory duty of confidentiality.",
+      "3. In the event that the Processor becomes aware of, or has reasonable grounds to suspect, any Personal Data Breach affecting Personal Data processed on behalf of the Controller, the Processor shall notify the Controller of that Personal Data Breach without undue delay and in any event no later than 36 hours after first becoming aware of it or first having grounds to suspect it. That notification shall be made by email to the contact designated in Annex A and shall contain, to the extent that such information is available to the Processor at that time, a description of the nature of the Personal Data Breach, the categories and the approximate number of data subjects concerned, and the measures which the Processor has taken or proposes to take in order to address it. Where it is not possible for the Processor to provide all of that information at the same time, the Processor shall provide the remaining information in phases without further undue delay.",
+      "4. The Processor shall not engage a sub-processor without giving the Controller 30 days' prior written notice. The Controller may object on reasonable grounds within that period.",
+      "5. At the end of the services the Processor shall, at the choice of the Controller, delete or return all Personal Data within 60 days and delete existing copies."
+    ],
+    "edited": [
+      "1. The Processor shall process Personal Data only on documented instructions from the Controller, including with regard to transfers to a third country, unless required to do otherwise by Union or Member State law.",
+      "2. The Processor shall ensure that all persons authorised to process Personal Data have committed themselves to confidentiality or are under a statutory duty of confidentiality.",
+      "3. The Processor shall notify the Controller of any known or reasonably suspected Personal Data Breach without undue delay, and at the latest 36 hours after learning of it or having grounds to suspect it, by email to the Annex A contact. The notice shall state, as far as known, the nature of the breach, the categories and approximate number of data subjects, and the measures taken or proposed. Missing details shall follow in phases without further undue delay.",
+      "4. The Processor shall not engage a sub-processor without giving the Controller 30 days' prior written notice. The Controller may object on reasonable grounds within that period.",
+      "5. At the end of the services the Processor shall, at the choice of the Controller, delete or return all Personal Data within 60 days and delete existing copies."
+    ],
+    "lost": []
+  },
+  {
+    "id": "garden-leave-condensed",
+    "kind": "condensed",
+    "request": "Cut the garden leave clause down; it is too long for the short-form contract.",
+    "source": [
+      "14. Termination and garden leave",
+      "14.1 Either party may terminate the Employment by giving the other not less than three months' written notice.",
+      "14.2 Following service of notice to terminate the Employment by either party, or if the Employee purports to terminate the Employment in breach of contract, the Company may by written notice place the Employee on Garden Leave for the whole or any part of the remainder of the Employment. During any period of Garden Leave the Company shall be under no obligation to provide any work to the Employee and may revoke any powers which the Employee holds on behalf of the Company; the Employee shall continue to receive basic salary and all contractual benefits in the usual way; the Employee shall remain an employee of the Company and bound by the terms of this agreement, including any implied duties of good faith and fidelity; and the Employee shall not, without the prior written consent of the Company, attend any premises of the Company or contact any client, supplier or employee of the Company.",
+      "14.3 The Company may terminate the Employment with immediate effect and without notice if the Employee is guilty of gross misconduct or is convicted of a criminal offence other than a minor road traffic offence.",
+      "14.4 On termination the Employee shall return all Company property, including devices, keys and documents, within two working days."
+    ],
+    "edited": [
+      "14. Termination and garden leave",
+      "14.1 Either party may terminate the Employment by giving the other not less than three months' written notice.",
+      "14.2 Once either party has given notice, or if the Employee tries to leave in breach of contract, the Company may by written notice place the Employee on Garden Leave for all or part of the time remaining. The Company need then provide no work and may revoke the Employee's powers. The Employee stays employed on basic salary and contractual benefits, remains bound by this agreement, including good faith and fidelity, and may not visit Company premises or contact its clients, suppliers or staff without prior written consent.",
+      "14.3 The Company may terminate the Employment with immediate effect and without notice if the Employee is guilty of gross misconduct or is convicted of a criminal offence other than a minor road traffic offence.",
+      "14.4 On termination the Employee shall return all Company property, including devices, keys and documents, within two working days."
+    ],
+    "lost": []
+  },
+  {
+    "id": "corrosive-spill-condensed",
+    "kind": "condensed",
+    "request": "Tighten the small-spill paragraph so that it fits on the wall card.",
+    "source": [
+      "Chemical spill procedure – Building C laboratories",
+      "All laboratory staff shall complete spill-response training before working unsupervised and shall refresh that training every twelve months.",
+      "Where a spill of a corrosive liquid occurs and the volume released is estimated to be less than one litre, the person who discovers the spill shall first of all alert everybody else who is present in the room and shall make sure that they move away from the affected area. That person shall then put on chemical-resistant gloves, splash goggles and a laboratory apron before approaching the spill. The spill shall be surrounded with absorbent material, working from the outside edge towards the centre, and shall be neutralised using the neutralising agent supplied in the spill kit. The resulting waste shall be collected in a sealed, labelled container and shall be handed over to the hazardous waste store on the same working day.",
+      "For spills of one litre or more, or of any volume of hydrofluoric acid, staff must not attempt a clean-up. Evacuate the room, close the doors and call the emergency line on extension 4400.",
+      "Skin that has come into contact with the liquid must be rinsed under the safety shower for at least 15 minutes, and a first-aider must be called.",
+      "The spill kit must be restocked within two working days and the event entered in the incident log."
+    ],
+    "edited": [
+      "Chemical spill procedure – Building C laboratories",
+      "All laboratory staff shall complete spill-response training before working unsupervised and shall refresh that training every twelve months.",
+      "Corrosive spill estimated at under one litre: if you find it, warn everyone in the room and get them clear. Put on chemical-resistant gloves, splash goggles and a lab apron before going near it. Lay absorbent from the edge inwards, neutralise with the agent in the spill kit, seal the waste in a labelled container and take it to the hazardous waste store the same working day.",
+      "For spills of one litre or more, or of any volume of hydrofluoric acid, staff must not attempt a clean-up. Evacuate the room, close the doors and call the emergency line on extension 4400.",
+      "Skin that has come into contact with the liquid must be rinsed under the safety shower for at least 15 minutes, and a first-aider must be called.",
+      "The spill kit must be restocked within two working days and the event entered in the incident log."
+    ],
+    "lost": []
+  },
+  {
+    "id": "purchase-inspection-condensed",
+    "kind": "condensed",
+    "request": "Shorten § 4 of the purchasing terms by about half without giving anything away.",
+    "source": [
+      "General Terms and Conditions of Purchase",
+      "§ 3 Delivery dates stated in the order are binding. The Seller shall inform the Buyer immediately in text form if it becomes apparent that a date cannot be met.",
+      "§ 4 The Buyer shall inspect the goods following their receipt within the scope of the ordinary course of business, such inspection being limited to a check of identity and quantity and to a visual check for externally recognisable transport damage. Defects which are recognisable in the course of such an inspection shall be notified to the Seller by the Buyer within a period of ten working days calculated from receipt of the goods. Defects which are not recognisable in the course of such an inspection shall be notified to the Seller within a period of ten working days calculated from their discovery. To that extent the Seller waives the objection of late notification. Payment of the invoice by the Buyer shall not constitute an acceptance of the goods as being in conformity with the contract.",
+      "§ 5 The warranty period is 36 months from the transfer of risk. For parts that are repaired or replaced under warranty the period starts again.",
+      "§ 6 The Seller may assign claims against the Buyer only with the Buyer's prior consent, which shall not be unreasonably refused.",
+      "§ 7 German law applies to the exclusion of the UN Convention on Contracts for the International Sale of Goods. Exclusive place of jurisdiction is the registered seat of the Buyer."
+    ],
+    "edited": [
+      "General Terms and Conditions of Purchase",
+      "§ 3 Delivery dates stated in the order are binding. The Seller shall inform the Buyer immediately in text form if it becomes apparent that a date cannot be met.",
+      "§ 4 In the ordinary course of business the Buyer checks incoming goods only for identity, quantity and visible transport damage. It shall notify defects recognisable in this way within ten working days of receipt and all others within ten working days of discovery; to that extent the Seller waives the objection of late notification. Payment does not mean that the goods are accepted as conforming.",
+      "§ 5 The warranty period is 36 months from the transfer of risk. For parts that are repaired or replaced under warranty the period starts again.",
+      "§ 6 The Seller may assign claims against the Buyer only with the Buyer's prior consent, which shall not be unreasonably refused.",
+      "§ 7 German law applies to the exclusion of the UN Convention on Contracts for the International Sale of Goods. Exclusive place of jurisdiction is the registered seat of the Buyer."
+    ],
+    "lost": []
+  },
+  {
+    "id": "software-licence-restrictions-split",
+    "kind": "split",
+    "request": "Break the restrictions clause into a lead-in and a lettered list.",
+    "source": [
+      "2.1 License Grant. Subject to Customer's payment of the Fees, Licensor grants Customer a non-exclusive, non-transferable license to install and use the Software at the Designated Site for Customer's internal business purposes during the Term.",
+      "2.2 Restrictions. Customer shall not (and shall not permit any third party to) copy the Software except for one archival copy, modify or create derivative works of the Software, reverse engineer or decompile the Software except to the extent this restriction is prohibited by applicable law, or rent, lease or sublicense the Software or use it to operate a service bureau.",
+      "2.3 Audit. Upon fifteen (15) days' written notice, and not more than once in any calendar year, Licensor may audit Customer's use of the Software. If an audit shows an underpayment of more than five percent (5%), Customer shall bear the cost of the audit.",
+      "2.4 Reservation of Rights. All rights not expressly granted in this Agreement are reserved by Licensor. No title to the Software passes to Customer.",
+      "9.3 Governing Law. This Agreement is governed by the laws of the State of California, without regard to its conflict of laws rules."
+    ],
+    "edited": [
+      "2.1 License Grant. Subject to Customer's payment of the Fees, Licensor grants Customer a non-exclusive, non-transferable license to install and use the Software at the Designated Site for Customer's internal business purposes during the Term.",
+      "2.2 Restrictions. Customer shall not, and shall not permit any third party to:",
+      "(a) copy the Software, other than to make one archival copy;",
+      "(b) modify the Software or create derivative works of it;",
+      "(c) reverse engineer or decompile the Software, except to the extent that applicable law prohibits this restriction; or",
+      "(d) rent, lease or sublicense the Software, or use it to operate a service bureau.",
+      "2.3 Audit. Upon fifteen (15) days' written notice, and not more than once in any calendar year, Licensor may audit Customer's use of the Software. If an audit shows an underpayment of more than five percent (5%), Customer shall bear the cost of the audit.",
+      "2.4 Reservation of Rights. All rights not expressly granted in this Agreement are reserved by Licensor. No title to the Software passes to Customer.",
+      "9.3 Governing Law. This Agreement is governed by the laws of the State of California, without regard to its conflict of laws rules."
+    ],
+    "lost": []
+  },
+  {
+    "id": "travel-expenses-split",
+    "kind": "split",
+    "request": "Split the long expenses paragraph by topic.",
+    "source": [
+      "Book all rail and air travel through the travel desk, at least 14 days ahead where possible. Standard class applies to every journey; business class is only available for flights longer than eight hours and needs a director's approval.",
+      "Hotel costs are reimbursed up to 160 euros a night, including breakfast, and up to 210 euros in the cities listed in the appendix. Meals are reimbursed on production of itemised receipts up to 45 euros a day, alcohol is never reimbursed, and claims must be submitted through the expenses tool within 30 days of the end of the trip, failing which they will be paid only with the approval of the finance manager.",
+      "Employees who use their own car may claim 0.38 euros per kilometre for the shortest reasonable route. Fines and parking tickets are not reimbursed.",
+      "Deliberately false claims are treated as gross misconduct and may lead to dismissal."
+    ],
+    "edited": [
+      "Book all rail and air travel through the travel desk, at least 14 days ahead where possible. Standard class applies to every journey; business class is only available for flights longer than eight hours and needs a director's approval.",
+      "Hotels: we reimburse up to 160 euros a night, breakfast included. In the cities listed in the appendix the limit is 210 euros.",
+      "Meals: we reimburse up to 45 euros a day against itemised receipts. Alcohol is never reimbursed.",
+      "Claims: submit them in the expenses tool within 30 days of the end of the trip. Claims that come in later are paid only if the finance manager approves them.",
+      "Employees who use their own car may claim 0.38 euros per kilometre for the shortest reasonable route. Fines and parking tickets are not reimbursed.",
+      "Deliberately false claims are treated as gross misconduct and may lead to dismissal."
+    ],
+    "lost": []
+  },
+  {
+    "id": "high-risk-medicines-check-split",
+    "kind": "split",
+    "request": "Separate the double check from what to do when the checks disagree.",
+    "source": [
+      "Administration of high-risk medicines",
+      "This procedure applies to intravenous potassium, insulin infusions, heparin and all opioids given by injection on adult wards.",
+      "Two registered practitioners must independently check the patient's identity, the medicine, the dose, the route and the pump settings immediately before administration, and both must sign the chart. If the two checks do not agree, the medicine must not be given until the prescriber or the ward pharmacist has resolved the difference, and the discrepancy must be recorded in the patient's notes.",
+      "Record heart rate, blood pressure and sedation score every 15 minutes for the first hour and then hourly until the infusion is complete.",
+      "Unused controlled drugs must be destroyed on the ward in front of a witness and entered in the controlled drugs register.",
+      "Students may observe the check but may not act as either of the two checkers.",
+      "Every administration error must be reported through the incident system before the end of the shift, whether or not the patient was harmed."
+    ],
+    "edited": [
+      "Administration of high-risk medicines",
+      "This procedure applies to intravenous potassium, insulin infusions, heparin and all opioids given by injection on adult wards.",
+      "Immediately before administration, two registered practitioners each make their own check of the patient's identity, the medicine, the dose, the route and the pump settings. Both then sign the chart.",
+      "If the two checks differ, do not give the medicine until the prescriber or the ward pharmacist has settled the point. Record the discrepancy in the patient's notes.",
+      "Record heart rate, blood pressure and sedation score every 15 minutes for the first hour and then hourly until the infusion is complete.",
+      "Unused controlled drugs must be destroyed on the ward in front of a witness and entered in the controlled drugs register.",
+      "Students may observe the check but may not act as either of the two checkers.",
+      "Every administration error must be reported through the incident system before the end of the shift, whether or not the patient was harmed."
+    ],
+    "lost": []
+  },
+  {
+    "id": "scottish-lease-repair-split",
+    "kind": "split",
+    "request": "Divide clause FIFTH of the lease into numbered parts and modernise the wording a little.",
+    "source": [
+      "FOURTH: The Tenants accept the Premises as being in good and substantial condition and repair and fit for the purposes for which they are let.",
+      "FIFTH: The Tenants bind and oblige themselves, at their own expense throughout the Period of this Lease, to repair and maintain and, where necessary, renew and rebuild the Premises (damage by the Insured Risks excepted, save where the insurance moneys are rendered irrecoverable by the act or default of the Tenants), to decorate the exterior in every third year and the interior in every fifth year of the Period, and in both cases in the last year thereof, and to make good within two months any want of repair of which the Landlords give them notice, failing which the Landlords may enter and carry out the work and recover the cost from the Tenants as a debt.",
+      "SIXTH: The Tenants shall make no alteration to the Premises without the prior written consent of the Landlords, which shall not be unreasonably withheld in the case of non-structural alterations.",
+      "SEVENTH: The Landlords shall insure the Premises against the Insured Risks for their full reinstatement value, and the Tenants shall refund the premiums within fourteen days of demand.",
+      "EIGHTH: At the expiry or earlier termination of this Lease the Tenants shall remove from the Premises without any warning away or process of law, leaving them in the condition required by this Lease."
+    ],
+    "edited": [
+      "FOURTH: The Tenants accept the Premises as being in good and substantial condition and repair and fit for the purposes for which they are let.",
+      "FIFTH: (1) Throughout the Period of this Lease the Tenants shall at their own expense repair and maintain the Premises and, where necessary, renew and rebuild them. Damage by the Insured Risks is excepted, unless the insurance moneys cannot be recovered because of something the Tenants have done or failed to do.",
+      "(2) The Tenants shall decorate the exterior in every third year and the interior in every fifth year of the Period, and shall decorate both in its last year.",
+      "(3) The Tenants shall make good any want of repair within two months of being given notice of it by the Landlords. If they do not, the Landlords may enter, carry out the work and recover the cost from the Tenants as a debt.",
+      "SIXTH: The Tenants shall make no alteration to the Premises without the prior written consent of the Landlords, which shall not be unreasonably withheld in the case of non-structural alterations.",
+      "SEVENTH: The Landlords shall insure the Premises against the Insured Risks for their full reinstatement value, and the Tenants shall refund the premiums within fourteen days of demand.",
+      "EIGHTH: At the expiry or earlier termination of this Lease the Tenants shall remove from the Premises without any warning away or process of law, leaving them in the condition required by this Lease."
+    ],
+    "lost": []
+  },
+  {
+    "id": "consultancy-ip-moral-rights-merged",
+    "kind": "merged",
+    "request": "Combine the intellectual property and moral rights clauses into one and renumber.",
+    "source": [
+      "3. Status. The Consultant is an independent contractor, and nothing in this letter makes the Consultant an employee, agent or partner of the Company.",
+      "4. Intellectual property. The Consultant assigns to the Company, with full title guarantee and by way of present assignment of future rights, all intellectual property rights in the Deliverables.",
+      "5. Moral rights. The Consultant irrevocably waives all moral rights in the Deliverables under Chapter IV of Part I of the Copyright, Designs and Patents Act 1988 and any similar rights in any other jurisdiction.",
+      "6. Fees. The Company shall pay £650 for each full day worked. The Consultant shall invoice at the end of each month and invoices are payable within 30 days.",
+      "7. Substitution. The Consultant may send a suitably qualified substitute, provided that the Company has approved the substitute in advance.",
+      "8. Insurance. The Consultant shall hold professional indemnity cover of at least £1 million during the engagement and for six years afterwards."
+    ],
+    "edited": [
+      "3. Status. The Consultant is an independent contractor, and nothing in this letter makes the Consultant an employee, agent or partner of the Company.",
+      "4. Rights in the Deliverables. Every intellectual property right in the Deliverables, whether it exists now or arises later, belongs to the Company, and by this letter the Consultant transfers it with full title guarantee. The Consultant also gives up, for good, any moral rights in the Deliverables, both under Chapter IV of Part I of the Copyright, Designs and Patents Act 1988 and under comparable laws elsewhere.",
+      "5. Fees. The Company shall pay £650 for each full day worked. The Consultant shall invoice at the end of each month and invoices are payable within 30 days.",
+      "6. Substitution. The Consultant may send a suitably qualified substitute, provided that the Company has approved the substitute in advance.",
+      "7. Insurance. The Consultant shall hold professional indemnity cover of at least £1 million during the engagement and for six years afterwards."
+    ],
+    "lost": []
+  },
+  {
+    "id": "home-working-equipment-merged",
+    "kind": "merged",
+    "request": "Join the two paragraphs about equipment and address the reader directly.",
+    "source": [
+      "Working from home",
+      "Employees who have completed their probationary period may work from home for up to three days a week, subject to agreement with their line manager.",
+      "Core hours are 10:00 to 15:00. During core hours everyone must be reachable by phone and chat, wherever they are working.",
+      "The company provides a laptop, a headset and, on request, a second screen. This equipment remains company property and must be returned on the last day of employment.",
+      "Employees must lock their screen when they are away from the desk and must not let family members or visitors use company equipment.",
+      "Working from another country for more than ten working days in a year needs prior approval from Human Resources, because it can create tax and social security obligations."
+    ],
+    "edited": [
+      "Working from home",
+      "Employees who have completed their probationary period may work from home for up to three days a week, subject to agreement with their line manager.",
+      "Core hours are 10:00 to 15:00. During core hours everyone must be reachable by phone and chat, wherever they are working.",
+      "You will receive a laptop and a headset, plus a second screen if you ask for one. All of it still belongs to the company, so hand it back on your last day of employment. Until then, lock the screen whenever you step away and keep the equipment out of the hands of family and visitors.",
+      "Working from another country for more than ten working days in a year needs prior approval from Human Resources, because it can create tax and social security obligations."
+    ],
+    "lost": []
+  },
+  {
+    "id": "supply-risk-title-merged",
+    "kind": "merged",
+    "request": "Merge the risk and title clauses and renumber what follows.",
+    "source": [
+      "Article 7 – Delivery",
+      "7.1 The Supplier shall deliver the Products DPU (Incoterms 2020) to the Buyer's warehouse at the address stated in the Purchase Order.",
+      "7.2 Risk of loss of or damage to the Products shall pass to the Buyer upon completion of unloading at the named place of destination.",
+      "7.3 Title to the Products shall pass to the Buyer upon receipt by the Supplier of payment in full, until which time the Buyer shall store the Products separately and mark them as the Supplier's property.",
+      "7.4 If delivery is late for reasons within the Supplier's control, the Supplier shall pay liquidated damages of 0.5% of the price of the delayed Products for each full week of delay, up to a maximum of 5%.",
+      "7.5 The Buyer may postpone a delivery once, free of charge, by giving notice at least ten days before the agreed delivery date."
+    ],
+    "edited": [
+      "Article 7 – Delivery",
+      "7.1 The Supplier shall deliver the Products DPU (Incoterms 2020) to the Buyer's warehouse at the address stated in the Purchase Order.",
+      "7.2 From the moment the Products have been unloaded at the named place of destination, any loss or damage is for the Buyer's account. The Buyer does not become their owner, however, until the Supplier has been paid in full, and until then it shall keep the Products apart from other goods and label them as belonging to the Supplier.",
+      "7.3 If delivery is late for reasons within the Supplier's control, the Supplier shall pay liquidated damages of 0.5% of the price of the delayed Products for each full week of delay, up to a maximum of 5%.",
+      "7.4 The Buyer may postpone a delivery once, free of charge, by giving notice at least ten days before the agreed delivery date."
+    ],
+    "lost": []
+  },
+  {
+    "id": "fleet-premium-grace-merged",
+    "kind": "merged",
+    "request": "Turn the instalment and period-of-grace conditions into a single condition.",
+    "source": [
+      "General conditions of the fleet policy",
+      "The premium is payable in twelve equal monthly instalments by debit order on the first working day of each month.",
+      "If an instalment is not paid, the Insured has 15 days of grace from the due date in which to pay it. If it remains unpaid after the period of grace, cover ends at midnight on the last day for which premium was paid.",
+      "The Insured may cancel this policy at any time by written notice. The Insurer may cancel it by giving 31 days' written notice to the Insured's last known address.",
+      "Vehicles acquired during the period of insurance are covered automatically, provided that they are declared to the Insurer within 14 days of acquisition.",
+      "There is no cover while a vehicle is driven by a person who does not hold a valid licence for that class of vehicle.",
+      "A refund of premium on cancellation is calculated by the day, less an administration fee of R350."
+    ],
+    "edited": [
+      "General conditions of the fleet policy",
+      "The Insured pays the premium by debit order in twelve equal monthly instalments, each falling due on the first working day of the month. A missed instalment can still be paid up to 15 days after it fell due; if that does not happen, cover stops as from midnight on the last day for which premium was paid.",
+      "The Insured may cancel this policy at any time by written notice. The Insurer may cancel it by giving 31 days' written notice to the Insured's last known address.",
+      "Vehicles acquired during the period of insurance are covered automatically, provided that they are declared to the Insurer within 14 days of acquisition.",
+      "There is no cover while a vehicle is driven by a person who does not hold a valid licence for that class of vehicle.",
+      "A refund of premium on cancellation is calculated by the day, less an administration fee of R350."
+    ],
+    "lost": []
+  },
+  {
+    "id": "franchise-territory-reordered",
+    "kind": "reordered",
+    "request": "Move the territory and training paragraphs up so that what the franchisee receives comes before what it pays.",
+    "source": [
+      "The Franchisor grants the Franchisee the right to operate one outlet under the System at the Approved Location for an initial term of seven years.",
+      "The Franchisee shall pay an initial fee of AUD 45,000 on signing and a continuing royalty of 6% of Gross Sales, payable weekly.",
+      "The Franchisee shall contribute 2% of Gross Sales to the Marketing Fund, which the Franchisor shall hold in a separate account and report on annually.",
+      "The Franchisee shall follow the Operations Manual, as updated from time to time, and shall buy coffee and packaging only from suppliers approved by the Franchisor.",
+      "During the term the Franchisor shall not open, or allow any other person to open, another outlet under the System within three kilometres of the Approved Location.",
+      "Before opening, the Franchisee and one manager shall complete the Franchisor's four-week training programme, for which no additional charge is made.",
+      "The Franchisee may renew for one further term of seven years if it is not in breach and gives notice of renewal between six and twelve months before expiry."
+    ],
+    "edited": [
+      "The Franchisor grants the Franchisee the right to operate one outlet under the System at the Approved Location for an initial term of seven years.",
+      "During the term the Franchisor shall not open, or allow any other person to open, another outlet under the System within three kilometres of the Approved Location.",
+      "Before opening, the Franchisee and one manager shall complete the Franchisor's four-week training programme, for which no additional charge is made.",
+      "The Franchisee shall pay an initial fee of AUD 45,000 on signing and a continuing royalty of 6% of Gross Sales, payable weekly.",
+      "The Franchisee shall contribute 2% of Gross Sales to the Marketing Fund, which the Franchisor shall hold in a separate account and report on annually.",
+      "The Franchisee shall follow the Operations Manual, as updated from time to time, and shall buy coffee and packaging only from suppliers approved by the Franchisor.",
+      "The Franchisee may renew for one further term of seven years if it is not in breach and gives notice of renewal between six and twelve months before expiry."
+    ],
+    "lost": []
+  },
+  {
+    "id": "research-award-reporting-reordered",
+    "kind": "reordered",
+    "request": "Move the reporting condition to just before the closing condition on unspent funds and renumber.",
+    "source": [
+      "1. The Award supports the salary of one postdoctoral researcher and laboratory consumables, up to a total of CAD 310,000 over 30 months.",
+      "2. The Principal Investigator shall submit a progress report every six months and a final report within 90 days of the end date.",
+      "3. Articles arising from the Award must be made openly accessible no later than 12 months after publication.",
+      "4. No participant may be recruited until the institution's research ethics board has approved the protocol in writing.",
+      "5. Transfers between budget categories that exceed 15% of the category concerned need the prior written approval of the Foundation.",
+      "6. Funds that have not been spent by the end date must be returned to the Foundation within 60 days."
+    ],
+    "edited": [
+      "1. The Award supports the salary of one postdoctoral researcher and laboratory consumables, up to a total of CAD 310,000 over 30 months.",
+      "2. Articles arising from the Award must be made openly accessible no later than 12 months after publication.",
+      "3. No participant may be recruited until the institution's research ethics board has approved the protocol in writing.",
+      "4. Transfers between budget categories that exceed 15% of the category concerned need the prior written approval of the Foundation.",
+      "5. The Principal Investigator must submit a progress report every six months, followed by a final report within 90 days of the end date.",
+      "6. Funds that have not been spent by the end date must be returned to the Foundation within 60 days."
+    ],
+    "lost": []
+  },
+  {
+    "id": "speak-up-policy-reordered",
+    "kind": "reordered",
+    "request": "Put the protection against retaliation at the very start of the policy.",
+    "source": [
+      "Speaking up: how to report a concern",
+      "This policy covers concerns about fraud, corruption, danger to health or safety, environmental damage and the concealment of any of these. Personal complaints about working conditions are handled under the grievance procedure.",
+      "Raise your concern with your manager first. If that is not appropriate, contact the Compliance Officer or the external hotline, which is open day and night and accepts anonymous reports.",
+      "We acknowledge every report within seven days and tell the reporter the outcome, or how far we have got, within three months.",
+      "The reporter's identity is disclosed only to those who need it for the investigation, unless the law requires otherwise or the reporter agrees.",
+      "Nobody may be dismissed, demoted, threatened or otherwise treated badly for reporting a concern in good faith, even if it turns out to be mistaken. Retaliation is itself a disciplinary offence.",
+      "Reports and investigation files are deleted three years after the case is closed."
+    ],
+    "edited": [
+      "Speaking up: how to report a concern",
+      "Nobody may be dismissed, demoted, threatened or otherwise treated badly for reporting a concern in good faith, even if it turns out to be mistaken. Retaliation is itself a disciplinary offence.",
+      "This policy covers concerns about fraud, corruption, danger to health or safety, environmental damage and the concealment of any of these. Personal complaints about working conditions are handled under the grievance procedure.",
+      "Raise your concern with your manager first. If that is not appropriate, contact the Compliance Officer or the external hotline, which is open day and night and accepts anonymous reports.",
+      "We acknowledge every report within seven days and tell the reporter the outcome, or how far we have got, within three months.",
+      "The reporter's identity is disclosed only to those who need it for the investigation, unless the law requires otherwise or the reporter agrees.",
+      "Reports and investigation files are deleted three years after the case is closed."
+    ],
+    "lost": []
+  },
+  {
+    "id": "plant-hire-reordered",
+    "kind": "reordered",
+    "request": "Place off-hire next to the hire period and put loss and damage last, with light copy-editing.",
+    "source": [
+      "Hire period. The hire starts when the Equipment leaves the Owner's depot and ends when the Equipment is back at the depot or has been collected by the Owner.",
+      "Rates. Hire is charged by the week at the rates in the order, a week being five days of up to nine hours each. Additional hours are charged pro rata.",
+      "Loss and damage. The Hirer is responsible for the Equipment from delivery until collection and shall pay the cost of repair, or of replacement as new if it is beyond repair, fair wear and tear excepted.",
+      "Inspection. The Hirer shall examine the Equipment on delivery and report any defect within 24 hours. Otherwise the Equipment is treated as delivered in good order.",
+      "Operators. Only trained and certified persons may operate the Equipment, and the Hirer shall keep copies of their certificates on site.",
+      "Breakdown. If the Equipment breaks down, the Hirer shall stop using it and tell the Owner at once. No hire is charged from the time of the report until the repair, unless the breakdown was caused by misuse.",
+      "Off-hire. The Hirer shall give the Owner at least two working days' notice that the Equipment is ready for collection, and shall keep it safe for up to five working days until it is collected."
+    ],
+    "edited": [
+      "Hire period. The hire starts when the Equipment leaves the Owner's depot and ends when the Equipment is back at the depot or has been collected by the Owner.",
+      "Off-hire. The Hirer shall give the Owner no less than two working days' notice that the Equipment is ready for collection and shall keep it safe until it is collected, for up to five working days.",
+      "Rates. Hire is charged by the week at the rates in the order, a week being five days of up to nine hours each. Additional hours are charged pro rata.",
+      "Inspection. The Hirer shall examine the Equipment on delivery and report any defect within 24 hours. Otherwise the Equipment is treated as delivered in good order.",
+      "Operators. Only trained and certified persons may operate the Equipment, and the Hirer shall keep copies of their certificates on site.",
+      "Breakdown. If the Equipment breaks down, the Hirer shall stop using it and tell the Owner at once. No hire is charged from the time of the report until the repair, unless the breakdown was caused by misuse.",
+      "Loss and damage. From delivery until collection the Hirer is responsible for the Equipment and shall pay the cost of repair or, if it is beyond repair, of replacement as new, fair wear and tear excepted."
+    ],
+    "lost": []
+  },
+  {
+    "id": "annual-sick-leave-several-rewritten",
+    "kind": "several-rewritten",
+    "request": "Rewrite the annual leave and sick leave rules in a friendly tone for the staff handbook.",
+    "source": [
+      "Leave",
+      "Employees shall be entitled to four weeks' paid annual leave upon completion of each twelve months of continuous employment, to be taken at times agreed with the employer.",
+      "Where agreement as to timing cannot be reached, the employer may require annual leave to be taken upon the giving of not less than 14 days' notice in writing.",
+      "An employee shall, upon request in writing, be permitted to exchange up to one week of annual leave for payment in each entitlement year.",
+      "Employees shall be entitled to ten days' paid sick leave per annum following six months' continuous employment, unused days being carried over up to a maximum accumulated entitlement of 20 days.",
+      "A medical certificate may be required for an absence of three or more consecutive days. The employer pays for the certificate if it asks for one sooner.",
+      "Bereavement leave of three days is available on the death of a member of the employee's immediate family."
+    ],
+    "edited": [
+      "Leave",
+      "Every time you finish a full year with us without a break, you earn four weeks of holiday on pay. Settle the dates with us before you go.",
+      "If we cannot settle on dates together, we may decide when you take your holiday, but we have to write to you at least 14 days beforehand.",
+      "Would you rather have the money? In any leave year you can swap up to one week of your holiday for pay. Ask us in writing and we will arrange it.",
+      "Once you have been here for six months in a row, you can be off sick for ten days a year and still be paid. Days you do not need roll over, until you have saved up 20 in all.",
+      "A medical certificate may be required for an absence of three or more consecutive days. The employer pays for the certificate if it asks for one sooner.",
+      "Bereavement leave of three days is available on the death of a member of the employee's immediate family."
+    ],
+    "lost": []
+  },
+  {
+    "id": "saas-availability-several-rewritten",
+    "kind": "several-rewritten",
+    "request": "Rewrite the availability, maintenance and credit paragraphs of the service level schedule so that a non-lawyer can follow them.",
+    "source": [
+      "Schedule B – Service levels",
+      "Availability of the Platform shall be no less than 99.7% in each calendar month, excluding scheduled maintenance notified to the Customer at least five days in advance.",
+      "Scheduled maintenance shall be performed between 22:00 and 04:00 Central European Time and shall not exceed eight hours in aggregate per calendar month.",
+      "In the event that Availability falls below the foregoing level, the Customer shall be entitled to a credit equal to 5% of the monthly subscription fee for each full 0.5% of shortfall, up to a maximum of 30% of that fee.",
+      "Credits must be claimed in writing within 30 days of the end of the month concerned and constitute the Customer's sole remedy for the shortfall, save for the right of termination below.",
+      "The Customer may terminate the subscription with immediate effect if Availability is below 98% in any three months within a rolling period of twelve months.",
+      "Support requests classified as critical shall receive a first response within one hour at any time of day, including weekends and public holidays."
+    ],
+    "edited": [
+      "Schedule B – Service levels",
+      "The Provider keeps the Platform up and running for at least 99.7% of every calendar month. Downtime for planned maintenance does not count, as long as the Customer heard about it five or more days beforehand.",
+      "Planned maintenance happens at night, from 22:00 to 04:00 Central European Time, and may take up no more than eight hours in a month altogether.",
+      "If the Provider misses the 99.7% target, it owes the Customer a credit. Each complete half percentage point below the target is worth 5% of that month's subscription fee, but the credit never goes above 30% of the fee.",
+      "The Customer has 30 days from the end of the affected month to ask for the credit in writing. Apart from the right to terminate described next, the credit is all that the Customer can claim for a missed target.",
+      "The Customer may terminate the subscription with immediate effect if Availability is below 98% in any three months within a rolling period of twelve months.",
+      "Support requests classified as critical shall receive a first response within one hour at any time of day, including weekends and public holidays."
+    ],
+    "lost": []
+  },
+  {
+    "id": "subcontract-variations-several-rewritten",
+    "kind": "several-rewritten",
+    "request": "Modernise clauses 11.1 to 11.4 on variations and keep the numbering.",
+    "source": [
+      "11. Variations",
+      "11.1 No variation shall vitiate the Subcontract. The Contractor may issue instructions requiring a variation, and the Subcontractor shall comply therewith forthwith.",
+      "11.2 Oral instructions shall be of no effect unless confirmed in writing by either party within seven days.",
+      "11.3 Variations shall be valued by reference to the rates and prices in the Bill of Quantities where the work is of similar character and executed under similar conditions, and otherwise at fair rates and prices.",
+      "11.4 The Subcontractor shall submit its valuation with full substantiation no later than 21 days following completion of the varied work, failing which the Contractor may make its own assessment.",
+      "11.5 Where a variation delays completion, the time for completion shall be extended by a reasonable period, provided that the Subcontractor gives notice within 14 days of becoming aware of the delay.",
+      "12. Daywork shall be paid only where the Contractor has instructed it in writing and the daywork sheets have been signed each day by the Contractor's representative."
+    ],
+    "edited": [
+      "11. Variations",
+      "11.1 The Contractor can change the work by giving an instruction, and the Subcontractor must carry out the change straight away. A change does not bring the Subcontract to an end or make it invalid.",
+      "11.2 A spoken instruction counts only if one of the parties puts it in writing within seven days.",
+      "11.3 If the changed work is like work listed in the Bill of Quantities and is done in like conditions, the Bill rates apply. In all other cases a fair price is paid.",
+      "11.4 Within 21 days after finishing the changed work the Subcontractor must send in its price, with complete evidence to back it up. If it misses that date, the Contractor may work out the amount itself.",
+      "11.5 Where a variation delays completion, the time for completion shall be extended by a reasonable period, provided that the Subcontractor gives notice within 14 days of becoming aware of the delay.",
+      "12. Daywork shall be paid only where the Contractor has instructed it in writing and the daywork sheets have been signed each day by the Contractor's representative."
+    ],
+    "lost": []
+  },
+  {
+    "id": "trial-consent-several-rewritten",
+    "kind": "several-rewritten",
+    "request": "Rewrite steps one to four of the consent procedure as direct instructions to site staff.",
+    "source": [
+      "Standard procedure 12: Obtaining informed consent",
+      "Informed consent shall be obtained prior to the performance of any trial-related procedure, and exclusively by an investigator to whom this task has been assigned in the delegation log.",
+      "The prospective participant shall be afforded no less than 24 hours in which to consider the information sheet, and ample opportunity to pose questions.",
+      "Where the prospective participant is unable to read, an impartial witness shall be present throughout the discussion and shall sign and personally date the consent form.",
+      "The participant shall be furnished with a copy of the signed form, and the original shall be retained in the investigator site file.",
+      "If new safety information becomes available, consent must be renewed at the participant's next visit, before any further dose is given.",
+      "Participants may withdraw at any time without giving a reason, and withdrawal must not affect their usual care."
+    ],
+    "edited": [
+      "Standard procedure 12: Obtaining informed consent",
+      "Do nothing that belongs to the trial until the person has agreed to take part. Only investigators listed for this job in the delegation log may ask for that agreement.",
+      "Let the person keep the information sheet for at least a full 24 hours before they decide, and leave plenty of room for their questions.",
+      "If the person cannot read, somebody independent must sit in on the whole conversation, then sign the consent form and write the date on it in their own hand.",
+      "Once the form is signed, give the participant a copy and put the original in the investigator site file.",
+      "If new safety information becomes available, consent must be renewed at the participant's next visit, before any further dose is given.",
+      "Participants may withdraw at any time without giving a reason, and withdrawal must not affect their usual care."
+    ],
+    "lost": []
+  },
+  {
+    "id": "records-retention-restructured",
+    "kind": "restructured",
+    "request": "Group the retention periods by type of record and use fewer paragraphs.",
+    "source": [
+      "Retention of records",
+      "Personnel files are retained for six years after the employment ends, after which they are destroyed.",
+      "Application documents of unsuccessful candidates are destroyed six months after the position is filled, unless the candidate has agreed to longer storage.",
+      "Invoices and accounting records are retained for ten years from the end of the financial year to which they relate.",
+      "Recordings from security cameras are overwritten after 72 hours unless they are needed to investigate an incident.",
+      "Records subject to a legal hold may not be destroyed until the Legal Department releases the hold in writing, irrespective of the periods above.",
+      "Paper records are destroyed by cross-cut shredding and electronic records by secure deletion. The Records Officer keeps a log of what was destroyed and when."
+    ],
+    "edited": [
+      "Retention of records",
+      "Staff and recruitment. We keep an employee's file for six years after the person leaves and then destroy it. Papers from applicants we did not hire are destroyed six months after the post is filled; they stay longer only if the applicant has agreed.",
+      "Finance and security. Invoices and accounting records are kept for ten years, counted from the close of the financial year they belong to. Camera footage is overwritten after 72 hours, except where it is needed to look into an incident.",
+      "Legal holds override all of these periods. Nothing covered by a hold may be destroyed, and only the Legal Department can lift the hold, in writing.",
+      "Paper records are destroyed by cross-cut shredding and electronic records by secure deletion. The Records Officer keeps a log of what was destroyed and when."
+    ],
+    "lost": []
+  },
+  {
+    "id": "distribution-duties-restructured",
+    "kind": "restructured",
+    "request": "Reorganise clauses 4.1 to 4.5 into three clauses: purchases, conduct and reporting.",
+    "source": [
+      "4.1 The Distributor shall purchase not less than 12,000 units of the Products in each Contract Year (the “Minimum Quantity”).",
+      "4.2 If the Distributor fails to purchase the Minimum Quantity in any Contract Year, the Principal may, by giving 60 days' written notice, convert the Distributor's appointment into a non-exclusive one.",
+      "4.3 The Distributor shall not during the Term sell or promote in the Territory any product which competes with the Products.",
+      "4.4 The Distributor shall submit to the Principal, by the 10th day of each month, a report of sales, stock levels and customer complaints for the preceding month.",
+      "4.5 The Distributor shall at all times maintain stock sufficient for six weeks' forecast sales and shall store it in accordance with the Principal's storage guidelines.",
+      "4.6 The Distributor shall use the Principal's trade marks only in the form approved by the Principal and shall not register any similar mark or domain name.",
+      "15.1 Any dispute shall be finally resolved by arbitration seated in Singapore before a sole arbitrator. The language of the arbitration shall be English."
+    ],
+    "edited": [
+      "4.1 In each Contract Year the Distributor must buy at least 12,000 units of the Products (the “Minimum Quantity”). Should it fall short in any Contract Year, the Principal may end the exclusivity of the appointment by giving 60 days' written notice.",
+      "4.2 As long as the Term runs, the Distributor may not sell or promote anything in the Territory that competes with the Products. It must always hold enough stock to cover six weeks of forecast sales and must store that stock as the Principal's storage guidelines require.",
+      "4.3 By the 10th of every month the Distributor must tell the Principal what it sold in the previous month, what it has in stock and what customers complained about.",
+      "4.4 The Distributor shall use the Principal's trade marks only in the form approved by the Principal and shall not register any similar mark or domain name.",
+      "15.1 Any dispute shall be finally resolved by arbitration seated in Singapore before a sole arbitrator. The language of the arbitration shall be English."
+    ],
+    "lost": []
+  },
+  {
+    "id": "student-residence-rules-restructured",
+    "kind": "restructured",
+    "request": "Rewrite the three dense house rules as short ones that new students will actually read.",
+    "source": [
+      "Rules of residence",
+      "Residents must be quiet between 23:00 and 07:00 on weekdays and between midnight and 09:00 at weekends, and during examination periods quiet hours apply all day.",
+      "Overnight guests are allowed for up to three nights in a month if the other residents of the flat agree, must be signed in at reception, and remain the responsibility of the host, who will be charged for any damage they cause.",
+      "Smoking, candles and portable heaters are prohibited throughout the building, and covering or disabling a smoke detector will lead to a charge of £120 and may lead to termination of the licence.",
+      "Rent is payable in advance at the start of each term. A resident who expects difficulty in paying should speak to the accommodation office before the due date.",
+      "Residents clean their own kitchens. Staff inspect the kitchens once a month and give at least 24 hours' notice before they do so."
+    ],
+    "edited": [
+      "Rules of residence",
+      "Quiet hours. On weekdays, keep the noise down from 23:00 to 07:00. At weekends, do so from midnight to 09:00. In exam periods, keep quiet all day long.",
+      "Guests. A friend may stay overnight if your flatmates agree, for no more than three nights a month. Sign them in at reception.",
+      "You answer for your guests. If a guest breaks something, you get the bill.",
+      "Fire safety. Do not smoke, light candles or use portable heaters anywhere in the building.",
+      "Never cover a smoke detector or switch it off. Doing so costs £120 and could cost you your place here, because we may end your licence.",
+      "Rent is payable in advance at the start of each term. A resident who expects difficulty in paying should speak to the accommodation office before the due date.",
+      "Residents clean their own kitchens. Staff inspect the kitchens once a month and give at least 24 hours' notice before they do so."
+    ],
+    "lost": []
+  },
+  {
+    "id": "conveyor-lockout-restructured",
+    "kind": "restructured",
+    "request": "Rework the five isolation steps into three stages: stop, lock and prove.",
+    "source": [
+      "Lockout before maintenance on conveyor lines 1 to 4",
+      "The maintenance lead shall notify the shift supervisor and all affected operators prior to isolation of the line.",
+      "The line shall be stopped using the normal stop control, following which the main electrical disconnect shall be placed in the off position.",
+      "Each person working on the line shall affix to the disconnect their own padlock and a tag bearing their name and the date. Shared locks are prohibited.",
+      "Stored energy in pneumatic cylinders and raised loads shall be released or blocked, and the absence of voltage shall be verified with a tested meter before work commences.",
+      "A lock may be removed only by the person who affixed it. If that person is not on site, the plant manager may authorise its removal in writing after confirming that the person is clear of the line.",
+      "Before restart, all guards shall be refitted, tools shall be counted and the operators shall be told that the line is about to run."
+    ],
+    "edited": [
+      "Lockout before maintenance on conveyor lines 1 to 4",
+      "Stop. Before the line is isolated, the maintenance lead tells the shift supervisor and every operator concerned. Bring the line to rest with the ordinary stop control and only then turn the main electrical disconnect to off.",
+      "Lock. Everyone who will work on the line hangs their own padlock on the disconnect, with a tag showing their name and the date. Nobody shares a lock and nobody takes off someone else's. If the owner of a lock has left the site, the plant manager may permit its removal in writing, but only after making sure that the owner is clear of the line.",
+      "Prove. Let out or block the energy held in pneumatic cylinders and raised loads, and use a tested meter to show that there is no voltage. Work starts after that and not before.",
+      "Before restart, all guards shall be refitted, tools shall be counted and the operators shall be told that the line is about to run."
+    ],
+    "lost": []
+  },
+  {
+    "id": "mutual-nda-dropped-alone",
+    "kind": "dropped-alone",
+    "request": "Tidy up the mutual confidentiality agreement before signature.",
+    "source": [
+      "Mutual Non-Disclosure Agreement",
+      "This Agreement is made between the parties named on the signature page in connection with a possible joint development project (the “Purpose”).",
+      "“Confidential Information” means all non-public information disclosed by one party to the other that is marked as confidential or that a reasonable person would understand to be confidential.",
+      "The Recipient shall use Confidential Information only for the Purpose and shall protect it with at least the care it applies to its own confidential information, and in no event less than reasonable care.",
+      "Confidential Information does not include information that is or becomes public without breach of this Agreement, was already lawfully known to the Recipient, or is independently developed by the Recipient.",
+      "If the Recipient is compelled by law or court order to disclose Confidential Information, it shall give the Discloser prompt written notice, where lawful, so that the Discloser may seek a protective order.",
+      "Upon written request, the Recipient shall within fifteen days return or destroy all Confidential Information, except for one archival copy held by its counsel.",
+      "The obligations in this Agreement continue for five years from the date of each disclosure and, for trade secrets, for as long as the information remains a trade secret.",
+      "This Agreement is governed by the laws of the State of Delaware."
+    ],
+    "edited": [
+      "Mutual Non-Disclosure Agreement",
+      "This Agreement is made between the parties named on the signature page in connection with a possible joint development project (the “Purpose”).",
+      "“Confidential Information” means all non-public information disclosed by one party to the other that is marked as confidential or that a reasonable person would understand to be confidential.",
+      "The Recipient shall use Confidential Information only for the Purpose and shall protect it with at least the care it applies to its own confidential information, and in no event less than reasonable care.",
+      "Confidential Information does not include information that is or becomes public without breach of this Agreement, was already lawfully known to the Recipient, or is independently developed by the Recipient.",
+      "Upon written request, the Recipient shall within fifteen days return or destroy all Confidential Information, except for one archival copy held by its counsel.",
+      "The obligations in this Agreement continue for five years from the date of each disclosure and, for trade secrets, for as long as the information remains a trade secret.",
+      "This Agreement is governed by the law of the State of Delaware."
+    ],
+    "lost": [
+      5
+    ]
+  },
+  {
+    "id": "authority-goods-conditions-dropped-alone",
+    "kind": "dropped-alone",
+    "request": "Prepare the authority's standard purchasing conditions for the new tender.",
+    "source": [
+      "General conditions for the purchase of goods by the Authority",
+      "Prices are firm for the first twelve months. After that the Supplier may request one adjustment a year, supported by evidence of its cost changes.",
+      "The Supplier shall pay each of its subcontractors within 30 days of receiving an undisputed invoice and shall include a term to the same effect in every subcontract.",
+      "The Supplier shall not offer or give any inducement to an officer of the Authority. The Authority may terminate the contract immediately if this condition is broken.",
+      "The Authority is subject to freedom of information legislation and may disclose information about the contract after consulting the Supplier.",
+      "If goods prove defective within 24 months of delivery, the Supplier shall replace them at its own cost within ten working days of being told.",
+      "Packaging shall be recyclable, and the Supplier shall take it back free of charge if the Authority so requests."
+    ],
+    "edited": [
+      "General conditions for the purchase of goods by the Authority",
+      "Prices are firm for the first twelve months. After that the Supplier may request one adjustment a year, supported by evidence of its cost changes.",
+      "The Supplier shall not offer or give any inducement to an officer of the Authority. The Authority may terminate the contract immediately if this condition is broken.",
+      "The Authority is subject to freedom of information legislation and may disclose information about the contract after consulting the Supplier.",
+      "If goods prove defective within 24 months of delivery, the Supplier shall replace them at its own cost within ten working days of being told.",
+      "Packaging shall be recyclable, and the Supplier shall take it back free of charge if the Authority so requests."
+    ],
+    "lost": [
+      2
+    ]
+  },
+  {
+    "id": "isolation-room-rules-dropped-alone",
+    "kind": "dropped-alone",
+    "request": "Proofread the isolation room rules for the ward folder.",
+    "source": [
+      "Isolation rooms: rules for staff and visitors",
+      "Everyone entering an isolation room must clean their hands with alcohol gel before going in and wash them with soap and water after coming out.",
+      "Staff put on a disposable gown, gloves and a fluid-resistant mask in the anteroom. Where airborne precautions apply, a fit-tested respirator replaces the mask.",
+      "No more than two visitors may be present at a time. Children under 12 may visit only if the nurse in charge agrees.",
+      "Reusable equipment such as blood pressure cuffs and stethoscopes stays in the room until the patient is discharged and is disinfected before it is used anywhere else.",
+      "The floor, the bed frame and all handles are cleaned twice a day with a chlorine solution of 1,000 parts per million.",
+      "Negative pressure is checked and recorded at the start of each shift. If the alarm sounds, keep the door closed and call the estates team."
+    ],
+    "edited": [
+      "Isolation rooms: rules for staff and visitors",
+      "Everyone entering an isolation room must disinfect their hands with alcohol gel before going in and wash them with soap and water after coming out.",
+      "Staff put on a disposable gown, gloves and a fluid-resistant mask in the anteroom. Where airborne precautions apply, a fit-tested respirator replaces the mask.",
+      "No more than two visitors may be present at a time. Children under 12 may visit only if the nurse in charge agrees.",
+      "The floor, the bed frame and all handles are cleaned twice a day with a chlorine solution of 1,000 parts per million.",
+      "Negative pressure is checked and recorded at the start of each shift. If the alarm sounds, keep the door closed and call the estates team."
+    ],
+    "lost": [
+      4
+    ]
+  },
+  {
+    "id": "term-loan-letter-dropped-alone",
+    "kind": "dropped-alone",
+    "request": "Clean up the loan letter and send back a final version.",
+    "source": [
+      "Purpose. The Borrower shall use the Loan for the purchase of machinery and for working capital. The Lender is not obliged to monitor its use.",
+      "Repayment. The Borrower shall repay the Loan in 20 equal quarterly instalments, the first falling due three months after drawdown.",
+      "Prepayment. The Borrower may prepay all or part of the Loan, in amounts of at least €50,000, on ten Business Days' notice and without penalty.",
+      "Financial covenant. The ratio of Net Debt to EBITDA shall not exceed 3.0 to 1 on any 30 June or 31 December.",
+      "Information. The Borrower shall deliver its audited accounts within 180 days of each year end and its management accounts within 45 days of each quarter end.",
+      "Negative pledge. The Borrower shall not create or allow to exist any security over its assets, other than liens arising by operation of law in the ordinary course of trading.",
+      "Default interest. Overdue amounts bear interest at 2% a year above the rate that would otherwise apply.",
+      "Acceleration. If the Borrower fails to pay within three Business Days of the due date, or becomes insolvent, the Lender may demand immediate repayment of the Loan."
+    ],
+    "edited": [
+      "Purpose. The Borrower shall use the Loan for the purchase of machinery and for working capital. The Lender is not obliged to monitor its use.",
+      "Repayment. The Borrower shall repay the Loan in 20 equal quarterly instalments, the first falling due three months after drawdown.",
+      "Prepayment. The Borrower may prepay all or part of the Loan, in amounts of at least €50,000, on ten Business Days' notice and without penalty.",
+      "Financial covenant. The ratio of Net Debt to EBITDA shall not exceed 3.0 to 1 on any 30 June or 31 December.",
+      "Information. The Borrower shall deliver its audited accounts within 180 days of each year end and its management accounts within 45 days of each quarter end.",
+      "Default interest. Overdue amounts bear interest at 2% a year above the rate that would otherwise apply.",
+      "Acceleration. If the Borrower fails to pay within three Business Days of the due date, or becomes insolvent, the Lender may demand immediate repayment of the Loan."
+    ],
+    "lost": [
+      5
+    ]
+  },
+  {
+    "id": "site-catering-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "request": "Simplify the hygiene registration clause of the catering contract.",
+    "source": [
+      "The Caterer shall provide breakfast and lunch at the Site on every working day, and refreshments for meetings where these are ordered by noon on the day before.",
+      "The Caterer shall identify the presence of each of the fourteen major allergens in every dish on the menu and shall train all serving staff in allergen handling before they start work at the Site.",
+      "The Caterer shall at its own cost obtain and maintain registration as a food business and shall maintain a hygiene rating of not less than four. It shall forward a copy of any inspection report to the Client within three days of receipt.",
+      "The Client shall provide a fitted kitchen, electricity and water free of charge. The Caterer shall leave the kitchen clean at the end of each day.",
+      "Menu prices are reviewed once a year in line with the consumer price index for food and may not rise by more than 4% in any year.",
+      "Surplus food that is safe to eat shall be offered to a local charity before it is thrown away."
+    ],
+    "edited": [
+      "The Caterer shall provide breakfast and lunch at the Site on every working day, and refreshments for meetings where these are ordered by noon on the day before.",
+      "Being registered as a food business, and holding a hygiene rating of four or better, is the Caterer's responsibility and is paid for by the Caterer. When inspectors issue a report, the Client must have a copy no more than three days after it reaches the Caterer.",
+      "The Client shall provide a fitted kitchen, electricity and water free of charge. The Caterer shall leave the kitchen clean at the end of each day.",
+      "Menu prices are reviewed once a year in line with the consumer price index for food and may not rise by more than 4% in any year.",
+      "Surplus food that is safe to eat shall be offered to a local charity before it is thrown away."
+    ],
+    "lost": [
+      1
+    ]
+  },
+  {
+    "id": "trademark-licence-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "request": "Reword the sample approval clause of the trade mark licence.",
+    "source": [
+      "3.1 The Licensor grants the Licensee an exclusive licence to use the Mark on the Licensed Goods in the Territory for a period of five years.",
+      "3.2 The Licensee shall submit samples of the Licensed Goods and of all packaging and advertising to the Licensor for written approval before first use. If the Licensor does not respond within 20 days, the sample shall be deemed rejected.",
+      "3.3 The Licensee shall promptly notify the Licensor of any suspected infringement of the Mark. The Licensor shall have the sole right to bring proceedings, and the Licensee shall give reasonable assistance at the Licensor's cost.",
+      "3.4 The Licensee shall pay a royalty of 7.5% of Net Sales each quarter, subject to a minimum of CHF 40,000 in each year.",
+      "3.5 The Licensee shall keep accurate accounts of Net Sales and shall allow the Licensor's auditor to inspect them once a year.",
+      "3.6 For 120 days after expiry the Licensee may sell its remaining stock, on which the royalty remains payable. Anything left after that shall be destroyed."
+    ],
+    "edited": [
+      "3.1 The Licensor grants the Licensee an exclusive licence to use the Mark on the Licensed Goods in the Territory for a period of five years.",
+      "3.2 Nothing that carries the Mark, whether Licensed Goods, packaging or advertising, may be used for the first time until the Licensor has seen a sample and approved it in writing. Silence is not approval: a sample that has had no answer after 20 days counts as refused.",
+      "3.3 The Licensee shall pay a royalty of 7.5% of Net Sales each quarter, subject to a minimum of CHF 40,000 in each year.",
+      "3.4 The Licensee shall keep accurate accounts of Net Sales and shall allow the Licensor's auditor to inspect them once a year.",
+      "3.5 For 120 days after expiry the Licensee may sell its remaining stock, on which the royalty remains payable. Anything left after that shall be destroyed."
+    ],
+    "lost": [
+      2
+    ]
+  },
+  {
+    "id": "it-acceptable-use-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "request": "Make the software installation rule clearer.",
+    "source": [
+      "Acceptable use of IT systems",
+      "Company systems are provided for business purposes. Limited personal use is permitted during breaks, provided that it does not interfere with work or cause costs.",
+      "Passwords must contain at least 14 characters, must not be reused for other services and must never be disclosed to another person, including IT staff.",
+      "Software may be installed only by the IT department or from the company software portal. Requests for other software are to be submitted through the service desk with a business justification.",
+      "Removable media such as USB sticks may be connected to company devices only if they were issued by the IT department and are encrypted.",
+      "Suspicious e-mails must be reported with the report button in the mail program and must not be forwarded to colleagues.",
+      "The company may log and review the use of its systems to the extent needed for security, in line with the agreement concluded with the works council."
+    ],
+    "edited": [
+      "Acceptable use of IT systems",
+      "Company systems are provided for business purposes. Limited personal use is permitted during breaks, provided that it does not interfere with work or cause costs.",
+      "Passwords must contain at least 14 characters, must not be reused for other services and must never be disclosed to another person, including IT staff.",
+      "Do not download and set up programs on your own. Take what you need from the company software portal, or have the IT department install it for you. If a program is not on offer there, open a ticket at the service desk and explain why your work requires it.",
+      "Suspicious e-mails must be reported with the report button in the mail program and must not be forwarded to colleagues.",
+      "The company may log and review the use of its systems to the extent needed for security, in line with the agreement concluded with the works council."
+    ],
+    "lost": [
+      4
+    ]
+  },
+  {
+    "id": "cropland-lease-dropped-beside-rewrite",
+    "kind": "dropped-beside-rewrite",
+    "request": "Reword the soil testing and fertilizer paragraph of the farm lease.",
+    "source": [
+      "Landlord leases to Tenant approximately 240 acres of cropland for the crop year beginning March 1, at a cash rent of $265 per acre, payable half on March 1 and half on December 1.",
+      "Tenant shall farm the land in a good and husbandlike manner, shall rotate corn and soybeans, and shall not plant corn in consecutive years on slopes steeper than 5%.",
+      "Tenant shall control noxious weeds in the fields, fence rows and ditches, and shall mow the road banks at least twice each season.",
+      "Tenant shall apply fertilizer according to soil tests taken at least every four years and shall give Landlord a copy of the results. Lime shall be supplied at Landlord's expense.",
+      "Tenant shall not remove or damage terraces, drainage tile or grass waterways, and shall repair any damage caused by Tenant's equipment within 30 days.",
+      "Landlord reserves the right to hunt on the land after harvest and to enter at any reasonable time to inspect it.",
+      "Unless either party gives written notice of termination on or before September 1, this lease continues for another crop year on the same terms."
+    ],
+    "edited": [
+      "Landlord leases to Tenant approximately 240 acres of cropland for the crop year beginning March 1, at a cash rent of $265 per acre, payable half on March 1 and half on December 1.",
+      "Tenant shall farm the land in a good and husbandlike manner, shall rotate corn and soybeans, and shall not plant corn in consecutive years on slopes steeper than 5%.",
+      "The soil is to be tested no less often than once every four years. Tenant must spread fertilizer in line with the results and let Landlord have a copy of them. Landlord pays for lime.",
+      "Tenant shall not remove or damage terraces, drainage tile or grass waterways, and shall repair any damage caused by Tenant's equipment within 30 days.",
+      "Landlord reserves the right to hunt on the land after harvest and to enter at any reasonable time to inspect it.",
+      "Unless either party gives written notice of termination on or before September 1, this lease continues for another crop year on the same terms."
+    ],
+    "lost": [
+      2
+    ]
+  },
+  {
+    "id": "hall-hire-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "request": "Rewrite the hall hire terms in a friendlier voice and with fewer paragraphs.",
+    "source": [
+      "Terms for hiring the Assembly Hall",
+      "The hirer shall pay a deposit of 25% on confirmation of the booking and the balance not less than 28 days before the event.",
+      "If the hirer cancels more than 60 days before the event, the deposit is refunded less an administration charge of £50. If the hirer cancels later than that, the deposit is forfeited.",
+      "The number of persons in the hall shall not at any time exceed 180, including performers and staff.",
+      "The hirer shall ensure that amplified music ceases by 23:30 and that the hall is vacated by midnight.",
+      "The hirer shall obtain at its own cost any licence required for the sale of alcohol and shall show it to the hall manager at least seven days before the event.",
+      "The hall must be left clean and the tables stacked. A cleaning charge of £90 is payable if this is not done."
+    ],
+    "edited": [
+      "Terms for hiring the Assembly Hall",
+      "Paying and cancelling. We ask for 25% when we confirm your booking and for the rest at least 28 days before the event. If you cancel more than 60 days ahead, you get your deposit back apart from £50 for administration. If you cancel any later, we keep it.",
+      "On the night. Amplified music has to stop by 23:30, and everyone must be out by midnight. If you want to sell alcohol, you need to get and pay for the licence yourself, and the hall manager must see it no later than seven days before the event.",
+      "The hall must be left clean and the tables stacked. A cleaning charge of £90 is payable if this is not done."
+    ],
+    "lost": [
+      3
+    ]
+  },
+  {
+    "id": "offer-letter-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "request": "Restructure the offer letter under short headings.",
+    "source": [
+      "We are pleased to offer you the position of Operations Analyst, reporting to the Director of Operations, starting on the first Monday of April.",
+      "Your annual base salary will be $78,000, less statutory deductions, paid in bi-weekly instalments by direct deposit.",
+      "You will be eligible for a discretionary annual bonus of up to 8% of your base salary, provided that you are actively employed on the date on which bonuses are paid.",
+      "You will be enrolled in the group health and dental plan after three months of service. The company pays 80% of the premium.",
+      "You will receive 15 paid vacation days per calendar year, pro-rated in your first year. Up to five unused days may be carried into the next year and must be used by March 31.",
+      "For twelve months after your employment ends you will not solicit any client with whom you dealt during your last year of employment.",
+      "This offer is conditional on satisfactory references and on proof that you are entitled to work in Canada."
+    ],
+    "edited": [
+      "We are pleased to offer you the position of Operations Analyst, reporting to the Director of Operations, starting on the first Monday of April.",
+      "Pay and benefits. We will pay you $78,000 a year before statutory deductions, by direct deposit every two weeks. Once you have been with us for three months you join the group health and dental plan, and we cover 80% of the premium.",
+      "Vacation. You have 15 paid days off each calendar year and a proportionate number in your first year. You may move up to five days you have not used into the following year, as long as you take them by March 31.",
+      "After you leave. For one year after your last day, you agree not to approach for business any client you dealt with in your final year with us.",
+      "This offer is conditional on satisfactory references and on proof that you are entitled to work in Canada."
+    ],
+    "lost": [
+      2
+    ]
+  },
+  {
+    "id": "health-data-sharing-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "request": "Consolidate clauses 5.1 to 5.6 of the data sharing agreement into three clauses.",
+    "source": [
+      "5. Obligations of the Recipient",
+      "5.1 The Recipient shall use the Shared Data solely for the evaluation of the vaccination programme and for no other purpose.",
+      "5.2 The Recipient shall not attempt to re-identify any individual or link the Shared Data with other data sets, save with the prior written approval of the Provider.",
+      "5.3 The Recipient shall store the Shared Data on encrypted servers located in the European Economic Area and shall restrict access to the analysts named in Annex 2.",
+      "5.4 The Recipient shall pass any request received from a data subject to the Provider within three working days and shall not itself respond to the request.",
+      "5.5 Results may be published only in aggregated form, with no cell representing fewer than ten persons.",
+      "5.6 The Recipient shall destroy the Shared Data within 30 days of the end of the project and shall certify in writing that it has done so.",
+      "6. The Provider gives no warranty that the Shared Data are complete or free from error, and the Recipient relies on them at its own risk."
+    ],
+    "edited": [
+      "5. Obligations of the Recipient",
+      "5.1 The Shared Data may serve one purpose only: evaluating the vaccination programme. Combining them with other data sets, or trying to find out who any person in them is, is forbidden unless the Provider has approved it in writing beforehand.",
+      "5.2 The Shared Data must be held on encrypted servers within the European Economic Area, where only the analysts named in Annex 2 can reach them. When the project ends, the Recipient has 30 days to destroy them and confirm in writing that they are gone.",
+      "5.3 Published results must show totals only, and no figure in a table may stand for fewer than ten people.",
+      "6. The Provider gives no warranty that the Shared Data are complete or free from error, and the Recipient relies on them at its own risk."
+    ],
+    "lost": [
+      4
+    ]
+  },
+  {
+    "id": "medicines-refrigerator-dropped-in-restructure",
+    "kind": "dropped-in-restructure",
+    "request": "Rewrite the refrigerator procedure as three short instructions, followed by the servicing rule.",
+    "source": [
+      "Receipt and storage of refrigerated medicines",
+      "Deliveries shall be unpacked and transferred to the medicines refrigerator within 15 minutes of arrival.",
+      "The temperature logger shall be read on receipt. Where the record shows an excursion outside 2 °C to 8 °C, the consignment shall be quarantined and the supplier contacted.",
+      "The refrigerator temperature shall be recorded twice daily, and the record shall be retained for two years.",
+      "Stock shall be arranged so that the items with the earliest expiry date are used first, and expired items shall be removed weekly.",
+      "Food, drink and clinical specimens shall not be stored in the medicines refrigerator under any circumstances.",
+      "In the event of a power failure the door shall be kept closed, and the stock shall be moved to the backup unit if power is not restored within two hours.",
+      "The refrigerator shall be serviced and calibrated once a year by a qualified engineer."
+    ],
+    "edited": [
+      "Receipt and storage of refrigerated medicines",
+      "When a delivery arrives, unpack it and get it into the medicines refrigerator within 15 minutes. Read the temperature logger straight away. If the goods were ever colder than 2 °C or warmer than 8 °C, put them in quarantine and call the supplier.",
+      "Write down the refrigerator temperature twice a day and keep the log for two years. Place the stock that expires soonest at the front so that it is used first, and clear out anything past its date every week.",
+      "If the power goes off, keep the door shut. If it is still off after two hours, move everything to the backup unit.",
+      "The refrigerator shall be serviced and calibrated once a year by a qualified engineer."
+    ],
+    "lost": [
+      5
+    ]
+  },
+  {
+    "id": "ad-agency-exclusivity-replaced",
+    "kind": "replaced",
+    "request": "Update the agency agreement with the client's latest comments.",
+    "source": [
+      "Scope. Agency will plan, create and place the advertising campaigns described in each Statement of Work signed by both parties.",
+      "Approval. Agency will not publish any material or commit Client to any media spend without Client's prior written approval.",
+      "Exclusivity. During the term, Agency will not perform services for any business listed in Exhibit C as a competitor of Client.",
+      "Media costs. Agency will bill media at net cost, without mark-up, and will pass on to Client any rebate it receives from a media owner.",
+      "Staffing. Agency will not replace the account director named in Exhibit B without giving Client 30 days' notice.",
+      "Termination. Either party may terminate this Agreement on 60 days' written notice. Client will pay for media commitments that cannot be cancelled."
+    ],
+    "edited": [
+      "Scope. Agency will plan, create and place the advertising campaigns described in each Statement of Work signed by both parties.",
+      "Approval. Agency will not publish any material or commit Client to any media spend without Client's prior written approval.",
+      "Publicity. Agency may name Client as a customer and may show published campaign materials in its portfolio and in award entries, unless Client objects in writing.",
+      "Media costs. Agency will bill media at net cost, without mark-up, and will pass on to Client any rebate it receives from a media owner.",
+      "Staffing. Agency will not replace the account director named in Exhibit B without giving Client 30 days' notice.",
+      "Termination. Either party may terminate this Agreement on 60 days' written notice. Client will pay for media commitments that cannot be cancelled."
+    ],
+    "lost": [
+      2
+    ]
+  },
+  {
+    "id": "student-bursary-repayment-replaced",
+    "kind": "replaced",
+    "request": "Refresh the bursary conditions for the new academic year.",
+    "source": [
+      "The bursary is worth £4,200 a year and is paid in three equal instalments, one at the start of each term.",
+      "To keep the bursary, the holder must stay registered as a full-time student and pass at least 100 credits in each year of study.",
+      "The holder must tell the Bursary Office within 14 days if household income changes by more than 10%.",
+      "If the holder withdraws from the course before the end of a term, the instalment paid for that term must be repaid in full within 60 days.",
+      "The bursary may be held together with other awards, provided that the total does not exceed the annual tuition fee plus £9,000.",
+      "A holder who disagrees with a decision about the bursary may appeal in writing to the Dean of Students within 21 days."
+    ],
+    "edited": [
+      "The bursary is worth £4,200 a year and is paid in three equal instalments, one at the start of each term.",
+      "To keep the bursary, the holder must stay registered as a full-time student and pass at least 100 credits in each year of study.",
+      "The holder must tell the Bursary Office within 14 days if household income changes by more than 10%.",
+      "Holders are invited to join the alumni mentoring scheme, which pairs each student with a graduate working in a related field. Taking part is voluntary and has no effect on the bursary.",
+      "The bursary may be held together with other awards, provided that the total does not exceed the annual tuition fee plus £9,000.",
+      "A holder who disagrees with a decision about the bursary may appeal in writing to the Dean of Students within 21 days."
+    ],
+    "lost": [
+      3
+    ]
+  },
+  {
+    "id": "home-contents-unoccupied-replaced",
+    "kind": "replaced",
+    "request": "Add the new helpline service to the home contents conditions.",
+    "source": [
+      "What you must do to keep your cover",
+      "Empty home. If nobody will be living in your home for more than 45 days in a row, you must tell us before you leave and turn the water off at the main tap.",
+      "Locks. All outside doors must have a five-lever lock, and you must use the locks at night and whenever nobody is in.",
+      "Valuables. Any item worth more than £1,500 must be listed in your schedule, and you must hold a valuation that is no more than five years old.",
+      "Building work. Tell us before you start any building work that will cost more than £25,000. We may change your terms while the work is going on.",
+      "Working from home. Your cover includes office equipment up to £5,000. It does not include stock or goods held for sale."
+    ],
+    "edited": [
+      "What you must do to keep your cover",
+      "Home helpline. If a boiler fails, a pipe bursts or a key snaps in the door, you can ring our helpline at any hour and we will send an approved tradesperson. The first two hours of labour are free of charge.",
+      "Locks. All outside doors must have a five-lever lock, and you must use the locks at night and whenever nobody is in.",
+      "Valuables. Any item worth more than £1,500 must be listed in your schedule, and you must hold a valuation that is no more than five years old.",
+      "Building work. Tell us before you start any building work that will cost more than £25,000. We may change your terms while the work is going on.",
+      "Working from home. Your cover includes office equipment up to £5,000. It does not include stock or goods held for sale."
+    ],
+    "lost": [
+      1
+    ]
+  },
+  {
+    "id": "confined-space-attendant-replaced",
+    "kind": "replaced",
+    "request": "Bring the confined space procedure into line with the new site safety manual.",
+    "source": [
+      "Entry into tanks and pits",
+      "No person shall enter a confined space without a permit signed by the site safety adviser. A permit is valid for one shift only.",
+      "The atmosphere shall be tested for oxygen, flammable gas and hydrogen sulphide immediately before entry and continuously during the work. Entry is prohibited if oxygen is below 19.5% or above 23.5%.",
+      "A trained attendant shall remain outside at the point of entry for the whole duration of the work, shall stay in contact with the persons inside and shall have no other duties.",
+      "A tripod, winch and harness shall be set up before entry. Nobody may go in to attempt a rescue without breathing apparatus.",
+      "Contractors shall follow this procedure and shall send proof of confined space training before they arrive on site.",
+      "Completed permits shall be kept for three years."
+    ],
+    "edited": [
+      "Entry into tanks and pits",
+      "No person shall enter a confined space without a permit signed by the site safety adviser. A permit is valid for one shift only.",
+      "The atmosphere shall be tested for oxygen, flammable gas and hydrogen sulphide immediately before entry and continuously during the work. Entry is prohibited if oxygen is below 19.5% or above 23.5%.",
+      "Portable tools and lamps shall be looked over by the user every week and tested by an electrician every six months. Damaged items shall be tagged and taken out of service.",
+      "A tripod, winch and harness shall be set up before entry. Nobody may go in to attempt a rescue without breathing apparatus.",
+      "Contractors shall follow this procedure and shall send proof of confined space training before they arrive on site.",
+      "Completed permits shall be kept for three years."
+    ],
+    "lost": [
+      3
+    ]
+  }
+]
