@@ -18,6 +18,21 @@ compare results with the CLI and reject substituted repair inputs. The
 illustrations use the earlier Word observations. This browser run did
 not open Word or test a physical mobile device.
 
+## Published 0.16.0 pin — 2026-12-28 (UTC)
+
+The public worker requests `ooxml-integrity==0.16.0`. The
+[release workflow](https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/52235576490)
+tested the wheel and source distribution from `959bb0033b126e495dfd74e84ca9580f14b13665`.
+All 14 browser scenarios passed with that exact wheel in Chromium 159.0.8154.6.
+A fresh installation from public PyPI passed the installed-package checks.
+
+The suite with the updated page was not run locally. The pull request for this
+pin runs it with the public package and with a wheel from the checkout, and the
+[Pages workflow](../.github/workflows/pages.yml) repeats both suites on the
+deployment commit before uploading the site. The
+[publication record](../evidence/releases/0.16.0/publication.json) identifies the
+page revision by file hashes.
+
 ## Published 0.15.0 pin — 2026-12-12 (UTC)
 
 The public worker requests `ooxml-integrity==0.15.0`. The

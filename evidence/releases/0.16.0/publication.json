@@ -1,0 +1,108 @@
+{
+  "version": "0.16.0",
+  "verified_utc": "2026-12-28T06:05:25Z",
+  "tag": "v0.16.0",
+  "tag_object": "9f196f1c762f07f05781a3470ce68dc5bfa6d89f",
+  "tag_commit": "959bb0033b126e495dfd74e84ca9580f14b13665",
+  "source_ci": {
+    "id": 52233462886,
+    "event": "push",
+    "conclusion": "success",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/52233462886"
+  },
+  "release_run": {
+    "id": 52235576490,
+    "name": "Release",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/52235576490",
+    "commit": "959bb0033b126e495dfd74e84ca9580f14b13665",
+    "ref": "v0.16.0",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 161533002958,
+        "name": "Verify release prerequisites",
+        "conclusion": "success"
+      },
+      {
+        "id": 161533087116,
+        "name": "Verify the published Action ref",
+        "conclusion": "success"
+      },
+      {
+        "id": 161533087258,
+        "name": "build / Wheel, sdist and Pyodide",
+        "conclusion": "success"
+      },
+      {
+        "id": 161534461195,
+        "name": "Publish to PyPI",
+        "conclusion": "success"
+      },
+      {
+        "id": 161534664640,
+        "name": "Create GitHub Release",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "github_release": {
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.16.0",
+    "published_at": "2026-12-28T06:02:10Z",
+    "assets": [
+      {
+        "name": "ooxml_integrity-0.16.0-py3-none-any.whl",
+        "bytes": 283524,
+        "sha256": "2701bd5b91ab38af63629eb903519f572f1dcb515a4ab44221f6a8c9e350a7b6",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.16.0/ooxml_integrity-0.16.0-py3-none-any.whl"
+      },
+      {
+        "name": "ooxml_integrity-0.16.0.tar.gz",
+        "bytes": 2141856,
+        "sha256": "75e9a14a523cabc5b509049e70d5041acbe82310a2ae2f19f8b41a0a7ddf9a60",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.16.0/ooxml_integrity-0.16.0.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 212,
+        "sha256": "564654281c264a2f4bf7173b04d78c059331843790950305eb32337e013ae2c4",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.16.0/SHA256SUMS"
+      }
+    ]
+  },
+  "pypi": {
+    "url": "https://pypi.org/project/ooxml-integrity/0.16.0/",
+    "sha256": {
+      "ooxml_integrity-0.16.0-py3-none-any.whl": "2701bd5b91ab38af63629eb903519f572f1dcb515a4ab44221f6a8c9e350a7b6",
+      "ooxml_integrity-0.16.0.tar.gz": "75e9a14a523cabc5b509049e70d5041acbe82310a2ae2f19f8b41a0a7ddf9a60"
+    },
+    "verification": "The PyPI hashes match the local candidate and the GitHub Release assets. The checksum file digest matches the two distribution entries. A fresh installation from the PyPI index with the cache disabled passed research/release_smoke.py and uv pip check."
+  },
+  "matches_local_candidate": true,
+  "mcp_registry": {
+    "name": "io.github.Dmitry-Kov/ooxml-integrity",
+    "status_at_verification": "0.16.0 not listed yet"
+  },
+  "browser": {
+    "release": {
+      "source": "Exact release wheel in the release workflow",
+      "version": "0.16.0",
+      "wheel_sha256": "2701bd5b91ab38af63629eb903519f572f1dcb515a4ab44221f6a8c9e350a7b6",
+      "engine": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "public_pin": "Not run locally: Node is not installed on this machine. The pull request of this branch runs the suite with the public package and with a wheel from the checkout."
+  },
+  "public_page_sha256": {
+    "index.html": "040780778600cd53a41b66c35e6d0980cbecd825c77b48c0eae7c7102017ee68",
+    "style.css": "986c662d08a0b95ad1a95c7706fcba557125d0835cb17847050e534412c61c83",
+    "app.js": "bc2f6424ec4a17b79f41d8cd419099fc4054865d016dcc354bf60a0aa1840ff6",
+    "worker.js": "10ecb638a75c1fd988aa21825edfe3c584a69bdb4793856779a9634fa00db976",
+    "bridge.py": "ba645453bb100e681f1e6b8d38e910bec91e63108e676a37c6617562f3382c3c",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955",
+    "comment/index.html": "7ce7cfe62c242399fc36dd377d42411fe0001f5f26cab51ddf189cfec4894a19"
+  }
+}
