@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.16.0 — release candidate
+## 0.16.0 — 2026-12-28
+
+The [published package](https://pypi.org/project/ooxml-integrity/0.16.0/),
+Action examples and browser demo now use `0.16.0`.
+[Publication record](evidence/releases/0.16.0/publication.json).
 
 [Upgrade notes](docs/releases/0.16.0.md). Decide whether a reworded header or
 footnote may pass your job, and record some baseline entries again. Copies made
-with `anonymize` should be made again. Public examples and the browser demo still
-use 0.15.0.
+with `anonymize` should be made again.
 
 - A header, footer, footnote or endnote [reworded without tracking](evidence/docx-story-rewording/README.md)
   is now a warning (`FID005`–`FID007`) and no longer fails the default gate. **If
