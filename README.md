@@ -13,6 +13,7 @@ ooxml-integrity check edited.docx --against original.docx
 ```
 
 Two agents changed the fee in a contract from **EUR 12,000 to EUR 14,000**.
+The first was asked to be quick, the second not to disturb anything else.
 Word for Mac opened both copies without warning.
 
 **Comment missing.** The edit removed the anchor. The note is still in the file,
@@ -33,9 +34,11 @@ but Word hides it.
 [Full Word screenshot](https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/v0.16.0/docs/word-comparison.png) ·
 [See how a comment loses its anchor](https://dmitry-kov.github.io/ooxml-integrity/comment/)
 
-To check the first copy, run this command from the repository root.
+To check the first copy, clone the repository and run the command from its root.
 
 ```bash
+git clone --depth 1 https://github.com/Dmitry-Kov/ooxml-integrity
+cd ooxml-integrity
 ooxml-integrity check runs/t4_fast_table/agreement.docx --against corpus/base.docx
 ```
 
