@@ -43,20 +43,26 @@ synthetic files and reproduce the checks](evidence/docx-comment-transfer/README.
 with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
 in general terms. The issue is public. A description alone is enough.
 
-**What would CI catch?** We replayed 636 saved outputs from 30 editing
-tasks on two contracts. Of the 69 attempts with damaged review history,
-the development checker blocked 39 at the default threshold. Declaring the
-intended edits raised that to 41. Adding `--fail-on warn` blocked all 69.
-Both thresholds with declared edits also blocked 12 of 477 completed
-external attempts labelled as preserving history. In earlier Word for Mac
-checks, five of those files failed to open and three hid a reply.
+**What would CI catch?** We [replayed](evidence/docx-ci-thresholds/README.md) 636 saved
+outputs from 30 editing tasks on two contracts. At the default threshold the
+checker blocks:
 
-Without declared edits, the default threshold also blocked 116 of those 477
-attempts. In 60 of them the task was to edit a header or footnote. In the
-development checkout [such a rewording is a warning](evidence/docx-story-rewording/README.md),
-and [a bullet turned into the text `&#8226;`](evidence/docx-list-markers/README.md)
-is an error. It blocks 56 of the 477, and 57 of the 69 damaged attempts. One
-tool, since fixed, wrote all 28 outputs with that bullet damage.
+| Attempts | 0.15.0 | Development checkout |
+| --- | ---: | ---: |
+| 69 that damaged the review history | 39 | 57 |
+| the same 69, with the intended edits declared | 41 | 67 |
+| 477 by external tools that did the task and kept the history | 116 | 56 |
+| the same 477, with the intended edits declared | 12 | 12 |
+
+With the edits declared, `--fail-on warn` blocks all 69 and the same 12, in both
+versions. In earlier Word for Mac checks, five of those 12 files failed to open
+and three hid a reply.
+
+Two changes make the difference. [A reworded header or footnote](evidence/docx-story-rewording/README.md)
+is a warning now, and in 60 of the 116 attempts that edit was the task.
+[A bullet turned into the text `&#8226;`](evidence/docx-list-markers/README.md) is an
+error. One tool, since fixed, wrote all 28 outputs with that damage, so the
+higher numbers say little about other tools.
 
 A block can have an unrelated cause. We developed rules on these examples,
 so the counts cannot predict accuracy on new documents.

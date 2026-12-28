@@ -2,71 +2,30 @@
 
 ## Unreleased
 
-- `FID019` reports a list marker that an edit [escaped a second time](evidence/docx-list-markers/README.md),
-  so that Word prints `&#8226;` in front of every item. This is an error and can
-  fail the default gate. It needs `--against` and a paragraph that shows the
-  marker. `TXT002` still warns about one file alone. Coverage gains
-  `docx.fidelity.list-markers`.
-  [Which marker a paragraph shows](evidence/docx-list-marker-resolution/README.md)
-  follows what Word for Mac showed for 128 synthetic paragraphs. If the source's
-  numbering, or the edited file's numbering or styles, cannot be read, the
-  comparison ends in `FID000` ERROR and its other findings are kept. When the
-  source already defined both the bullet and its spelled-out text,
-  [what the same paragraphs showed before](evidence/docx-list-marker-matching/README.md)
-  decides, not how many levels define each. [Each item is found again](evidence/docx-list-marker-items/README.md)
-  by its text, its `w14:paraId` and its list, also when texts repeat or
-  [an item takes over the name of another one](evidence/docx-list-marker-names/README.md),
-  [a year alone](evidence/docx-list-marker-labels/README.md) and
-  [rows of any length](evidence/docx-list-marker-rows/README.md) included, also when
-  [one item lost its id](evidence/docx-list-marker-partial-ids/README.md),
-  [a paragraph without one came](evidence/docx-list-marker-new-paragraphs/README.md) or
-  [sentences differ in one word](evidence/docx-list-marker-similar-sentences/README.md).
-  Where texts and ids name different paragraphs,
-  [the reading with fewer changes](evidence/docx-list-marker-two-readings/README.md) counts,
-  [with a paragraph that has no id](evidence/docx-list-marker-paragraphs-without-ids/README.md) or without one.
-  The text of a marker is read from the branch of `mc:AlternateContent` that Word reads.
-  Together with the change below, the default gate blocks 57 of 69 damaged
-  review-history captures. The 28 outputs with this damage come from one tool
-  version.
-
 - A header, footer, footnote or endnote [reworded without tracking](evidence/docx-story-rewording/README.md)
-  is now a warning (`FID005`–`FID007`). It stays an error when fewer than half
-  of its words are left, when words were only taken out, or when a pending
-  revision is gone. The new `change` value, `changed` or `missing`, tells an
-  expectation which it is. In the review-history captures the default gate
-  blocks 56 of 477 completed external attempts instead of 116, and 33 of 69
-  damaged ones instead of 39. `--fail-on warn` and declared edits block the
-  same outputs as before. Reworded comments remain errors.
-  [Only visible text counts towards that half](evidence/docx-rewording-history/README.md),
-  and each pending revision must keep its characters, kind, author and date.
-  Text may move around whole revisions, and a text box is read apart from the
-  words beside it. [A space at the edge of a revision](evidence/docx-revision-joints/README.md)
-  may go to the text beside it, but two words it kept apart must stay apart
-  whether the revisions are accepted or rejected. That holds for an ordinary
-  space beside a revision too, when only a reader who rejects the revisions would
-  miss it, and for [a new word typed next to one](evidence/docx-revision-neighbours/README.md).
-  [A pending space](evidence/docx-revision-spaces/README.md) is found again by the
-  whole words around it. [One that is gone](evidence/docx-revision-shared-spaces/README.md)
-  is an error although another revision has a space beside it,
-  [however wide that one is](evidence/docx-revision-space-widths/README.md) and
-  [however many stand in a row](evidence/docx-revision-space-order/README.md).
-  One that stayed is none, [whatever words stand around it](evidence/docx-revision-space-rows/README.md) now.
-  One that [went past other words](evidence/docx-revision-moved-spaces/README.md) is an error, also when
-  the words beside its new place are new.
-  The order of the notes in the file does not affect the result, also
-  when some notes were edited with tracking and others without.
+  is now a warning (`FID005`–`FID007`) and no longer fails the default gate. **If
+  these texts must not change, use `--fail-on warn`.** It stays an error when fewer
+  than half of the words are left, when words were only taken out, or when
+  [a pending revision lost text or a space](evidence/docx-rewording-history/README.md).
+  The new `change` value, `changed` or `missing`, tells an expectation which it is.
+  Reworded comments remain errors.
+- `FID019` is a new error for a list marker that an edit [escaped a second time](evidence/docx-list-markers/README.md),
+  so that Word prints `&#8226;` in front of every item. It needs `--against` and
+  compares the marker each paragraph shows, [found as Word for Mac finds it](evidence/docx-list-marker-resolution/README.md).
+  If numbering or styles cannot be read, the comparison ends in `FID000` ERROR and
+  keeps its other findings. Coverage gains `docx.fidelity.list-markers`.
+- Together these two changes block 56 instead of 116 of 477 completed external
+  attempts in the review-history captures, and 57 instead of 39 of 69 damaged
+  ones. The gain on damaged files comes from one tool, since fixed.
 - `FID018` also reports a pending revision that [holds other text or stands in
-  another place](evidence/docx-revision-places/README.md) while the visible text
-  stayed the same: a replaced digit, `12` and `3` that became `1` and `23`, or a
-  removed space. An insertion that took the space beside it counts too, because
-  [rejecting it runs two words together](evidence/docx-revision-borders/README.md).
-  This is an error and can fail the default gate. The new `revision` value is `gone`, `shortened` or `altered`. What is left of the
-  revision is part of its baseline v4 key, and for a pending space its place, so
-  an accepted change hides neither another change nor the loss of the revision. An entry recorded with 0.15.0 for
-  a revision that got shorter no longer matches, and the finding returns once.
-- A lost backup copy of a text box in a header, footer or note has its own
-  baseline v4 key, so an accepted rewording cannot hide it. An entry recorded for
-  such a loss with 0.15.0 is reported once more, as a warning.
+  another place](evidence/docx-revision-places/README.md), or [lost a space at its edge](evidence/docx-revision-borders/README.md),
+  while the visible text stayed the same. This error can fail the default gate.
+  The new `revision` value is `gone`, `shortened` or `altered`.
+- `FID005` and `FID006` no longer say that a note is gone when it only lost some
+  text or a pending revision. Codes and severities are unchanged.
+- Baseline entries 0.15.0 wrote for a reworded header or note, a shortened
+  revision or a lost text box copy no longer match.
+  [Review and record them again](docs/compatibility.md#unreleased-changes-since-0150).
 
 - DOCX checks now report [deleted spaces and broken tracked moves](evidence/docx-revision-integrity/README.md).
   `TXT003` warns when rejecting a change can lose whitespace in `w:delText`.
@@ -114,18 +73,12 @@
   related numbering part receives `XML001` without a cascade of `NUM001`
   findings. `docx.styles` and `docx.numbering` coverage follow the same
   relationships.
-- `NUM001`–`NUM004` compare list ids and levels as numbers. A paragraph with
-  `w:numId` `02` and a list defined as `2` got a false `NUM002` error; the same
-  held for `w:abstractNumId`, `w:ilvl` and the list a numbering style names.
-  `00` is now `0`, which means no list. Ids that are not defined are reported
-  as before, spelled as in the file. Of two definitions with one number the
-  last counts, and a list defined with the number 0 is never used.
-  [A list, a definition or a level inside `mc:AlternateContent`](evidence/docx-numbering-branches/README.md)
-  is found in the branch Word reads, so it no longer gives a false `NUM002`,
-  `NUM003` or `NUM004`. One that stands only in a branch Word skips is reported.
-  [Which branch that is](evidence/docx-numbering-references/README.md) depends on
-  whole namespaces, and Word was asked about each. `docx.numbering` coverage counts
-  only the references that are checked, so not a `w:numId` of 0.
+- `NUM001`–`NUM004` compare list ids and levels as numbers and read
+  [the branch of `mc:AlternateContent` that Word reads](evidence/docx-numbering-branches/README.md),
+  which [depends on whole namespaces](evidence/docx-numbering-references/README.md).
+  False errors for a list written `02`, or defined inside such a branch,
+  disappear. A definition that stands only in a skipped branch is reported.
+  [What else changes](docs/compatibility.md#unreleased-changes-since-0150).
 - XML parts are parsed by their declared content type and by an
   ASCII-case-insensitive `.xml`/`.rels` suffix, so a related styles or
   numbering part with a `.XML`, `.data` or other XML-content name is no
