@@ -47,7 +47,7 @@ in general terms. The issue is public. A description alone is enough.
 outputs from 30 editing tasks on two contracts. At the default threshold the
 checker blocks:
 
-| Attempts | 0.15.0 | Development checkout |
+| Attempts | 0.15.0 | 0.16.0 |
 | --- | ---: | ---: |
 | 69 that damaged the review history | 39 | 57 |
 | the same 69, with the intended edits declared | 41 | 67 |
@@ -99,7 +99,7 @@ numbering, relationships and tracked changes within one file.
 ooxml-integrity check report.docx
 ```
 
-**In the development checkout**, the checker also flags unprotected
+Since 0.16.0, the checker also flags unprotected
 whitespace in deleted text and broken tracked moves. In one Word example,
 rejecting a deletion produced “Pay oldfees.” even though the space was
 still in the XML. [Examples, controls and corpus results](evidence/docx-revision-integrity/README.md).
@@ -122,7 +122,8 @@ machine-readable output and `--quiet` to print only findings that fail the run.
 Since 0.15.0, [`--summary-only`](docs/ci-summary.md) gives CI
 the verdict and counts without file names or document excerpts on stdout.
 If you use a baseline, [review the v4 migration](docs/configuration.md#migrate-to-baseline-v4)
-before upgrading from 0.14.2 or earlier.
+before upgrading from 0.14.2 or earlier, and [which entries to record again](docs/releases/0.16.0.md#baseline-entries-to-record-again)
+before upgrading from 0.15.0.
 
 ### Require the requested edit
 
@@ -287,8 +288,8 @@ and `.pptx`, and how `--coverage` reports what was checked, are in
   five producers: 120 clean controls and 100 seeded-defect pairs, with 111
   error-level true positives and zero false positives or negatives
   ([recorded result](evidence/docx-beta/RESULTS.md)). The 100% precision and
-  recall apply to that corpus and the 14 rules it labels. The development
-  checkout reports [16 of those 111 errors as warnings](evidence/docx-story-rewording/README.md#labelled-corpus). **Accuracy on customer
+  recall apply to that corpus and the 14 rules it labels. Version 0.16.0
+  reports [16 of those 111 errors as warnings](evidence/docx-story-rewording/README.md#labelled-corpus). **Accuracy on customer
   documents has not been measured.**
 - The [review-history benchmark](evidence/review-history-benchmark/README.md)
   used two contracts written for it, one version of each tool and agent, and one

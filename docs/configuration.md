@@ -100,12 +100,12 @@ identical comments still leaves a finding visible if both vanish. The key
 also includes the rule's severity before project overrides. Exact counts
 stay out of the key. A drop from 2 to 1 can match a drop from 200 to 199, but
 neither matches a drop to zero. Use an expectation when the count matters.
-After 0.15.0 the key of a header, footer or note that is gone ends in
+Since 0.16.0 the key of a header, footer or note that is gone ends in
 `change=missing`, also for the backup copy of a text box. An entry that accepted
 a rewording does not hide a later loss.
 
-`FID003` has no amount in its key below a tenth of the text. From there on, after
-0.15.0, the key names the tenths that are gone: accepting a loss of 8% accepts
+`FID003` has no amount in its key below a tenth of the text. From there on, since
+0.16.0, the key names the tenths that are gone: accepting a loss of 8% accepts
 neither 12% nor 90%. If the loss moves to another tenth, up or down, the
 finding returns.
 
@@ -151,11 +151,11 @@ because font substitution can affect overflow severity.
 
 ### Migrate to baseline v4
 
-Version 0.15.0 reads and writes v4. Reading v1, v2 or v3 exits
+Versions since 0.15.0 read and write v4. Reading v1, v2 or v3 exits
 with code `2`. A v3 file lacks the information needed to distinguish a
 partial loss from a total loss. Changing the version number by hand cannot
 recover it. Version 0.14.2 uses v3. When both baseline
-options are supplied, 0.15.0 validates the input version
+options are supplied, the checker validates the input version
 before writing. Use `--write-baseline` alone to create the new file.
 
 1. Keep the old file for rollback. Check a known, reviewed revision of the
@@ -218,7 +218,7 @@ reason = "the release step rewrites the draft number in the header"
 match = { story_kind = "header", variant = "default" }
 ```
 
-Version 0.15.0 reports the first addition of a tracked construct
+Since 0.15.0, the checker reports the first addition of a tracked construct
 in the main document as `FID002` INFO. For example, use
 `--expect FID002:tag=rStyle,before=0,after=1` to require exactly one first
 character style reference. It checks the count only. The style name and
@@ -230,10 +230,10 @@ expectation usually names carry these:
 
 | code | `extra` keys | values |
 | --- | --- | --- |
-| `FID001`, `FID002` | `tag`, `before`, `after` | `tag` is the counted element: `commentReference`, `footnoteReference`, `endnoteReference` and `sectPr` (both 0.10.0), `ins`, `del`, `moveFromRangeStart` for a tracked move (unreleased), `sdt`, `drawing`, `tbl`, `hyperlink`, `pStyle`, `rStyle`, `numPr`, `tblHeader`; the counts are numbers |
+| `FID001`, `FID002` | `tag`, `before`, `after` | `tag` is the counted element: `commentReference`, `footnoteReference`, `endnoteReference` and `sectPr` (both 0.10.0), `ins`, `del`, `moveFromRangeStart` for a tracked move (0.16.0), `sdt`, `drawing`, `tbl`, `hyperlink`, `pStyle`, `rStyle`, `numPr`, `tblHeader`; the counts are numbers |
 | `FID003` | `before`, `after`, `tracked_deleted` | main-document text lengths in characters; `tracked_deleted`, when present, the text the edit kept as new tracked deletions |
-| `FID004`-`FID006` | `body`, `author`, `lost`, `in_source` | `body` is the comment, footnote or endnote text, whitespace-normalised; for notes also `change` (unreleased), as for `FID007`, in a backup copy of a text box too |
-| `FID007` | `story_kind`, `variant`, `body`, `change`, `lost`, `in_source` | `header` or `footer`; `default`, `first` or `even`; `change` (unreleased) is `changed` for a rewording, a WARN, and `missing` for a loss, an ERROR |
+| `FID004`-`FID006` | `body`, `author`, `lost`, `in_source` | `body` is the comment, footnote or endnote text, whitespace-normalised; for notes also `change` (0.16.0), as for `FID007`, in a backup copy of a text box too |
+| `FID007` | `story_kind`, `variant`, `body`, `change`, `lost`, `in_source` | `header` or `footer`; `default`, `first` or `even`; `change` (0.16.0) is `changed` for a rewording, a WARN, and `missing` for a loss, an ERROR |
 | `FID008` | `story_kind`, `variant`, `tag`, `before`, `after` | as `FID007`, with a `tag` as for `FID001` |
 | `FID009`, `FID010` | `tag`, `body`, `lost`, `in_source` | `tag` is `ins` or `del`; `body` the revision text |
 | `FID011` | `author`, `date`, `source_text_sha256`, `additional_text`, `additional_characters` | the earlier insertion's author and date, the text added under them |
@@ -242,8 +242,8 @@ expectation usually names carry these:
 | `FID014` (0.8.0) | `story`, `change`, `before`, `after`, `before_original`, `after_original` | `story` as for `FID012`; `change` is `changed`, `added` or `removed`; the texts are the paragraph with tracked changes accepted (`before`, `after`) and rejected (`*_original`), whitespace normalised |
 | `FID015` (0.10.0) | `referenced`, `lost`, `references`, `names` | `referenced` is `fields`, `links` or `nothing`, what in the edited file still points at the lost bookmarks; `names` lists them; `references` is absent when nothing points at them |
 | `FID016` (0.10.0) | `story`, `kind`, `before`, `after`, `lost`, `targets` | `story` as for `FID012`; `kind` is the field's kind, such as `REF`, `TOC` or `PAGE`; `targets` lists the bookmarks the lost fields pointed at |
-| `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (unreleased) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
-| `FID019` (unreleased) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
+| `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (0.16.0) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
+| `FID019` (0.16.0) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
 
 Values compare as text. `path` is a glob as for `ignore`, `reason` is required,
 and `required = false` allows a finding without requiring it, for a change the
@@ -257,7 +257,7 @@ returns the kept findings, with any `EXP001`, and the expected ones.
 
 An expectation states which change is allowed, not what the result must look
 like: `FID007` for a header accepts any change to that header's text, or only a
-rewording with `change = "changed"` (unreleased). Prefer that form: without it the
+rewording with `change = "changed"` (0.16.0). Prefer that form: without it the
 expectation also accepts a header that is gone. Combined
 with the other checks it still caught, in the
 [review-history benchmark](../evidence/review-history-benchmark/expectations/README.md),

@@ -108,7 +108,7 @@ exit 0 and "no residual words":
   the place a link points to in a document, former list numbers and the record
   keys of a mail merge.
 
-Copies made through 0.15.0 should be regenerated with a later version; use
+Copies made through 0.15.0 should be regenerated with 0.16.0 or later; use
 synthetic documents where possible. [What can still stay](docs/anonymize.md#limits)
 is listed with the command.
 

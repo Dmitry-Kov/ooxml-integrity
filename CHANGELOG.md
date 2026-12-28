@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 — release candidate
+
+[Upgrade notes](docs/releases/0.16.0.md). Decide whether a reworded header or
+footnote may pass your job, and record some baseline entries again. Copies made
+with `anonymize` should be made again. Public examples and the browser demo still
+use 0.15.0.
 
 - A header, footer, footnote or endnote [reworded without tracking](evidence/docx-story-rewording/README.md)
   is now a warning (`FID005`–`FID007`) and no longer fails the default gate. **If
@@ -32,7 +37,7 @@
   text or a pending revision. Codes and severities are unchanged.
 - Baseline entries 0.15.0 wrote for a reworded or lost header or note, a text loss
   of a tenth or more, a shortened revision or a lost text box copy no longer match.
-  [Review and record them again](docs/compatibility.md#unreleased-changes-since-0150).
+  [Review and record them again](docs/compatibility.md#upgrading-from-0150-to-0160).
 
 - DOCX checks now report [deleted spaces and broken tracked moves](evidence/docx-revision-integrity/README.md).
   `TXT003` warns when rejecting a change can lose whitespace in `w:delText`.
@@ -95,7 +100,7 @@
   which [depends on whole namespaces](evidence/docx-numbering-references/README.md).
   False errors for a list written `02`, or defined inside such a branch,
   disappear. A definition that stands only in a skipped branch is reported.
-  [What else changes](docs/compatibility.md#unreleased-changes-since-0150).
+  [What else changes](docs/compatibility.md#upgrading-from-0150-to-0160).
 - XML parts are parsed by their declared content type and by an
   ASCII-case-insensitive `.xml`/`.rels` suffix, so a related styles or
   numbering part with a `.XML`, `.data` or other XML-content name is no

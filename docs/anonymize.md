@@ -8,8 +8,8 @@ scan. Reports may themselves include sensitive part names and locations.
 replaced. It checks whether the findings reproduce and whether data bindings
 select the same node positions as before.
 
-This page describes the development checkout. Versions through 0.15.0 keep
-several of the values listed here, among them hidden copies of shapes:
+This page describes 0.16.0. Versions through 0.15.0 keep several of the values
+listed here, among them hidden copies of shapes:
 [what their copies can hold](../SECURITY.md#anonymized-copies).
 
 ```sh
