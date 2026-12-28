@@ -2,55 +2,76 @@
 
 [![CI](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml/badge.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![Python](https://img.shields.io/pypi/pyversions/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/blob/v0.16.0/LICENSE) [![Dmitry-Kov/ooxml-integrity MCP server](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity/badges/score.svg)](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity)
 
-An edited Word file can open normally and still have lost a reviewer's comment,
-another author's tracked change or a footnote. `ooxml-integrity` catches these
-losses after a script, library or AI agent edits a `.docx`, and catches `.pptx`
-text that overflows its box. It runs locally, with no rendering, model calls or
-network.
-
-![Word for Mac, two edited copies side by side. Left: the comment from M. Reviewer and tracked table edits are gone. Right: the reviewer's comment and tracked changes remain.](https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/main/docs/word-comparison.png)
-
-*Word opened both copies without a warning. On the left, the edit updated the fee
-and silently detached M. Reviewer's comment from the cell.
-[Compare both edits in your browser](https://dmitry-kov.github.io/ooxml-integrity/comment/) —
-no installation or document upload needed.*
+After a script, library or AI agent edits a `.docx`, `ooxml-integrity` compares
+the result with the original to flag lost comments, tracked changes and
+footnotes. It also [checks whether text fits its box in a `.pptx`](#decks-does-the-text-fit-the-box).
+Checks run locally, without rendering, network access or model calls.
 
 ```bash
 pip install ooxml-integrity
 ooxml-integrity check edited.docx --against original.docx
 ```
 
+Two agents changed the fee in a contract from **EUR 12,000 to EUR 14,000**.
+Word for Mac opened both copies without warning.
+
+**Comment missing.** The edit removed the anchor. The note is still in the file,
+but Word hides it.
+
+<p><picture>
+  <source srcset="docs/word-fee-detached.png">
+  <img src="https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/main/docs/word-fee-detached.png" alt="The first copy shows EUR 14,000 in plain text with an empty margin.">
+</picture></p>
+
+**Comment visible.** Word shows M. Reviewer's note and the tracked change to the fee.
+
+<p><picture>
+  <source srcset="docs/word-fee-anchored.png">
+  <img src="https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/main/docs/word-fee-anchored.png" alt="Word shows M. Reviewer's comment beside EUR 14,000 and tracks the change from EUR 12,000.">
+</picture></p>
+
+[Full Word screenshot](https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/v0.16.0/docs/word-comparison.png) ·
+[See how a comment loses its anchor](https://dmitry-kov.github.io/ooxml-integrity/comment/)
+
+To check the first copy, run this command from the repository root.
+
+```bash
+ooxml-integrity check runs/t4_fast_table/agreement.docx --against corpus/base.docx
 ```
-edited.docx: 2 error(s), 0 warning(s), 1 info
+
+```text
+runs/t4_fast_table/agreement.docx: 2 error(s), 0 warning(s), 5 info
   [ERROR] CMT005  comment id=1 is orphaned - present in comments.xml but anchored to nothing - the reviewer's note is invisible in Word
             -> word/comments.xml
   [ERROR] FID001  comment anchors: 2 -> 1 (1 lost)
-  [INFO ] FID014  document: paragraph 15 changed: 'EUR 12,000' -> 'EUR 12,500'
+  [INFO ] FID014  document: paragraph 15 changed: 'EUR 12,000' -> 'EUR 14,000'
             -> document/p15
+  ...
 ```
 
-Exit code `1` fails a CI job; `--json` and SARIF give machine-readable output.
-For an AI agent to check its own edits via MCP:
+The two errors give exit code `1`, which fails a CI job. Use `--json` for
+machine-readable output or `--sarif report.sarif` for code scanning.
+
+To let Claude Code check its own edits, add the [MCP server](docs/mcp.md).
 
 ```bash
 claude mcp add ooxml-integrity -- ooxml-integrity mcp
 ```
 
-**In use and tested upstream:**
+**Who uses the checker?** [Adeu](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87)
+checks edited DOCX files in CI.
+[Lawgent](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/documents/integrity.py#L105-L184)
+includes findings in its edit reports.
 
-- [Adeu](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87)
-  runs `ooxml-integrity` in pytest CI after DOCX edits;
-  [Lawgent](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/documents/integrity.py#L105-L184)
-  includes checker findings in its edit reports.
-- Findings and independent retests helped confirm and verify fixes in
-  `Python-Redlines`/`Docxodus` (3.2.0 / 17.3.0), `ibisOffice` (0.8.13),
-  `docx-cli` (0.27.0–0.28.0) and `adeu` (3.0.3–3.0.4) —
-  [browse 56 discussions in 22 repositories](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records),
-  read the [external validation summary](docs/upstream.md) or try the
-  [three examples from the December retests](docs/upstream.md#reports-from-the-december-retests).
-- **Editing contracts or review drafts?** Try a [30-minute DOCX pilot](docs/pilot.md)
-  with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
-  in general terms (public issue; a description alone is enough).
+We [retested fixes](docs/upstream.md#fixes-and-retests) in Python-Redlines,
+Docxodus, ibisOffice and docx-cli. Browse
+[56 discussions in 22 repositories](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records)
+or try [three examples from the December retests](docs/upstream.md#reports-from-the-december-retests).
+
+**Editing contracts or review drafts?** Try a [30-minute DOCX pilot](docs/pilot.md)
+with one before/after pair on your machine. You can
+[describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
+without sharing a document. The issue is public.
 
 **Next:** [browser demo](https://dmitry-kov.github.io/ooxml-integrity/) ·
 [interactive demos & CI benchmark](#interactive-demos-and-ci-benchmark) ·
@@ -123,19 +144,20 @@ edits and does not verify the reviewer's identity. See the
 
 ## Interactive demos and CI benchmark
 
-All interactive examples run locally in the browser tab via Pyodide — no
-installation or document upload is needed:
+These demos need no installation or document upload.
 
-- **Which edit kept the comment?** [Compare two edits to the same table cell](https://dmitry-kov.github.io/ooxml-integrity/comment/).
-  Both copies show EUR 14,000; switch between them to see where the reviewer's note went.
-- **Did the review survive?** [Try three edits in your browser](https://dmitry-kov.github.io/ooxml-integrity/review/)
-  or [run the same checks in the CLI](examples/docx-review/README.md).
-  Find a new hidden reply in WordCraft, check a paragraph split in ibisOffice
-  and reject an insertion in Jubarte while keeping the discussion — plus repair
-  the hidden reply and download the rechecked DOCX.
+- **Which edit kept the comment?** [Compare two edits to the same cell](https://dmitry-kov.github.io/ooxml-integrity/comment/).
+  The walkthrough replays recorded checks. Switch between the two copies to
+  see which one kept the comment attached to EUR 14,000.
+- **Did the review survive?** [Run three checks in your browser](https://dmitry-kov.github.io/ooxml-integrity/review/)
+  with Pyodide or [repeat them in the CLI](examples/docx-review/README.md).
+  Check a hidden reply in WordCraft, a paragraph split in ibisOffice and a
+  rejected insertion in Jubarte. You can repair the WordCraft reply and
+  download the rechecked DOCX.
 - **Which operations kept both comments?** [Explore 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
-  from Pandoc, python-docx, docx-editor and docxcompose, compared against Word
-  for Mac ([download synthetic files and reproduce](evidence/docx-comment-transfer/README.md)).
+  from Pandoc, python-docx, docx-editor and docxcompose. Compare saved checker
+  results with observations from Word for Mac, or
+  [download the files and repeat the checks](evidence/docx-comment-transfer/README.md).
 
 ### What would CI catch?
 
