@@ -3,9 +3,17 @@
 [![CI](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml/badge.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![Python](https://img.shields.io/pypi/pyversions/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/blob/v0.16.0/LICENSE) [![Dmitry-Kov/ooxml-integrity MCP server](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity/badges/score.svg)](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity)
 
 An edited Word file can open normally and still have lost a reviewer's comment,
-another author's tracked change or a footnote. `ooxml-integrity` finds these
-losses after a script, library or agent edits a `.docx`, and finds `.pptx` text
-that overflows its box. It runs locally, with no rendering, model calls or network.
+another author's tracked change or a footnote. `ooxml-integrity` catches these
+losses after a script, library or AI agent edits a `.docx`, and catches `.pptx`
+text that overflows its box. It runs locally, with no rendering, model calls or
+network.
+
+![Word for Mac, two edited copies side by side. Left: the comment from M. Reviewer and tracked table edits are gone. Right: the reviewer's comment and tracked changes remain.](https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/main/docs/word-comparison.png)
+
+*Word opened both copies without a warning. On the left, the edit updated the fee
+and silently detached M. Reviewer's comment from the cell.
+[Compare both edits in your browser](https://dmitry-kov.github.io/ooxml-integrity/comment/) —
+no installation or document upload needed.*
 
 ```bash
 pip install ooxml-integrity
@@ -21,66 +29,31 @@ edited.docx: 2 error(s), 0 warning(s), 1 info
             -> document/p15
 ```
 
-python-docx changed the fee as asked, and dropped the anchor of the reviewer's
-comment on that cell. Exit code `1` fails a CI job; `--json` gives machine-readable output.
+Exit code `1` fails a CI job; `--json` and SARIF give machine-readable output.
+For an AI agent to check its own edits via MCP:
 
-**Which edit kept the comment?** [Compare two edits to the same table cell](https://dmitry-kov.github.io/ooxml-integrity/comment/).
-Both copies show EUR 14,000. Switch between them to see where the reviewer's
-note went. No installation or document upload is needed.
+```bash
+claude mcp add ooxml-integrity -- ooxml-integrity mcp
+```
 
-**Did the review survive?** [Try three edits in your browser](https://dmitry-kov.github.io/ooxml-integrity/review/)
-or [run the same checks in the CLI](examples/docx-review/README.md).
-Find a new hidden reply in WordCraft, check a paragraph split in ibisOffice
-and reject an insertion in Jubarte while keeping the discussion. You can
-repair the hidden reply in a copy and download the checked DOCX.
+**In use and tested upstream:**
 
-**Which operations kept both comments?** [Explore 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
-from Pandoc, python-docx, docx-editor and docxcompose. Compare what one build
-of Word for Mac showed with and without a selected range. [Download the
-synthetic files and reproduce the checks](evidence/docx-comment-transfer/README.md).
-
-**Editing contracts or review drafts?** [Try a 30-minute DOCX pilot](docs/pilot.md)
-with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
-in general terms. The issue is public. A description alone is enough.
-
-**What would CI catch?** We [replayed](evidence/docx-ci-thresholds/README.md) 636 saved
-outputs from 30 editing tasks on two contracts. At the default threshold the
-checker blocks:
-
-| Attempts | 0.15.0 | 0.16.0 |
-| --- | ---: | ---: |
-| 69 that damaged the review history | 39 | 57 |
-| the same 69, with the intended edits declared | 41 | 67 |
-| 477 by external tools that did the task and kept the history | 116 | 56 |
-| the same 477, with the intended edits declared | 12 | 12 |
-
-With the edits declared, `--fail-on warn` blocks all 69 and the same 12, in both
-versions. In earlier Word for Mac checks, five of those 12 files failed to open
-and three hid a reply.
-
-Two changes make the difference. [A reworded header or footnote](evidence/docx-story-rewording/README.md)
-is a warning now, and in 60 of the 116 attempts that edit was the task.
-[A bullet turned into the text `&#8226;`](evidence/docx-list-markers/README.md) is an
-error. One tool, since fixed, wrote all 28 outputs with that damage, so the
-higher numbers say little about other tools.
-
-A block can have an unrelated cause. We developed rules on these examples,
-so the counts cannot predict accuracy on new documents.
-[Compare thresholds and review the 12 blocks](evidence/docx-ci-thresholds/README.md) ·
-[Original benchmark](https://dmitry-kov.github.io/ooxml-integrity/benchmark/) ·
-[Original evidence](evidence/review-history-benchmark/README.md)
-
-**Who uses the checker?** [Adeu](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87)
-tests edited DOCX files against their originals.
-[Lawgent](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/documents/integrity.py#L105-L184)
-includes checker findings in its edit reports.
-[External validation and upstream contributions](docs/upstream.md) covers
-package adoption, reuse of the research corpus, fixes and open reports.
-[Browse 56 discussions in 22 repositories](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records)
-by project, contributor role and status, or try the
-[three examples from the Docxodus and ibisOffice reports](docs/upstream.md#reports-from-the-december-retests).
+- [Adeu](https://github.com/dealfluence/adeu/blob/9410a26e760eb626d537b2e663abe8b07fd34ec8/python/tests/test_cross_platform_integrity.py#L75-L87)
+  runs `ooxml-integrity` in pytest CI after DOCX edits;
+  [Lawgent](https://github.com/WenzhuoXu/lawgent/blob/070f1a08d6d300ee532d7c019371978f2b9ad0e8/legal_helper/documents/integrity.py#L105-L184)
+  includes checker findings in its edit reports.
+- Findings and independent retests helped confirm and verify fixes in
+  `Python-Redlines`/`Docxodus` (3.2.0 / 17.3.0), `ibisOffice` (0.8.13),
+  `docx-cli` (0.27.0–0.28.0) and `adeu` (3.0.3–3.0.4) —
+  [browse 56 discussions in 22 repositories](https://dmitry-kov.github.io/ooxml-integrity/adoption/#records),
+  read the [external validation summary](docs/upstream.md) or try the
+  [three examples from the December retests](docs/upstream.md#reports-from-the-december-retests).
+- **Editing contracts or review drafts?** Try a [30-minute DOCX pilot](docs/pilot.md)
+  with one before/after pair on your machine. [Describe the workflow](https://github.com/Dmitry-Kov/ooxml-integrity/issues/new?template=docx-pilot.yml)
+  in general terms (public issue; a description alone is enough).
 
 **Next:** [browser demo](https://dmitry-kov.github.io/ooxml-integrity/) ·
+[interactive demos & CI benchmark](#interactive-demos-and-ci-benchmark) ·
 [CI action](#in-ci) · [MCP server for agents](docs/mcp.md) ·
 [Python API](#from-python) · [`fix`](docs/fix.md) ·
 [decks](#decks-does-the-text-fit-the-box) · [rules and coverage](docs/rules.md) ·
@@ -147,6 +120,51 @@ ooxml-integrity check runs/t2_pres/agreement.docx --against corpus/base.docx \
 The paragraph number belongs to this template. The example permits other
 edits and does not verify the reviewer's identity. See the
 [configuration guide](docs/configuration.md) for matching rules.
+
+## Interactive demos and CI benchmark
+
+All interactive examples run locally in the browser tab via Pyodide — no
+installation or document upload is needed:
+
+- **Which edit kept the comment?** [Compare two edits to the same table cell](https://dmitry-kov.github.io/ooxml-integrity/comment/).
+  Both copies show EUR 14,000; switch between them to see where the reviewer's note went.
+- **Did the review survive?** [Try three edits in your browser](https://dmitry-kov.github.io/ooxml-integrity/review/)
+  or [run the same checks in the CLI](examples/docx-review/README.md).
+  Find a new hidden reply in WordCraft, check a paragraph split in ibisOffice
+  and reject an insertion in Jubarte while keeping the discussion — plus repair
+  the hidden reply and download the rechecked DOCX.
+- **Which operations kept both comments?** [Explore 40 DOCX outputs](https://dmitry-kov.github.io/ooxml-integrity/transfer/)
+  from Pandoc, python-docx, docx-editor and docxcompose, compared against Word
+  for Mac ([download synthetic files and reproduce](evidence/docx-comment-transfer/README.md)).
+
+### What would CI catch?
+
+We [replayed](evidence/docx-ci-thresholds/README.md) 636 saved outputs from 30
+editing tasks on two contracts. At the default threshold (`error`) the checker
+blocks:
+
+| Attempts | 0.15.0 | 0.16.0 |
+| --- | ---: | ---: |
+| 69 that damaged the review history | 39 | 57 |
+| the same 69, with the intended edits declared | 41 | 67 |
+| 477 by external tools that did the task and kept the history | 116 | 56 |
+| the same 477, with the intended edits declared | 12 | 12 |
+
+With the edits declared, `--fail-on warn` blocks all 69 and the same 12, in both
+versions. In earlier Word for Mac checks, five of those 12 files failed to open
+and three hid a reply.
+
+Two changes make the difference. [A reworded header or footnote](evidence/docx-story-rewording/README.md)
+is a warning now, and in 60 of the 116 attempts that edit was the task.
+[A bullet turned into the text `&#8226;`](evidence/docx-list-markers/README.md) is an
+error. One tool, since fixed, wrote all 28 outputs with that damage, so the
+higher numbers say little about other tools.
+
+A block can have an unrelated cause. We developed rules on these examples,
+so the counts cannot predict accuracy on new documents.
+[Compare thresholds and review the 12 blocks](evidence/docx-ci-thresholds/README.md) ·
+[Original benchmark](https://dmitry-kov.github.io/ooxml-integrity/benchmark/) ·
+[Original evidence](evidence/review-history-benchmark/README.md)
 
 ## Three repairs, and no more
 
