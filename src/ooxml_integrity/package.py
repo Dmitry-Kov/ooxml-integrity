@@ -14,7 +14,6 @@ resource budgets without retaining their raw bytes in memory unless
 from __future__ import annotations
 
 import posixpath
-import zipfile
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -26,7 +25,6 @@ from lxml import etree
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
     ArchiveLimits,
-    PackageIssue,
     PackageSource,
     read_package_for_loaded,
 )
@@ -60,7 +58,9 @@ _MACRO_DECK_TYPES = {
 }
 
 
-def _default_label(source: PackageSource) -> str:
+def _default_label(source: PackageSource | LoadedPackage) -> str:
+    if isinstance(source, LoadedPackage):
+        return source.label
     if isinstance(source, (str, Path)):
         return str(source)
     if isinstance(source, (bytes, bytearray, memoryview)):
@@ -287,16 +287,3 @@ def check_route(source: PackageSource | LoadedPackage) -> Literal["word", "deck"
             if root is not None and root.tag in _PRESENTATION_ROOTS:
                 return "deck"
     return "word"
-
-
-def try_open(
-    source: PackageSource | LoadedPackage,
-    limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
-    *,
-    label: str | None = None,
-) -> LoadedPackage | None:
-    """Open once if readable. Inspectors report archive errors on the original input."""
-    try:
-        return LoadedPackage.open(source, limits=limits, label=label)
-    except (PackageIssue, zipfile.BadZipFile, OSError):
-        return None

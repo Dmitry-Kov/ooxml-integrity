@@ -31,6 +31,10 @@ the input. `--against SOURCE` also proves the copy loses nothing relative to
 the source that the input did not already lose. `--force` replaces an existing
 output (never the input). `--json` prints the report as JSON.
 
+`fix --against` uses `compare()` to read the source parts needed for
+comparison. To [check the whole source package](archive-limits.md#member-read-errors),
+including the ZIP integrity of its media, run `ooxml-integrity check SOURCE`.
+
 ## The three repairs
 
 The first two are the only repairs that a survey of 3,437 findings in 3,399

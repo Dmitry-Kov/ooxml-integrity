@@ -21,8 +21,8 @@ from __future__ import annotations
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, PackageSource
 from .finding import ERROR, INFO, WARN, Finding, Severity, check_failed
 from .fonts import EMU_PER_POINT, measurement_available
-from .inspector import PresentationInspector, refuse_macro_deck
-from .package import LoadedPackage, check_route, try_open
+from .inspector import PresentationInspector, open_for_checks, refuse_macro_deck
+from .package import LoadedPackage, check_route
 from .pptx_layout import Deck, Shape, layout_shape, read_deck
 
 #: Within this fraction of the box, a verdict is not resolvable from advance
@@ -284,19 +284,14 @@ CHECKS = (check_measurable, check_text_overflow, check_offcanvas,
 def check_pptx(path: PackageSource | LoadedPackage, *,
                limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> list[Finding]:
     """Inspect one .pptx: its package, then its layout. Returns every finding."""
-    pkg = try_open(path, limits)
-    if pkg is not None and check_route(pkg) == "macro-deck":
+    pkg = open_for_checks(path, limits)
+    if not isinstance(pkg, LoadedPackage):
+        return [pkg.finding]
+    if check_route(pkg) == "macro-deck":
         return refuse_macro_deck(pkg)
-    source = pkg if pkg is not None else path
-    package = PresentationInspector(source, limits)
-    out = package.run()
-    if not package.readable:  # read_deck says why, as before
-        out = []
+    out = PresentationInspector(pkg, limits).run()
     try:
-        deck = read_deck(source, limits=limits)
-    except FileNotFoundError:
-        label = "<bytes>" if isinstance(path, (bytes, bytearray, memoryview)) else str(path)
-        return [Finding("PKG000", ERROR, f"file not found: {label}")]
+        deck = read_deck(pkg, limits=limits)
     except PackageIssue as e:
         return out + [Finding(e.code, ERROR, str(e), part=e.part)]
     except Exception as e:

@@ -12,8 +12,10 @@ import io
 import os
 import re
 import struct
+import sys
 import zipfile
-from contextlib import contextmanager
+import zlib
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
@@ -405,38 +407,50 @@ def validate_infos(
 
 _VERIFY_CHUNK = 64 * 1024
 
+# zipfile can pass a decoder's own exception through instead of BadZipFile.
+# Some Python builds omit optional compression modules.
+_CORRUPT_MEMBER: tuple[type[Exception], ...] = (
+    zipfile.BadZipFile, zlib.error, EOFError, UnicodeDecodeError,
+)
+with suppress(ImportError):
+    import lzma
+    _CORRUPT_MEMBER += (lzma.LZMAError,)
+if sys.version_info >= (3, 14):
+    with suppress(ImportError):
+        from compression import zstd
+        _CORRUPT_MEMBER += (zstd.ZstdError,)
 
-def _read_one_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
+
+@contextmanager
+def _member_errors(info: zipfile.ZipInfo) -> Iterator[None]:
+    """Give retained and streamed members the same part-specific errors."""
     try:
-        return archive.read(info)
-    except zipfile.BadZipFile as e:
+        yield
+    except _CORRUPT_MEMBER as e:
+        reason = str(e) or "unexpected end of ZIP entry"
         raise PackageIssue(
-            "PKG001", f"corrupt entry in archive: {info.filename}: {e}",
+            "PKG001", f"corrupt entry in archive: {info.filename}: {reason}",
             part=info.filename,
         ) from e
-    except (NotImplementedError, RuntimeError) as e:
+    except (RuntimeError, OSError) as e:
+        # Unsupported compression, encryption or an I/O error need not mean
+        # that the entry itself is corrupt.
         raise PackageIssue(
             "PKG002", f"could not read package part {info.filename}: {e}",
             part=info.filename,
         ) from e
+
+
+def _read_one_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
+    with _member_errors(info):
+        return archive.read(info)
 
 
 def _verify_member_stream(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> None:
     """Stream-decompress one member to check CRC/integrity without retaining it."""
-    try:
-        with archive.open(info) as member:
-            while member.read(_VERIFY_CHUNK):
-                pass
-    except zipfile.BadZipFile as e:
-        raise PackageIssue(
-            "PKG001", f"corrupt entry in archive: {info.filename}: {e}",
-            part=info.filename,
-        ) from e
-    except (NotImplementedError, RuntimeError) as e:
-        raise PackageIssue(
-            "PKG002", f"could not read package part {info.filename}: {e}",
-            part=info.filename,
-        ) from e
+    with _member_errors(info), archive.open(info) as member:
+        while member.read(_VERIFY_CHUNK):
+            pass
 
 
 def _read_members(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo],

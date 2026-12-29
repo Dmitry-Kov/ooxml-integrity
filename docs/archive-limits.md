@@ -69,6 +69,22 @@ supported profile: preflight must select the same trailer as Python's ZIP
 reader, rather than validate a different apparent archive. This is a bounded
 OOXML package reader, not validation of every ZIP extension.
 
+## Member read errors
+
+After preflight, the checker reads XML and relationships and streams the
+remaining members, including images, to verify their ZIP integrity. A corrupt
+Deflate stream, a premature end of a member or a CRC mismatch produces
+`PKG001` with the affected part name. Unsupported compression and I/O errors
+produce `PKG002`. If the package cannot be read, coverage marks `package.read`
+as skipped. The CLI keeps the failed file in its JSON report and continues
+with the rest of the batch.
+
+For a DOCX comparison, `check --against`, MCP and Python's `verify()` report
+`FID000` if the source package fails to load. The source cannot suppress
+findings under `--introduced`. The lower-level `compare()` function reads
+selected parts and raises an exception if it cannot read a required part.
+Use `verify()` to check the whole package and get a structured report.
+
 ## Configuration
 
 Raise a limit when a trusted workload needs more room.

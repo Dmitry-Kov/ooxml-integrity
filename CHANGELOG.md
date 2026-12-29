@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A [damaged ZIP member](docs/archive-limits.md#member-read-errors) in a DOCX or
+  PPTX now produces `PKG001` with the part name. Batch checks continue to the
+  next file. An unreadable DOCX comparison source produces `FID000`, even
+  when only a media part failed to decompress.
 - Python's [`check_many()`](docs/compatibility.md#unreleased-after-0160)
   keeps a separate result for each input, even when labels repeat. Keys for
   binary inputs no longer contain document bytes or object addresses.

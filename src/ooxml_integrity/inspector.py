@@ -12,6 +12,7 @@ import posixpath
 import re
 import zipfile
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
 from urllib.parse import unquote, urlsplit
@@ -191,6 +192,35 @@ def _refused_escape(match: re.Match) -> str:
     return ""
 
 
+@dataclass(frozen=True)
+class ReadFailure:
+    """Keep the diagnostic and routing information without retaining the input."""
+
+    finding: Finding
+    label: str
+    path: Path | None
+
+
+def open_for_checks(
+    source: PackageSource | LoadedPackage, limits: ArchiveLimits, *, label: str | None = None,
+) -> LoadedPackage | ReadFailure:
+    """Keep the first read failure so no check has to reopen a failed input."""
+    try:
+        return LoadedPackage.open(source, limits=limits, label=label)
+    except FileNotFoundError:
+        failure = Finding("PKG000", ERROR, f"file not found: {_default_label(source)}")
+    except PackageIssue as e:
+        failure = Finding(e.code, ERROR, str(e), part=e.part)
+    except zipfile.BadZipFile as e:
+        failure = Finding("PKG002", ERROR, f"not a valid OPC package: {e}")
+    except OSError as e:
+        failure = Finding("PKG002", ERROR, f"could not read OPC package: {e}")
+    path = source.path if isinstance(source, LoadedPackage) else (
+        Path(source) if isinstance(source, (str, Path)) else None
+    )
+    return ReadFailure(failure, label if label is not None else _default_label(source), path)
+
+
 class Inspector:
     """Runs every check against one package. Reusable, but cheap to recreate."""
 
@@ -252,20 +282,12 @@ class Inspector:
 
     # ------------------------------------------------------------------ load
     def _open(self) -> LoadedPackage | None:
-        try:
-            return LoadedPackage.open(self._source, limits=self.limits)
-        except FileNotFoundError:
-            self._add("PKG000", ERROR, f"file not found: {self.path}")
-        except PackageIssue as e:
-            self._add(e.code, ERROR, str(e), part=e.part)
-        except zipfile.BadZipFile as e:
-            self._add("PKG002", ERROR, f"not a valid OPC package: {e}")
-        except OSError as e:
-            # A directory, an unreadable file, and an I/O failure are all bad
-            # inputs, not reasons for the CLI to escape with a traceback.
-            self._add("PKG002", ERROR, f"could not read OPC package: {e}")
-        self.readable = False
-        return None
+        result = open_for_checks(self._source, self.limits)
+        if isinstance(result, ReadFailure):
+            self.findings.append(result.finding)
+            self.readable = False
+            return None
+        return result
 
     def load(self) -> bool:
         pkg = self._open()
@@ -1324,7 +1346,7 @@ def check_many(paths: Iterable[PackageSource | LoadedPackage], *,
     counts: Counter[str] = Counter()
     first_path: dict[str, int] = {}
     for source in paths:
-        name = source.label if isinstance(source, LoadedPackage) else _default_label(source)
+        name = _default_label(source)
         if isinstance(source, (str, Path)):
             first_path.setdefault(name, len(rows))
         counts[name] += 1

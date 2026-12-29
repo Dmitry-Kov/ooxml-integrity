@@ -27,10 +27,11 @@ from pathlib import Path
 
 from . import __version__
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits
-from .coverage import CoverageReport, coverage_for
+from .coverage import CoverageReport, coverage_for_checks
 from .doctor import build_report as build_doctor_report
 from .expect import Expectation
 from .finding import Finding, Severity, summarize
+from .inspector import open_for_checks
 from .introduced import REASON as INHERITED, source_findings
 from .package import LoadedPackage
 from .paths import check_report_destination, check_report_spelling, same_file
@@ -49,7 +50,6 @@ from .runner import (
     json_file,
     json_payload,
     run_checks,
-    try_open,
 )
 from .sarif import RULE_METADATA, build as build_sarif
 
@@ -453,25 +453,18 @@ def main(argv: list[str] | None = None) -> int:
                 or not same_file(refresh.parent, baseline.parent)):
             protected.append(baseline)
     source_pkg = (
-        try_open(args.against, policy.archive)
+        open_for_checks(args.against, policy.archive)
         if args.against is not None else None
     )
     coverage_requested = (args.coverage or args.coverage_details) and not args.write_baseline
-    cov_source = source_pkg if source_pkg is not None else args.against
     raw: dict[Path, list[Finding]] = {}
     coverage: dict[Path, CoverageReport] = {}
     for path in paths:
-        pkg = try_open(path, policy.archive)
-        target: Path | LoadedPackage = pkg if pkg is not None else path
-        findings = run_checks(target, cov_source, policy.archive)
+        target = open_for_checks(path, policy.archive)
+        findings = run_checks(target, source_pkg, policy.archive)
         raw[path] = findings
         if coverage_requested:
-            coverage[path] = coverage_for(
-                target,
-                findings,
-                source=cov_source,
-                limits=policy.archive,
-            )
+            coverage[path] = coverage_for_checks(target, findings, source_pkg, policy.archive)
 
     # --write-baseline records what the checks actually saw, before any policy:
     # a baseline built from already-filtered findings would silently bake the
@@ -492,11 +485,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # One source for every file, so its own findings are computed once.
     inherited_from = (
-        source_findings(
-            source_pkg if source_pkg is not None else args.against,
-            limits=policy.archive,
-        )
-        if args.introduced else None
+        source_findings(source_pkg, limits=policy.archive)
+        if args.introduced and isinstance(source_pkg, LoadedPackage) else None
     )
 
     results: dict[Path, list[Finding]] = {}

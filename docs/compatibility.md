@@ -7,6 +7,12 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Check the source package if a comparison now reports `FID000`.** A failed
+[ZIP member read](archive-limits.md#member-read-errors) stops comparison
+even when the document text can still be read. Previously, a retry that
+read only the parts needed for comparison could overlook a damaged image.
+The edited document still gets its own checks. The report format is unchanged.
+
 **Check every entry returned by Python's `check_many()`.** The dictionary now
 keeps each result in the order supplied. Previously a later document with the
 same label could overwrite earlier findings. Paths keep their spelling and

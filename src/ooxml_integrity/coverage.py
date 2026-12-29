@@ -41,7 +41,7 @@ from .comments import (
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
-from .inspector import numbering_references
+from .inspector import ReadFailure, numbering_references
 from .literal_entities import surfaces as entity_surfaces
 from .revision_integrity import move_nodes
 from .fidelity import (
@@ -524,13 +524,13 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     source_pkg = source if isinstance(source, LoadedPackage) else None
     # A failure that names a surface concerns that surface alone.
     comparison_failure = next((f for f in findings if f.code == "FID000" and "surface" not in f.extra), None)
-    if source is None:
-        fidelity_status = CoverageStatus.SKIPPED
-        fidelity_reason = "source comparison was not requested"
-        source_parts: dict[str, bytes] = {}
-    elif comparison_failure is not None:
+    if comparison_failure is not None:
         fidelity_status = CoverageStatus.SKIPPED
         fidelity_reason = comparison_failure.message
+        source_parts: dict[str, bytes] = {}
+    elif source is None:
+        fidelity_status = CoverageStatus.SKIPPED
+        fidelity_reason = "source comparison was not requested"
         source_parts = {}
     else:
         fidelity_status = CoverageStatus.CHECKED
@@ -996,13 +996,25 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                  "text objects defined only on masters or layouts"),
     ))
 
+    requested = source is not None or any(f.code == "FID000" for f in findings)
     items.append(_item(
         "pptx.fidelity.source",
-        CoverageStatus.UNSUPPORTED if source is not None else CoverageStatus.SKIPPED,
-        ("PPTX source comparison is not implemented" if source is not None
+        CoverageStatus.UNSUPPORTED if requested else CoverageStatus.SKIPPED,
+        ("PPTX source comparison is not implemented" if requested
          else "source comparison was not requested"),
     ))
     return _report(items, findings)
+
+
+def coverage_for_checks(
+    target: LoadedPackage | ReadFailure, findings: list[Finding],
+    source: LoadedPackage | ReadFailure | None, limits: ArchiveLimits,
+) -> CoverageReport:
+    """Inventory only packages that the checks could read."""
+    if isinstance(target, ReadFailure):
+        return _unreadable(target.finding.message)
+    return coverage_for(target, findings, limits=limits,
+                        source=source if isinstance(source, LoadedPackage) else None)
 
 
 def coverage_for(path: PackageSource | LoadedPackage, findings: list[Finding], *,
