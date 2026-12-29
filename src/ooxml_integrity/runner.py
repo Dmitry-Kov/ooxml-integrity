@@ -22,7 +22,7 @@ from .finding import Finding, Severity, summarize, worst
 from .inspector import check
 from .introduced import REASON as INHERITED, source_findings, split as split_inherited
 from .package import LoadedPackage, check_route, try_open as try_open
-from .policy import Policy, apply_baseline
+from .policy import BASELINE_REASON, Policy, apply_baseline
 from .pptx_checks import check_pptx
 from .sarif import build as build_sarif
 
@@ -202,13 +202,16 @@ def format_verdict(
             f"{_codes([f for f, _ in expected])}"
         )
     inherited = [f for f, why in hidden if why == INHERITED]
-    by_config = [f for f, why in hidden if why != INHERITED]
+    by_config = [f for f, why in hidden if why not in (INHERITED, BASELINE_REASON)]
+    by_baseline = [f for f, why in hidden if why == BASELINE_REASON]
     if by_config:
         line += (
             f"; {len(by_config)} finding(s) suppressed by config"
             + (f" {_shown(config)}" if config else "")
             + f": {_codes(by_config)}"
         )
+    if by_baseline:
+        line += f"; {len(by_baseline)} finding(s) suppressed by baseline: {_codes(by_baseline)}"
     if inherited:
         line += (
             f"; {len(inherited)} finding(s) already in the original, "

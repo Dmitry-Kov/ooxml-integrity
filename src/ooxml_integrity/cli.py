@@ -35,7 +35,7 @@ from .introduced import REASON as INHERITED, source_findings
 from .package import LoadedPackage
 from .paths import check_report_destination, check_report_spelling, same_file
 from .policy import (
-    BASELINE_EXCLUSION_REASONS, ConfigError, DEFAULT_BASELINE, Policy,
+    BASELINE_EXCLUSION_REASONS, BASELINE_REASON, ConfigError, DEFAULT_BASELINE, Policy,
     make_baseline, read_baseline, requires_explicit_policy,
 )
 from .runner import (
@@ -609,18 +609,15 @@ def main(argv: list[str] | None = None) -> int:
                 for x, why in hidden[p]:
                     print(f"  [hidden] {x.code}  {why}")
         n = sum(len(v) for v in hidden.values())
-        inherited_n = sum(why == INHERITED for v in hidden.values() for _, why in v)
         if n and not args.show_suppressed:
+            inherited_n = sum(why == INHERITED for v in hidden.values() for _, why in v)
+            baseline_n = sum(why == BASELINE_REASON for v in hidden.values() for _, why in v)
+            config_n = n - inherited_n - baseline_n
             said = []
-            if n - inherited_n:
-                said.append(
-                    f"{n - inherited_n} finding(s) suppressed by "
-                    + " and ".join(
-                        x for x in (
-                            f"config ({policy.source})" if policy.source else "",
-                            f"baseline ({args.baseline})" if args.baseline else "",
-                        ) if x)
-                    + ".")
+            if config_n:
+                said.append(f"{config_n} finding(s) suppressed by config ({policy.source}).")
+            if baseline_n:
+                said.append(f"{baseline_n} finding(s) suppressed by baseline ({args.baseline}).")
             if inherited_n:
                 said.append(f"{inherited_n} finding(s) already in the source "
                             f"{args.against}, set aside by --introduced.")

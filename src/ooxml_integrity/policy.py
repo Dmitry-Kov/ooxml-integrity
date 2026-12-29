@@ -355,13 +355,15 @@ class Policy:
 
 
 # ---------------------------------------------------------------- baseline
+BASELINE_REASON = "in baseline"
 _BODY_LOSSES = ("FID004", "FID005", "FID006", "FID007")
 _REVISION_LOSSES = ("FID009", "FID010")
+_LEVEL_SENSITIVE = ("PKG004", "REL002", "PPT001", "PPT003", "PPT004", "PPT006")
 
 
 def _loss_scope(f: Finding) -> str | None:
     """Distinguish the last occurrence without keying on exact counts."""
-    if f.code in ("FID001", "FID008"):
+    if f.code in ("FID001", "FID008", "FID016"):
         after = f.extra.get("after")
         if type(after) is int and after >= 0:
             return "total" if after == 0 else "partial"
@@ -453,9 +455,7 @@ def fingerprint(file: str, f: Finding) -> str:
                                           separators=(",", ":")).encode("utf-8")).hexdigest()
         stable = f"wide-replacement-sha256={digest}"
     elif f.code == "FID014":
-        # Story, kind of change and both texts in both views, hashed: the same
-        # paragraph change is the same finding wherever the paragraph moved,
-        # and no document text enters the baseline.
+        # Hash both views of the paragraph so no text enters the baseline.
         identity = [f.extra.get(key, "") for key in (
             "story", "change", "before", "after", "before_original", "after_original")]
         digest = hashlib.sha256(json.dumps(identity, ensure_ascii=True,
@@ -497,10 +497,20 @@ def fingerprint(file: str, f: Finding) -> str:
         # A partial and a total loss may both be errors (or both warnings
         # in a fallback). Keep the scope independent of the rule severity.
         fields.append(f"loss={scope}")
-    if scope is not None or f.code in ("PPT001", "PPT003", "PPT004", "PPT006"):
-        # Measurements may drift within a level. A known layout warning
-        # must not absorb an error, even if policy maps both to one level.
-        level = f.original_severity or f.severity
+    if f.code == "FID014" and f.extra.get("lost") is True:
+        # A move and a loss have the same source-side removal. Keep the
+        # old key for moves, but require a separate review of a real loss.
+        fields.append("lost=true")
+    # A named XPath already distinguishes rStyle from pStyle and tblStyle.
+    # A default namespace can leave only a wildcard in the last step.
+    unnamed_style = f.code == "STY001" and (
+        not f.where or f.where.rpartition("/")[2].startswith("*")
+    )
+    # Compare the checker's levels even when policy maps both to one level.
+    # Ordinary paragraph edits keep their original v4 keys.
+    level = f.original_severity or f.severity
+    if (scope is not None or f.code in _LEVEL_SENSITIVE or unnamed_style
+            or (f.code == "FID014" and level != Severity.INFO)):
         fields.append(f"level={level.value}")
     if f.code in _BODY_LOSSES and f.extra.get("change") == "missing":
         # 0.15.0 recorded a rewording with the key of a loss, and a backup copy
@@ -610,7 +620,7 @@ def apply_baseline(file: str, findings: list[Finding], allowance: dict[str, int]
         key = fingerprint(file, f)
         if not requires_explicit_policy(f) and allowance.get(key, 0) > 0:
             allowance[key] -= 1
-            dropped.append((f, "in baseline"))
+            dropped.append((f, BASELINE_REASON))
         else:
             kept.append(f)
     return kept, dropped

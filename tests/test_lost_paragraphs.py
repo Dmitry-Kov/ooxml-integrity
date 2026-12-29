@@ -2,6 +2,7 @@
 content, and INFO for every other change of a paragraph."""
 from __future__ import annotations
 
+import json
 import re
 from xml.sax.saxutils import escape
 
@@ -135,6 +136,26 @@ def test_a_baseline_entry_for_the_removed_paragraph_accepts_the_warning(make, tm
     more = make("edited", with_clauses(LAW))
     again = run_cli("check", str(more), *args[2:], "--baseline", str(baseline))
     assert again.returncode == 1 and "ninety days" in again.stdout
+
+
+def test_a_baselined_move_does_not_accept_the_loss_of_the_same_clause(make, tmp_path):
+    source = make("source", SOURCE)
+    edited = make("edited", [*with_clauses(TERM, LAW), LIABILITY])
+    [moved] = [f for f in changes(source, edited) if f.extra["change"] == "removed"]
+    assert (moved.severity, moved.extra["before"]) == (Severity.INFO, LIABILITY)
+    baseline = tmp_path / "baseline.json"
+    args = ("check", str(edited), "--against", str(source), "--no-config")
+    assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
+    assert LIABILITY not in baseline.read_text(encoding="utf-8")
+    control = run_cli(*args, "--baseline", str(baseline), "--fail-on", "info")
+    assert control.returncode == 0
+
+    make("edited", with_clauses(TERM, LAW))
+    result = run_cli(*args, "--baseline", str(baseline), "--fail-on", "warn", "--json")
+    assert result.returncode == 1
+    [lost] = json.loads(result.stdout)["files"][0]["findings"]
+    assert (lost["code"], lost["severity"], lost["where"]) == ("FID014", "warn", moved.where)
+    assert lost["extra"]["lost"] is True and lost["extra"]["before"] == LIABILITY
 
 
 def test_a_short_paragraph_stays_information(make):

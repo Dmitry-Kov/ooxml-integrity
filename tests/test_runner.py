@@ -17,6 +17,7 @@ from ooxml_integrity import (
     VERIFICATION_REPORT_SCHEMA,
     CoverageStatus,
     Expectation,
+    Finding,
     LoadedPackage,
     Policy,
     Severity,
@@ -32,7 +33,7 @@ from ooxml_integrity import (
 from ooxml_integrity import archive as archive_mod
 from ooxml_integrity.inspector import PresentationInspector
 from ooxml_integrity.introduced import source_findings
-from ooxml_integrity.policy import make_baseline
+from ooxml_integrity.policy import Ignore, make_baseline
 from tests.conftest import ROOT, read_part, repack
 
 EXPECTED_VERIFICATION_DICT_KEYS = {
@@ -449,6 +450,23 @@ def test_verify_single_pass_zip_reads(
     assert len(opens) == 2
 
 
+def test_verdict_separates_an_ignore_from_baseline_and_inherited_findings() -> None:
+    path = "edited.docx"
+    ignored = Finding("CMT005", Severity.ERROR, "orphaned")
+    known = Finding("PKG004", Severity.WARN, "overrides")
+    original = Finding("REL001", Severity.ERROR, "dangling")
+    policy = Policy(ignores=[Ignore("CMT005", reason="in baseline")])
+    allowance = make_baseline({path: [ignored, known, original]})["findings"]
+    kept, hidden, _ = runner.apply_policy(
+        path, [ignored, known, original], policy, allowance=allowance, inherited_from=[original],
+    )
+    assert kept == []
+    verdict = runner.format_verdict(path, kept, Severity.ERROR, None, hidden=hidden)
+    assert "1 finding(s) suppressed by config: CMT005" in verdict
+    assert "1 finding(s) suppressed by baseline: PKG004" in verdict
+    assert "1 finding(s) already in the original, not failing: REL001" in verdict
+
+
 def test_verify_does_not_spend_the_callers_baseline(runs_dir: Path) -> None:
     """A baseline is the caller's record of what is accepted. `verify()` used
     to count it down in place, so the second of two identical calls failed on
@@ -469,6 +487,8 @@ def test_verify_does_not_spend_the_callers_baseline(runs_dir: Path) -> None:
         assert [(s.finding.code, s.reason) for s in report.suppressed] == [
             ("CMT005", "in baseline"),
         ]
+        assert "suppressed by baseline" in report.verdict
+        assert "suppressed by config" not in report.verdict
 
     # Controls: the baseline is what hides the finding, and one call still
     # counts, so a recorded count of zero hides nothing.
@@ -514,6 +534,8 @@ def test_verify_leaves_its_arguments_as_they_were(
         (s.finding.code, s.reason) for s in first.suppressed
     ]
     assert "FID014" in {s.finding.code for s in first.suppressed}
+    assert "suppressed by baseline: CMT005" in first.verdict
+    assert "suppressed by config: FID014" in first.verdict
 
 
 def test_verify_fail_closed_and_validation(

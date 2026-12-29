@@ -92,6 +92,12 @@ part. For a dangling relationship reference (`REL001`), the identifier includes
 the relationship ID and the attribute that uses it, such as `r:embed` or
 `r:link`. Fidelity rules with their own discriminators keep using those keys.
 
+For `PKG004` and `REL002`, the key includes the severity before project
+overrides. For example, a missing optional drawing and a missing slide image
+can share a relationship ID. Accepting the drawing warning still leaves the
+image error visible. The same distinction protects `STY001` when the XPath
+does not identify the style element, as can happen with a default namespace.
+
 For `FID001` and `FID008`, losing the last occurrence of a construct has
 a different key from losing only some occurrences. For `FID004`–`FID007`,
 the same distinction applies to repeated comment, footnote, endnote,
@@ -107,7 +113,10 @@ a rewording does not hide a later loss.
 `FID003` has no amount in its key below a tenth of the text. From there on, since
 0.16.0, the key names the tenths that are gone: accepting a loss of 8% accepts
 neither 12% nor 90%. If the loss moves to another tenth, up or down, the
-finding returns.
+finding returns. While `FID003` reports the loss, paragraph removals stay
+`FID014` INFO to avoid counting the loss twice. If you accept `FID003`,
+review new removals even when the total stays in the same range and
+`--fail-on warn` passes.
 
 For `FID018`, the key of a revision that is gone is the one 0.15.0 wrote. When
 something is left of it, that text and its place are part of the key. Accepting
@@ -118,6 +127,14 @@ They also distinguish partial from total loss. If the source changes, a
 recorded loss of one of two identical insertions cannot hide the loss of
 the only remaining insertion. The same applies to tracked deletions and
 to revision presence in footnotes and endnotes.
+
+A `FID014` removal can be one half of a move. Only a paragraph whose content
+the checker reports as lost gets a separate loss marker in its key. A move
+cannot hide that warning. For `FID016`, the key distinguishes whether any
+fields of the same kind remain in the story. Losing one of two `REF` fields
+and losing the only `REF` field are separate errors, even if the missing
+field points to the same bookmark. The key keeps the number lost and the
+bookmark names in a digest.
 
 The baseline records only eligible findings. For example, a corrupt ZIP
 (`PKG002`) prevents the checker from reading the document. The next run

@@ -10,11 +10,26 @@ correcting a missed defect can make an existing CI job fail. Check the
 `FID014` is a WARN when a paragraph is gone from the main text without a tracked
 deletion. It was INFO, so a job with `--fail-on warn` can now stop on output that
 passed before. If the removal was asked for,
-[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate and
-the code do not change, and `FID014` stays INFO for every other change. Expectations
-and baseline entries for it keep matching: a baseline written by 0.16.0 holds the
-removed paragraphs it saw, and goes on accepting them.
+[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate,
+rule code and expectations are unchanged. Other paragraph changes stay INFO.
 [Cases and measurements](../evidence/docx-lost-paragraphs/README.md).
+
+**Existing v4 baselines remain readable.** The file format and counts are
+unchanged. Ambiguous keys no longer match, so the following findings need
+one review when upgrading from 0.16.0 or an earlier v4 writer.
+
+- All `PKG004` and `REL002` entries, including accepted warnings. The key
+  now records the original severity. This also applies to `STY001` when
+  the XPath is missing or its last step is a wildcard.
+- All `FID016` entries, including partial losses. The key now distinguishes
+  losing the last field of a kind from losing some of them, even when both
+  findings are errors.
+- A `FID014` entry for a move still covers the move. An actual loss needs
+  fresh review, even if 0.16.0 recorded the removal.
+
+This change leaves other keys alone. Fix unexpected changes first. For findings you
+accept, [write and check a new baseline](configuration.md#migrate-to-baseline-v4)
+using the reviewed inputs and the same paths as CI.
 
 ## Upgrading from 0.15.0 to 0.16.0
 

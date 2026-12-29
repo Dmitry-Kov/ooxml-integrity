@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A baseline can no longer hide a new error for a relationship part
+  (`PKG004`), a relationship target (`REL002`) or an ambiguous style location
+  (`STY001`) behind a warning. Losing the last field of a kind (`FID016`)
+  and losing a previously moved paragraph (`FID014`) also require separate
+  review. [Existing v4 baselines remain readable](docs/compatibility.md#unreleased-after-0160).
+  The CLI and Python verdict now count baseline and config suppressions separately.
 - A paragraph that an edit drops from the main text is now a [warning](evidence/docx-lost-paragraphs/README.md)
   (`FID014`). Before, a clause below 5% of a long document passed also with
   `--fail-on warn`. The default gate does not change. A clause that was moved, split,

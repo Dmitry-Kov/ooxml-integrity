@@ -14,7 +14,7 @@ from conftest import read_part, repack
 
 from ooxml_integrity import ERROR, INFO, WARN, compare
 from ooxml_integrity.introduced import split
-from ooxml_integrity.policy import fingerprint
+from ooxml_integrity.policy import apply_baseline, fingerprint, make_baseline
 from ooxml_integrity.references import References, assess, instructions, read_fields
 
 DOC = "word/document.xml"
@@ -397,6 +397,41 @@ def test_another_lost_bookmark_or_field_is_another_baseline_entry(source):
                 for n in (1, 2))
     assert fingerprint("x.docx", one) != fingerprint("x.docx", two)
     assert "Schedule1" not in fingerprint("x.docx", a)
+
+
+@pytest.mark.parametrize("lost,remaining,level", [
+    ("PAGE", "PAGE", WARN),
+    ("REF PrivateClause", "REF OtherClause", ERROR),
+])
+def test_a_baselined_field_loss_does_not_cover_the_last_field(lost, remaining, level):
+    def loss(survivors):
+        kept = _complex(remaining) * survivors
+        [finding] = assess(_references(_complex(lost) + kept), _references(kept))
+        assert (finding.code, finding.extra["lost"]) == ("FID016", 1)
+        return finding
+
+    partial, total = loss(1), loss(0)
+    assert (partial.severity, total.severity) == (level, ERROR)
+    assert partial.extra["targets"] == total.extra["targets"]
+    allowance = make_baseline({"x.docx": [partial]})["findings"]
+    assert all("PrivateClause" not in key for key in allowance)
+    # Changing only the number left is fine until none remain.
+    again = loss(2)
+    kept, hidden = apply_baseline("x.docx", [total, again], allowance)
+    assert kept == [total]
+    assert hidden == [(again, "in baseline")]
+
+
+def test_hyperlinks_converted_to_elements_do_not_count_as_remaining_fields():
+    field = _complex('HYPERLINK "https://example.com"', "site")
+    link = '<w:hyperlink><w:r><w:t>site</w:t></w:r></w:hyperlink>'
+    [partial] = assess(_references(field * 2), _references(field))
+    [last] = assess(_references(field), _references(""))
+    [converted] = assess(_references(field * 3), _references(link * 2))
+    assert (converted.extra["before"], converted.extra["after"], converted.extra["lost"]) == (3, 0, 1)
+    assert converted.severity == ERROR
+    assert fingerprint("x.docx", converted) == fingerprint("x.docx", last)
+    assert fingerprint("x.docx", converted) != fingerprint("x.docx", partial)
 
 
 def test_lost_references_are_never_set_aside_as_inherited():
