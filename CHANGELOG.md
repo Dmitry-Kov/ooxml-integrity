@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The [PPTX layout check](docs/support-matrix.md#pptx-layout) now reads
+  percentage strings, including fractions, for line spacing and stored
+  autofit settings. A [missing required value or unsupported percentage](docs/compatibility.md#unreleased-after-0160)
+  reports `PKG002` with the XML part that supplied it.
 - [Quote dates and times](docs/configuration.md#changes-the-edit-was-asked-to-make)
   in TOML `match` tables. Unquoted dates and times and non-finite numbers now
   give a configuration error before the CLI writes any reports. The

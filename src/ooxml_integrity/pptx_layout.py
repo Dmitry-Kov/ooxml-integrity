@@ -31,6 +31,7 @@ import posixpath
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import Iterator, NoReturn
 from urllib.parse import unquote, urlsplit
@@ -198,11 +199,25 @@ def _slide_shapes(tree: etree._Element) -> Iterator[tuple[etree._Element, str, s
         yield sp, name, ref
 
 
-def _pct(el, attr="val", default=None):
-    if el is None:
-        return default
-    v = el.get(attr)
-    return None if v is None else int(v) / 100000.0
+# ECMA-376 Part 4 §17.2.2 adds integer thousandths of a percent to the
+# percentage string form. Use the same layout limits for both spellings.
+# lnSpcReduction shares the spacing type, but subtracting more than 100%
+# would give negative line heights and hide overflow.
+_PERCENT_STRING = re.compile(r"-?[0-9]+(?:\.[0-9]+)?%")
+_RATIO_LIMITS = {
+    "val": (Decimal(0), Decimal(132)),
+    "fontScale": (Decimal("0.01"), Decimal(1)),
+    "lnSpcReduction": (Decimal(0), Decimal(1)),
+}
+
+
+def _percentage_ratio(raw: str) -> Decimal | None:
+    # Set the exponent before rounding. float("120.1") / 100 and
+    # 120100 / 100000 differ by a bit, which can change a fit verdict.
+    if _PERCENT_STRING.fullmatch(raw):
+        return Decimal(raw[:-1] + "e-2")
+    integer = decimal_id(raw)  # xsd:int allows a sign and surrounding XML whitespace
+    return Decimal(integer + "e-5") if integer is not None else None
 
 
 def _int(el, attr, default=None):
@@ -250,6 +265,11 @@ class _Package:
             except etree.XMLSyntaxError:
                 self._trees[name] = None
         return self._trees[name]
+
+    def part_for(self, element: etree._Element) -> str:
+        """Locate a bad inherited property only when reporting a read failure."""
+        root = element.getroottree().getroot()
+        return next((name for name, tree in self._trees.items() if tree is root), "")
 
     def rels(self, part: str) -> dict[str, str]:
         d, _, base = part.rpartition("/")
@@ -509,6 +529,27 @@ class DeckReader:
             bool(bold), bool(italic),
         )
 
+    def _pct(self, element: etree._Element, attr: str, default: float | None = None) -> float:
+        raw = element.get(attr)
+        if raw is None and default is not None:
+            return default
+        ratio = _percentage_ratio(raw) if raw is not None else None
+        low, high = _RATIO_LIMITS[attr]
+        if ratio is None:
+            reason = "missing required value" if raw is None else "invalid percentage"
+        elif not low <= ratio <= high:
+            reason = f"percentage outside the supported range {low:.0%} to {high:.0%}"
+        elif ratio.is_zero():
+            return 0.0
+        else:
+            value = float(ratio)
+            if value > 0:
+                return value
+            reason = "percentage too small to measure"
+        field = f"a:{etree.QName(element).localname}/@{attr}"
+        raise PackageIssue("PKG002", f"cannot resolve {field}: {reason}",
+                           part=self.pkg.part_for(element))
+
     def _paragraph_spacing(self, ppr, txbody_lst, style_chain, level: int):
         """lnSpc / spcBef / spcAft, following the same chain."""
         sources = [ppr]
@@ -521,11 +562,10 @@ class DeckReader:
             if mult is None and exact is None:
                 ln = s.find(_a("lnSpc"))
                 if ln is not None:
-                    pct = _pct(ln.find(_a("spcPct")))
-                    pts = _int(ln.find(_a("spcPts")), "val")
+                    pct = ln.find(_a("spcPct"))
                     if pct is not None:
-                        mult = pct
-                    elif pts is not None:
+                        mult = self._pct(pct, "val")
+                    elif (pts := _int(ln.find(_a("spcPts")), "val")) is not None:
                         exact = pts / 100.0
             if before is None:
                 b = s.find(_a("spcBef"))
@@ -578,11 +618,11 @@ class DeckReader:
                 (bodypr.get("vert") or "horz") != "horz"
                 or text_rotation % (180 * 60000) != 0
             )
-            if bodypr.find(_a("normAutofit")) is not None:
-                na = bodypr.find(_a("normAutofit"))
+            na = bodypr.find(_a("normAutofit"))
+            if na is not None:
                 autofit = "normAutofit"
-                scale = _pct(na, "fontScale", 1.0) or 1.0
-                reduction = _pct(na, "lnSpcReduction", 0.0) or 0.0
+                scale = self._pct(na, "fontScale", 1.0)
+                reduction = self._pct(na, "lnSpcReduction", 0.0)
             elif bodypr.find(_a("spAutoFit")) is not None:
                 autofit = "spAutoFit"
         return insets, wrap, autofit, scale, reduction, anchor, vertical_text

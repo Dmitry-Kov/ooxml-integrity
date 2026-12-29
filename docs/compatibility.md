@@ -7,6 +7,15 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Recheck slides that reported `PKG002` for a percentage.** Line spacing,
+font scale and line-space reduction now accept [both DrawingML
+spellings](support-matrix.md#pptx-layout). A slide that previously failed
+to load can now report an overflow. A missing `val` on a line-spacing
+`a:spcPct` or a value outside the supported range stops layout with `PKG002`.
+For example, excessive line-space reduction could previously produce
+a negative text height and hide an overflow. Check the part named in
+the finding, which can be the source of an inherited style.
+
 **Quote dates and times in [expectations](configuration.md#changes-the-edit-was-asked-to-make).**
 In TOML `match` tables, use the exact text from the finding, for example
 `date = "2026-08-14T16:20:00Z"`. An unquoted date could match in some

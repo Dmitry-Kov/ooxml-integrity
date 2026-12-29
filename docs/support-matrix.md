@@ -357,6 +357,18 @@ Measurements and limits: [the split](../evidence/docx-story-rewording/README.md)
 The PPTX reader currently models slide-level `p:sp` shapes with a `p:txBody`.
 It does not run the DOCX package inspector over a presentation.
 
+For [DrawingML percentages](../evidence/pptx-percentages/README.md), an
+integer counts thousandths of a percent. For example, `120500` and `120.5%`
+give the same line spacing. The model supports `a:lnSpc/a:spcPct` from 0%
+to 13200%. On `a:normAutofit`, it supports `fontScale` from 1% to 100% and
+`lnSpcReduction` from 0% to 100%. The XML schema permits some values outside
+these ranges. An unsupported or malformed percentage encountered while
+reading a shape stops layout with `PKG002`, even if the text box is empty.
+
+The model also applies stored line-space reduction to fixed line heights
+in points. This can underestimate text height. Spacing before and after
+a paragraph is read only in points.
+
 ### Text and geometry
 
 | surface | status | current scope |
