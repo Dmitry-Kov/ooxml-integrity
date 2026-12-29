@@ -1396,7 +1396,7 @@ class _Snapshot:
     #: bookmarks, fields and internal links of every story
     references: References
     markers: list_markers.ListMarkers
-    anchors: dict[comment_anchors.Comment, comment_anchors.Anchor]
+    anchors: comment_anchors.Inventory
 
 
 def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Snapshot:

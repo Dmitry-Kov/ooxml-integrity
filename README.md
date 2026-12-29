@@ -108,6 +108,10 @@ This can find losses even when the edited file has no broken references.
 ooxml-integrity check edited.docx --against original.docx
 ```
 
+In this checkout, the comparison can also catch a review comment that
+moved from the fee to the renewal date even though both passages and
+the comment survived. [Moved comments and limits](evidence/docx-moved-comment-anchors/README.md).
+
 When the original may already be broken, as with a document a user uploads to
 an agent, add `--introduced` (0.10.0) to fail only on what the edit added. A
 finding the original already has is listed as suppressed instead; lost content

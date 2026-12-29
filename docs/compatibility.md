@@ -7,6 +7,14 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Review comments that changed selections.** A DOCX comparison that
+previously passed can now exit `1` with `FID020` when a comment moves to
+another preserved passage in the main text. Each moved comment has its
+own finding. A reciprocal exchange keeps its single `FID017` finding and
+baseline key. To allow an intentional move, [declare the comment and
+both selections](configuration.md#changes-the-edit-was-asked-to-make).
+Checking the edited file alone cannot detect this change.
+
 **Review tracked changes in notes, headers and footers.** A check that
 passed before can now fail on a repeated revision ID (`REV001`), misplaced
 text in a deletion or insertion (`REV002`, `REV003`), or a missing or

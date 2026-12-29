@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Comparing a DOCX with its source now flags a [moved review comment](evidence/docx-moved-comment-anchors/README.md)
+  when both passages are still identifiable. Each move gives a `FID020`
+  error, including moves in a chain or cycle. A reciprocal exchange still
+  gives one `FID017`.
 - A DOCX can now fail on [tracked changes](docs/compatibility.md#unreleased-after-0160)
   in a footnote, endnote, header or footer. The checker looks for misplaced
   text and invalid or repeated revision IDs within each related XML part.
