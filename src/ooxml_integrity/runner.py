@@ -22,7 +22,7 @@ from .finding import Finding, Severity, summarize, worst
 from .inspector import check
 from .introduced import REASON as INHERITED, source_findings, split as split_inherited
 from .package import LoadedPackage, check_route, try_open as try_open
-from .policy import BASELINE_REASON, Policy, apply_baseline
+from .policy import BASELINE_REASON, Policy, _match, apply_baseline
 from .pptx_checks import check_pptx
 from .sarif import build as build_sarif
 
@@ -117,6 +117,8 @@ def apply_policy(
     expectations: Sequence[Expectation] = (),
     allowance: dict[str, int] | None = None,
     inherited_from: list[Finding] | None = None,
+    *,
+    path_is_label: bool = False,
 ) -> tuple[list[Finding], list[tuple[Finding, str]], list[tuple[Finding, str]]]:
     """Config, then `--introduced`, then expectations, then baseline.
 
@@ -129,7 +131,12 @@ def apply_policy(
         dropped = dropped + inherited
     matched: list[tuple[Finding, str]] = []
     if expectations:
-        kept, matched = apply_expectations(kept, list(expectations), path_str)
+        if path_is_label:
+            # Bytes and streams have logical names, independent of the filesystem.
+            scoped = [e for e in expectations if not path_str or _match(path_str, e.path)]
+            kept, matched = apply_expectations(kept, scoped)
+        else:
+            kept, matched = apply_expectations(kept, expectations, path_str)
     if allowance is not None:
         kept, base_dropped = apply_baseline(path_str, kept, allowance)
         dropped = dropped + base_dropped
@@ -534,17 +541,17 @@ def verify(
         if introduced and source_input is not None else None
     )
 
-    policy_path = (
-        str(target_pkg.path) if target_pkg is not None and target_pkg.path is not None
-        else (str(target) if isinstance(target, (str, Path)) else display_path)
-    )
+    disk_path: str | Path | None = target_pkg.path if target_pkg is not None else None
+    if disk_path is None and isinstance(target, (str, Path)):
+        disk_path = target
     # `apply_baseline` spends the counts it is given: one CLI run shares them
     # between its files. Here they are the caller's record of what is accepted,
     # so each call spends a copy and a repeated call gives the same verdict.
     allowance = dict(baseline) if baseline is not None else None
     kept, hidden, matched = apply_policy(
-        policy_path, raw_findings, active_policy,
+        disk_path if disk_path is not None else display_path, raw_findings, active_policy,
         all_expectations, allowance, inherited_from,
+        path_is_label=disk_path is None,
     )
 
     failed = fails(kept, threshold)

@@ -186,6 +186,12 @@ the new `output` path when its re-check passes, never overwriting `path` or
 path is not confined to the project: like the agent's own file tools, the
 server can access any file the user who runs it can access.
 
+Relative [`[[expect]]` patterns](configuration.md#changes-the-edit-was-asked-to-make)
+use the server's working directory even when the client sends an absolute
+file path or the config lives elsewhere. For `path = "out/*.docx"`, start
+the server in the directory containing `out`. If the client chooses a
+different working directory, use an absolute pattern in the config.
+
 ## Results
 
 The text content has two parts: a one-line verdict, then the JSON report that

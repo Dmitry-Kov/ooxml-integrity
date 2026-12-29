@@ -42,6 +42,7 @@ import hashlib
 import json
 import os
 from dataclasses import dataclass, field, replace
+from glob import escape as escape_glob
 from pathlib import Path
 from typing import Any, Iterable, cast
 
@@ -158,6 +159,74 @@ def _match(file: str, pattern: str) -> bool:
         if not reach:
             return False
     return len(names) in reach
+
+
+def _parent_steps(path: Path) -> Path:
+    """Resolve through the last '..', keeping later names even if they are links."""
+    if ".." not in path.parts:
+        return path
+    if path.drive:
+        # Windows normalises '..' before following links. Keep the drive
+        # letter here, since resolve() can replace it with a UNC share.
+        return Path(os.path.normpath(path))
+    split = len(path.parts) - path.parts[::-1].index("..")
+    return Path(*path.parts[:split]).resolve().joinpath(*path.parts[split:])
+
+
+def _at_base(path: Path, base: Path) -> Path:
+    """Recognise another name for the base directory, e.g. /tmp on macOS."""
+    if path.is_relative_to(base) or path.drive.lower() != base.drive.lower():
+        return path
+    try:
+        directory = base.stat()
+    except OSError:
+        return path
+    for parent in path.parents:
+        try:
+            if os.path.samestat(parent.stat(), directory):
+                return base / path.relative_to(parent)
+        except OSError:
+            continue
+    return path
+
+
+def _file_expectations(file: Path, rules: list[Expectation]) -> list[Expectation]:
+    """Scope disk inputs without changing ignore, baseline or display paths."""
+    if all(e.path in ("*", "**") for e in rules):
+        return rules
+    cwd = Path.cwd()
+    path = _parent_steps(cwd / file)
+    local = _at_base(path, cwd)
+
+    def applies(pattern: str) -> bool:
+        pattern = pattern.replace("\\", "/")
+        if pattern.endswith("/"):
+            pattern += "**"
+        if pattern in ("*", "**"):
+            return True
+        glob_path = Path(pattern)
+        parts = glob_path.parts
+        # A literal directory can have aliases. Keep wildcards out of
+        # filesystem lookups, and never fold a wildcard away against '..'.
+        split = next((i for i, part in enumerate(parts[:-1])
+                      if any(c in part for c in "*?[")), len(parts) - 1)
+        if ".." in parts[split:]:
+            return _match(str(file), pattern)
+        if pattern.startswith("**/"):
+            return _match(str(path), pattern) or _match(str(local), pattern)
+
+        prefix = cwd / Path(*parts[:split])
+        if prefix.drive.lower() != path.drive.lower():
+            return False
+        prefix = _parent_steps(prefix)
+        target = _at_base(path, prefix) if glob_path.is_absolute() else local
+        if prefix.parent == prefix and parts[split:] == ("*",):
+            # _match treats a bare '*' as universal, even after a leading '/'.
+            return target.parent == prefix
+        anchored = os.path.join(escape_glob(str(prefix)), *parts[split:])
+        return _match(str(target), anchored)
+
+    return [e for e in rules if applies(e.path)]
 
 
 @dataclass

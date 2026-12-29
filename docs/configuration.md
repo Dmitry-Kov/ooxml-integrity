@@ -42,7 +42,7 @@ one optional field, `path`. All three must be nonempty strings. Omitting
 `path` applies the rule to every file. An unknown field such as `paths`
 makes the CLI reject the configuration with exit code `2`.
 
-A `path` glob is matched segment by segment against the file's path as given
+An `[[ignore]]` glob is matched segment by segment against the file's path as given
 on the command line. `*`, `?` and `[...]` match within one segment; `**` as a
 whole segment matches any number of segments, including none; a pattern
 ending in `/` covers everything under that directory, and `*` alone every
@@ -235,6 +235,29 @@ reason = "the release step rewrites the draft number in the header"
 match = { story_kind = "header", variant = "default" }
 ```
 
+An `[[expect]]` path uses the same wildcard syntax as `[[ignore]]`. For
+files on disk, relative patterns start in the **working directory of the checker**.
+Finding a config in a parent directory or passing `--config ci/policy.toml`
+does not move that starting point. Run from the project root for patterns
+written relative to it. An absolute pattern fixes the location across runs.
+
+For example, `path = "out/*.docx"` covers `out/fee.docx`, `./out/fee.docx`,
+`out/../out/fee.docx` and the absolute path to that file. It excludes
+`out/nested/fee.docx`, `other/out/fee.docx` and `out/../other/fee.docx`.
+Use `./*` for files directly in the working directory and `./` for its
+whole tree. Bare `*` and `**` cover every file. A leading `**/` can match
+at any depth, including outside that tree.
+
+The checker recognises aliases of the working directory and of the literal
+directory prefix of an absolute pattern. Within that scope, names matter.
+A shortcut called `copy.docx` to `out/fee.docx` does not match `out/*.docx`.
+Parent steps use the host's path conventions. Put `..` before any wildcards
+in a pattern. After a wildcard it only matches a literal `..` in the supplied path.
+
+In Python, pass the edited path as `file` to `expect()` to select rules.
+Omitting it applies all supplied expectations. For bytes and streams,
+`verify()` matches the label as supplied, without looking it up on disk.
+
 Since 0.15.0, the checker reports the first addition of a tracked construct
 in the main document as `FID002` INFO. For example, use
 `--expect FID002:tag=rStyle,before=0,after=1` to require exactly one first
@@ -262,8 +285,8 @@ expectation usually names carry these:
 | `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (0.16.0) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
 | `FID019` (0.16.0) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
 
-Values compare as text. `path` is a glob as for `ignore`, `reason` is required,
-and `required = false` allows a finding without requiring it, for a change the
+Values compare as text. Each entry needs a `reason`.
+`required = false` allows a finding without requiring it, for a change the
 checker may or may not report, such as `FID009` for a direct edit inside an
 insertion that holds another author's nested deletion. On the command line,
 `--expect FID001:tag=ins,before=2,after=1` declares one for every file checked;

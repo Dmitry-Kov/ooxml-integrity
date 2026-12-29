@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [Path-scoped expectations](docs/configuration.md#changes-the-edit-was-asked-to-make)
+  now apply to the same file whether the CLI, MCP server or Python caller
+  gives an absolute path or a path relative to the working directory, including
+  parent steps. A required edit that was skipped can now raise `EXP001`.
+  Use `out/*.docx` for a project folder and `/out/*.docx` for one at the filesystem root.
+  [Review the scope of accepted changes](docs/compatibility.md#unreleased-after-0160).
 - A baseline can no longer hide a new error for a relationship part
   (`PKG004`), a relationship target (`REL002`) or an ambiguous style location
   (`STY001`) behind a warning. Losing the last field of a kind (`FID016`)

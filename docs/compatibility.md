@@ -10,9 +10,24 @@ correcting a missed defect can make an existing CI job fail. Check the
 `FID014` is a WARN when a paragraph is gone from the main text without a tracked
 deletion. It was INFO, so a job with `--fail-on warn` can now stop on output that
 passed before. If the removal was asked for,
-[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate,
-rule code and expectations are unchanged. Other paragraph changes stay INFO.
+[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate
+and rule code are unchanged. Other paragraph changes stay INFO.
 [Cases and measurements](../evidence/docx-lost-paragraphs/README.md).
+
+**Review [path-scoped expectations](configuration.md#changes-the-edit-was-asked-to-make).**
+For files on disk, `[[expect]]` now handles absolute paths and parent steps
+consistently with paths relative to the checker's working directory.
+A missed edit can now fail with `EXP001`. A matching finding can also move
+from `findings` to `expected`, even with `required = false`. Keep `match`
+specific. A path that leaves the selected directory through `..` no longer
+inherits its rule. Use `out/*.docx` for a project folder. A leading slash
+in `/out/*.docx` selects a folder at the filesystem root. An explicit `./`
+limits a pattern to the working directory tree. This fix leaves report
+paths, `[[ignore]]` matching and baseline keys unchanged.
+
+In Python, `expect(..., file=...)` interprets strings and `Path` objects as
+filesystem paths. For bytes and streams, `verify()` still matches the label
+as supplied.
 
 **Existing v4 baselines remain readable.** The file format and counts are
 unchanged. Ambiguous keys no longer match, so the following findings need
