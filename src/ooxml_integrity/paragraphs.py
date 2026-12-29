@@ -111,6 +111,72 @@ def _words(text: str) -> set[str]:
     return {w if w[0].isdigit() else w[:5] for w in _WORDS.findall(text.lower())}
 
 
+def _suffix_start(values: list[ParagraphText], change: int) -> int:
+    """Where SequenceMatcher first matches the text following a single edit."""
+    suffix = values[change + 1:]
+    if change >= len(suffix):
+        # The common prefix wins (also on a tie). Only the changed position
+        # itself remains as a possible earlier start for the suffix.
+        if suffix and values[change:-1] == suffix:
+            return change
+        return change + 1
+
+    # The suffix wins. Find its first occurrence even in a table of identical
+    # rows. Knuth-Morris-Pratt reuses a matching prefix after a mismatch.
+    prefix = [0] * len(suffix)
+
+    def extend(length: int, text: ParagraphText) -> int:
+        while length and suffix[length] != text:
+            length = prefix[length - 1]
+        return length + (suffix[length] == text)
+
+    for i in range(1, len(suffix)):
+        prefix[i] = extend(prefix[i - 1], suffix[i])
+    matched = 0
+    for i in range(len(values) - 1):
+        matched = extend(matched, values[i])
+        if matched == len(suffix):
+            return i + 1 - matched
+    return change + 1
+
+
+def _single_edit(old: list[ParagraphText], new: list[ParagraphText]
+                 ) -> Sequence[tuple[str, int, int, int, int]] | None:
+    """The non-equal opcodes of SequenceMatcher, or None for a general diff."""
+    n = len(old)
+    if n != len(new):
+        return None
+    i = next((j for j in range(n) if old[j] != new[j]), n)
+    if i == n:
+        return []
+    if any(old[j] != new[j] for j in range(i + 1, n)):
+        return None
+
+    def isolated(a: list[ParagraphText], b: list[ParagraphText]) -> bool:
+        # If both unchanged runs have length >= 2, a lone matching cell
+        # cannot win. A longer match has to share at least one neighbour.
+        if min(i, n - i - 1) < 2:
+            return a[i] not in b
+        return all((j == 0 or b[j - 1] != a[i - 1]) and (j + 1 == n or b[j + 1] != a[i + 1])
+                   for j, text in enumerate(b) if text == a[i])
+
+    # On the isolated side the longest block must be the entire prefix or
+    # suffix. Look for its earliest match on the other side.
+    new_isolated = isolated(new, old)
+    if not new_isolated and not isolated(old, new):
+        return None
+    start = _suffix_start(old if new_isolated else new, i)
+    if start == i + 1:
+        return [("replace", i, i + 1, i, i + 1)]
+
+    # An earlier copy of the suffix won. Everything before it matches in
+    # place, leaving a gap before that copy and another at the end.
+    end = start + (n - i - 1)
+    if new_isolated:
+        return [("insert", start, start, start, i + 1), ("delete", end, n, n, n)]
+    return [("delete", start, i + 1, start, start), ("insert", n, n, end, n)]
+
+
 def _lost(old: list[ParagraphText], new: list[ParagraphText],
           blocks: Sequence[tuple[str, int, int, int, int]]) -> set[int]:
     """Which paragraphs of the source are gone with their content.
@@ -191,11 +257,14 @@ def assess(story: str, before: list[ParagraphText], after: list[ParagraphText], 
     # Align the paragraphs that hold text; number them as they stand.
     old = [(n, p) for n, p in enumerate(before, 1) if p.current or p.original]
     new = [(n, p) for n, p in enumerate(after, 1) if p.current or p.original]
+    a, b = [p for _, p in old], [p for _, p in new]
+    blocks = _single_edit(a, b)
+    if blocks is None:
+        blocks = difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+    if not blocks:
+        return []
+    lost = _lost(a, b, blocks) if losses else set()
     out: list[Finding] = []
-    matcher = difflib.SequenceMatcher(None, [p for _, p in old], [p for _, p in new],
-                                      autojunk=False)
-    blocks = matcher.get_opcodes()
-    lost = _lost([p for _, p in old], [p for _, p in new], blocks) if losses else set()
     for op, i1, i2, j1, j2 in blocks:
         if op == "equal":
             continue

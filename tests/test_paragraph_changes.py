@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import json
+from unittest.mock import patch
 
 import pytest
 from conftest import ROOT, needs_evidence, read_part, repack, run_cli
 
 from ooxml_integrity import Expectation, Severity, compare, expect
-from ooxml_integrity.paragraphs import ParagraphText, paragraph_views
+from ooxml_integrity.paragraphs import ParagraphText, assess, paragraph_views
 from ooxml_integrity.policy import fingerprint
 from ooxml_integrity.xmlutil import fromstring
 
@@ -19,6 +20,48 @@ ASKED = ("Fees are payable within forty-five days of receipt of a valid invoice.
 
 def _changes(source, edited):
     return [f for f in compare(source, edited) if f.code == "FID014"]
+
+
+def test_repeated_cells_with_one_edit_do_not_need_a_general_diff():
+    row = [ParagraphText(t, t) for t in ("Item", "Pending", "Open", "0")]
+    before = row * 100
+    after = before.copy()
+    after[201] = row[2]  # The replacement already occurs in another column.
+    with patch("difflib.SequenceMatcher", side_effect=AssertionError("general diff")):
+        assert assess("document", before, before) == []
+        change, = assess("document", before, after, losses=True)
+    assert (change.code, change.severity, change.where) == ("FID014", Severity.INFO, "document/p202")
+    assert (change.extra["change"], change.extra["after"]) == ("changed", "Open")
+
+
+def test_repeated_cells_keep_the_earliest_matching_block_and_loss_warning():
+    cell = ParagraphText("0", "0")
+    clause = "The supplier shall maintain adequate liability insurance."
+    before = [cell, ParagraphText(clause, clause), cell, cell]
+    after = [cell] * 4
+    # The two trailing zeros match the first two zeros in the edited table.
+    changes = assess("document", before, after, losses=True)
+    assert [(f.extra["change"], f.where, f.severity) for f in changes] == [
+        ("removed", "document/p1 (source)", Severity.INFO),
+        ("removed", "document/p2 (source)", Severity.WARN),
+        ("added", "document/p3", Severity.INFO),
+        ("added", "document/p4", Severity.INFO),
+    ]
+    assert changes[1].extra["lost"]
+
+    # Restore the clause in a shorter row. On a tie the prefix wins first.
+    restored = assess("document", after[:-1], before[:-1], losses=True)
+    assert [(f.extra["change"], f.where) for f in restored] == [
+        ("added", "document/p2"), ("removed", "document/p3 (source)"),
+    ]
+
+
+def test_repeated_cells_can_match_across_the_edit():
+    a, b = ParagraphText("Yes", "Yes"), ParagraphText("No", "No")
+    changes = assess("document", [a, a, a, b, b], [a, a, b, b, b])
+    assert [(f.extra["change"], f.where) for f in changes] == [
+        ("removed", "document/p1 (source)"), ("added", "document/p5"),
+    ]
 
 
 @needs_evidence

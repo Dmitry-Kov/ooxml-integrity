@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- DOCX comparisons now align repeated table cells faster when the text is
+  unchanged or a single edit can be located unambiguously. List checks
+  resolve the table style once even when table properties are absent.
 - [Coverage](docs/coverage.md#per-file-coverage) now reuses DOCX revision
   comparisons and PPTX layout results from the same check. If the overflow
   check fails, coverage reports it as skipped without retrying layout.

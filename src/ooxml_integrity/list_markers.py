@@ -178,6 +178,7 @@ class _Numbering:
         self._owner: dict[tuple[str | None, str], str | None] | None = None
         self._uses: dict[str | None, _Use] = {}
         self._table_uses: dict[str | None, _Use] = {}
+        self._table_styles: dict[etree._Element, str | None] = {}
         reserved: dict[tuple[str | None, str], str | None] = {}
         for name in paragraph_styles:
             key = self._level_of(self._style_use(name))
@@ -255,7 +256,10 @@ class _Numbering:
         table = next((a for a in paragraph.iterancestors(W + "tbl", W + "txbxContent")), None)
         if table is None or table.tag != W + "tbl":
             return _Use()
-        style = name = _value(table, "tblPr", "tblStyle") or self.default_table
+        # Without tblPr, finding the default would scan every row for every cell.
+        if table not in self._table_styles:
+            self._table_styles[table] = _value(table, "tblPr", "tblStyle") or self.default_table
+        style = name = self._table_styles[table]
         if style not in self._table_uses:
             use, seen = _Use(), set()
             while name in self.styles and name not in seen:
