@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Python's [`check_many()`](docs/compatibility.md#unreleased-after-0160)
+  keeps a separate result for each input, even when labels repeat. Keys for
+  binary inputs no longer contain document bytes or object addresses.
 - [Path-scoped expectations](docs/configuration.md#changes-the-edit-was-asked-to-make)
   now apply to the same file whether the CLI, MCP server or Python caller
   gives an absolute path or a path relative to the working directory, including

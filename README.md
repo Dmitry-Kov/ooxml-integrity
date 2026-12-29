@@ -313,6 +313,12 @@ for f in compare("original.docx", "edited.docx"):
     print(f.code, f.message)
 ```
 
+For a batch of DOCX files, import `check_many` from `ooxml_integrity` and
+iterate over `check_many(inputs).items()`. Each input has its own entry in
+order. For documents in memory, use a unique label such as
+`LoadedPackage.open(data, label="contract.docx")` to keep the same key
+across batches. See [how repeated names are handled](docs/compatibility.md#unreleased-after-0160).
+
 Python 3.9+. One core dependency: `lxml` (plus `tomli` on 3.10 and older,
 only to read the config file); install `ooxml-integrity[pptx]` for `fonttools`
 and `.pptx` text measurement. If the console script is not on your PATH,

@@ -7,6 +7,21 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Check every entry returned by Python's `check_many()`.** The dictionary now
+keeps each result in the order supplied. Previously a later document with the
+same label could overwrite earlier findings. Paths keep their spelling and
+pre-opened packages use their labels. Raw `bytes`, `bytearray` and
+`memoryview` inputs use `<bytes>`. A stream uses its nonempty string or
+`Path` name, or `<stream>` when neither is available.
+
+Repeated labels get numbered keys such as `<bytes> #1` and `<bytes> #2`.
+The first direct `str` or `Path` input for a given path keeps its original
+key, even if a package label or stream name also uses it. For example, if
+the path is `fee.docx`, extra entries start at `fee.docx #2`. Numbering
+skips names supplied anywhere in the batch. For stable keys across
+reordered batches, pass a distinct `label` to `LoadedPackage.open()` for
+each in-memory document.
+
 `FID014` is a WARN when a paragraph is gone from the main text without a tracked
 deletion. It was INFO, so a job with `--fail-on warn` can now stop on output that
 passed before. If the removal was asked for,

@@ -24,7 +24,7 @@ from .archive import (
     PackageIssue,
     PackageSource,
 )
-from .package import MACRO_DECK_REFUSAL, LoadedPackage, check_route
+from .package import MACRO_DECK_REFUSAL, LoadedPackage, _default_label, check_route
 from .finding import ERROR, INFO, WARN, Finding, check_failed
 from .comments import (
     ASCII_LOWER,
@@ -1310,8 +1310,35 @@ def check(path: PackageSource | LoadedPackage, *,
 def check_many(paths: Iterable[PackageSource | LoadedPackage], *,
                limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS
                ) -> dict[str, list[Finding]]:
-    """Inspect several files. Keys are the paths as given."""
-    return {
-        (p.label if isinstance(p, LoadedPackage) else str(p)): check(p, limits=limits)
-        for p in paths
-    }
+    """Inspect each input once and return one entry per input, in order.
+
+    Keys use the path as given, package label, stream name, `<bytes>` or
+    `<stream>`. Repeated names get suffixes like ` #1` and ` #2`, skipping
+    names already in the batch. The first `str` or `Path` input with a given
+    name keeps the plain key even when another input uses that label.
+    Use distinct `LoadedPackage.open(..., label=...)` labels for stable keys.
+    """
+    # A generator can close a stream or replace a file before its next yield.
+    # Check it now, retaining only names and findings until all names are known.
+    rows: list[tuple[str, list[Finding]]] = []
+    counts: Counter[str] = Counter()
+    first_path: dict[str, int] = {}
+    for source in paths:
+        name = source.label if isinstance(source, LoadedPackage) else _default_label(source)
+        if isinstance(source, (str, Path)):
+            first_path.setdefault(name, len(rows))
+        counts[name] += 1
+        rows.append((name, check(source, limits=limits)))
+
+    results: dict[str, list[Finding]] = {}
+    next_number: dict[str, int] = {}
+    for index, (name, findings) in enumerate(rows):
+        key = name
+        if counts[name] > 1 and first_path.get(name) != index:
+            number = next_number.get(name, 2 if name in first_path else 1)
+            # A later input may itself be named e.g. "upload #2".
+            while (key := f"{name} #{number}") in counts:
+                number += 1
+            next_number[name] = number + 1
+        results[key] = findings
+    return results
