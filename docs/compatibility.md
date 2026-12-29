@@ -7,6 +7,17 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Review tracked changes in notes, headers and footers.** A check that
+passed before can now fail on a repeated revision ID (`REV001`), misplaced
+text in a deletion or insertion (`REV002`, `REV003`), or a missing or
+invalid ID (`REV004`). IDs are compared within each XML part. Two footnotes
+in one part share an ID space. Separate headers can reuse the same number.
+An unresolved header or footer that prevents inspection can produce
+`REV008`. [Coverage](coverage.md#revision-checks-in-related-parts) adds
+one item per kind of related part. Main-document baseline keys and the
+`docx.revisions` count retain their scope. [Automatic renumbering](fix.md)
+still applies only to the main document.
+
 **Recheck slides that reported `PKG002` for a percentage.** Line spacing,
 font scale and line-space reduction now accept [both DrawingML
 spellings](support-matrix.md#pptx-layout). A slide that previously failed

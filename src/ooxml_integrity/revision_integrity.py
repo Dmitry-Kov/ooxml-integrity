@@ -1,12 +1,14 @@
-"""Deleted text and tracked move structure in the primary Word story view."""
+"""Resolve Word stories and check deleted text and tracked move structure."""
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 from typing import Iterator
 
 from lxml import etree
 
-from .comments import W
+from .comments import ASCII_LOWER, REL, W, internal_part_candidates, relationships_part
+from .content_types import ROOTS
 from .finding import ERROR, WARN, Finding
 from .review_ids import decimal_id
 from .xmlutil import alternative_branch, text_contexts
@@ -14,11 +16,96 @@ from .xmlutil import alternative_branch, text_contexts
 _SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 _BLANKS = " \t\r\n"
 _FLOWS = (W + "txbxContent", W + "footnote", W + "endnote")
+_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_STORY_TYPES = {f"{_R}/{k}": k for k in ("header", "footer", "footnotes", "endnotes")}
+REVISION_TAGS = tuple(W + name for name in ("ins", "del", "moveFrom", "moveTo"))
 _SIDES = {
     W + side + suffix: side
     for side in ("moveFrom", "moveTo")
     for suffix in ("RangeStart", "RangeEnd", "")
 }
+
+
+@dataclass
+class RevisionStories:
+    """Readable parts, coverage gaps and failures without a package diagnostic."""
+
+    parts: dict[str, str] = field(default_factory=dict)
+    gaps: dict[str, str] = field(default_factory=dict)
+    failures: list[Finding] = field(default_factory=list)
+
+    def skip(self, kind: str, reason: str, *, report_at: str = "") -> None:
+        self.gaps.setdefault(kind, reason)
+        # FTN003 and END003 already cover every failure to resolve a note part.
+        if report_at and kind in ("header", "footer"):
+            self.failures.append(Finding(
+                "REV008", ERROR, f"cannot check {kind} revisions: {reason}", part=report_at,
+            ))
+
+
+def revision_stories(main: str, trees: dict[str, etree._Element],
+                     names: tuple[str, ...]) -> RevisionStories:
+    """Use the same typed, deduplicated targets for inspection and coverage.
+
+    Inspect every readable related story, including ones with no current
+    section reference. A bad relationship must not hide a different part.
+    """
+    result = RevisionStories()
+    relname = relationships_part(main)
+    root = trees.get(relname)
+    if relname in names and (root is None or root.tag != REL + "Relationships"):
+        result.gaps = dict.fromkeys(_STORY_TYPES.values(), f"cannot read {relname}")
+        return result
+    rels = root.findall(REL + "Relationship") if root is not None else []
+    by_name = {name.translate(ASCII_LOWER): name for name in names}
+    ids = Counter(r.get("Id") for r in rels)
+    kinds = {r.get("Id"): _STORY_TYPES.get(r.get("Type", "")) for r in rels
+             if ids[r.get("Id")] == 1}
+    totals = Counter(r.get("Type") for r in rels)
+    seen: set[tuple[str, str]] = set()
+    for rel in rels:
+        rel_type = rel.get("Type", "")
+        kind = _STORY_TYPES.get(rel_type)
+        if kind is None:
+            continue
+        rid = rel.get("Id")
+        if rid and ids[rid] != 1:
+            result.skip(kind, f"duplicate relationship {rid} in {relname}")  # REL004
+            continue
+        if kind.endswith("notes") and totals[rel_type] > 1:
+            result.skip(kind, f"multiple main-document {kind} relationships")
+            continue
+        try:
+            if not rid:
+                raise ValueError(f"{kind} relationship has no Id")
+            candidates = internal_part_candidates(rel, main)
+        except ValueError as exc:
+            result.skip(kind, str(exc), report_at=relname)
+            continue
+        raw, decoded = candidates
+        part = by_name.get(raw.translate(ASCII_LOWER)) or by_name.get(decoded.translate(ASCII_LOWER))
+        if part is None:
+            result.skip(kind, f"{kind} relationship {rid} has a missing target")  # REL002
+            continue
+        if (kind, part) in seen:
+            continue
+        seen.add((kind, part))
+        if part not in trees:
+            result.skip(kind, f"{part} could not be safely parsed")  # XML001
+        elif trees[part].tag != ROOTS[rel_type]:
+            result.skip(kind, f"{part} has the wrong root for {kind}", report_at=part)
+        else:
+            result.parts[part] = kind
+
+    for kind in ("header", "footer"):
+        for ref in trees[main].iter(W + kind + "Reference"):
+            rid = ref.get(f"{{{_R}}}id")
+            if not rid or kinds.get(rid) != kind:
+                # A dangling or ambiguous r:id already has REL001 or REL004.
+                result.skip(kind, f"unresolved {kind} reference in {main}",
+                            report_at="" if rid and rid not in kinds else main)
+                break
+    return result
 
 
 def _edges(node) -> str:

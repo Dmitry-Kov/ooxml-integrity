@@ -5,9 +5,9 @@
     anchor-replies      CMT005 on a reply whose parent comment is anchored:
                         write the reply's range markers at the parent's range,
                         in the order Word writes a thread.
-    renumber-revisions  REV001: keep the first element of a repeated revision
-                        id and give every later one a fresh id above every
-                        w:id in the package.
+    renumber-revisions  For REV001 in the main part, keep the first use of
+                        the revision id and give each later use a fresh id
+                        above every w:id in the package.
     content-type        PKG010 on a part declared by an Override, whose root
                         element is the relationship type's: give that Override
                         the content type the relationship type names.
@@ -1308,6 +1308,11 @@ def fix(path: str | Path, output: str | Path, *, against: str | Path | None = No
             targets, kept = [], []
             for i, f in enumerate(findings):
                 if f.code != code:
+                    continue
+                if repair == RENUMBER_REVISIONS and f.part != pkg.main:
+                    # The same number can also be in a repairable main-text group.
+                    reasons[i] = (repair, f"{f.part} is outside the main document. "
+                                  "Only main-document revision IDs can be renumbered.")
                     continue
                 target = _target(repair, f)
                 if target is None:

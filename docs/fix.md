@@ -70,8 +70,11 @@ answers.
   replies in the review-history benchmark. Word does not show them until they
   are anchored.
 
-**renumber-revisions (`REV001`).** The finding is a revision id used by more
-than one tracked change.
+**renumber-revisions (`REV001`).** The checker groups repeated revision IDs
+within each XML part. This repair covers only the main document. A collision
+in a footnote, endnote, header or footer is listed under `not_repaired`.
+If the same number also collides in the main document, that group remains
+eligible. A successful repair can therefore leave a finding in another part.
 - **The repair:** the first use in document order keeps the id. Every later
   use gets a fresh id above every `w:id` in the package, so it reuses no
   comment or bookmark id either.

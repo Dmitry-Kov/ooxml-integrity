@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A DOCX can now fail on [tracked changes](docs/compatibility.md#unreleased-after-0160)
+  in a footnote, endnote, header or footer. The checker looks for misplaced
+  text and invalid or repeated revision IDs within each related XML part.
+  [Coverage](docs/coverage.md#revision-checks-in-related-parts) reports
+  these checks separately. Automatic renumbering still covers the main
+  document only.
 - The [PPTX layout check](docs/support-matrix.md#pptx-layout) now reads
   percentage strings, including fractions, for line spacing and stored
   autofit settings. A [missing required value or unsupported percentage](docs/compatibility.md#unreleased-after-0160)

@@ -178,6 +178,19 @@ def related_part(parts: dict[str, bytes], relationship_type: str, *,
     rid = rel.get('Id')
     if not rid or sum(r.get('Id') == rid for r in root) != 1:
         raise ValueError(f'{kind} relationship has a missing or duplicate Id')
+    candidates = internal_part_candidates(rel, main)
+    names = set(parts) if names is None else names
+    matched = _existing(candidates, names)
+    if matched is not None:
+        return matched
+    if missing_ok:
+        return None
+    raise ValueError(f'{kind} relationship target is missing: {rel.get("Target")!r}')
+
+
+def internal_part_candidates(rel: etree._Element, main: str) -> tuple[str, str]:
+    """Resolve a typed internal relationship, preserving both ZIP spellings."""
+    kind = (rel.get('Type') or '').rsplit('/', 1)[-1]
     if rel.get('TargetMode', 'Internal') != 'Internal':
         raise ValueError(f'{kind} relationship must be internal')
     target = rel.get('Target', '')
@@ -190,13 +203,7 @@ def related_part(parts: dict[str, bytes], relationship_type: str, *,
     candidates = (resolved, unquote(resolved, errors='strict'))
     if any(p in ('', '.', '..') or p.startswith('../') for p in candidates):
         raise ValueError(f'unsafe {kind} relationship target: {target!r}')
-    names = set(parts) if names is None else names
-    matched = _existing(candidates, names)
-    if matched is not None:
-        return matched
-    if missing_ok:
-        return None
-    raise ValueError(f'{kind} relationship target is missing: {target!r}')
+    return candidates
 
 
 def comment_part(parts: dict[str, bytes], *, names: set[str] | None = None,

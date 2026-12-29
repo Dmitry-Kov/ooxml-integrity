@@ -1,7 +1,6 @@
 """Per-file checked, absent, estimated, skipped and unsupported declarations."""
 from __future__ import annotations
 
-import re
 from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
@@ -43,7 +42,7 @@ from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
 from .inspector import ReadFailure, numbering_references
 from .literal_entities import surfaces as entity_surfaces
-from .revision_integrity import move_nodes
+from .revision_integrity import REVISION_TAGS, RevisionStories, move_nodes, revision_stories
 from .fidelity import (
     assess_note_revisions, assess_revision_text_views, note_parts_for_comparison,
     note_revision_inventory, revision_text_views, story_reference_count,
@@ -54,6 +53,12 @@ from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_STORY_REVISIONS = {
+    "footnotes": "docx.footnote-revisions",
+    "endnotes": "docx.endnote-revisions",
+    "header": "docx.header-revisions",
+    "footer": "docx.footer-revisions",
+}
 
 
 class CoverageStatus(str, Enum):
@@ -115,7 +120,7 @@ CHECK_SURFACES: dict[str, tuple[str, ...]] = {
     "check_footnotes": ("docx.footnotes",),
     "check_endnotes": ("docx.endnotes",),
     "check_comments": ("docx.comments",),
-    "check_revisions": ("docx.revisions",),
+    "check_revisions": ("docx.revisions", *_STORY_REVISIONS.values()),
     "check_moves": ("docx.move-ranges",),
     "check_deleted_whitespace": ("docx.deleted-whitespace",),
     "check_tables": ("docx.tables",),
@@ -434,10 +439,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     if document is None:
         revisions = _item("docx.revisions", CoverageStatus.SKIPPED, gap)
     else:
-        revision_count = sum(
-            len(list(document.iter(W + tag)))
-            for tag in ("ins", "del", "moveFrom", "moveTo")
-        )
+        revision_count = sum(1 for _ in document.iter(*REVISION_TAGS))
         revisions = _item(
             "docx.revisions",
             CoverageStatus.CHECKED if revision_count else CoverageStatus.NOT_PRESENT,
@@ -447,6 +449,26 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             revision_count,
         )
     items.append(revisions)
+    # Keep the existing main-document count stable. Missing, unreadable
+    # and inspected-but-empty related parts are different outcomes.
+    related_stories = (revision_stories(main, trees, names)
+                       if document is not None else RevisionStories())
+    for kind, identifier in _STORY_REVISIONS.items():
+        if document is None or kind in related_stories.gaps:
+            reason = gap if document is None else related_stories.gaps[kind]
+            items.append(_item(identifier, CoverageStatus.SKIPPED, reason))
+            continue
+        targets = [p for p, k in related_stories.parts.items() if k == kind]
+        if not targets:
+            items.append(_item(identifier, CoverageStatus.NOT_PRESENT,
+                               f"no related {kind} part", 0))
+            continue
+        count = sum(1 for p in targets for _ in trees[p].iter(*REVISION_TAGS))
+        items.append(_item(
+            identifier, CoverageStatus.CHECKED,
+            f"checked {len(targets)} {kind} part(s) for revision markup across all "
+            "branches and revision IDs in the primary view of each part", count,
+        ))
     items.extend((
         _element_surface(document, "tbl", "docx.tables", "table", gap=gap),
         _element_surface(document, "sdt", "docx.content-controls",
@@ -488,17 +510,17 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         entity_count,
     ))
 
-    story_names = [
-        name for name in parts
-        if re.match(r"word/(?:header|footer)[^/]*\.xml$", name)
-    ]
+    header_count = sum(kind in ("header", "footer") for kind in related_stories.parts.values())
+    header_gap = gap if document is None else next(
+        (related_stories.gaps[k] for k in ("header", "footer") if k in related_stories.gaps), ""
+    )
     items.append(_item(
         "docx.header-footer-semantics",
-        CoverageStatus.UNSUPPORTED if story_names else CoverageStatus.NOT_PRESENT,
-        ("header/footer XML and relationships were checked, but their Word "
-         "semantics and layout were not" if story_names else
-         "no header or footer parts were present"),
-        len(story_names),
+        CoverageStatus.SKIPPED if header_gap else
+        CoverageStatus.UNSUPPORTED if header_count else CoverageStatus.NOT_PRESENT,
+        header_gap or ("header/footer Word semantics and layout are outside the model"
+                       if header_count else "no related header or footer parts"),
+        None if header_gap else header_count,
     ))
 
     media = [

@@ -159,7 +159,8 @@ the CLI does.
 
 `fix` writes a verified repaired copy of a `.docx` to `output` (never in place)
 for the three deterministic repairs documented in [fix](fix.md): anchoring
-orphaned replies (`CMT005`), renumbering duplicate revision ids (`REV001`), and
+orphaned replies (`CMT005`), renumbering duplicate revision IDs in the
+main document (`REV001`), and
 fixing mismatched related Override content types (`PKG010`). Nothing is written
 unless `exit_code` is `0` (`repaired`).
 

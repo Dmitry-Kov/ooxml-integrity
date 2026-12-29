@@ -5,7 +5,8 @@ where one can be identified. Losses that hide content or its audit trail are
 errors. Losses that affect only appearance are warnings.
 Undefined paragraph and table styles remain errors because they can carry
 numbering and structure; undefined character styles are warnings.
-These tables describe [0.16.0](releases/0.16.0.md).
+These tables include [unreleased changes](compatibility.md#unreleased-after-0160)
+since [0.16.0](releases/0.16.0.md).
 Version `0.4.0` treated undefined character styles
 as errors; use `--fail-on warn` to keep them failing after upgrading.
 
@@ -38,11 +39,14 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `CMT008` | ERROR. A referenced comment ID has multiple direct definitions in the related comments part. An unreferenced ID still gets `CMT005`. |
 | `CMT009` | ERROR. A comment definition, range marker or reference has a missing or non-decimal `w:id`. Such IDs cannot match. |
 | `CMT010` | WARN (0.16.0). A unique comment range ends before it starts in the same text flow, with one matching reference and definition. Word may keep the message at a point. [Word observations and limits](../evidence/docx-comment-order/README.md). |
-| `REV001-003` | revision-ID collisions outside the verified paragraph-mark/content pair; `w:del` carries `w:delText`, respecting legal `w:ins > w:del` nesting |
-| `REV004` | ERROR. A primary main-document insertion, deletion or move has a missing or non-decimal `w:id`. Comment and revision ID checks regard `1`, `01` and `+1` as the same number. |
+| `REV001` | ERROR. Revision IDs collide within the same XML part, outside the [paragraph-mark/content exception](paragraph-revision-ids.md). |
+| `REV002` | ERROR. The nearest insertion or deletion around `w:t` is a deletion. Deleted text belongs in `w:delText`. |
+| `REV003` | ERROR. The nearest insertion or deletion around `w:delText` is an insertion. A nested deletion can legitimately contain deleted text. |
+| `REV004` | ERROR. An insertion, deletion or move in the primary view has a missing or non-decimal `w:id`. Comment and revision ID checks regard `1`, `01` and `+1` as the same number. [Parts and branches checked](coverage.md#revision-checks-in-related-parts). |
 | `REV005` | ERROR (0.16.0). A move boundary has no decimal ID or a range lacks exactly one start followed by one end for its direction and ID. |
 | `REV006` | ERROR (0.16.0). A move start lacks a usable `w:name`, or that name fails to link exactly one source and one destination. Their IDs may differ. |
 | `REV007` | ERROR (0.16.0). An inline `w:moveFrom` or `w:moveTo` lies outside a range of its kind, overlaps several or straddles a boundary. [Move checks and limits](../evidence/docx-revision-integrity/README.md#what-the-checker-reads). |
+| `REV008` | ERROR. A header or footer cannot be checked for revisions, for example because its relationship is external or the related XML has the wrong root. A missing target or malformed XML retains the package diagnostic. |
 | `TBL001-002` | `tblGrid` present; cells per row vs grid columns, accounting for `gridSpan` |
 | `SDT001-002` | content-control integrity |
 | `TXT001` | XML edge whitespace in main-document `w:t` without effective `xml:space="preserve"` |

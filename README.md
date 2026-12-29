@@ -206,7 +206,8 @@ ooxml-integrity fix edited.docx -o repaired.docx
   given its parent's range, in the order Word writes a thread. In Word for Mac,
   the reply appears in its thread only after the repair.
 - **renumber-revisions** (`REV001`) assigns fresh numeric IDs to eligible
-  duplicates. It skips ambiguous alternate representations and invalid IDs.
+  duplicates in the main document. It leaves notes, headers, footers,
+  ambiguous alternate representations and invalid IDs alone.
 - **content-type** (`PKG010`): a related part's `Override` in
   `[Content_Types].xml` gets the content type its relationship type requires.
   Word for Mac refused all five Codex outputs that `fix` repairs this way, and

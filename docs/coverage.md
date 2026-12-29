@@ -84,6 +84,9 @@ DOCX reports:
   `docx.comments`,
   `docx.revisions`, `docx.tables`, `docx.content-controls`, and
   `docx.text-whitespace`;
+- [revision checks in related parts](#revision-checks-in-related-parts)
+  (`docx.footnote-revisions`, `docx.endnote-revisions`,
+  `docx.header-revisions`, `docx.footer-revisions`);
 - `docx.deleted-whitespace` and `docx.move-ranges` (0.16.0) for
   [deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
 - `docx.literal-entities` for the scoped numeric punctuation/symbol spelling
@@ -96,13 +99,39 @@ DOCX reports:
   `docx.fidelity.headers-footers`, and `docx.fidelity.list-markers`
   (0.16.0).
 
-The new items count primary-view `w:delText` elements and move markers
+`docx.deleted-whitespace` and `docx.move-ranges` count primary-view
+`w:delText` elements and move markers
 (range starts, ends and inline wrappers) respectively across the main
 document and related headers, footers, footnotes and endnotes. A paragraph
 mark in `w:rPr` is excluded from the move count. A range crossing paragraphs
 still has two boundaries. An unreadable story makes both items `skipped`.
 Existing `docx.revisions` and `docx.text-whitespace` counts keep their
 main-document scope.
+
+#### Revision checks in related parts
+
+The checker follows internal relationships with the Transitional types
+for headers, footers, footnotes and endnotes, including renamed parts.
+Repeated links to the same header or footer count once. Each related
+part is checked even when no current section selects it. An unlinked
+file named `word/header1.xml` is ignored. A Strict relationship type
+in a Transitional document does not select a part for these checks.
+
+Each kind of related part has its own coverage item. With no related
+part, the item is `not-present`. A readable part with no tracked changes
+is `checked` with count zero. If a required part cannot be resolved or
+read, the item is `skipped` with a reason. Readable siblings can still
+produce findings. `docx.header-footer-semantics` remains `unsupported`
+for related headers and footers because layout and section behaviour
+are outside these structural checks.
+
+The count includes `w:ins`, `w:del`, `w:moveFrom` and `w:moveTo` in all
+branches of `mc:AlternateContent`. The checker tests text element placement
+in all branches (`REV002`, `REV003`). ID checks (`REV001`, `REV004`) use
+only the first branch and restart for each XML part. These checks do not
+compare an edit against its source. [Cases and limits](../evidence/docx-story-revisions/README.md).
+
+#### Other DOCX coverage details
 
 `package.xml` counts every member the loader parsed or attempted to parse as
 XML, including a main-document related part whose declared content type is

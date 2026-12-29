@@ -201,7 +201,7 @@ Neither a baseline nor an expectation can suppress a failed check
 (`INT001`), an unavailable source comparison (`FID000`), an unmet request
 (`EXP001`) or an error that prevents part or all of a file from being
 checked (`PKG000`–`PKG002`, `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003`,
-`END003`, `STY003`, `NUM005`, `PPT000`). An `XML001` warning for an
+`END003`, `STY003`, `NUM005`, `PPT000`, `REV008`). An `XML001` warning for an
 unreachable part remains eligible. If the part later becomes reachable and
 raises an error, that warning's baseline entry cannot hide it.
 
@@ -423,7 +423,7 @@ Never set aside, whatever the source has:
 - a check that did not complete (`INT001`) and an expectation (`EXP001`);
 - any finding that says part of the file was not checked: `PKG000`–`PKG002`,
   `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003`, `END003`, `STY003`,
-  `NUM005` and `PPT000`.
+  `NUM005`, `PPT000` and `REV008`.
 
 A source that cannot be read absorbs nothing, and its `FID000` still fails the
 run. A `.pptx` comparison is not implemented, so its `FID000` fails the run

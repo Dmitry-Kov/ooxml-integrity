@@ -53,7 +53,7 @@ from .xmlutil import (
     alternative_branch, text_contexts, word_children, word_find, word_reads,
 )
 from .review_ids import decimal_id
-from .revision_integrity import deleted_whitespace, move_findings
+from .revision_integrity import REVISION_TAGS, deleted_whitespace, move_findings, revision_stories
 from .literal_entities import surfaces as entity_surfaces, spellings as entity_spellings
 
 NS = {
@@ -102,7 +102,7 @@ _COMMENT_CONTAINERS = (_w("txbxContent"), _w("footnote"), _w("endnote"))
 
 
 def _paragraph_revision_pair(elements: list[etree._Element]) -> bool:
-    """Recognize only the verified plain whole-paragraph mark/content pair.
+    """Recognize a plain whole-paragraph mark/content pair at story level.
 
     A paragraph-mark ins/del and a content ins/del have distinct OOXML types
     (SDK Inserted/Deleted vs InsertedRun/DeletedRun). Sharing an ID between
@@ -125,8 +125,16 @@ def _paragraph_revision_pair(elements: list[etree._Element]) -> bool:
     if paragraph is None:
         return False
     owner = paragraph.getparent()
-    if owner is None or owner.tag != _w("body"):
+    if owner is None:
         return False
+    if owner.tag != _w("body"):
+        # Apply the same structural test to direct story paragraphs only.
+        # A table, text box or another nested container is outside this case.
+        root = paragraph.getroottree().getroot()
+        if not ((owner is root and root.tag in (_w("hdr"), _w("ftr")))
+                or (owner.getparent() is root and (root.tag, owner.tag) in (
+                    (_w("footnotes"), _w("footnote")), (_w("endnotes"), _w("endnote"))))):
+            return False
     mark = elements[1] if content is elements[0] else elements[0]
     props = paragraph.find(_w("pPr"))
     if (props is None or list(paragraph) != [props, content]
@@ -1099,7 +1107,17 @@ class Inspector:
         doc = self._document()
         if doc is None:
             return
+        self._check_part_revisions(self.main, doc)
+        stories = revision_stories(self.main, self.trees, self.names)
+        for part in stories.parts:
+            self._check_part_revisions(part, self.trees[part])
+        self.findings.extend(stories.failures)
 
+    def _check_part_revisions(self, part: str, doc: etree._Element) -> None:
+        if next(doc.iter(*REVISION_TAGS), None) is None:
+            return
+        # A revision ID belongs to its XML part. Two notes in one part
+        # share this namespace, two headers in different parts do not.
         by_id: dict[str, list[etree._Element]] = {}
         for tag in ("ins", "del", "moveFrom", "moveTo"):
             for el in doc.iter(_w(tag)):
@@ -1109,7 +1127,7 @@ class Inspector:
                 revision_id = decimal_id(raw)
                 if revision_id is None:
                     self._add("REV004", ERROR, f"w:{tag} has {_invalid_id(raw)}",
-                              self._xpath(el), self.main, item={"kind": tag, "id": raw})
+                              self._xpath(el), part, item={"kind": tag, "id": raw})
                     # Preserve REV001 for identical invalid spellings. They are
                     # still collisions, but fix cannot assign them a numeric id.
                     if raw is None:
@@ -1122,30 +1140,34 @@ class Inspector:
                 self._add("REV001", ERROR,
                           f"revision id {i} used {n} times - outside the verified "
                           "paragraph-mark/content pair; review for an ID collision",
-                          part=self.main, item={"id": i})
+                          part=part, item={"id": i})
 
         # w:del must carry w:delText, not w:t.
         # w:ins > w:del nesting (and the reverse) is legal and means "inserted by
         # one author, deleted by another before acceptance", so test the NEAREST
         # revision ancestor rather than any ancestor.
+        # Preserve the XPath-only baseline keys for the original main checks.
+        text_part = part if part != self.main else ""
+        boundaries: tuple[str, ...] = (_w("ins"), _w("del"))
+        if text_part:
+            # Deleting a drawing in a related part does not mark its text
+            # as deleted. Keep the original main-document traversal intact.
+            boundaries += (_w("txbxContent"),)
+
         def nearest_rev(el):
-            p = el.getparent()
-            while p is not None:
-                if p.tag in (_w("ins"), _w("del")):
-                    return p.tag
-                p = p.getparent()
-            return None
+            parent = next(el.iterancestors(*boundaries), None)
+            return parent.tag if parent is not None else None
 
         for t in doc.iter(_w("t")):
             if nearest_rev(t) == _w("del"):
                 self._add("REV002", ERROR,
                           "w:t inside w:del instead of w:delText - deleted text "
-                          "reappears when changes are accepted", self._xpath(t))
+                          "reappears when changes are accepted", self._xpath(t), text_part)
         for t in doc.iter(_w("delText")):
             if nearest_rev(t) == _w("ins"):
                 self._add("REV003", ERROR,
                           "w:delText inside w:ins with no nested w:del",
-                          self._xpath(t))
+                          self._xpath(t), text_part)
 
     def _story_trees(self) -> Iterable[tuple[str, etree._Element]]:
         if self._document() is not None:
