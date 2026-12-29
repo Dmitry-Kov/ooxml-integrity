@@ -100,8 +100,8 @@ def _run_doctor(
         item["status"] == "unavailable" for item in capabilities
     )
     if json_output:
-        json.dump(report, sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+        if not _print_json(report):
+            return EXIT_USAGE
         return EXIT_FINDINGS if unavailable else EXIT_OK
 
     runtime = report["runtime"]
@@ -273,8 +273,8 @@ def _run_fix(args) -> int:
         print(f"ooxml-integrity: {e}", file=sys.stderr)
         return EXIT_USAGE
     if args.json:
-        json.dump(report.as_dict(), sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+        if not _print_json(report.as_dict()):
+            return EXIT_USAGE
     else:
         print(report.render())
     return report.exit_code
@@ -311,8 +311,8 @@ def _run_anonymize(args) -> int:
         print(f"ooxml-integrity: cannot anonymize: {e}", file=sys.stderr)
         return EXIT_USAGE
     if args.json:
-        json.dump(report.as_dict(), sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+        if not _print_json(report.as_dict()):
+            return EXIT_USAGE
     else:
         print(report.render(args.output_dir))
     return EXIT_OK if report.passed else EXIT_FINDINGS
@@ -339,7 +339,25 @@ def _cannot_write(option: str, path: str, error: OSError) -> None:
           f"{error.strerror or error}", file=sys.stderr)
 
 
-def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
+def _encode_json(doc: object, option: str) -> str | None:
+    """Finish encoding before printing anything or truncating an old report."""
+    try:
+        return json.dumps(doc, indent=2, ensure_ascii=option == "--json", allow_nan=False)
+    except (TypeError, ValueError, OverflowError, RecursionError) as e:
+        print(f"ooxml-integrity: {option}: cannot encode JSON report ({type(e).__name__})",
+              file=sys.stderr)
+        return None
+
+
+def _print_json(doc: object) -> bool:
+    text = _encode_json(doc, "--json")
+    if text is None:
+        return False
+    print(text)
+    return True
+
+
+def _write_json(text: str, path: str, option: str, inputs: list[Path]) -> bool:
     """Write a report file; a path that cannot be written is a usage error.
 
     Exit 1 means findings, so a crash there would read as a failing document.
@@ -347,8 +365,8 @@ def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
     try:
         check_report_spelling(path)
         check_report_destination(Path(path), inputs)
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(doc, fh, indent=2, ensure_ascii=False)
+        with open(path, "w", encoding="utf-8", errors="backslashreplace") as fh:
+            fh.write(text)
             fh.write("\n")
     except ValueError as e:
         print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
@@ -471,7 +489,8 @@ def main(argv: list[str] | None = None) -> int:
     # config in, and changing the config later would then look like regressions.
     if args.write_baseline:
         doc = make_baseline({str(p): f for p, f in raw.items()})
-        if not _write_json(doc, args.write_baseline, "--write-baseline", protected):
+        text = _encode_json(doc, "--write-baseline")
+        if text is None or not _write_json(text, args.write_baseline, "--write-baseline", protected):
             return EXIT_USAGE
         total = sum(doc["findings"].values())
         print(f"wrote {args.write_baseline}: {total} finding(s) from "
@@ -509,7 +528,7 @@ def main(argv: list[str] | None = None) -> int:
             "by_severity": summarize(visible),
             "by_code": Counter(f.code if f.code in RULE_METADATA else "other"
                                for f in visible),
-        }, sort_keys=True))
+        }, sort_keys=True, allow_nan=False))
         return EXIT_FINDINGS if failed else EXIT_OK
 
     # Validate all requested file outputs before writing any of them.
@@ -540,13 +559,7 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_USAGE
         report_targets.append((option, dest))
 
-    if args.sarif:
-        doc = build_sarif({str(p): f for p, f in results.items()},
-                          {str(p): d + matched.get(p, []) for p, d in hidden.items()})
-        if not _write_json(doc, args.sarif, "--sarif", protected):
-            return EXIT_USAGE
-
-    payload: dict | None = None
+    stdout_text = file_text = None
     if args.json or args.json_out:
         files = [
             json_file(
@@ -558,8 +571,23 @@ def main(argv: list[str] | None = None) -> int:
         ]
         payload = json_payload(files, threshold, policy, args.baseline,
                                introduced=args.introduced)
+        if args.json:
+            stdout_text = _encode_json(payload, "--json")
+            if stdout_text is None:
+                return EXIT_USAGE
+        if args.json_out:
+            file_text = _encode_json(payload, "--json-out")
+            if file_text is None:
+                return EXIT_USAGE
 
-    if args.json_out and payload is not None:
+    if args.sarif:
+        doc = build_sarif({str(p): f for p, f in results.items()},
+                          {str(p): d + matched.get(p, []) for p, d in hidden.items()})
+        text = _encode_json(doc, "--sarif")
+        if text is None or not _write_json(text, args.sarif, "--sarif", protected):
+            return EXIT_USAGE
+
+    if file_text is not None:
         if args.sarif:
             try:
                 same_as_sarif = os.path.samefile(args.sarif, args.json_out)
@@ -575,12 +603,11 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
                 return EXIT_USAGE
-        if not _write_json(payload, args.json_out, "--json-out", protected):
+        if not _write_json(file_text, args.json_out, "--json-out", protected):
             return EXIT_USAGE
 
-    if args.json and payload is not None:
-        json.dump(payload, sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+    if stdout_text is not None:
+        print(stdout_text)
     else:
         for i, (p, f) in enumerate(results.items()):
             if i:

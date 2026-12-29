@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [Quote dates and times](docs/configuration.md#changes-the-edit-was-asked-to-make)
+  in TOML `match` tables. Unquoted dates and times and non-finite numbers now
+  give a configuration error before the CLI writes any reports. The
+  [MCP server](docs/mcp.md#protocol) keeps the session open when it cannot
+  encode a reply as JSON.
 - A [damaged ZIP member](docs/archive-limits.md#member-read-errors) in a DOCX or
   PPTX now produces `PKG001` with the part name. Batch checks continue to the
   next file. An unreadable DOCX comparison source produces `FID000`, even

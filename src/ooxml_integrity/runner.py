@@ -404,7 +404,7 @@ class VerificationReport:
         }
 
     def to_json(self, indent: int = 2) -> str:
-        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=True)
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=True, allow_nan=False)
 
     def to_text(
         self,

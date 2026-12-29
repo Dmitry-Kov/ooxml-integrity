@@ -285,7 +285,14 @@ expectation usually names carry these:
 | `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (0.16.0) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
 | `FID019` (0.16.0) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
 
-Values compare as text. Each entry needs a `reason`.
+Values compare as text. In TOML, use strings, booleans or finite numbers
+in `match`. Quote dates and times exactly as they appear in the finding,
+for example `match = { date = "2026-08-14T16:20:00Z" }`. Parsing an unquoted
+timestamp can lose the original spelling of the time zone or fractional
+seconds. Unquoted dates and times, `nan` and infinities are configuration
+errors, even on optional expectations.
+
+Each entry needs a `reason`.
 `required = false` allows a finding without requiring it, for a change the
 checker may or may not report, such as `FID009` for a direct edit inside an
 insertion that holds another author's nested deletion. On the command line,
@@ -294,6 +301,9 @@ values there cannot contain commas. The JSON report lists matched findings under
 `expected` with the reason, SARIF marks them suppressed with it, and a baseline
 never records or absorbs `EXP001`. In Python, `expect(findings, expectations)`
 returns the kept findings, with any `EXP001`, and the expected ones.
+When constructing an `Expectation` directly in Python, you can also pass
+values such as `datetime.date` or `Decimal`. For a value that JSON cannot
+represent, `EXP001` records the same text that the checker compared.
 
 An expectation states which change is allowed, not what the result must look
 like: `FID007` for a header accepts any change to that header's text, or only a

@@ -30,6 +30,7 @@ Like the rest of the policy layer this never alters what `check()` and
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -83,6 +84,15 @@ class Expectation:
         return cls(code, match, reason=reason)
 
 
+def _reported_value(value: Any) -> Any:
+    """Python callers may match arbitrary objects by their text."""
+    try:
+        json.dumps(value, allow_nan=False)
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        return str(value)
+    return value
+
+
 def unmet(expectation: Expectation) -> Finding:
     """EXP001: a declared change that the edited file does not show."""
     because = f" ({expectation.reason})" if expectation.reason else ""
@@ -90,7 +100,8 @@ def unmet(expectation: Expectation) -> Finding:
         "EXP001", ERROR,
         f"expected finding did not occur: {expectation.describe()}{because} - the "
         "requested change was not made, or not the way it was declared",
-        extra={"expected": expectation.code, "match": dict(expectation.match),
+        extra={"expected": expectation.code,
+               "match": {k: _reported_value(v) for k, v in expectation.match.items()},
                "reason": expectation.reason},
     )
 

@@ -7,6 +7,15 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Quote dates and times in [expectations](configuration.md#changes-the-edit-was-asked-to-make).**
+In TOML `match` tables, use the exact text from the finding, for example
+`date = "2026-08-14T16:20:00Z"`. An unquoted date could match in some
+files and interrupt the JSON report in others. Unquoted dates and times
+and non-finite numbers now fail configuration loading, including for
+`required = false`. The CLI exits with code `2` before checking any files
+or starting the MCP server. Quoted values and finite numbers keep their
+existing comparison rules.
+
 **Check the source package if a comparison now reports `FID000`.** A failed
 [ZIP member read](archive-limits.md#member-read-errors) stops comparison
 even when the document text can still be read. Previously, a retry that

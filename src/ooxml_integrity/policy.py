@@ -40,8 +40,10 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import json
+import math
 import os
 from dataclasses import dataclass, field, replace
+from datetime import date, time
 from glob import escape as escape_glob
 from pathlib import Path
 from typing import Any, Iterable, cast
@@ -364,9 +366,20 @@ class Policy:
                     "so it is not accepted."
                 )
             match = entry.get("match", {})
-            if not isinstance(match, dict) or any(
-                    isinstance(v, (dict, list)) for v in match.values()):
+            if not isinstance(match, dict):
                 raise ConfigError(f"expect[{i}].match must be a table of single values")
+            for key, value in match.items():
+                field_name = f"expect[{i}].match.{key}"
+                # TOML discards the original spelling (e.g. Z vs +00:00).
+                # The same instant can be different text in a revision.
+                if isinstance(value, (date, time)):
+                    raise ConfigError(
+                        f"{field_name}: quote dates and times to match their exact text")
+                if isinstance(value, float) and not math.isfinite(value):
+                    raise ConfigError(f"{field_name} must be a finite number")
+                # MCP can also supply the JSON scalar null.
+                if value is not None and not isinstance(value, (str, int, float, bool)):
+                    raise ConfigError(f"{field_name}: match accepts only single values")
             expectations.append(Expectation(str(entry["code"]), match, reason=reason,
                                             path=str(entry.get("path", "**")),
                                             required=entry.get("required", True)))

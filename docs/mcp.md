@@ -100,6 +100,8 @@ Server options go after `mcp` in the client's arguments, for example
 Without `--config` the server looks for a config the way `check` does,
 upwards from its working directory: `.ooxml-integrity.toml`, or a
 `[tool.ooxml-integrity]` table in `pyproject.toml`.
+An invalid config stops `ooxml-integrity mcp` at startup with exit code
+`2` and a diagnostic on stderr.
 
 The server reads the config once, when it starts. The client starts it before
 the agent edits anything, so a config the agent writes or edits later, an
@@ -255,7 +257,8 @@ untracked changes that story (`FID007`). The agent declares such a change in
 }
 ```
 
-`code` and `reason` are required. `match` holds single values. With
+`code` and `reason` are required. `match` holds single values. Send dates and
+times as strings with the exact spelling from the finding. With
 `"required": false`, a change is allowed but optional. A matching edit moves
 to the report's `expected` list with its reason. A required expectation that
 matches nothing raises `EXP001`. Expectations in the config file apply as well.
@@ -272,6 +275,12 @@ and 2024-11-05. A client that asks for another version is offered 2025-11-25,
 and decides whether to continue, as the specification describes. JSON-RPC
 batches are not accepted. Anything a check prints goes to stderr, which
 clients keep as the server's log, so stdout carries only protocol messages.
+
+The server rejects bare `NaN`, `Infinity`, `-Infinity` and numbers that
+overflow to infinity with a parse error (`-32700`). If a tool report
+cannot be encoded as JSON, the tool returns `isError: true`. An encoding
+failure elsewhere in a reply gives a JSON-RPC internal error (`-32603`).
+The client can continue using the same session after any of these errors.
 
 ```
 -> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
