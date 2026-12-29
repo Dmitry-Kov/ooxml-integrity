@@ -7,6 +7,17 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Recheck slides that use placeholders or lists.** Inherited insets and
+wrapping, paragraph margins, first-line indents and percentage gaps can
+change line breaks and overflow verdicts. A stored font shrink from the
+layout or master can make a previous finding disappear. An inherited
+autofit request alone cannot downgrade an overflow or skip the check.
+The [PowerPoint measurements](../evidence/pptx-inherited-layout/README.md)
+include a case where a word near the line boundary wrapped differently.
+An unreadable inset, paragraph margin, indent, interval or shrink setting
+selected for measurement now gives `PKG002` with the part that supplied
+it. This prevents a malformed override from exposing a parent's value.
+
 **Review comments that changed selections.** A DOCX comparison that
 previously passed can now exit `1` with `FID020` when a comment moves to
 another preserved passage in the main text. Each moved comment has its

@@ -246,13 +246,15 @@ extension or main content type, coverage reports `package.read` and
 items are `unsupported`, with the reason for the refusal. An unreadable archive
 has only the `package.read` item, marked `skipped`.
 
-`pptx.autofit-grow-shape` is `skipped` when parsed, ungrouped text shapes request
-`spAutoFit`, with their number in `count`. Their overflow is **not checked**;
-the setting does not establish that the text fits or that a viewer will resize
+`pptx.autofit-grow-shape` is `skipped` when parsed, ungrouped text shapes
+explicitly request `spAutoFit` on the slide, with their number in `count`.
+Their overflow is **not checked**.
+The setting does not establish that the text fits or that a viewer will resize
 the box. This reason is reported even when font metrics are unavailable. With
 no such text shapes, the item is `not-present`, count zero; empty shapes do not
 require an overflow verdict. Groups and shapes without usable geometry retain
-their existing coverage limitations.
+their existing coverage limitations. A grow request only on the layout or
+master keeps the stored box in the [overflow check](../evidence/pptx-inherited-layout/README.md).
 
 `pptx.text-overflow.count` excludes grow-shape autofit, as well as vertical text
 and shapes without usable geometry. A deck containing only ordinary grow-shape

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- PPTX overflow checks now use [inherited insets, wrapping and stored font
+  shrink](evidence/pptx-inherited-layout/README.md), paragraph margins,
+  first-line indents and percentage gaps. A layout or master asking for
+  autofit alone still leaves the slide's text subject to overflow checks.
+  Unreadable [distances](evidence/pptx-inherited-layout/README.md#reading-distances)
+  selected for measurement give `PKG002`.
+- `SDT002` identifies the missing content element without predicting that
+  the field disappears. [Word for Mac](evidence/docx-content-controls/README.md)
+  kept the controls but changed which text some enclosed. Both content
+  control rules remain errors.
 - Comparing a DOCX with its source now flags a [moved review comment](evidence/docx-moved-comment-anchors/README.md)
   when both passages are still identifiable. Each move gives a `FID020`
   error, including moves in a chain or cycle. A reciprocal exchange still

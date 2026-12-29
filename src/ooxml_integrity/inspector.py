@@ -1243,9 +1243,8 @@ class Inspector:
                 self._add("SDT001", ERROR, f"content control {i}: no sdtPr",
                           f"sdt[{i}]")
             if sdt.find(_w("sdtContent")) is None:
-                self._add("SDT002", ERROR,
-                          f"content control {i}: no sdtContent - the field "
-                          "disappears", f"sdt[{i}]")
+                self._add("SDT002", ERROR, f"content control {i}: no sdtContent element",
+                          f"sdt[{i}]")
 
     def check_whitespace(self) -> None:
         """XML edge whitespace without effective preservation risks being lost."""

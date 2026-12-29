@@ -48,7 +48,7 @@ the [support matrix](support-matrix.md) records the exact scope of each rule.
 | `REV007` | ERROR (0.16.0). An inline `w:moveFrom` or `w:moveTo` lies outside a range of its kind, overlaps several or straddles a boundary. [Move checks and limits](../evidence/docx-revision-integrity/README.md#what-the-checker-reads). |
 | `REV008` | ERROR. A header or footer cannot be checked for revisions, for example because its relationship is external or the related XML has the wrong root. A missing target or malformed XML retains the package diagnostic. |
 | `TBL001-002` | `tblGrid` present; cells per row vs grid columns, accounting for `gridSpan` |
-| `SDT001-002` | content-control integrity |
+| `SDT001-002` | ERROR. A main-document content control is missing its `w:sdtPr` (`SDT001`) or `w:sdtContent` (`SDT002`) child. An empty child counts as present. [Word save observations](../evidence/docx-content-controls/README.md). |
 | `TXT001` | XML edge whitespace in main-document `w:t` without effective `xml:space="preserve"` |
 | `TXT002` | WARN: literal numeric punctuation/symbol spellings after XML decoding, suggesting double escaping; [scope and intent ambiguity](review-edit-warnings.md) |
 | `TXT003` | WARN (0.16.0). Leading or trailing XML whitespace in `w:delText` lacks effective `xml:space="preserve"`. Rejecting the change may join words. [Word examples and controls](../evidence/docx-revision-integrity/README.md). |
@@ -94,7 +94,7 @@ an invalid reference ID is reported as such even when the relationship is absent
 | `PPT002` | predicted text height exceeds the box by up to 5% — borderline overflow |
 | `PPT003` | line runs outside the usable width: wrap off, or a single overwide glyph |
 | `PPT004` | shape extends past the slide edge, or sits entirely outside it |
-| `PPT005` | shrink-to-fit requested but no `fontScale` stored — result depends on the renderer |
+| `PPT005` | WARN. The slide shape explicitly asks to shrink text without storing a smaller font scale. [Inherited requests alone](../evidence/pptx-inherited-layout/README.md) keep the ordinary overflow verdict. |
 | `PPT006` | two text-bearing shapes overlap |
 | `PPT007` | declared font unavailable; measurements for those shapes are estimates |
 | `INT001` | a check raised and did not complete: error; other checks still run, and coverage reports that check's surface as `skipped` |

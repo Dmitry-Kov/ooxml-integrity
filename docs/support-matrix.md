@@ -134,7 +134,7 @@ the rule with `[severity] PKG009 = "warn"` in the project configuration.
 | Comments | **Partial** | Checks range starts, range ends and comment references in `word/document.xml` and in the header, footer, footnote and endnote parts it relates, against its typed internal comments relationship, including renamed parts. An absent relationship leaves references undefined (`CMT004`); ambiguous/invalid relationships and unreadable/wrong-root targets produce `CMT006` and skipped comment coverage. An unlinked conventional `word/comments.xml` is never substituted for the related part. `CMT007` (0.10.0, ERROR) reports a comment id with a second range start, range end or reference in one story; a marker in a later branch of `mc:AlternateContent`, such as the copy of a text box Word writes for older readers, does not count, and a comment anchored once in each of two stories is not reported. `CMT008` flags multiple definitions of a referenced ID. `CMT009` flags missing or invalid decimal IDs. Unlinked comment parts, modern threads, replies, resolved state and people metadata are not validated semantically. |
 | Tracked changes | **Partial** | Checks the main document and related footnotes, endnotes, headers and footers. Decimal revision IDs are checked in the primary branch separately for each XML part (`REV001`, `REV004`). All branches receive the `w:t` and `w:delText` checks against the nearest insertion or deletion (`REV002`, `REV003`). [Scope and controls](../evidence/docx-story-revisions/README.md). Tracking intent and general author/date validation are outside the model. |
 | Tables | **Partial** | Checks that tables in `word/document.xml` have `tblGrid` and compares each row's effective cell span, including `w:gridBefore`/`w:gridAfter` columns and cells inside `w:sdt` or `w:customXml`, with the grid width. Merges, layout, widths, borders and rendered appearance are not otherwise validated. |
-| Content controls | **Partial** | Checks that `w:sdt` elements in `word/document.xml` contain `w:sdtPr` and `w:sdtContent`. Bindings, custom XML, field semantics and displayed values are not checked. |
+| Content controls | **Partial** | Checks for `w:sdtPr` and `w:sdtContent` children of each `w:sdt` in `word/document.xml`. [Word for Mac](../evidence/docx-content-controls/README.md) restored missing children and changed some table structures. Bindings, custom XML, field semantics and displayed values are not checked. |
 | Edge whitespace | **Partial** | Reports `w:t` nodes in `word/document.xml` with leading/trailing XML whitespace (space, tab, CR, LF) without effective `xml:space="preserve"`, including inheritance and nearer overrides. NBSP and other Unicode spacing characters alone are not XML whitespace. This is a preservation-risk heuristic, not proof of text loss in a particular renderer; general text normalisation is not checked. |
 | Images, charts and embedded objects | **Partial** | Package-wide relationship checks can detect a missing internally related part when it is referenced through a covered attribute. Image/chart content, dimensions, cropping, accessibility and rendering are not checked. |
 | Headers and footers | **Partial** | Includes XML, relationships, comment anchors and [revision checks](coverage.md#revision-checks-in-related-parts). An unresolved header or footer can give `REV008`. Styles, numbering, tables, general text checks and visual layout remain outside the main-story rules. |
@@ -360,15 +360,29 @@ It does not run the DOCX package inspector over a presentation.
 
 For [DrawingML percentages](../evidence/pptx-percentages/README.md), an
 integer counts thousandths of a percent. For example, `120500` and `120.5%`
-give the same line spacing. The model supports `a:lnSpc/a:spcPct` from 0%
-to 13200%. On `a:normAutofit`, it supports `fontScale` from 1% to 100% and
+give the same line spacing. The model supports `a:spcPct` from 0% to 13200%
+in `lnSpc`, `spcBef` and `spcAft`. On `a:normAutofit`, it supports
+`fontScale` from 1% to 100% and
 `lnSpcReduction` from 0% to 100%. The XML schema permits some values outside
 these ranges. An unsupported or malformed percentage encountered while
 reading a shape stops layout with `PKG002`, even if the text box is empty.
 
 The model also applies stored line-space reduction to fixed line heights
-in points. This can underestimate text height. Spacing before and after
-a paragraph is read only in points.
+in points. This can underestimate text height.
+
+[Paragraph spacing and margins](../evidence/pptx-inherited-layout/README.md)
+resolve independently through the paragraph and active list levels.
+An explicit zero cancels an inherited value. Gaps in points stay fixed.
+Percentage gaps use single spacing at the largest scaled size on the
+paragraph's first line for space before and last line for space after.
+Left and right margins constrain wrapping. A first-line indent affects
+only the first line. The model reserves space for hanging bullets without
+measuring the label.
+
+Insets accept integer EMU and measures with units. Paragraph margins and
+indents take integer EMU. A selected value outside the [supported
+distances](../evidence/pptx-inherited-layout/README.md#reading-distances)
+or a spacing element without a value stops layout with `PKG002`.
 
 ### Text and geometry
 
@@ -376,7 +390,7 @@ a paragraph is read only in points.
 | --- | --- | --- |
 | Slide size and main slide order | **Supported** | Reads `p:sldSz` (built-in defaults if absent) and follows `p:sldIdLst` relationships from `ppt/presentation.xml` in Transitional PresentationML. One-based finding positions include hidden slides and do not depend on part names or ZIP order; unlisted parts are excluded. Invalid listed references/roots fail closed with `PKG002`. [Three native PowerPoint observations and regression limits](pptx-slide-order.md). Custom-show playback, footer numbering and relocated/Strict presentation roots are not supported. |
 | Plain text shapes | **Supported** | Reads ungrouped slide-level `p:sp` geometry, text-body insets, wrapping, vertical anchor, paragraphs, ordinary `a:r` runs and hard `a:br` breaks. Since 0.8.3 the anchor decides whether blank rows above the first line of text and below the last count ([empty lines](pptx-empty-lines.md)); through 0.8.2 it was retained but did not change the fit calculation. |
-| Placeholder inheritance | **Partial** | Uses the slide shape's own geometry when present. Geometry, anchor and paragraph style share the same parent selection. The slide matches a layout slot by numeric `idx` (default 0), with type breaking ties. The layout matches a master slot by type, including title and body variants. Unresolved layout slots cannot supply inherited geometry. A missing printable glyph reduces text-overflow confidence even when the font family matches exactly. |
+| Placeholder inheritance | **Partial** | The slide matches a layout slot by numeric `idx` (default 0), with type breaking ties. The layout matches a master slot by type, including title and body variants. A unique layout match allows inheritance of geometry, anchor, individual insets, wrapping and stored shrink. Explicit slide values win. Text direction and rotation still read only the slide. A missing printable glyph reduces text-overflow confidence even when the font family matches exactly. |
 | Effective font size, family, bold and italic | **Partial** | Resolves these four properties independently through run and paragraph defaults, active-level list styles, placeholder styles, master text styles and presentation defaults. Explicit false overrides inherited bold/italic. [Candidate-chain scope and font-selection regressions](pptx-run-properties.md). Shape-style `a:fontRef` selection is not implemented. East Asian and complex-script theme aliases still select the corresponding Latin major/minor family; script-specific supplemental faces and shaping are not resolved. |
 | Owning-master Latin theme faces | **Supported, bounded** | Major/minor Latin families follow each slide's typed internal layout → master → theme relationships; literal fonts retain precedence. Unrelated themes and ZIP order do not affect selection. Invalid required dependencies or missing requested faces fail closed with `PKG002` and skipped coverage. Slide/layout font-scheme overrides are explicitly rejected, not modelled; color/effect appearance is not checked. [Eight native PowerPoint observations, inheritance tests and scope](pptx-master-themes.md). |
 | Word wrapping and hard breaks | **Partial** | Uses greedy word wrapping, explicit hard breaks and emergency character wrapping of overlong basic Latin letters/digits. Run boundaries do not create word boundaries. Resolves `latinLnBrk` through paragraph and available list-style defaults; when enabled it can use the remaining line width. Insets, resolved paragraph indent, per-run sizes and stored scale participate. [Twelve PowerPoint for Mac observations](pptx-long-tokens.md) document this behaviour. Character boundaries within 5% reduce confidence. Other scripts, punctuation-aware breaking, fields (`a:fld`), hyphenation and tabs remain unmodelled; overwide unsupported tokens are reported as estimates. |
@@ -404,8 +418,8 @@ a paragraph is read only in points.
 | No usable fonts | **Supported** | Emits `PPT000` instead of reporting a clean text-layout result. Geometry checks can still run. Since 0.8.4, when only some of a shape's text runs have no metrics, `PPT000` names their fonts and the fit of the rest is still checked; through 0.8.3 that text was left out without a finding. |
 | Embedded fonts | **Not checked** | Fonts embedded in a presentation are not loaded from the package by the layout model. |
 | Kerning and shaping | **Partial** | Legacy `kern` pairs are applied. GPOS kerning, GSUB substitution, ligature shaping, bidirectional layout and complex-script shaping are not implemented. |
-| Stored `normAutofit` result | **Partial** | Applies stored `fontScale` and `lnSpcReduction`. If shrink-to-fit is requested but no scale is stored, `PPT005` reports renderer dependence. |
-| `spAutoFit` grow-shape behaviour | **Not checked** | Shapes requesting grow-to-fit are skipped by the overflow finding logic. Coverage reports parsed text shapes separately as `pptx.autofit-grow-shape: skipped` and excludes them from the `pptx.text-overflow` count, even without font metrics. Stored rectangles still receive supported geometry checks. Current PowerPoint-for-Mac evidence shows that the box was not recomputed merely by opening the file, so no clean verdict should be inferred for this mode. |
+| Stored `normAutofit` result | **Partial** | The closest autofit choice replaces the entire parent choice. A slide-local request uses its stored settings and can give `PPT005` when no smaller scale is stored. An inherited choice applies `fontScale` and `lnSpcReduction` together only if the scale is below 100%. Ignoring inherited line-space reduction alone can overestimate height. |
+| `spAutoFit` grow-shape behaviour | **Not checked** | A slide-local request skips the overflow verdict. [Coverage](coverage.md) counts these text shapes separately under `pptx.autofit-grow-shape`. Stored rectangles still receive supported geometry checks. A request only on the layout or master leaves ordinary overflow checks active. |
 
 ### Presentation integrity and fidelity
 
