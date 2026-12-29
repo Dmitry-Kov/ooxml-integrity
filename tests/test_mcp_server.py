@@ -133,11 +133,11 @@ def test_end_of_input_ends_the_server():
 
 
 def test_text_a_check_prints_goes_to_stderr(monkeypatch, capsys):
-    def noisy(path, source, limits):
+    def noisy(path, *, limits):
         print("stray output from a check")
         return []
 
-    monkeypatch.setattr(runner, "run_checks", noisy)
+    monkeypatch.setattr(runner, "check", noisy)
     out = io.BytesIO()
     lines = [init(), call("check", {"path": str(ROOT / BASE)})]
     serve(io.BytesIO(b"".join(json.dumps(m).encode() + b"\n" for m in lines)),

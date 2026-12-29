@@ -56,7 +56,8 @@ from .revision_text import (
 from .replacements import Replacement, assess as assess_replacements, replacements as replacement_inventory
 from .paragraphs import ParagraphText, assess as assess_paragraphs, paragraph_views
 from .revision_growth import (
-    PendingInsertions, inventory as pending_inventory, assess as assess_insertion_growth,
+    GrowthComparison, PendingInsertions, inventory as pending_inventory,
+    assess as assess_insertion_growth,
 )
 from .references import References, assess as assess_references
 from .runtext import TAGS as _TEXT_TAGS, is_character, shown
@@ -1717,6 +1718,24 @@ def _construct_changes(source: _BodyCounts, edited: _BodyCounts) -> list[Finding
     return out
 
 
+class _RevisionCounts(NamedTuple):
+    source_count: int
+    compared: int
+    skipped: tuple[str, ...]
+
+    @classmethod
+    def from_result(cls, result: TextComparison | GrowthComparison | NoteRevisionComparison
+                    ) -> _RevisionCounts:
+        return cls(result.source_count, result.compared, tuple(result.skipped))
+
+
+class _RevisionCoverage(NamedTuple):
+    """Only the totals and reasons survive the comparison, never the snapshots."""
+    text: _RevisionCounts
+    growth: _RevisionCounts
+    notes: _RevisionCounts
+
+
 def compare(source: PackageSource | LoadedPackage,
             edited: PackageSource | LoadedPackage, *,
             limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> list[Finding]:
@@ -1728,6 +1747,11 @@ def compare(source: PackageSource | LoadedPackage,
     only the list markers cannot be read, the result has that finding, with
     `extra["surface"]`, beside those of the rest of the comparison.
     """
+    return _compare(source, edited, limits)[0]
+
+
+def _compare(source: PackageSource | LoadedPackage, edited: PackageSource | LoadedPackage,
+             limits: ArchiveLimits) -> tuple[list[Finding], _RevisionCoverage]:
     source_snapshot = _snapshot(source, limits)
     edited_snapshot = _snapshot(edited, limits)
     out = _construct_changes(source_snapshot.primary, edited_snapshot.primary)
@@ -1740,12 +1764,12 @@ def compare(source: PackageSource | LoadedPackage,
     out.extend(comment_anchors.assess(source_snapshot.anchors, edited_snapshot.anchors,
                                      edited_snapshot.main))
 
-    note_findings = assess_note_revisions(
+    notes = assess_note_revisions(
         source_snapshot.note_revisions, edited_snapshot.note_revisions,
-    ).findings
+    )
     # Do not duplicate an existing FID010 on the same note group and kind.
     note_losses = {(f.part, f.extra["body"], f.extra["tag"], f.extra.get("branch") == "fallback")
-                   for f in note_findings}
+                   for f in notes.findings}
     for part, tag, code, label in BODY_PARTS:
         # A source item whose current text is empty has nothing to lose here.
         src_bodies = [item for item in source_snapshot.bodies[part] if item[0]]
@@ -1829,22 +1853,28 @@ def compare(source: PackageSource | LoadedPackage,
         source_snapshot.references, edited_snapshot.references,
     ))
     out.extend(list_markers.assess(source_snapshot.markers, edited_snapshot.markers))
-    out.extend(assess_revision_text_views(
+    text = assess_revision_text_views(
         source_snapshot.inline_revision_text, edited_snapshot.inline_revision_text,
         part=source_snapshot.main,
-    ).findings)
+    )
+    out.extend(text.findings)
     # A narrow growth witness, not proof of which editor performed the change.
-    out.extend(assess_insertion_growth(
+    growth = assess_insertion_growth(
         source_snapshot.pending_insertions,
         edited_snapshot.pending_insertions,
         part=source_snapshot.main,
-    ).findings)
-    out.extend(note_findings)
+    )
+    out.extend(growth.findings)
+    out.extend(notes.findings)
 
     out.extend(_text_loss(source_snapshot.primary, edited_snapshot.primary))
     out.extend(_fallback_warning(f)
                for f in _text_loss(source_snapshot.fallback, edited_snapshot.fallback))
-    return out
+    return out, _RevisionCoverage(
+        _RevisionCounts.from_result(text),
+        _RevisionCounts.from_result(growth),
+        _RevisionCounts.from_result(notes),
+    )
 
 
 def _text_loss(source: _BodyCounts, edited: _BodyCounts) -> list[Finding]:

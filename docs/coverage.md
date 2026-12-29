@@ -22,6 +22,11 @@ The human output prints one count per status and expands only
 confidence gap exists, a file with no findings is described as `no findings in
 checked surfaces`, not simply `clean`.
 
+The CLI and `verify()` use the same DOCX revision comparisons for findings and
+coverage. For PPTX they reuse the slide model and text layout confidence from
+the overflow check. Each file in a batch has its own results. Calling
+`coverage_for()` separately runs an independent inventory.
+
 The five statuses are:
 
 | status | meaning |

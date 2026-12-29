@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- [Coverage](docs/coverage.md#per-file-coverage) now reuses DOCX revision
+  comparisons and PPTX layout results from the same check. If the overflow
+  check fails, coverage reports it as skipped without retrying layout.
 - PPTX overflow checks now use [inherited insets, wrapping and stored font
   shrink](evidence/pptx-inherited-layout/README.md), paragraph margins,
   first-line indents and percentage gaps. A layout or master asking for

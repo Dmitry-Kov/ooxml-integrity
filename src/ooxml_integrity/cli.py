@@ -27,7 +27,7 @@ from pathlib import Path
 
 from . import __version__
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits
-from .coverage import CoverageReport, coverage_for_checks
+from .coverage import CoverageReport
 from .doctor import build_report as build_doctor_report
 from .expect import Expectation
 from .finding import Finding, Severity, summarize
@@ -50,6 +50,7 @@ from .runner import (
     json_file,
     json_payload,
     run_checks,
+    run_checks_with_coverage,
 )
 from .sarif import RULE_METADATA, build as build_sarif
 
@@ -479,10 +480,10 @@ def main(argv: list[str] | None = None) -> int:
     coverage: dict[Path, CoverageReport] = {}
     for path in paths:
         target = open_for_checks(path, policy.archive)
-        findings = run_checks(target, source_pkg, policy.archive)
-        raw[path] = findings
         if coverage_requested:
-            coverage[path] = coverage_for_checks(target, findings, source_pkg, policy.archive)
+            raw[path], coverage[path] = run_checks_with_coverage(target, source_pkg, policy.archive)
+        else:
+            raw[path] = run_checks(target, source_pkg, policy.archive)
 
     # --write-baseline records what the checks actually saw, before any policy:
     # a baseline built from already-filtered findings would silently bake the

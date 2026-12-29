@@ -18,6 +18,8 @@ reported as borderline rather than as overflow, and the caller is told why.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageIssue, PackageSource
 from .finding import ERROR, INFO, WARN, Finding, Severity, check_failed
 from .fonts import EMU_PER_POINT, measurement_available
@@ -83,7 +85,12 @@ def check_measurable(deck: Deck) -> list[Finding]:
 
 def check_text_overflow(deck: Deck) -> list[Finding]:
     """Does each shape's text fit the box it was given?"""
+    return _text_overflow(deck)[0]
+
+
+def _text_overflow(deck: Deck) -> tuple[list[Finding], int]:
     out: list[Finding] = []
+    approximate = 0
     # If measurement is unavailable machine-wide, check_measurable already said
     # so once. Repeating it per shape buries the geometry findings under noise.
     machine_wide, _ = measurement_available()
@@ -91,6 +98,9 @@ def check_text_overflow(deck: Deck) -> list[Finding]:
         result = layout_shape(shape)
         if result is None:
             continue
+        # Only shapes eligible for an overflow verdict affect its confidence.
+        if shape.autofit != "spAutoFit" and not result.confident:
+            approximate += 1
         if not result.measured:
             if machine_wide:
                 # fonts work in general, so this shape specifically failed -
@@ -181,7 +191,7 @@ def check_text_overflow(deck: Deck) -> list[Finding]:
                     msg += "; estimated wrapping/width - verify the actual result in PowerPoint"
                 out.append(_shape_finding(
                     shape, "PPT003", ERROR if confident else WARN, msg))
-    return out
+    return out, approximate
 
 
 def check_offcanvas(deck: Deck) -> list[Finding]:
@@ -281,6 +291,14 @@ CHECKS = (check_measurable, check_text_overflow, check_offcanvas,
           check_overlap, check_font_availability)
 
 
+@dataclass(frozen=True)
+class _DeckCheck:
+    """The model or its read failure, valid only for this file's inventory."""
+    deck: Deck | None
+    approximate: int | None = None
+    read_error: str = ""
+
+
 def check_pptx(path: PackageSource | LoadedPackage, *,
                limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> list[Finding]:
     """Inspect one .pptx: its package, then its layout. Returns every finding."""
@@ -289,17 +307,28 @@ def check_pptx(path: PackageSource | LoadedPackage, *,
         return [pkg.finding]
     if check_route(pkg) == "macro-deck":
         return refuse_macro_deck(pkg)
+    return _check_deck(pkg, limits)[0]
+
+
+def _check_deck(pkg: LoadedPackage, limits: ArchiveLimits) -> tuple[list[Finding], _DeckCheck]:
     out = PresentationInspector(pkg, limits).run()
     try:
         deck = read_deck(pkg, limits=limits)
     except PackageIssue as e:
-        return out + [Finding(e.code, ERROR, str(e), part=e.part)]
+        out.append(Finding(e.code, ERROR, str(e), part=e.part))
+        return out, _DeckCheck(None, read_error=str(e))
     except Exception as e:
-        return out + [Finding("PKG002", ERROR, f"could not read as a .pptx package: {e}")]
+        out.append(Finding("PKG002", ERROR, f"could not read as a .pptx package: {e}"))
+        return out, _DeckCheck(None, read_error=str(e))
 
+    approximate = None
     for fn in CHECKS:
         try:
-            out.extend(fn(deck))
+            if fn is check_text_overflow:
+                findings, approximate = _text_overflow(deck)
+                out.extend(findings)
+            else:
+                out.extend(fn(deck))
         except Exception as e:
             out.append(check_failed(fn.__name__, e))
-    return out
+    return out, _DeckCheck(deck, approximate)

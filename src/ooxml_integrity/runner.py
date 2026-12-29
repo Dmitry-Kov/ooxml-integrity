@@ -17,13 +17,13 @@ from . import __version__
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageSource
 from .coverage import CoverageReport, CoverageStatus, coverage_for_checks
 from .expect import Expectation, expect as apply_expectations
-from .fidelity import compare
+from .fidelity import _RevisionCoverage, _compare
 from .finding import Finding, Severity, summarize, worst
 from .inspector import ReadFailure, check, open_for_checks
 from .introduced import REASON as INHERITED, source_findings, split as split_inherited
 from .package import LoadedPackage, _default_label, check_route
 from .policy import BASELINE_REASON, Policy, _match, apply_baseline
-from .pptx_checks import check_pptx
+from .pptx_checks import _DeckCheck, _check_deck
 from .sarif import build as build_sarif
 
 SCHEMA_VERSION = 1
@@ -68,40 +68,58 @@ def run_checks(
     limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
 ) -> list[Finding]:
     """Run checks on raw inputs or their first read results, including failures."""
+    return _run_checks(target, source, limits)[0]
+
+
+def run_checks_with_coverage(
+    target: LoadedPackage | ReadFailure, source: LoadedPackage | ReadFailure | None,
+    limits: ArchiveLimits,
+) -> tuple[list[Finding], CoverageReport]:
+    """Consume the check results before policy filtering or the next batch file."""
+    findings, results = _run_checks(target, source, limits)
+    return findings, coverage_for_checks(target, findings, source, limits, results=results)
+
+
+def _run_checks(
+    target: PackageSource | LoadedPackage | ReadFailure,
+    source: PackageSource | LoadedPackage | ReadFailure | None,
+    limits: ArchiveLimits,
+) -> tuple[list[Finding], _RevisionCoverage | _DeckCheck | None]:
     if not isinstance(target, (LoadedPackage, ReadFailure)):
         target = open_for_checks(target, limits)
     if isinstance(target, ReadFailure):
         findings = [target.finding]
         if source is not None and target.path is not None and check_route(target.path) == "deck":
             findings.append(_deck_comparison_refusal(target))
-        return findings
+        return findings, None
     route = check_route(target)
     if route == "deck":
-        findings = check_pptx(target, limits=limits)
+        findings, deck = _check_deck(target, limits)
         if source is not None:
             findings.append(_deck_comparison_refusal(target))
-        return findings
+        return findings, deck
 
     findings = check(target, limits=limits)
     if source is None:
-        return findings
+        return findings, None
     if route == "macro-deck":
-        return findings + [_macro_comparison_refusal("edited file")]
+        return findings + [_macro_comparison_refusal("edited file")], None
     if not isinstance(source, (LoadedPackage, ReadFailure)):
         source = open_for_checks(source, limits)
     if isinstance(source, ReadFailure):
         reason = source.finding.message
     else:
         if check_route(source) == "macro-deck":
-            return findings + [_macro_comparison_refusal("source file")]
+            return findings + [_macro_comparison_refusal("source file")], None
         try:
-            return findings + compare(source, target, limits=limits)
+            changes, revisions = _compare(source, target, limits)
+            return findings + changes, revisions
         except Exception as e:
             reason = str(e)
     return findings + [Finding(
         "FID000", Severity.ERROR,
         f"comparison was NOT performed against {source.label}: {reason}",
-    )]
+    )], None
 
 
 def apply_policy(
@@ -516,11 +534,11 @@ def verify(
         open_for_checks(against, active_limits, label=display_source)
         if against is not None else None
     )
-    raw_findings = run_checks(target_pkg, source_pkg, active_limits)
-    cov_report = (
-        coverage_for_checks(target_pkg, raw_findings, source_pkg, active_limits)
-        if coverage else None
-    )
+    if coverage:
+        raw_findings, cov_report = run_checks_with_coverage(target_pkg, source_pkg, active_limits)
+    else:
+        raw_findings = run_checks(target_pkg, source_pkg, active_limits)
+        cov_report = None
     inherited_from = (
         source_findings(source_pkg, limits=active_limits)
         if introduced and isinstance(source_pkg, LoadedPackage) else None

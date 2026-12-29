@@ -44,10 +44,12 @@ from .inspector import ReadFailure, numbering_references
 from .literal_entities import surfaces as entity_surfaces
 from .revision_integrity import REVISION_TAGS, RevisionStories, move_nodes, revision_stories
 from .fidelity import (
+    NoteRevisionComparison, _RevisionCounts, _RevisionCoverage,
     assess_note_revisions, assess_revision_text_views, note_parts_for_comparison,
     note_revision_inventory, revision_text_views, story_reference_count,
 )
 from .fonts import resolve_face
+from .pptx_checks import _DeckCheck
 from .pptx_layout import Deck, layout_shape, read_deck
 from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
@@ -205,6 +207,12 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         pkg = LoadedPackage.open(path, limits=limits)
     except Exception as e:
         return _unreadable(str(e))
+    return _docx_coverage(pkg, findings, source, limits)
+
+
+def _docx_coverage(pkg: LoadedPackage, findings: list[Finding],
+                   source: PackageSource | LoadedPackage | None, limits: ArchiveLimits,
+                   comparison: _RevisionCoverage | None = None) -> CoverageReport:
     if check_route(pkg) == "macro-deck":
         return _macro_deck_coverage(pkg, findings)
     names = pkg.names
@@ -601,7 +609,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         try:
             if doc_split_error is not None:
                 raise doc_split_error
-            text_result = assess_revision_text_views(
+            text_result = comparison.text if comparison is not None else assess_revision_text_views(
                 revision_text_views(source_primary, source_fallback),
                 revision_text_views(edited_primary, edited_fallback),
             )
@@ -630,7 +638,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         try:
             if doc_split_error is not None:
                 raise doc_split_error
-            growth = assess_insertion_growth(
+            growth = comparison.growth if comparison is not None else assess_insertion_growth(
                 pending_inventory(source_primary), pending_inventory(edited_primary),
             )
             if not growth.source_count:
@@ -661,28 +669,32 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                 raise ValueError('source package unavailable for note revision coverage')
             if doc_split_error is not None:
                 raise doc_split_error
-            src_main = (
-                source_pkg.main
-                if source_pkg is not None
-                else main_part(source_parts, names=source_names)
-            )
-            src_footnotes, src_endnotes = note_parts_for_comparison(
-                source_parts, source_primary, names=source_names, main=src_main,
-            )
-            ed_footnotes, ed_endnotes = note_parts_for_comparison(
-                parts, edited_primary, names=name_set, main=main,
-            )
-            note_result = assess_note_revisions(
-                note_revision_inventory(
-                    source_parts,
-                    trees=source_pkg.trees if source_pkg is not None else None,
-                    footnotes=src_footnotes,
-                    endnotes=src_endnotes,
-                ),
-                note_revision_inventory(
-                    parts, trees=trees, footnotes=ed_footnotes, endnotes=ed_endnotes,
-                ),
-            )
+            note_result: _RevisionCounts | NoteRevisionComparison
+            if comparison is not None:
+                note_result = comparison.notes
+            else:
+                src_main = (
+                    source_pkg.main
+                    if source_pkg is not None
+                    else main_part(source_parts, names=source_names)
+                )
+                src_footnotes, src_endnotes = note_parts_for_comparison(
+                    source_parts, source_primary, names=source_names, main=src_main,
+                )
+                ed_footnotes, ed_endnotes = note_parts_for_comparison(
+                    parts, edited_primary, names=name_set, main=main,
+                )
+                note_result = assess_note_revisions(
+                    note_revision_inventory(
+                        source_parts,
+                        trees=source_pkg.trees if source_pkg is not None else None,
+                        footnotes=src_footnotes,
+                        endnotes=src_endnotes,
+                    ),
+                    note_revision_inventory(
+                        parts, trees=trees, footnotes=ed_footnotes, endnotes=ed_endnotes,
+                    ),
+                )
             if not note_result.source_count:
                 note_status = CoverageStatus.NOT_PRESENT
                 note_reason = 'no source note insertion/deletion presence to compare'
@@ -902,7 +914,11 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         deck = read_deck(pkg, limits=limits)
     except Exception as e:
         return _unreadable(str(e))
+    return _deck_coverage(deck, findings, source is not None)
 
+
+def _deck_coverage(deck: Deck, findings: list[Finding], source_requested: bool,
+                   approximate: int | None = None) -> CoverageReport:
     features = deck.features
     items = _pptx_package_items(features.get("entries", 0))
 
@@ -949,12 +965,16 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             if font_item.status in (CoverageStatus.CHECKED, CoverageStatus.ESTIMATED)
             else font_item.reason
         )
-        if overflow_status is CoverageStatus.CHECKED:
+        # _report marks the failed check skipped. Never retry a partial layout.
+        if overflow_status is CoverageStatus.CHECKED and not any(
+            f.code == "INT001" and f.extra.get("check") == "check_text_overflow" for f in findings
+        ):
             try:
-                approximate = sum(
-                    1 for shape in eligible_text
-                    if (result := layout_shape(shape)) is not None and not result.confident
-                )
+                if approximate is None:
+                    approximate = sum(
+                        1 for shape in eligible_text
+                        if (result := layout_shape(shape)) is not None and not result.confident
+                    )
             except Exception:
                 overflow_status = CoverageStatus.SKIPPED
                 overflow_reason = "text layout confidence could not be evaluated"
@@ -1018,7 +1038,7 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                  "text objects defined only on masters or layouts"),
     ))
 
-    requested = source is not None or any(f.code == "FID000" for f in findings)
+    requested = source_requested or any(f.code == "FID000" for f in findings)
     items.append(_item(
         "pptx.fidelity.source",
         CoverageStatus.UNSUPPORTED if requested else CoverageStatus.SKIPPED,
@@ -1031,12 +1051,19 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
 def coverage_for_checks(
     target: LoadedPackage | ReadFailure, findings: list[Finding],
     source: LoadedPackage | ReadFailure | None, limits: ArchiveLimits,
+    *, results: _RevisionCoverage | _DeckCheck | None = None,
 ) -> CoverageReport:
     """Inventory only packages that the checks could read."""
     if isinstance(target, ReadFailure):
         return _unreadable(target.finding.message)
-    return coverage_for(target, findings, limits=limits,
-                        source=source if isinstance(source, LoadedPackage) else None)
+    source_pkg = source if isinstance(source, LoadedPackage) else None
+    if isinstance(results, _DeckCheck):
+        if results.deck is None:
+            return _unreadable(results.read_error)
+        return _deck_coverage(results.deck, findings, source_pkg is not None, results.approximate)
+    if results is not None:
+        return _docx_coverage(target, findings, source_pkg, limits, results)
+    return coverage_for(target, findings, limits=limits, source=source_pkg)
 
 
 def coverage_for(path: PackageSource | LoadedPackage, findings: list[Finding], *,
