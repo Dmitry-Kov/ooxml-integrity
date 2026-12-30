@@ -3,9 +3,9 @@
 This policy describes the public interfaces of the research-alpha `0.x`
 releases. A compatible report format does not promise identical findings:
 correcting a missed defect can make an existing CI job fail. Check the
-[0.16.0 release notes](releases/0.16.0.md) before changing a version pin.
+[0.17.0 release notes](releases/0.17.0.md) before changing a version pin.
 
-## Unreleased: after 0.16.0
+## Upgrading from 0.16.0 to 0.17.0
 
 **Pass raised archive limits again when reusing a package.** Python checks
 now apply the same [archive limits](archive-limits.md#reusing-a-loaded-package)
@@ -777,13 +777,13 @@ failed its re-check and nothing was written. See [fix](fix.md#exit-codes).
 
 These versions identify different things:
 
-| Output | Version in 0.16.0 | Meaning |
+| Output | Version in 0.17.0 | Meaning |
 | --- | --- | --- |
-| `check --json` / `--json-out` | Top-level `version: "0.16.0"` | Installed checker package version and multi-file `files[]` envelope. There is no separate top-level JSON schema version. |
+| `check --json` / `--json-out` | Top-level `version: "0.17.0"` | Installed checker package version and multi-file `files[]` envelope. There is no separate top-level JSON schema version. |
 | [`check --summary-only`](ci-summary.md) | No version field | Aggregate counts and verdict. Record the package version separately. |
 | `verify().to_dict()` (0.12.0) | `schema: "ooxml-integrity.verification-report.v1"`, `schema_version: 1` | Provisional single-document Python API report (may change before 1.0); distinct from `check --json`. |
 | Per-file coverage | `schema_version: 1` | Coverage shape, statuses and identifier meanings. |
-| `doctor --json` | `schema_version: 1` and `version: "0.16.0"` | Capability schema and checker package, respectively. |
+| `doctor --json` | `schema_version: 1` and `version: "0.17.0"` | Capability schema and checker package, respectively. |
 | Baseline file | `version: 4` | Counted finding identities. [Migration from v1–v3](configuration.md#migrate-to-baseline-v4). |
 | SARIF | `version: "2.1.0"` | SARIF format; `runs[].tool.driver.version` identifies the checker. |
 

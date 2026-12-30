@@ -1,0 +1,37 @@
+{
+ "captures": {
+  "completed_control": {
+   "attempts": 60,
+   "default_error": 6,
+   "default_warn": 14,
+   "distinct_outputs": 30,
+   "planned_error": 0,
+   "planned_warn": 0
+  },
+  "completed_preserved_external": {
+   "attempts": 477,
+   "default_error": 56,
+   "default_warn": 116,
+   "distinct_outputs": 296,
+   "planned_error": 12,
+   "planned_warn": 12
+  },
+  "damaged": {
+   "attempts": 69,
+   "default_error": 57,
+   "default_warn": 61,
+   "distinct_outputs": 39,
+   "planned_error": 67,
+   "planned_warn": 69
+  },
+  "incomplete_preserved": {
+   "attempts": 30,
+   "default_error": 4,
+   "default_warn": 8,
+   "distinct_outputs": 13,
+   "planned_error": 22,
+   "planned_warn": 26
+  }
+ },
+ "checker": "0.17.0"
+}

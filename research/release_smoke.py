@@ -1,7 +1,7 @@
 """Exercise the installed distribution, not an editable checkout.
 
 Run with a fresh wheel/sdist installation's Python from this source checkout:
-    python research/release_smoke.py --version 0.16.0
+    python research/release_smoke.py --version 0.17.0
 These CLI checks run without Office, network access or font files.
 """
 from __future__ import annotations
@@ -734,9 +734,19 @@ def main():
         usage = cli("check", repeated, "--no-config", "--introduced", code=2)
         assert "--against" in usage.stderr
         # The same from Python and from the MCP compare tool.
-        from ooxml_integrity import check, compare, introduced
+        from ooxml_integrity import ArchiveLimits, LoadedPackage, check, check_many, compare, introduced
         new, inherited = introduced(check(repeated) + compare(repeated, repeated), repeated)
         assert new == [] and [(f.code, why) for f, why in inherited] == [("CMT007", because)]
+
+        # 0.17.0 keeps both results when a good in-memory input follows a bad one.
+        loaded = LoadedPackage.open(source.read_bytes())
+        batch = check_many([repeated.read_bytes(), loaded])
+        assert list(batch) == ["<bytes> #1", "<bytes> #2"]
+        assert [f.code for f in batch["<bytes> #1"]] == ["CMT007"]
+        assert not batch["<bytes> #2"]
+        limit = ArchiveLimits(max_archive_bytes=source.stat().st_size - 1)
+        assert [f.code for f in check(loaded, limits=limit)] == ["PKG007"]
+
         session = "\n".join([
             rpc(0, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                   "clientInfo": {"name": "release-smoke", "version": args.version}}),
@@ -1267,7 +1277,8 @@ def main():
           "and macro content in bytes and .pptx paths, unsupported layout, FID000 on macro "
           "comparison, matching .pptx, .potx and .ppsx findings, 0.14.2 anonymize refusing "
           "bindings outside the store root without disclosing node text, REV004 on an "
-          "invalid revision ID and rejection of misspelled ignore scopes passed")
+          "invalid revision ID, rejection of misspelled ignore scopes, "
+          "0.17.0 repeated batch labels and limits on reused packages passed")
 
 
 if __name__ == "__main__":
