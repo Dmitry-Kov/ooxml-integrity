@@ -1,0 +1,140 @@
+{
+  "version": "0.17.0",
+  "verified_utc": "2026-12-30T08:50:47Z",
+  "tag": "v0.17.0",
+  "tag_object": "8b1b40f4f6d3e5b526f17b523f47bd0de3714895",
+  "tag_commit": "b2d25bd3d3c5873dbfa22a02231095c13aa6c0ae",
+  "source_ci": {
+    "id": 52699839496,
+    "event": "push",
+    "conclusion": "success",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/52699839496"
+  },
+  "release_run": {
+    "id": 52702460464,
+    "name": "Release",
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/52702460464",
+    "commit": "b2d25bd3d3c5873dbfa22a02231095c13aa6c0ae",
+    "ref": "v0.17.0",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 163104920639,
+        "name": "Verify release prerequisites",
+        "conclusion": "success"
+      },
+      {
+        "id": 163105024518,
+        "name": "Verify the published Action ref",
+        "conclusion": "success"
+      },
+      {
+        "id": 163105024675,
+        "name": "build / Wheel, sdist and Pyodide",
+        "conclusion": "success"
+      },
+      {
+        "id": 163106748303,
+        "name": "Publish to PyPI",
+        "conclusion": "success"
+      },
+      {
+        "id": 163106988480,
+        "name": "Create GitHub Release",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "github_release": {
+    "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.17.0",
+    "published_at": "2026-12-30T07:27:36Z",
+    "assets": [
+      {
+        "name": "ooxml_integrity-0.17.0-py3-none-any.whl",
+        "bytes": 302179,
+        "sha256": "90c61b3abfc6da39c39ff0841316e1823a8fd97f0776e850fc1996b3e1504c0d",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.17.0/ooxml_integrity-0.17.0-py3-none-any.whl"
+      },
+      {
+        "name": "ooxml_integrity-0.17.0.tar.gz",
+        "bytes": 2254948,
+        "sha256": "e4665559abbe4a1a8bc4a4f66ff78e245107803c4274b5674d2d902ea32cce1b",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.17.0/ooxml_integrity-0.17.0.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 212,
+        "sha256": "4a37b48378d316a21425c49ff10213909e957633a087af4ecbb1f941e049a661",
+        "url": "https://github.com/Dmitry-Kov/ooxml-integrity/releases/download/v0.17.0/SHA256SUMS"
+      }
+    ]
+  },
+  "pypi": {
+    "url": "https://pypi.org/project/ooxml-integrity/0.17.0/",
+    "sha256": {
+      "ooxml_integrity-0.17.0-py3-none-any.whl": "90c61b3abfc6da39c39ff0841316e1823a8fd97f0776e850fc1996b3e1504c0d",
+      "ooxml_integrity-0.17.0.tar.gz": "e4665559abbe4a1a8bc4a4f66ff78e245107803c4274b5674d2d902ea32cce1b"
+    },
+    "verification": "The PyPI downloads match the GitHub Release files, SHA256SUMS and the python-package workflow artifact. A fresh install from the public PyPI index with caching disabled passed pip check and research/release_smoke.py."
+  },
+  "matches_local_candidate": true,
+  "mcp_registry": {
+    "name": "io.github.Dmitry-Kov/ooxml-integrity",
+    "status_at_verification": "0.17.0 not listed yet"
+  },
+  "browser": {
+    "release": {
+      "source": "The wheel from the release workflow",
+      "version": "0.17.0",
+      "wheel_sha256": "90c61b3abfc6da39c39ff0841316e1823a8fd97f0776e850fc1996b3e1504c0d",
+      "engine": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "pyodide": "314.0.6",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "public_pin": {
+      "source": "The public PyPI wheel in the updated local demo",
+      "version": "0.17.0",
+      "wheel_sha256": "90c61b3abfc6da39c39ff0841316e1823a8fd97f0776e850fc1996b3e1504c0d",
+      "engine": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "pyodide": "314.0.6",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "initial_attempt": "The first local run stopped after a timeout in the Russian review scenario and ERR_INTERNET_DISCONNECTED on the next Pyodide request. The counts are for the full rerun after reconnection."
+    },
+    "checkout_wheel": {
+      "source": "The wheel built from the updated checkout",
+      "version": "0.17.0",
+      "wheel_sha256": "77cc6e89c08c5ef1a88ef24aa9edb2d3650af3ad792fb00b908acad363206f0e",
+      "engine": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "pyodide": "314.0.6",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "public_page_sha256": {
+    "index.html": "16ab320b95619dbc0bcb131f3ff911cedebf023470f70f7373b29a0c0abfee0a",
+    "style.css": "986c662d08a0b95ad1a95c7706fcba557125d0835cb17847050e534412c61c83",
+    "app.js": "bc2f6424ec4a17b79f41d8cd419099fc4054865d016dcc354bf60a0aa1840ff6",
+    "worker.js": "2acde9daed9b68b0634f086526a299023595a333c40d5a98c8d86611b180d0c5",
+    "bridge.py": "ba645453bb100e681f1e6b8d38e910bec91e63108e676a37c6617562f3382c3c",
+    "fonts/SHA256SUMS": "84088761aa8d03b51ff2a4ba7cc8cedc5cc1310ae09865945c026007c6601955",
+    "review/index.html": "2b2fc8a1446d72b9f2bf6b130a6d2cf3ae28fa1396846b8dad4548991d0fae8c",
+    "review/review.css": "88d22eee3224b36fae354f53d0f3cd9b0d5785da7e17e2ddcd985c10110afada",
+    "review/review.js": "7057e863a0dbf91be50b01db4524797f4a27a2ddb88623c33a1036a4d977fcbb",
+    "transfer/index.html": "578ce78da19cb7772e78351571d2a5c1cf6ebfb7161aca029cbdd4e1388be861",
+    "transfer/transfer.css": "906181b5096f05ed6d7b0a0c5f5a67112e890d6aa72895c2150345ae437ff593",
+    "transfer/transfer.js": "03f8854aaba1cbbfb666f3077d2ec53aa45457ad5712ac644c596453ab7e2e1f",
+    "adoption/index.html": "0ae2d3cfd679c4a149cc496aa0e3acfc98b4b597da8fcd4922f923e2aa7d40ec",
+    "adoption/adoption.css": "dfa24347a9cfb299723b74b2648594cac1075c4a1ec78d9952b62935f6921eae",
+    "adoption/adoption.js": "53663e03df2ad6e4b9b31f49e9bbb0514e4eaf4cec7c326279b49adfa1c5d160",
+    "comment/index.html": "d132a4b6316d2b727a4d26a38d21e86d81501e053caac1361b38493b5ea1a1c1"
+  }
+}

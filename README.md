@@ -1,6 +1,6 @@
 # ooxml-integrity
 
-[![CI](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml/badge.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![Python](https://img.shields.io/pypi/pyversions/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/blob/v0.16.0/LICENSE) [![Dmitry-Kov/ooxml-integrity MCP server](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity/badges/score.svg)](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity)
+[![CI](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml/badge.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![Python](https://img.shields.io/pypi/pyversions/ooxml-integrity)](https://pypi.org/project/ooxml-integrity/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Dmitry-Kov/ooxml-integrity/blob/v0.17.0/LICENSE) [![Dmitry-Kov/ooxml-integrity MCP server](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity/badges/score.svg)](https://glama.ai/mcp/servers/Dmitry-Kov/ooxml-integrity)
 
 After a script, library or AI agent edits a `.docx`, `ooxml-integrity` compares
 the result with the original to flag lost comments, tracked changes and
@@ -31,7 +31,7 @@ but Word hides it.
   <img src="https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/main/docs/word-fee-anchored.png" alt="Word shows M. Reviewer's comment beside EUR 14,000 and tracks the change from EUR 12,000.">
 </picture></p>
 
-[Full Word screenshot](https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/v0.16.0/docs/word-comparison.png) ·
+[Full Word screenshot](https://raw.githubusercontent.com/Dmitry-Kov/ooxml-integrity/v0.17.0/docs/word-comparison.png) ·
 [See how a comment loses its anchor](https://dmitry-kov.github.io/ooxml-integrity/comment/)
 
 To check the first copy, clone the repository and run the command from its root.
@@ -275,7 +275,7 @@ notes record the cases and their remaining limits.
 ## In CI
 
 ```yaml
-- uses: Dmitry-Kov/ooxml-integrity@v0.16.0
+- uses: Dmitry-Kov/ooxml-integrity@v0.17.0
   with:
     files: "out/**/*.docx"
     against: templates/master.docx   # optional, enables the fidelity check
@@ -287,7 +287,7 @@ the source and edited files are still available for comparison.
 
 The action writes a summary to the job page and can produce JSON and SARIF
 reports. SARIF findings can appear as code-scanning annotations in a pull
-request. The [configuration guide](https://github.com/Dmitry-Kov/ooxml-integrity/blob/v0.16.0/docs/configuration.md)
+request. The [configuration guide](https://github.com/Dmitry-Kov/ooxml-integrity/blob/v0.17.0/docs/configuration.md)
 covers severity overrides, path-scoped ignores with a required `reason`, and
 counted baselines for repositories that already have findings.
 
