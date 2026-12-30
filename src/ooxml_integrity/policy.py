@@ -46,7 +46,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, time
 from glob import escape as escape_glob
 from pathlib import Path
-from typing import Any, Iterable, cast
+from typing import Any, Container, Iterable, cast
 
 from .archive import ArchiveLimits
 from .expect import Expectation
@@ -468,6 +468,10 @@ def _fingerprint_field(value: str) -> str:
     return value
 
 
+def _covered_paragraph_loss(f: Finding) -> bool:
+    return f.code == "FID014" and f.extra.get("item") == {"covered_by": "FID003"}
+
+
 def fingerprint(file: str, f: Finding) -> str:
     """Identity of a finding across runs.
 
@@ -580,9 +584,12 @@ def fingerprint(file: str, f: Finding) -> str:
         # in a fallback). Keep the scope independent of the rule severity.
         fields.append(f"loss={scope}")
     if f.code == "FID014" and f.extra.get("lost") is True:
-        # A move and a loss have the same source-side removal. Keep the
-        # old key for moves, but require a separate review of a real loss.
         fields.append("lost=true")
+    elif (f.code == "FID014" and f.extra.get("story") == "document"
+          and f.extra.get("change") == "removed" and not _covered_paragraph_loss(f)):
+        # Keep the original v4 key for losses covered by FID003. A move
+        # has the same source-side removal, so mark it separately.
+        fields.append("lost=false")
     # A named XPath already distinguishes rStyle from pStyle and tblStyle.
     # A default namespace can leave only a wildcard in the last step.
     unnamed_style = f.code == "STY001" and (
@@ -688,21 +695,39 @@ def read_baseline(path: str | os.PathLike) -> dict[str, int]:
     return {str(k): v for k, v in counts.items()}
 
 
-def apply_baseline(file: str, findings: list[Finding], allowance: dict[str, int]
+def apply_baseline(file: str, findings: list[Finding], allowance: dict[str, int], *,
+                   overrides: Container[str] = (),
                    ) -> tuple[list[Finding], list[tuple[Finding, str]]]:
     """Drop findings the baseline already accounts for, one per recorded count.
 
     Counting rather than set membership: if a shape had one overflow recorded
     and now has two, the second is new and must be reported. A set would hide
-    it.
+    it. Explicit severity overrides still apply to a newly exposed loss.
     """
     kept: list[Finding] = []
     dropped: list[tuple[Finding, str]] = []
     for f in findings:
         key = fingerprint(file, f)
+        if f.code == "FID014" and not allowance.get(key):
+            # Older v4 writers did not distinguish a move from a removal
+            # covered by FID003. An existing approval still covers the move.
+            key = key.removesuffix("::lost=false")
         if not requires_explicit_policy(f) and allowance.get(key, 0) > 0:
             allowance[key] -= 1
             dropped.append((f, BASELINE_REASON))
         else:
             kept.append(f)
+    # Match the original v4 removals first. Only the main text's FID003
+    # covers paragraph losses, and only a baseline accepts individual ones.
+    if any(f.code == "FID003" and f.extra.get("branch") != "fallback" for f, _ in dropped):
+        for i, f in enumerate(kept):
+            if not _covered_paragraph_loss(f):
+                continue
+            overridden = f.code in overrides or f.original_severity is not None
+            level = f.severity if overridden else Severity.WARN
+            kept[i] = replace(
+                f, severity=level, original_severity=Severity.WARN if level != Severity.WARN else None,
+                message=f"{f.message} (additional loss beyond the baseline)",
+                extra={**f.extra, "lost": True},
+            )
     return kept, dropped

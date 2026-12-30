@@ -115,8 +115,16 @@ one review when upgrading from 0.16.0 or an earlier v4 writer.
 - All `FID016` entries, including partial losses. The key now distinguishes
   losing the last field of a kind from losing some of them, even when both
   findings are errors.
-- A `FID014` entry for a move still covers the move. An actual loss needs
-  fresh review, even if 0.16.0 recorded the removal.
+- A `FID014` entry for a move still covers the move. A standalone warning
+  for a lost paragraph needs fresh review, even if 0.16.0 recorded the removal.
+
+**If your baseline accepts a main-text `FID003`**, a newly lost paragraph
+in the same range can now [stop a check with `--fail-on warn`](configuration.md#additional-paragraph-losses).
+Previously accepted removals still match. Older v4 records used the same
+removal key for a move and a loss covered by `FID003`. If you accepted
+a move alongside that finding, the old key can still hide a later loss
+of that paragraph. Review the original edit and refresh that baseline
+from the approved files to distinguish them.
 
 This change leaves other keys alone. Fix unexpected changes first. For findings you
 accept, [write and check a new baseline](configuration.md#migrate-to-baseline-v4)

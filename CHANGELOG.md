@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- When a baseline accepts `FID003`, a [newly lost paragraph](docs/configuration.md#additional-paragraph-losses)
+  in the same range now gives `FID014` WARN. `--fail-on warn` stops the
+  check. [Review older baselines](docs/compatibility.md#unreleased-after-0160)
+  that accepted a move alongside the volume loss.
 - Python checks now enforce [archive limits](docs/archive-limits.md#reusing-a-loaded-package)
   on a previously opened `LoadedPackage`, including media that was streamed
   and discarded. Pass raised limits again to keep using them.

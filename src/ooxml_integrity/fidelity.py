@@ -1589,19 +1589,18 @@ def _wide_replacements(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
     return out
 
 
-def _paragraph_changes(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
+def _paragraph_changes(source: _Snapshot, edited: _Snapshot, *, volume_loss: bool) -> list[Finding]:
     """FID014: paragraphs whose text differs, per story, in reading order.
 
     A paragraph gone from the main text is a WARN, unless FID003 already
     reports that much text is gone. Headers and notes have rules of their own.
     """
     out = []
-    losses = not _text_loss(source.primary, edited.primary)
     stories = set(source.paragraphs) | set(edited.paragraphs)
     for story in sorted(stories, key=lambda s: (_STORY_ORDER.index(s.split("/")[0]), s)):
         out.extend(assess_paragraphs(story, source.paragraphs.get(story, []),
                                      edited.paragraphs.get(story, []),
-                                     losses=losses and story == "document"))
+                                     losses=story == "document", volume_loss=volume_loss))
     return out
 
 
@@ -1760,7 +1759,8 @@ def _compare(source: PackageSource | LoadedPackage, edited: PackageSource | Load
                if f.code == "FID001")
     out.extend(_revision_additions(source_snapshot, edited_snapshot))
     out.extend(_wide_replacements(source_snapshot, edited_snapshot))
-    out.extend(_paragraph_changes(source_snapshot, edited_snapshot))
+    volume = _text_loss(source_snapshot.primary, edited_snapshot.primary)
+    out.extend(_paragraph_changes(source_snapshot, edited_snapshot, volume_loss=bool(volume)))
     out.extend(comment_anchors.assess(source_snapshot.anchors, edited_snapshot.anchors,
                                      edited_snapshot.main))
 
@@ -1867,7 +1867,7 @@ def _compare(source: PackageSource | LoadedPackage, edited: PackageSource | Load
     out.extend(growth.findings)
     out.extend(notes.findings)
 
-    out.extend(_text_loss(source_snapshot.primary, edited_snapshot.primary))
+    out.extend(volume)
     out.extend(_fallback_warning(f)
                for f in _text_loss(source_snapshot.fallback, edited_snapshot.fallback))
     return out, _RevisionCoverage(

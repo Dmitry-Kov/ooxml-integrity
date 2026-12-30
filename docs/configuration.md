@@ -116,13 +116,33 @@ Since 0.16.0 the key of a header, footer or note that is gone ends in
 `change=missing`, also for the backup copy of a text box. An entry that accepted
 a rewording does not hide a later loss.
 
+### Additional paragraph losses
+
 `FID003` has no amount in its key below a tenth of the text. From there on, since
 0.16.0, the key names the tenths that are gone: accepting a loss of 8% accepts
 neither 12% nor 90%. If the loss moves to another tenth, up or down, the
-finding returns. While `FID003` reports the loss, paragraph removals stay
-`FID014` INFO to avoid counting the loss twice. If you accept `FID003`,
-review new removals even when the total stays in the same range and
-`--fail-on warn` passes.
+finding returns. While `FID003` reports the loss, the paragraph removals
+stay at `FID014` INFO by default.
+
+If the baseline accepts the main text's `FID003`, each newly missing
+[paragraph that qualifies as a loss](../evidence/docx-lost-paragraphs/README.md)
+gets a `FID014` WARN. This also applies when one paragraph returns and
+another of the same length disappears. Use `--fail-on warn` to stop the
+check. The default error threshold still passes that warning.
+
+Short labels, moves, tracked deletions and edits within a paragraph do
+not qualify. The check uses the main text, excluding the fallback copy.
+An ignore or expectation for `FID003` alone does not trigger the warning.
+Declare a requested removal with `change = "removed"` and the paragraph's
+`before` text. Matching on `lost` would miss this warning because the
+baseline adds that field after expectations run. Explicit severity settings
+for `FID014` still apply.
+
+New v4 baselines mark main-text removals that did not qualify as losses
+with `lost=false`. This keeps a move from accepting a later loss of the
+same paragraph. [Older entries can be ambiguous](compatibility.md#unreleased-after-0160).
+
+### Other fidelity findings
 
 For `FID018`, the key of a revision that is gone is the one 0.15.0 wrote. When
 something is left of it, that text and its place are part of the key. Accepting
@@ -134,9 +154,7 @@ recorded loss of one of two identical insertions cannot hide the loss of
 the only remaining insertion. The same applies to tracked deletions and
 to revision presence in footnotes and endnotes.
 
-A `FID014` removal can be one half of a move. Only a paragraph whose content
-the checker reports as lost gets a separate loss marker in its key. A move
-cannot hide that warning. For `FID016`, the key distinguishes whether any
+For `FID016`, the key distinguishes whether any
 fields of the same kind remain in the story. Losing one of two `REF` fields
 and losing the only `REF` field are separate errors, even if the missing
 field points to the same bookmark. The key keeps the number lost and the

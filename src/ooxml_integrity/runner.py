@@ -150,7 +150,7 @@ def apply_policy(
         else:
             kept, matched = apply_expectations(kept, expectations, path_str)
     if allowance is not None:
-        kept, base_dropped = apply_baseline(path_str, kept, allowance)
+        kept, base_dropped = apply_baseline(path_str, kept, allowance, overrides=policy.severity)
         dropped = dropped + base_dropped
     return kept, dropped, matched
 
