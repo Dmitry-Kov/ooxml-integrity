@@ -1,11 +1,15 @@
 # Changelog
 
-## 0.17.0 — release candidate
+## 0.17.0 — 2026-12-30
+
+[PyPI](https://pypi.org/project/ooxml-integrity/0.17.0/) and
+[GitHub](https://github.com/Dmitry-Kov/ooxml-integrity/releases/tag/v0.17.0)
+carry the [verified release files](evidence/releases/0.17.0/publication.json).
+The Action examples and browser demo in this checkout use `0.17.0`.
 
 [Upgrade notes](docs/releases/0.17.0.md). Review the baseline entries that
 can return and the new errors for moved comments, tracked changes and lists.
-Pass raised archive limits again when checking an open package. Public
-examples and the browser demo still use 0.16.0.
+Pass raised archive limits again when checking an open package.
 
 - When a baseline accepts `FID003`, a [newly lost paragraph](docs/configuration.md#additional-paragraph-losses)
   in the same range now gives `FID014` WARN. `--fail-on warn` stops the

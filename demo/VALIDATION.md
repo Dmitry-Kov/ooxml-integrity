@@ -1,5 +1,24 @@
 # Browser validation
 
+## Published 0.17.0 pin — 2026-12-30 (UTC)
+
+The [release workflow](https://github.com/Dmitry-Kov/ooxml-integrity/actions/runs/52702460464)
+built the distribution from `b2d25bd3d3c5873dbfa22a02231095c13aa6c0ae`.
+All 14 scenarios passed on the release wheel in Chromium 159.0.8154.6.
+The files downloaded from PyPI and GitHub match the tested archives.
+
+An initial local run timed out during the Russian review example and lost
+network access while loading Pyodide. After reconnecting, we ran the full
+suite in Chromium 159.0.8154.6 with Pyodide 314.0.6. All 14 scenarios passed
+in both modes. The public worker fetched `ooxml-integrity==0.17.0` from
+PyPI. The preview used a wheel from this checkout. Updating the README
+changed the wheel metadata. The Python package files are byte-identical.
+
+The [publication record](../evidence/releases/0.17.0/publication.json)
+identifies the page files and both wheels by SHA-256. The
+[Pages workflow](../.github/workflows/pages.yml) runs both suites on the
+deployment commit before uploading the site.
+
 ## Interactive DOCX review — 2026-12-12 (Asia/Tashkent)
 
 The [review page](review/index.html) uses the [recorded workshop files](../evidence/docx-review-examples/README.md).

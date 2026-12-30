@@ -32,7 +32,7 @@ pytestmark = pytest.mark.skipif(not (DEMO / "bridge.py").is_file(),
                                 reason="static demo is not shipped in the PyPI sdist")
 
 #: The release the public demo installs (`worker.js` `CHECKER_VERSION`).
-PINNED = "0.16.0"
+PINNED = "0.17.0"
 
 
 @pytest.fixture

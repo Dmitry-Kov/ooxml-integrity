@@ -1,4 +1,12 @@
-# 0.17.0 candidate validation
+# 0.17.0 validation
+
+The [publication record](publication.json) links the release tag and CI
+runs to the PyPI and GitHub files. Both archives match the local candidate.
+A fresh PyPI install passed the installed-package checks. The
+[browser checks](../../../demo/VALIDATION.md) cover the published wheel
+and the updated examples.
+
+## Candidate checks
 
 The [upgrade notes](../../../docs/releases/0.17.0.md) cover the changes since
 0.16.0. These checks use stored inputs and labels. No editor or model ran
