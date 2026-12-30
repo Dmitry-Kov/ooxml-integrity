@@ -1,9 +1,9 @@
 """Bounded reading for untrusted OOXML ZIP packages.
 
-The ZIP central directory is metadata supplied by the input file.  Inspect all
-of it before decompressing a member, then keep the total possible allocation
-within explicit budgets.  DOCX, PPTX and source-fidelity checks share this
-module so one entry point cannot accidentally bypass the limits.
+DOCX, PPTX and source-fidelity checks inspect the ZIP central directory
+before decompressing a member. The budgets cover the archive, its index
+and declared expanded data. Process memory also includes temporary buffers
+and parsed XML trees.
 """
 from __future__ import annotations
 

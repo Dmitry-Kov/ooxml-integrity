@@ -5,7 +5,23 @@ its size on disk suggests. The checker applies resource limits before
 decompressing any member. This applies to DOCX self-consistency, PPTX layout,
 and both files in a DOCX source comparison. The defaults leave room for ordinary
 Office files and bound directory metadata, entry counts and expanded data.
-Python object overhead and process RSS are not equal to these byte budgets.
+The budgets apply to each archive separately. They do not cap process memory.
+
+## How much memory to allow
+
+`LoadedPackage.open()` keeps XML bytes and parsed trees together. The number
+of elements matters. In a [controlled DOCX and PPTX comparison](../evidence/zip-memory/README.md),
+adding 4 MiB of XML to the same DOCX gave a peak resident set size (RSS) of
+46.2 MiB with long paragraphs and 72.0 MiB with many short ones. The control
+peaked at 29.9 MiB. Each figure is the median of three whole-process peaks
+on one Mac running CPython 3.12.16.
+
+By default the reader verifies binary media in chunks. `include_media=True`
+and `read_package()` retain the bytes. A DOCX comparison can hold two open
+packages at once. For a worker with a fixed memory budget, measure representative
+documents and comparisons, allow for concurrent jobs and enforce the memory
+limit on the worker. Lower the archive limits at first open to reject larger
+inputs earlier.
 
 ## Defaults
 
