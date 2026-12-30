@@ -181,24 +181,30 @@ def _stream_size(raw: BinaryIO) -> int:
     return size
 
 
-def _preflight_file(raw: BinaryIO, limits: ArchiveLimits, *,
-                    file_size: int | None = None) -> int:
-    """Count actual records using fixed-size reads before allocating ZipInfos."""
-    if file_size is None:
-        file_size = _stream_size(raw)
+def _archive_budget(file_size: int, limits: ArchiveLimits) -> None:
     if file_size > limits.max_archive_bytes:
         raise PackageIssue(
             "PKG007",
             "archive size exceeds max-archive-bytes: "
             f"{_size(file_size)} > {_size(limits.max_archive_bytes)}",
         )
-    offset, size, declared_count = _directory_bounds(raw, file_size)
-    _entry_budget(declared_count, limits)
+
+
+def _directory_budget(count: int, size: int, limits: ArchiveLimits) -> None:
+    _entry_budget(count, limits)
     if size > limits.max_directory_bytes:
         raise PackageIssue(
             "PKG007", "central directory size exceeds max-directory-bytes: "
             f"{_size(size)} > {_size(limits.max_directory_bytes)}",
         )
+
+
+def _preflight_file(raw: BinaryIO, limits: ArchiveLimits, *,
+                    file_size: int) -> tuple[int, int]:
+    """Count actual records before allocating ZipInfos. Return offset and size."""
+    _archive_budget(file_size, limits)
+    offset, size, declared_count = _directory_bounds(raw, file_size)
+    _directory_budget(declared_count, size, limits)
     raw.seek(offset)
     remaining = size
     count = 0
@@ -226,7 +232,7 @@ def _preflight_file(raw: BinaryIO, limits: ArchiveLimits, *,
         raise _invalid_directory(
             f"entry count does not match the directory: {declared_count} != {count}",
         )
-    return offset
+    return offset, size
 
 
 def _sha256_stream(raw: BinaryIO) -> str:
@@ -247,12 +253,7 @@ def _open_stream(source: PackageSource, limits: ArchiveLimits) -> Iterator[tuple
         return
     if isinstance(source, (bytes, bytearray, memoryview)):
         size = source.nbytes if isinstance(source, memoryview) else len(source)
-        if size > limits.max_archive_bytes:
-            raise PackageIssue(
-                "PKG007",
-                "archive size exceeds max-archive-bytes: "
-                f"{_size(size)} > {_size(limits.max_archive_bytes)}",
-            )
+        _archive_budget(size, limits)
         buf = source.cast("B") if isinstance(source, memoryview) else source
         with io.BytesIO(buf) as raw:
             yield raw, size
@@ -282,11 +283,11 @@ def _open_stream(source: PackageSource, limits: ArchiveLimits) -> Iterator[tuple
 
 @contextmanager
 def _open_archive_with_stream(source: PackageSource, limits: ArchiveLimits
-                              ) -> Iterator[tuple[zipfile.ZipFile, BinaryIO]]:
+                              ) -> Iterator[tuple[zipfile.ZipFile, BinaryIO, int, int]]:
     # Keep the same file handle through preflight and loading, so a replacement
     # of the path cannot substitute an unchecked package between the two.
     with _open_stream(source, limits) as (raw, file_size):
-        directory_offset = _preflight_file(raw, limits, file_size=file_size)
+        directory_offset, directory_size = _preflight_file(raw, limits, file_size=file_size)
         raw.seek(0)
         try:
             archive = zipfile.ZipFile(raw)
@@ -298,12 +299,12 @@ def _open_archive_with_stream(source: PackageSource, limits: ArchiveLimits
             for info in archive.infolist():
                 if not 0 <= info.header_offset < directory_offset:
                     raise _invalid_directory("local header offset is outside member data")
-            yield archive, raw
+            yield archive, raw, file_size, directory_size
 
 
 @contextmanager
 def _open_archive(path: PackageSource, limits: ArchiveLimits) -> Iterator[zipfile.ZipFile]:
-    with _open_archive_with_stream(path, limits) as (archive, _raw):
+    with _open_archive_with_stream(path, limits) as (archive, _, _, _):
         yield archive
 
 
@@ -346,6 +347,55 @@ def _normal_part_name(name: str, *, directory: bool) -> str:
     return "/".join(segments).translate(_ASCII_LOWER)
 
 
+def _member_budget(name: str, expanded: int, compressed: int, total: int,
+                   limits: ArchiveLimits) -> int:
+    if expanded > limits.max_entry_expanded_bytes:
+        raise PackageIssue(
+            "PKG007",
+            f"expanded part exceeds max-entry-expanded-bytes: "
+            f"{_size(expanded)} > {_size(limits.max_entry_expanded_bytes)}",
+            part=name,
+        )
+    total += expanded
+    if total > limits.max_total_expanded_bytes:
+        raise PackageIssue(
+            "PKG007",
+            "total expanded package size exceeds max-total-expanded-bytes: "
+            f"{_size(total)} > {_size(limits.max_total_expanded_bytes)}",
+            part=name,
+        )
+    if expanded:
+        ratio = expanded / compressed if compressed else float("inf")
+        if ratio > limits.max_compression_ratio:
+            shown = "infinite" if ratio == float("inf") else f"{ratio:.6g}:1"
+            raise PackageIssue(
+                "PKG007",
+                "part compression ratio exceeds max-compression-ratio: "
+                f"{shown} > {limits.max_compression_ratio:g}:1",
+                part=name,
+            )
+    return total
+
+
+@dataclass(frozen=True)
+class _ArchiveMeasurements:
+    """Enough to reproduce the first budget failure, including streamed media."""
+
+    checked_limits: ArchiveLimits
+    file_size: int
+    directory_size: int
+    members: tuple[tuple[str, int, int], ...]
+
+    def check(self, limits: ArchiveLimits) -> None:
+        if limits == self.checked_limits:
+            return
+        _archive_budget(self.file_size, limits)
+        _directory_budget(len(self.members), self.directory_size, limits)
+        total = 0
+        for name, expanded, compressed in self.members:
+            total = _member_budget(name, expanded, compressed, total, limits)
+
+
 def validate_infos(
     infos: Iterable[zipfile.ZipInfo],
     limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
@@ -373,35 +423,7 @@ def validate_infos(
             )
         names[normal] = name
 
-        expanded = info.file_size
-        if expanded > limits.max_entry_expanded_bytes:
-            raise PackageIssue(
-                "PKG007",
-                f"expanded part exceeds max-entry-expanded-bytes: "
-                f"{_size(expanded)} > {_size(limits.max_entry_expanded_bytes)}",
-                part=name,
-            )
-        total += expanded
-        if total > limits.max_total_expanded_bytes:
-            raise PackageIssue(
-                "PKG007",
-                "total expanded package size exceeds max-total-expanded-bytes: "
-                f"{_size(total)} > {_size(limits.max_total_expanded_bytes)}",
-                part=name,
-            )
-
-        if expanded:
-            ratio = (expanded / info.compress_size
-                     if info.compress_size else float("inf"))
-            if ratio > limits.max_compression_ratio:
-                shown = ("infinite" if ratio == float("inf")
-                         else f"{ratio:.6g}:1")
-                raise PackageIssue(
-                    "PKG007",
-                    "part compression ratio exceeds max-compression-ratio: "
-                    f"{shown} > {limits.max_compression_ratio:g}:1",
-                    part=name,
-                )
+        total = _member_budget(name, info.file_size, info.compress_size, total, limits)
     return entries
 
 
@@ -469,17 +491,21 @@ def read_package_for_loaded(
     limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS, *,
     include_media: bool = False,
     extra_members: Callable[[set[str], dict[str, bytes]], Iterable[str]] | None = None,
-) -> tuple[tuple[str, ...], dict[str, bytes], str]:
+) -> tuple[tuple[str, ...], dict[str, bytes], str, _ArchiveMeasurements]:
     """Read XML/relationship/selected parts and stream-verify remaining members.
 
-    Returns ``(all_names, loaded_parts, sha256)`` from one open handle. Binary
+    Returns names, retained parts, SHA-256 and sizes from one open handle. Binary
     members (such as images or embedded media) still have their ZIP budgets and
     CRC32 verified, but their bytes are not retained in memory unless
     ``include_media=True``.
     """
-    with _open_archive_with_stream(path, limits) as (archive, raw):
+    with _open_archive_with_stream(path, limits) as (archive, raw, file_size, directory_size):
         infos = validate_infos(archive.infolist(), limits)
         names = tuple(info.filename for info in infos)
+        measurements = _ArchiveMeasurements(
+            limits, file_size, directory_size,
+            tuple((i.filename, i.file_size, i.compress_size) for i in infos),
+        )
         if include_media:
             parts = _read_members(archive, infos, None)
         else:
@@ -497,7 +523,7 @@ def read_package_for_loaded(
                 if info.filename not in parts:
                     _verify_member_stream(archive, info)
         digest = _sha256_stream(raw)
-    return names, parts, digest
+    return names, parts, digest, measurements
 
 
 def read_package_with_digest(
@@ -506,7 +532,7 @@ def read_package_with_digest(
     members: Iterable[str] | None = None,
 ) -> tuple[dict[str, bytes], str]:
     """Read a ZIP package and its SHA-256 digest from the same open handle."""
-    with _open_archive_with_stream(path, limits) as (archive, raw):
+    with _open_archive_with_stream(path, limits) as (archive, raw, _, _):
         infos = validate_infos(archive.infolist(), limits)
         parts = _read_members(archive, infos, members)
         digest = _sha256_stream(raw)

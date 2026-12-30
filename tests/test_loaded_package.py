@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import hashlib
 import io
+import struct
 import tracemalloc
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -13,18 +15,25 @@ from lxml import etree
 from ooxml_integrity import (
     ERROR,
     ArchiveLimits,
+    CoverageStatus,
     LoadedPackage,
     PackageIssue,
+    Policy,
     check,
+    check_many,
     check_pptx,
     compare,
     coverage_for,
     introduced,
+    verify,
 )
 from ooxml_integrity import archive as archive_mod
 from ooxml_integrity import cli
 from ooxml_integrity.fidelity import story_reference_count
 from ooxml_integrity.mcp_server import Server
+from ooxml_integrity.policy import Ignore
+from ooxml_integrity.pptx_layout import read_deck
+from ooxml_integrity.runner import run_checks
 from ooxml_integrity.xmlutil import split_fallback
 from tests.conftest import read_part, repack
 
@@ -136,6 +145,127 @@ def test_archive_limits_enforced_on_in_memory_sources(base_docx: Path) -> None:
 
         findings = check(source, limits=tight)
         assert [f.code for f in findings] == ["PKG007"]
+
+
+@pytest.mark.parametrize("filename,folder", [("base.docx", "word"), ("deck.pptx", "ppt")])
+def test_reused_package_has_the_same_budget_boundaries_as_the_zip(
+        root, tmp_path, filename, folder):
+    media = f"{folder}/media/pad.png"
+    path = repack(root / "corpus" / filename, tmp_path / filename,
+                  {f"{folder}/media/": b"", media: b"x" * 32768})
+    data = path.read_bytes()
+    with zipfile.ZipFile(path) as archive:
+        entries = archive.infolist()
+        exact = ArchiveLimits(
+            max_archive_bytes=len(data),
+            max_entries=len(entries),
+            max_directory_bytes=struct.unpack_from("<L", data, data.rindex(b"PK\x05\x06") + 12)[0],
+            max_total_expanded_bytes=sum(i.file_size for i in entries),
+            max_entry_expanded_bytes=max(i.file_size for i in entries),
+            max_compression_ratio=max(i.file_size / i.compress_size for i in entries if i.file_size),
+        )
+    with io.BytesIO(data) as stream:
+        pkg = LoadedPackage.open(stream)
+    assert media in pkg.names and media not in pkg.parts
+    assert LoadedPackage.open(pkg, limits=exact) is pkg
+    assert LoadedPackage.open(path, limits=exact).sha256 == pkg.sha256
+    for key, value in vars(exact).items():
+        tight = replace(exact, **{key: value - 1})
+        with pytest.raises(PackageIssue, match=key.replace("_", "-")) as original:
+            LoadedPackage.open(path, limits=tight)
+        for source in (data, io.BytesIO(data), pkg):
+            with pytest.raises(PackageIssue) as reused:
+                LoadedPackage.open(source, limits=tight)
+            assert reused.value.code == original.value.code == "PKG007"
+            assert reused.value.part == original.value.part
+            assert str(reused.value) == str(original.value)
+
+
+def test_raised_limits_must_be_requested_again(base_docx, tmp_path):
+    # Cross a default without a large file or a compressor-specific ratio.
+    count = ArchiveLimits().max_entries
+    path = tmp_path / "many.docx"
+    path.write_bytes(base_docx.read_bytes())
+    with zipfile.ZipFile(path, "a") as archive:
+        for index in range(count + 1 - len(archive.infolist())):
+            archive.writestr(f"word/media/{index}.png", b"")
+    raised = ArchiveLimits(max_entries=count + 1)
+    pkg = LoadedPackage.open(path, limits=raised)
+    assert verify(pkg, policy=Policy(archive=raised)).passed
+    assert verify(pkg, limits=raised, policy=Policy()).passed
+    assert check(pkg) == check(path)
+    assert [f.code for f in verify(pkg).findings] == ["PKG007"]
+    with pytest.raises(PackageIssue, match="max-entries"):
+        LoadedPackage.open(pkg)
+    assert pkg.limits == raised and check(pkg, limits=raised) == []
+
+
+def test_package_without_measurements_cannot_prove_a_tighter_budget(base_docx):
+    pkg = LoadedPackage.open(base_docx)
+    legacy = LoadedPackage(pkg.label, pkg.sha256, pkg.limits, pkg.names, pkg.parts,
+                           pkg.main, pkg.stories, pkg.trees, pkg.xml_errors, pkg.path)
+    assert LoadedPackage.open(legacy) is legacy
+    exact = ArchiveLimits(max_entries=len(pkg.names))
+    assert LoadedPackage.open(pkg, limits=exact) is pkg
+    with pytest.raises(PackageIssue, match="max-entries") as exc:
+        LoadedPackage.open(legacy, limits=exact)
+    assert exc.value.code == "PKG007"
+
+
+def test_budget_rejection_keeps_the_original_path_and_snapshot(base_docx, tmp_path):
+    path = repack(base_docx, tmp_path / "large.docx", {"word/media/pad.png": b"pad"})
+    pkg = LoadedPackage.open(path, label="upload")
+    full = LoadedPackage.open(pkg, include_media=True)
+    assert full.label == pkg.label and full.sha256 == pkg.sha256
+    path.write_bytes(base_docx.read_bytes())
+    limits = ArchiveLimits(max_entries=len(pkg.names) - 1)
+    policy = Policy(archive=limits, ignores=[Ignore("PKG007", path="upload")])
+    report = verify(pkg, policy=policy)
+    assert report.path == "upload" and report.sha256 is None
+    assert [(f.code, f.severity) for f in report.findings] == [("PKG007", ERROR)]
+    assert check_many([pkg, path], limits=limits) == {"upload": list(report.findings), str(path): []}
+    assert verify(pkg, limits=replace(limits, max_entries=len(pkg.names))).sha256 == pkg.sha256
+    with pytest.raises(PackageIssue, match="max-entries"):
+        LoadedPackage.open(pkg, limits=limits, include_media=True)
+    with pytest.raises(PackageIssue) as changed:
+        LoadedPackage.open(pkg, include_media=True)
+    assert changed.value.code == "PKG002"
+
+
+def test_rejected_source_cannot_hide_target_findings(runs_dir, tmp_path):
+    path = runs_dir / "t4_fast_fee/agreement.docx"
+    edited = LoadedPackage.open(path)
+    original = repack(path, tmp_path / "original.docx", {"word/media/pad.png": b"pad"})
+    source = LoadedPackage.open(original)
+    tight = ArchiveLimits(max_entries=len(edited.names))
+    found = check(edited)
+    assert introduced(found, source)[0] == []
+    assert introduced(found, source, limits=tight) == (found, [])
+    for pair in ((source, edited), (edited, source)):
+        with pytest.raises(PackageIssue, match="max-entries"):
+            compare(*pair, limits=tight)
+    report = verify(edited, against=source, introduced=True, limits=tight)
+    assert [(f.code, f.severity) for f in report.findings] == [("CMT005", ERROR), ("FID000", ERROR)]
+    assert report.source_sha256 is None and report.suppressed == ()
+    for coverage in (report.coverage, coverage_for(edited, found, source=source, limits=tight),
+                     coverage_for(edited, found, source=original, limits=tight)):
+        items = {i.id: i for i in coverage.items}
+        assert items["package.read"].status == CoverageStatus.CHECKED
+        assert items["docx.fidelity.main-story"].status == CoverageStatus.SKIPPED
+        assert "max-entries" in items["docx.fidelity.main-story"].reason
+
+
+def test_rejected_deck_skips_layout_and_coverage(root):
+    pkg = LoadedPackage.open(root / "corpus/deck.pptx")
+    tight = ArchiveLimits(max_archive_bytes=128)
+    with pytest.raises(PackageIssue, match="max-archive-bytes"):
+        read_deck(pkg, limits=tight)
+    report = verify(pkg, limits=tight)
+    assert [(f.code, f.severity) for f in report.findings] == [("PKG007", ERROR)]
+    assert check_pptx(pkg, limits=tight) == run_checks(pkg, limits=tight) == list(report.findings)
+    assert report.coverage == coverage_for(pkg, [], limits=tight)
+    item, = report.coverage.items
+    assert (item.id, item.status) == ("package.read", CoverageStatus.SKIPPED)
 
 
 def test_in_memory_parity_for_check_compare_coverage_and_introduced(

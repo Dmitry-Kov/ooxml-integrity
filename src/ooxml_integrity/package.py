@@ -14,7 +14,7 @@ resource budgets without retaining their raw bytes in memory unless
 from __future__ import annotations
 
 import posixpath
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from functools import cached_property
 from pathlib import Path
 from typing import Iterable, Literal
@@ -25,7 +25,9 @@ from lxml import etree
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
     ArchiveLimits,
+    PackageIssue,
     PackageSource,
+    _ArchiveMeasurements,
     read_package_for_loaded,
 )
 from .comments import (
@@ -152,6 +154,20 @@ class LoadedPackage:
     _split_cache: dict[str, tuple[etree._Element, etree._Element | None]] = field(
         default_factory=dict, repr=False,
     )
+    _measurements: _ArchiveMeasurements | None = field(default=None, repr=False, compare=False)
+
+    def _check_limits(self, limits: ArchiveLimits) -> None:
+        if self._measurements is not None:
+            self._measurements.check(limits)
+            return
+        # Older packages only record the bounds that were checked at opening.
+        for budget in fields(ArchiveLimits):
+            if getattr(limits, budget.name) < getattr(self.limits, budget.name):
+                raise PackageIssue(
+                    "PKG007",
+                    f"cannot verify stricter {budget.name.replace('_', '-')} without archive "
+                    "measurements; reopen the original input with LoadedPackage.open()",
+                )
 
     @classmethod
     def open(
@@ -162,11 +178,20 @@ class LoadedPackage:
         label: str | None = None,
         include_media: bool = False,
     ) -> LoadedPackage:
-        """Open and parse an OOXML package once under `limits`."""
+        """Open a package or check its original ZIP measurements against `limits`.
+
+        A previous call's raised limits do not carry over. Only requesting
+        missing media from a path requires another read of the original file.
+        """
+        expected_digest = None
         if isinstance(source, LoadedPackage):
+            source._check_limits(limits)
             if not include_media or len(source.parts) == len(source.names):
                 return source
             if source.path is not None:
+                expected_digest = source.sha256
+                if label is None:
+                    label = source.label
                 source = source.path
             else:
                 raise ValueError(
@@ -174,10 +199,12 @@ class LoadedPackage:
                     "opened with include_media=False; reopen the original "
                     "bytes or stream with include_media=True"
                 )
-        names, parts, digest = read_package_for_loaded(
+        names, parts, digest, measurements = read_package_for_loaded(
             source, limits, include_media=include_media,
             extra_members=_extra_word_parts,
         )
+        if expected_digest is not None and digest != expected_digest:
+            raise PackageIssue("PKG002", "cannot load media: the package has changed since opening")
         name_set = set(names)
         main = main_part(parts, names=name_set)
         stories = tuple(story_parts(parts, main, names=name_set))
@@ -232,6 +259,7 @@ class LoadedPackage:
             trees=trees,
             xml_errors=xml_errors,
             path=resolved_path,
+            _measurements=measurements,
         )
 
     def tree(self, name: str) -> etree._Element | None:

@@ -85,7 +85,7 @@ def _run_checks(
     source: PackageSource | LoadedPackage | ReadFailure | None,
     limits: ArchiveLimits,
 ) -> tuple[list[Finding], _RevisionCoverage | _DeckCheck | None]:
-    if not isinstance(target, (LoadedPackage, ReadFailure)):
+    if not isinstance(target, ReadFailure):
         target = open_for_checks(target, limits)
     if isinstance(target, ReadFailure):
         findings = [target.finding]
@@ -104,7 +104,7 @@ def _run_checks(
         return findings, None
     if route == "macro-deck":
         return findings + [_macro_comparison_refusal("edited file")], None
-    if not isinstance(source, (LoadedPackage, ReadFailure)):
+    if not isinstance(source, ReadFailure):
         source = open_for_checks(source, limits)
     if isinstance(source, ReadFailure):
         reason = source.finding.message
@@ -544,8 +544,8 @@ def verify(
         if introduced and isinstance(source_pkg, LoadedPackage) else None
     )
 
-    disk_path: str | Path | None = target_pkg.path if isinstance(target_pkg, LoadedPackage) else None
-    if disk_path is None and isinstance(target, (str, Path)):
+    disk_path: str | Path | None = target_pkg.path
+    if isinstance(target_pkg, ReadFailure) and isinstance(target, (str, Path)):
         disk_path = target
     # `apply_baseline` spends the counts it is given: one CLI run shares them
     # between its files. Here they are the caller's record of what is accepted,

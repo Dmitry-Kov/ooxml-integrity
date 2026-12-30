@@ -118,6 +118,35 @@ The [browser demo](../demo/README.md) keeps these package defaults and adds a
 25 MiB limit per input file and a 60-second timeout per check. It does not expose
 archive-limit overrides.
 
+## Reusing a loaded package
+
+`LoadedPackage.open()` records the archive and central directory sizes and
+each member's compressed and expanded sizes, including streamed media. Each
+check applies its own limits to that snapshot. The original stream can be
+closed and a replacement file at the same path cannot change the result.
+Tighter limits can reject the snapshot but cannot undo the work of loading
+it. Pass the intended limits at the first open to bound that work.
+
+By default the same budgets apply to a loaded package and a path. In
+`verify()`, explicit `limits` take precedence over `policy.archive`, which
+otherwise supplies the budgets for both files. To reuse higher limits for
+a trusted file, pass them again, for example `verify(pkg, limits=pkg.limits)`.
+Checking with different limits leaves `pkg.limits` unchanged.
+
+An over-budget target gives `PKG007` and skipped read coverage. An over-budget
+DOCX source gives `FID000` in `verify()` and cannot hide the edited file's
+findings. `LoadedPackage.open()` and `compare()` raise `PackageIssue` directly.
+A package without saved measurements can only be reused under the original
+or looser limits. For a tighter budget it gives `PKG007` until you open the
+original input again.
+
+Requesting missing media with `include_media=True` requires a fresh read.
+For a path, the reader checks the original snapshot first, then verifies
+that the new read has the same SHA-256 digest. If the read succeeds but the
+digest differs, the reader raises `PackageIssue` with code `PKG002`. For an
+in-memory package, open the original bytes or stream with `include_media=True`
+to retain the media.
+
 ## Reproducible measurement
 
 `research/measure_archive_limits.py` reports elapsed load time and peak Python

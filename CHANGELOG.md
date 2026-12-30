@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Python checks now enforce [archive limits](docs/archive-limits.md#reusing-a-loaded-package)
+  on a previously opened `LoadedPackage`, including media that was streamed
+  and discarded. Pass raised limits again to keep using them.
 - DOCX comparisons now align repeated table cells faster when the text is
   unchanged or a single edit can be located unambiguously. List checks
   resolve the table style once even when table properties are absent.

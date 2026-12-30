@@ -7,6 +7,13 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Pass raised archive limits again when reusing a package.** Python checks
+now apply the same [archive limits](archive-limits.md#reusing-a-loaded-package)
+to a `LoadedPackage` as to a path. If a trusted file needs higher limits,
+call `verify(pkg, limits=pkg.limits)` or supply a policy with those limits.
+Otherwise a previously accepted package can now give `PKG007`, or `FID000`
+when it is the comparison source.
+
 **Recheck slides that use placeholders or lists.** Inherited insets and
 wrapping, paragraph margins, first-line indents and percentage gaps can
 change line breaks and overflow verdicts. A stored font shrink from the

@@ -257,6 +257,7 @@ class _Package:
     def __init__(self, path: PackageSource | LoadedPackage,
                  limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS):
         if isinstance(path, LoadedPackage):
+            path._check_limits(limits)
             self.path = path.path if path.path is not None else Path(path.label)
             self.names: set[str] = set(path.names)
             self.parts = path.parts

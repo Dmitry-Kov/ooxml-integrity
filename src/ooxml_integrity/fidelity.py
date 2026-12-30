@@ -1408,7 +1408,7 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
         # LoadedPackage.open() already streams-verifies binary media without
         # retaining its bytes in memory, so reusing it here keeps large media
         # out of fidelity memory while avoiding redundant ZIP reads.
-        pkg = path
+        pkg = LoadedPackage.open(path, limits=limits)
         parts = pkg.parts
         names = set(pkg.names)
         main = pkg.main

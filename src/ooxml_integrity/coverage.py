@@ -565,15 +565,17 @@ def _docx_coverage(pkg: LoadedPackage, findings: list[Finding],
     else:
         fidelity_status = CoverageStatus.CHECKED
         fidelity_reason = "source and edited main-story fidelity was compared"
-        if isinstance(source, LoadedPackage):
-            source_parts = source.parts
-            source_names: set[str] = set(source.names)
-        else:
-            try:
+        try:
+            if isinstance(source, LoadedPackage):
+                source._check_limits(limits)
+                source_parts = source.parts
+                source_names = set(source.names)
+            else:
                 source_parts = read_package(source, limits)
-            except Exception:
-                source_parts = {}
-            source_names = set(source_parts)
+                source_names = set(source_parts)
+        except Exception as e:
+            fidelity_status = CoverageStatus.SKIPPED
+            fidelity_reason = f"could not read the source package: {e}"
 
     items.append(_item(
         "docx.fidelity.main-story", fidelity_status, fidelity_reason,
