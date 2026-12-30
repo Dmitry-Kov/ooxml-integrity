@@ -1,4 +1,4 @@
-"""Preserved review comments that exchanged (FID017) or moved off (FID020) their selections."""
+"""Preserved review comments that exchanged (FID017) or moved off (FID021) their selections."""
 from __future__ import annotations
 
 from collections import Counter, defaultdict
@@ -268,7 +268,7 @@ def assess(source: Inventory, edited: Inventory, part: str) -> list[Finding]:
                 "before_paragraph_sha256": hashlib.sha256(old.paragraph.encode()).hexdigest(),
                 "after_paragraph_sha256": hashlib.sha256(new.paragraph.encode()).hexdigest()}
         out.append(Finding(
-            "FID020", ERROR,
+            "FID021", ERROR,
             f"Comment {comment.text[:SHOWN]!r} moved from {old.selected[:SHOWN]!r} "
             f"(source paragraph {old.number}) to {new.selected[:SHOWN]!r} "
             f"(edited paragraph {new.number}). Both passages are still present.",

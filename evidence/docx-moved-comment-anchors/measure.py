@@ -44,10 +44,10 @@ def measure() -> None:
             expected = {(AUTHORS[i], CLAUSES[i], CLAUSES[positions[i]]) for i in unpaired}
             report = verify(document(positions), against=source, coverage=False)
             actual = {(f.extra["author"], f.extra["before"], f.extra["after"])
-                      for f in report.findings if f.code == "FID020"}
+                      for f in report.findings if f.code == "FID021"}
             codes = Counter(f.code for f in report.findings)
             assert actual == expected, (positions, actual, expected)
-            assert codes["FID017"] == len(pairs) and codes["FID020"] == len(expected), positions
+            assert codes["FID017"] == len(pairs) and codes["FID021"] == len(expected), positions
             assert len(report.findings) == len(pairs) + len(expected), positions
             assert all(f.severity == ERROR for f in report.findings), positions
             assert report.exit_code == int(bool(changed)), positions

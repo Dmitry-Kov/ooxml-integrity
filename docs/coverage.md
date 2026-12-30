@@ -214,6 +214,8 @@ not references evaluated. The JSON schema and identifiers are unchanged.
 `word/document.xml` against the numbering part named by the typed relationship.
 `count` holds those that name a list (`w:numId`) where Word reads it. A `w:numId` of
 0, however spelled, takes a list away and refers to none, so it is not counted.
+Unreleased: each list that only the style of a paragraph with text names is counted once
+for each style.
 An absent relationship leaves each `numId` without definitions (`NUM001`). If
 the related part cannot be safely parsed, `XML001` is reported and the surface
 is `skipped`; the checker does not turn every list into a false `NUM001`. A
@@ -226,12 +228,13 @@ relationships. It is `not-present` only when neither input references any such
 story; relationship or part renumbering does not change the status.
 
 `docx.fidelity.list-markers` counts the distinct list markers the source
-defines, compared for characters an edit escaped again (`FID019`). It is
+defines, compared for characters an edit escaped again (`FID019`) and, in the main
+text, for items that lost the marker of their style (`FID020`, unreleased). It is
 `not-present` when the source defines none. It is `skipped`, with the reason, when
 the source's numbering cannot be read, or the source defines markers and the
-edited file's numbering or styles cannot be read. The source's styles matter only
-when an edited paragraph shows a spelled-out marker that the source also defines.
-The comparison then also
+edited file's numbering or styles cannot be read. Unreleased: the same holds for
+the source's styles, which mattered in 0.16.0 only when an edited paragraph showed a
+spelled-out marker that the source also defined. The comparison then also
 reports `FID000` with `extra.surface` set to this item, whether or not coverage
 was requested. Other fidelity items keep their own status.
 

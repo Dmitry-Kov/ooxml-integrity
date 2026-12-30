@@ -26,12 +26,17 @@ selected for measurement now gives `PKG002` with the part that supplied
 it. This prevents a malformed override from exposing a parent's value.
 
 **Review comments that changed selections.** A DOCX comparison that
-previously passed can now exit `1` with `FID020` when a comment moves to
+previously passed can now exit `1` with `FID021` when a comment moves to
 another preserved passage in the main text. Each moved comment has its
 own finding. A reciprocal exchange keeps its single `FID017` finding and
 baseline key. To allow an intentional move, [declare the comment and
 both selections](configuration.md#changes-the-edit-was-asked-to-make).
 Checking the edited file alone cannot detect this change.
+
+If you tested the development branch that reported moved comments as
+`FID020`, change any expectations, ignores and severity overrides for those
+moves to `FID021`. Review the moves again before updating their baseline
+entries. `FID020` now identifies missing list numbers or bullets.
 
 **Review tracked changes in notes, headers and footers.** A check that
 passed before can now fail on a repeated revision ID (`REV001`), misplaced
@@ -129,6 +134,22 @@ from the approved files to distinguish them.
 This change leaves other keys alone. Fix unexpected changes first. For findings you
 accept, [write and check a new baseline](configuration.md#migrate-to-baseline-v4)
 using the reviewed inputs and the same paths as CI.
+
+`NUM001`–`NUM003` also report a list that only a paragraph style names, when the list is
+not defined and a paragraph with text uses the style. **This ERROR can fail the default
+gate on output that passed before.** There is one finding for each style and list, in
+the styles part. `--introduced` sets it aside if the source has the same mistake.
+
+New `FID020` WARN: list items that showed a number or bullet of their style in the source
+show none in the edited file. The default gate does not change; a job with
+`--fail-on warn` can stop. Declare a change you asked for with
+`--expect FID020:style=NAME`.
+
+A comparison now also fails, with `FID000`, when the source defines list markers and its
+styles cannot be read: they tell which paragraphs were list items. Coverage of
+`docx.numbering` counts the lists that styles name, so a document without any `w:numPr`
+in its text can be `checked` where it was `not-present`.
+[Cases and measurements](../evidence/docx-style-lists/README.md).
 
 ## Upgrading from 0.15.0 to 0.16.0
 

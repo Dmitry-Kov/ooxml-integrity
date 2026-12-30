@@ -3,7 +3,11 @@
 A reviewer asks about the fee. After an edit the same comment selects
 the renewal date. Both passages survive, the reference count stays the
 same and each file can pass a check on its own. Comparing the files
-reports `FID020` ERROR for that comment.
+reports `FID021` ERROR for that comment.
+
+The measurements below used the development code `FID020` for moved
+comments. The integrated checker and [generator](measure.py) use `FID021`
+for the same moves. `FID020` now identifies [lost list markers](../docx-style-lists/README.md).
 
 ## What counts as a move
 
@@ -35,7 +39,7 @@ reports `FID020` ERROR for that comment.
   matching, unique, nonzero eight-digit hexadecimal `w14:paraId` values.
   A paragraph ID that now identifies different text rules out the match.
 - A reciprocal exchange between two uniquely occupied selections keeps
-  its single `FID017` finding. Each other proved move gives one `FID020`,
+  its single `FID017` finding. Each other proved move gives one `FID021`,
   including moves in a chain or a longer cycle. A caller can
   [declare a specific move](../../docs/configuration.md#changes-the-edit-was-asked-to-make)
   by matching the comment and the old and new selections.

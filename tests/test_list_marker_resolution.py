@@ -315,12 +315,13 @@ def test_unreadable_styles_leave_the_markers_unconfirmed(pair, tmp_path):
     assert codes(compare(plain, direct), "FID000", "FID019") == [("FID000", "error"), ("FID019", "error")]
 
 
-def test_unreadable_source_styles_do_not_matter(pair, tmp_path):
-    """Only the markers the source defines are compared, not who shows them."""
+def test_unreadable_source_styles_leave_the_comparison_incomplete(pair, tmp_path):
+    """They tell which paragraphs were in a list, which FID020 has to know. What
+    the source defines is still compared."""
     source, edited = pair()
     broken = repack(source, tmp_path / "broken.docx", {STYLES: b"<w:styles"})
-    assert codes(compare(broken, edited), "FID000", "FID019") == [("FID019", "error")]
-    assert codes(compare(broken, source), "FID000", "FID019") == []
+    assert codes(compare(broken, edited), "FID000", "FID019") == [("FID000", "error"), ("FID019", "error")]
+    assert codes(compare(broken, source), "FID000", "FID019") == [("FID000", "error")]
 
 
 def test_an_unreadable_copy_matters_only_if_the_source_has_markers(base_docx, tmp_path):

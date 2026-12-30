@@ -54,6 +54,7 @@ from .xmlutil import (
 )
 from .review_ids import decimal_id
 from .revision_integrity import REVISION_TAGS, deleted_whitespace, move_findings, revision_stories
+from .list_markers import lists_by_style
 from .literal_entities import surfaces as entity_surfaces, spellings as entity_spellings
 
 NS = {
@@ -807,18 +808,15 @@ class Inspector:
                       part=relationships_part(self.main))
             return
         num = self._tree(part) if part is not None else None
-        if num is not None:
-            try:
-                style_part = styles_part(self.parts, names=set(self.names), main=self.main)
-                styles = self._tree(style_part) if style_part is not None else None
-                if styles is not None and styles.tag != _w("styles"):
-                    styles = None
-            except (ValueError, etree.XMLSyntaxError):
-                # check_styles reports a broken relationship as its own failure;
-                # numbering can still be checked without the style-link fallback.
+        try:
+            style_part = styles_part(self.parts, names=set(self.names), main=self.main)
+            styles = self._tree(style_part) if style_part is not None else None
+            if styles is not None and styles.tag != _w("styles"):
                 styles = None
-        else:
-            styles = None
+        except (ValueError, etree.XMLSyntaxError):
+            # check_styles reports a broken relationship as its own failure;
+            # the lists that paragraphs name themselves can still be checked.
+            styles = style_part = None
         if num is None and part is not None:
             # Parsing already produced XML001. Do not report every list as if
             # the related numbering part were absent.
@@ -852,25 +850,38 @@ class Inspector:
                 }
             self._inherit_numbering_style_levels(num, nums, abstracts, styles)
 
-        for npr, nid in numbering_references(doc):
-            number = _number(nid)
-            where = self._xpath(npr)
+        def undefined(nid: str | None) -> tuple[str, str] | None:
+            """The code and the reason when a named list is not defined."""
             if num is None:
-                self._add("NUM001", ERROR,
-                          f"paragraph references numId={nid} but no numbering "
-                          "part is related - the list becomes plain text", where)
-                continue
-            if number not in nums:
-                self._add("NUM002", ERROR,
-                          f"numId={nid} undefined in numbering.xml - numbering "
-                          "disappears", where)
-                continue
-            aid = nums[number]
+                return "NUM001", (f"references numId={nid} but no numbering "
+                                  "part is related - the list becomes plain text")
+            if _number(nid) not in nums:
+                return "NUM002", f"numId={nid} undefined in numbering.xml - numbering disappears"
+            aid = nums[_number(nid)]
             if _number(aid) not in abstracts:
-                self._add("NUM003", ERROR,
-                          f"numId={nid} -> abstractNumId={aid}, which does not exist",
-                          where)
+                return "NUM003", f"numId={nid} -> abstractNumId={aid}, which does not exist"
+            return None
+
+        # Reading which paragraphs use a style takes longer than asking whether
+        # any style names a list that is not there.
+        if styles is not None and any(undefined(nid) for _, nid in numbering_references(styles)):
+            for style, number in sorted(lists_by_style(doc, num, styles), key=str):
+                found = undefined(number)
+                if found is not None:
+                    code, reason = found
+                    self._add(code, ERROR,
+                              (f'style "{style}"' if style else "a style") + " of a paragraph "
+                              + ("" if code == "NUM001" else "names a list: ") + reason,
+                              part=style_part or "", item={"style": style, "numId": number})
+
+        for npr, nid in numbering_references(doc):
+            where = self._xpath(npr)
+            found = undefined(nid)
+            if found is not None:
+                code, reason = found
+                self._add(code, ERROR, ("paragraph " if code == "NUM001" else "") + reason, where)
                 continue
+            number, aid = _number(nid), nums[_number(nid)]
             ilvl_el = word_find(npr, _w("ilvl"))
             lvl = ilvl_el.get(_w("val")) if ilvl_el is not None else "0"
             if _number(lvl) not in abstracts[_number(aid)] | overrides.get(number, set()):

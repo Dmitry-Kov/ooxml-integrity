@@ -1,4 +1,4 @@
-"""FID020 follows identifiable notes between preserved selections in the main text."""
+"""FID021 follows identifiable notes between preserved selections in the main text."""
 from __future__ import annotations
 
 import json
@@ -52,7 +52,7 @@ def _layout(path, positions, *, ids=None, prefix=(), clauses=CLAUSES, **kwargs):
 
 
 def _moves(source, edited):
-    return [f for f in compare(source, edited) if f.code == "FID020"]
+    return [f for f in compare(source, edited) if f.code == "FID021"]
 
 
 def test_only_comment_needs_a_source_and_no_paragraph_ids(tmp_path):
@@ -62,7 +62,7 @@ def test_only_comment_needs_a_source_and_no_paragraph_ids(tmp_path):
     for load in (lambda p: p, lambda p: p.read_bytes(), LoadedPackage.open):
         old, new = load(source), load(edited)
         finding, = compare(old, new)
-        assert (finding.code, finding.severity, finding.part) == ("FID020", ERROR, DOC)
+        assert (finding.code, finding.severity, finding.part) == ("FID021", ERROR, DOC)
         info = finding.as_dict()["extra"]
         assert (info["comment"], info["author"]) == (NOTES[0], "Sam")
         assert (info["before"], info["after"]) == CLAUSES[:2]
@@ -89,7 +89,7 @@ def test_one_error_per_move_without_double_counting_swaps(tmp_path, before, afte
     src = _layout(tmp_path / "s.docx", before)
     dst = _layout(tmp_path / "e.docx", after)
     findings = compare(src, dst)
-    assert [f.code for f in findings] == ["FID017"] * swaps + ["FID020"] * len(moved)
+    assert [f.code for f in findings] == ["FID017"] * swaps + ["FID021"] * len(moved)
     assert all(f.severity == ERROR for f in findings)
     assert {(f.extra["comment"], f.extra["before"], f.extra["after"])
             for f in findings[swaps:]} == {
@@ -326,7 +326,7 @@ def test_rename_main_and_comment_parts(tmp_path):
     before = _layout(tmp_path / "before.docx", [1], part="review/notes.data")
     edited = _moved_main_part(before, tmp_path / "e.docx", "word/body")
     finding, = compare(source, edited)
-    assert (finding.code, finding.part) == ("FID020", "word/body")
+    assert (finding.code, finding.part) == ("FID021", "word/body")
 
 
 @pytest.mark.parametrize("kind", ["ins", "drawing", "txbxContent"])
@@ -372,7 +372,7 @@ def test_baseline_uses_both_passages_even_when_the_quoted_words_are_identical(tm
         a = doc(tmp_path / "s.docx", before, **kwargs)
         b = doc(tmp_path / "e.docx", after, **kwargs)
         finding, = compare(a, b)
-        assert finding.code == "FID020"
+        assert finding.code == "FID021"
         assert finding.extra["before"] == finding.extra["after"] == "Effective Date"
         return fingerprint("edited.docx", finding)
 
@@ -386,7 +386,7 @@ def test_baseline_uses_both_passages_even_when_the_quoted_words_are_identical(tm
 def test_cycle_expectation_accepts_only_the_requested_move(tmp_path):
     source = _layout(tmp_path / "s.docx", [0, 1, 2])
     edited = _layout(tmp_path / "e.docx", [1, 2, 0])
-    intended = Expectation("FID020", {"comment": NOTES[0], "before": CLAUSES[0],
+    intended = Expectation("FID021", {"comment": NOTES[0], "before": CLAUSES[0],
                                       "after": CLAUSES[1]}, reason="Review the renewal")
     report = verify(edited, against=source, expect=[intended])
     assert report.exit_code == 1
@@ -394,7 +394,7 @@ def test_cycle_expectation_accepts_only_the_requested_move(tmp_path):
     unexpected = _layout(tmp_path / "wrong.docx", [2])
     original = _layout(tmp_path / "one.docx", [0])
     wrong = verify(unexpected, against=original, expect=[intended])
-    assert {f.code for f in wrong.findings} == {"FID020", "EXP001"}
+    assert {f.code for f in wrong.findings} == {"FID021", "EXP001"}
 
 
 def test_cli_mcp_sarif_and_baseline_preserve_move_identity(tmp_path):
@@ -411,11 +411,11 @@ def test_cli_mcp_sarif_and_baseline_preserve_move_identity(tmp_path):
     assert json.loads(result.stdout) == mcp["report"]
     entry, = mcp["report"]["files"]
     finding, = entry["findings"]
-    assert (finding["code"], finding["severity"]) == ("FID020", "error")
+    assert (finding["code"], finding["severity"]) == ("FID021", "error")
     run, = json.loads(sarif.read_text())["runs"]
     issue, = run["results"]
-    assert (issue["ruleId"], issue["level"]) == ("FID020", "error")
-    rule, = [r for r in run["tool"]["driver"]["rules"] if r["id"] == "FID020"]
+    assert (issue["ruleId"], issue["level"]) == ("FID021", "error")
+    rule, = [r for r in run["tool"]["driver"]["rules"] if r["id"] == "FID021"]
     assert rule["defaultConfiguration"]["level"] == "error"
     assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
     assert all(word not in baseline.read_text() for word in ("Sam", NOTES[0], *CLAUSES))
@@ -424,4 +424,4 @@ def test_cli_mcp_sarif_and_baseline_preserve_move_identity(tmp_path):
     changed = run_cli(*args, "--baseline", str(baseline))
     assert changed.returncode == 1
     new, = json.loads(changed.stdout)["files"][0]["findings"]
-    assert new["code"] == "FID020" and new["extra"]["after"] == CLAUSES[2]
+    assert new["code"] == "FID021" and new["extra"]["after"] == CLAUSES[2]

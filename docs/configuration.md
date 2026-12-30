@@ -92,7 +92,7 @@ part. For a dangling relationship reference (`REL001`), the identifier includes
 the relationship ID and the attribute that uses it, such as `r:embed` or
 `r:link`. Fidelity rules with their own discriminators keep using those keys.
 
-For a moved comment (`FID020`), the digest identifies its author, the
+For a moved comment (`FID021`), the digest identifies its author, the
 comment text, the old and new selections and both surrounding paragraphs.
 The baseline stores no excerpts. Inserting a paragraph above the move
 leaves the key unchanged. Moving the same note to the same quoted words
@@ -308,7 +308,8 @@ expectation usually names carry these:
 | `FID016` (0.10.0) | `story`, `kind`, `before`, `after`, `lost`, `targets` | `story` as for `FID012`; `kind` is the field's kind, such as `REF`, `TOC` or `PAGE`; `targets` lists the bookmarks the lost fields pointed at |
 | `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (0.16.0) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
 | `FID019` (0.16.0) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
-| `FID020` | `story`, `comment`, `author`, `before`, `after`, `before_paragraph`, `after_paragraph`, `before_paragraph_sha256`, `after_paragraph_sha256` | `story` is `document`. Match `comment` and the selections `before` and `after` to allow a specific move. Paragraph numbers locate the selections. The digests distinguish equal quotes in different paragraphs. |
+| `FID020` (unreleased) | `style`, `paragraphs` | the id of the paragraph style, empty when a table style or the defaults gave the list; the numbers of the paragraphs in the edited file |
+| `FID021` | `story`, `comment`, `author`, `before`, `after`, `before_paragraph`, `after_paragraph`, `before_paragraph_sha256`, `after_paragraph_sha256` | `story` is `document`. Match `comment` and the selections `before` and `after` to allow a specific move. Paragraph numbers locate the selections. The digests distinguish equal quotes in different paragraphs. |
 
 Values compare as text. In TOML, use strings, booleans or finite numbers
 in `match`. Quote dates and times exactly as they appear in the finding,
