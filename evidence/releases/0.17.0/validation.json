@@ -1,0 +1,55 @@
+{
+  "version": "0.17.0",
+  "prepared_on": "2026-12-30",
+  "base_head": "c711d8695f87d11dc6bc88331fa78425ac82699f",
+  "scope": "Local candidate built from the working tree on this base. The only Python package source change from the base is the version. The release workflow will build its own archives.",
+  "python": "3.12.16",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "tools": {
+    "pytest": "9.2.0",
+    "mypy": "2.4.1",
+    "ruff": "0.16.10",
+    "fonttools": "4.69.1",
+    "lxml": "6.2.1",
+    "python-docx": "1.2.0",
+    "packaging": "26.4",
+    "build": "1.6.1",
+    "hatchling": "1.33.0",
+    "twine": "7.0.0"
+  },
+  "local_archive_sha256": {
+    "ooxml_integrity-0.17.0-py3-none-any.whl": "90c61b3abfc6da39c39ff0841316e1823a8fd97f0776e850fc1996b3e1504c0d",
+    "ooxml_integrity-0.17.0.tar.gz": "e4665559abbe4a1a8bc4a4f66ff78e245107803c4274b5674d2d902ea32cce1b"
+  },
+  "checks": {
+    "pytest": "7112 passed, 8 skipped in 301.01s (0:05:01)",
+    "skips": "One optional local macOS agent runtime was absent. Seven font substitution cases found the requested face already installed.",
+    "agent_sandbox": "1 passed in 1.64s with the optional runtime in a temporary copy",
+    "font_substitution": "7 passed in 0.04s with the font search limited to demo/fonts",
+    "sdist_pytest": "4947 passed, 404 skipped in 209.77s (0:03:29)",
+    "sdist_skips": "397 cases rely on files outside the archive. Seven font cases found the requested face installed.",
+    "ruff": "All checks passed!",
+    "mypy": "Success: no issues found in 41 source files",
+    "reference_deck": "corpus/deck.pptx: reports exactly the 11 expected findings with Calibri",
+    "metadata": "Identical wheel METADATA and sdist PKG-INFO, including the README. The package sources in both archives match the checkout. Both passed twine check --strict.",
+    "installation": "Separate fresh wheel and sdist installations passed pip check and research/release_smoke.py --version 0.17.0.",
+    "wheel_cli": "On the synthetic Clause fixture from tests/test_style_lists.py, --expect FID020:style=Clause accepted lost markers but left FID021 as a blocking error for a moved comment. An unchanged control passed.",
+    "rebuild": "Building the sdist and the wheel from that sdist again produced the same two hashes."
+  },
+  "browser": {
+    "suite": "tests/browser",
+    "mode": "wheel",
+    "checker": "0.17.0",
+    "wheel_sha256": "90c61b3abfc6da39c39ff0841316e1823a8fd97f0776e850fc1996b3e1504c0d",
+    "node": "24.24.0",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6",
+    "pyodide": "314.0.6",
+    "result": "14 passed, no retries or skips. The browser downloaded the local wheel. The public demo stayed on 0.16.0."
+  },
+  "not_run_locally": [
+    "Other operating systems and Python versions for the Python test suite",
+    "New editor runs, independent customer files or another full public corpus scan",
+    "The remote Action via the unpublished tag or an installation from public PyPI for this version"
+  ]
+}

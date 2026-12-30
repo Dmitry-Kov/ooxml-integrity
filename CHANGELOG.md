@@ -1,10 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 — release candidate
+
+[Upgrade notes](docs/releases/0.17.0.md). Review the baseline entries that
+can return and the new errors for moved comments, tracked changes and lists.
+Pass raised archive limits again when checking an open package. Public
+examples and the browser demo still use 0.16.0.
 
 - When a baseline accepts `FID003`, a [newly lost paragraph](docs/configuration.md#additional-paragraph-losses)
   in the same range now gives `FID014` WARN. `--fail-on warn` stops the
-  check. [Review older baselines](docs/compatibility.md#unreleased-after-0160)
+  check. [Review older baselines](docs/compatibility.md#upgrading-from-0160-to-0170)
   that accepted a move alongside the volume loss.
 - Python checks now enforce [archive limits](docs/archive-limits.md#reusing-a-loaded-package)
   on a previously opened `LoadedPackage`, including media that was streamed
@@ -29,7 +34,7 @@
   when both passages are still identifiable. Each move gives a `FID021`
   error, including moves in a chain or cycle. A reciprocal exchange still
   gives one `FID017`.
-- A DOCX can now fail on [tracked changes](docs/compatibility.md#unreleased-after-0160)
+- A DOCX can now fail on [tracked changes](docs/compatibility.md#upgrading-from-0160-to-0170)
   in a footnote, endnote, header or footer. The checker looks for misplaced
   text and invalid or repeated revision IDs within each related XML part.
   [Coverage](docs/coverage.md#revision-checks-in-related-parts) reports
@@ -37,7 +42,7 @@
   document only.
 - The [PPTX layout check](docs/support-matrix.md#pptx-layout) now reads
   percentage strings, including fractions, for line spacing and stored
-  autofit settings. A [missing required value or unsupported percentage](docs/compatibility.md#unreleased-after-0160)
+  autofit settings. A [missing required value or unsupported percentage](docs/compatibility.md#upgrading-from-0160-to-0170)
   reports `PKG002` with the XML part that supplied it.
 - [Quote dates and times](docs/configuration.md#changes-the-edit-was-asked-to-make)
   in TOML `match` tables. Unquoted dates and times and non-finite numbers now
@@ -48,7 +53,7 @@
   PPTX now produces `PKG001` with the part name. Batch checks continue to the
   next file. An unreadable DOCX comparison source produces `FID000`, even
   when only a media part failed to decompress.
-- Python's [`check_many()`](docs/compatibility.md#unreleased-after-0160)
+- Python's [`check_many()`](docs/compatibility.md#upgrading-from-0160-to-0170)
   keeps a separate result for each input, even when labels repeat. Keys for
   binary inputs no longer contain document bytes or object addresses.
 - [Path-scoped expectations](docs/configuration.md#changes-the-edit-was-asked-to-make)
@@ -56,12 +61,12 @@
   gives an absolute path or a path relative to the working directory, including
   parent steps. A required edit that was skipped can now raise `EXP001`.
   Use `out/*.docx` for a project folder and `/out/*.docx` for one at the filesystem root.
-  [Review the scope of accepted changes](docs/compatibility.md#unreleased-after-0160).
+  [Review the scope of accepted changes](docs/compatibility.md#upgrading-from-0160-to-0170).
 - A baseline can no longer hide a new error for a relationship part
   (`PKG004`), a relationship target (`REL002`) or an ambiguous style location
   (`STY001`) behind a warning. Losing the last field of a kind (`FID016`)
   and losing a previously moved paragraph (`FID014`) also require separate
-  review. [Existing v4 baselines remain readable](docs/compatibility.md#unreleased-after-0160).
+  review. [Existing v4 baselines remain readable](docs/compatibility.md#upgrading-from-0160-to-0170).
   The CLI and Python verdict now count baseline and config suppressions separately.
 - A paragraph that an edit drops from the main text is now a [warning](evidence/docx-lost-paragraphs/README.md)
   (`FID014`). Before, a clause below 5% of a long document passed also with

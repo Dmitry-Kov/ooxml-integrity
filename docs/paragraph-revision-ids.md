@@ -1,6 +1,6 @@
 # Paragraph-mark and content revision IDs
 
-## Unreleased extension to related parts
+## Revision IDs in related parts since 0.17.0
 
 The checker now applies the same narrow exception to a paragraph directly
 under `w:hdr`, `w:ftr`, `w:footnote` or `w:endnote` in the corresponding

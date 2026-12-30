@@ -108,7 +108,7 @@ This can find losses even when the edited file has no broken references.
 ooxml-integrity check edited.docx --against original.docx
 ```
 
-In this checkout, the comparison can also catch a review comment that
+In 0.17.0, the comparison can also catch a review comment that
 moved from the fee to the renewal date even though both passages and
 the comment survived. [Moved comments and limits](evidence/docx-moved-comment-anchors/README.md).
 
@@ -124,7 +124,8 @@ Since 0.15.0, [`--summary-only`](docs/ci-summary.md) gives CI
 the verdict and counts without file names or document excerpts on stdout.
 If you use a baseline, [review the v4 migration](docs/configuration.md#migrate-to-baseline-v4)
 before upgrading from 0.14.2 or earlier, and [which entries to record again](docs/releases/0.16.0.md#baseline-entries-to-record-again)
-before upgrading from 0.15.0.
+before upgrading from 0.15.0. For 0.17.0, [review the affected entries](docs/releases/0.17.0.md#review-your-baseline)
+before accepting new results.
 
 ### Require the requested edit
 
@@ -322,7 +323,7 @@ For a batch of DOCX files, import `check_many` from `ooxml_integrity` and
 iterate over `check_many(inputs).items()`. Each input has its own entry in
 order. For documents in memory, use a unique label such as
 `LoadedPackage.open(data, label="contract.docx")` to keep the same key
-across batches. See [how repeated names are handled](docs/compatibility.md#unreleased-after-0160).
+across batches. See [how repeated names are handled](docs/compatibility.md#upgrading-from-0160-to-0170).
 
 Python 3.9+. One core dependency: `lxml` (plus `tomli` on 3.10 and older,
 only to read the config file); install `ooxml-integrity[pptx]` for `fonttools`

@@ -1,0 +1,71 @@
+{
+ "checker": "0.17.0",
+ "python": "3.12.16",
+ "saved outputs": {
+  "pairs": {
+   "producer corpus": 220,
+   "existing revisions": 30,
+   "saved editor outputs": 168,
+   "agent runs": 8,
+   "review-history benchmark": 636
+  },
+  "not compared": [
+   [
+    "producer corpus",
+    "multi-section-01--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-02--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-03--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-04--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "multi-section-05--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "windows-multi-section-01--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "windows-multi-section-02--missing-header-part",
+    "header/footer relationship target is missing: 'header2.xml'"
+   ],
+   [
+    "producer corpus",
+    "online-multi-section-01--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "producer corpus",
+    "online-multi-section-02--missing-header-part",
+    "header/footer relationship target is missing: 'header1.xml'"
+   ],
+   [
+    "review-history benchmark",
+    "docxengine-1/K5-S1-comment",
+    "Namespace prefix w14 for paraId on p is not defined, line 7, column 121 (<string>, line 7)"
+   ],
+   [
+    "review-history benchmark",
+    "docxengine-2/K5-S1-comment",
+    "Namespace prefix w14 for paraId on p is not defined, line 7, column 121 (<string>, line 7)"
+   ]
+  ],
+  "with a finding": []
+ }
+}

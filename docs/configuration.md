@@ -140,7 +140,7 @@ for `FID014` still apply.
 
 New v4 baselines mark main-text removals that did not qualify as losses
 with `lost=false`. This keeps a move from accepting a later loss of the
-same paragraph. [Older entries can be ambiguous](compatibility.md#unreleased-after-0160).
+same paragraph. [Older entries can be ambiguous](compatibility.md#upgrading-from-0160-to-0170).
 
 ### Other fidelity findings
 
@@ -303,13 +303,13 @@ expectation usually names carry these:
 | `FID011` | `author`, `date`, `source_text_sha256`, `additional_text`, `additional_characters` | the earlier insertion's author and date, the text added under them |
 | `FID012` | `story`, `tag`, `author`, `count` | `story` is `document`, `header/default` (and the other slots), `footnotes` or `endnotes`; `tag` is `ins`, `del`, `moveFrom` or `moveTo` |
 | `FID013` | `story`, `author`, `unchanged_words`, `changed_words`, `deleted`, `inserted` | `story` as for `FID012` |
-| `FID014` (0.8.0) | `story`, `change`, `before`, `after`, `before_original`, `after_original` | `story` as for `FID012`; `change` is `changed`, `added` or `removed`; the texts are the paragraph with tracked changes accepted (`before`, `after`) and rejected (`*_original`), whitespace normalised; `lost` is `true` on the WARN for a paragraph that is gone (unreleased), and absent otherwise |
+| `FID014` (0.8.0) | `story`, `change`, `before`, `after`, `before_original`, `after_original` | `story` as for `FID012`; `change` is `changed`, `added` or `removed`; the texts are the paragraph with tracked changes accepted (`before`, `after`) and rejected (`*_original`), whitespace normalised; `lost` is `true` on the WARN for a paragraph that is gone (0.17.0), and absent otherwise |
 | `FID015` (0.10.0) | `referenced`, `lost`, `references`, `names` | `referenced` is `fields`, `links` or `nothing`, what in the edited file still points at the lost bookmarks; `names` lists them; `references` is absent when nothing points at them |
 | `FID016` (0.10.0) | `story`, `kind`, `before`, `after`, `lost`, `targets` | `story` as for `FID012`; `kind` is the field's kind, such as `REF`, `TOC` or `PAGE`; `targets` lists the bookmarks the lost fields pointed at |
 | `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (0.16.0) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
 | `FID019` (0.16.0) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
-| `FID020` (unreleased) | `style`, `paragraphs` | the id of the paragraph style, empty when a table style or the defaults gave the list; the numbers of the paragraphs in the edited file |
-| `FID021` | `story`, `comment`, `author`, `before`, `after`, `before_paragraph`, `after_paragraph`, `before_paragraph_sha256`, `after_paragraph_sha256` | `story` is `document`. Match `comment` and the selections `before` and `after` to allow a specific move. Paragraph numbers locate the selections. The digests distinguish equal quotes in different paragraphs. |
+| `FID020` (0.17.0) | `style`, `paragraphs` | the id of the paragraph style, empty when a table style or the defaults gave the list; the numbers of the paragraphs in the edited file |
+| `FID021` (0.17.0) | `story`, `comment`, `author`, `before`, `after`, `before_paragraph`, `after_paragraph`, `before_paragraph_sha256`, `after_paragraph_sha256` | `story` is `document`. Match `comment` and the selections `before` and `after` to allow a specific move. Paragraph numbers locate the selections. The digests distinguish equal quotes in different paragraphs. |
 
 Values compare as text. In TOML, use strings, booleans or finite numbers
 in `match`. Quote dates and times exactly as they appear in the finding,
@@ -383,7 +383,7 @@ other rule or expectation reported: a tool rewrote the wrong words inside
 another reviewer's pending insertion and lost nothing.
 
 With `--fail-on warn`, a paragraph the edit was asked to remove has to be declared
-too (unreleased). Each removed paragraph is a finding of its own:
+too (0.17.0). Each removed paragraph is a finding of its own:
 
 ```toml
 [[expect]]
@@ -408,7 +408,7 @@ What the match cannot tell:
 - **Other changes.** The match says the named paragraph changed as asked, not
   that nothing else did. Every other changed paragraph is still listed as
   `FID014`, which does not fail the default gate: INFO, or WARN when a
-  paragraph is gone from the main text (unreleased). To fail on those too,
+  paragraph is gone from the main text (0.17.0). To fail on those too,
   raise the rule: with `FID014 = "error"` under `[severity]`, each paragraph
   change no expectation names is an error, and the expected one is still
   listed as expected.
