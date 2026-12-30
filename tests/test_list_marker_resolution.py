@@ -12,12 +12,13 @@ import json
 import random
 import re
 from collections import Counter
+from unittest.mock import patch
 
 import pytest
 
 from conftest import ROOT, needs_evidence, read_part, repack, run_cli
 from ooxml_integrity import ERROR, WARN, Expectation, LoadedPackage, check, compare, expect, verify
-from ooxml_integrity import paragraph_matching
+from ooxml_integrity import list_markers, paragraph_matching
 from ooxml_integrity.list_markers import W, ListMarkers, _Level, _Numbering, _Shown, assess
 from ooxml_integrity.policy import apply_baseline, make_baseline
 from ooxml_integrity.xmlutil import fromstring
@@ -195,6 +196,17 @@ def test_a_text_box_in_a_table_does_not_take_the_list_of_the_table():
     assert [reader.marker(p) for p in body.iter(W + "p")] == ["A", None, None]
 
 
+def test_missing_table_properties_are_resolved_once_per_table():
+    styles = fromstring(f'<w:styles xmlns:w="{W[1:-1]}"><w:style w:type="table" w:styleId="Base" w:default="1">'
+                        '<w:pPr><w:numPr><w:numId w:val="7"/></w:numPr></w:pPr></w:style></w:styles>'.encode())
+    reader = _Numbering(fromstring(f'<w:numbering xmlns:w="{W[1:-1]}"/>'.encode()), styles)
+    rows = "<w:tr><w:tc><w:p/></w:tc></w:tr>" * 10
+    table = fromstring(f'<w:tbl xmlns:w="{W[1:-1]}">{rows}</w:tbl>'.encode())
+    with patch.object(list_markers, "_value", wraps=list_markers._value) as read:
+        assert [reader.shown(p)[1] for p in table.iter(W + "p")] == [("7", "0")] * 10
+    assert sum(call.args[0] is table for call in read.call_args_list) == 1
+
+
 def test_long_style_chains_are_read_once():
     depth = 4000
     chain = "".join(f'<w:style w:type="{kind}" w:styleId="{kind}{i}"><w:basedOn w:val="{kind}{i + 1}"/></w:style>'
@@ -303,12 +315,13 @@ def test_unreadable_styles_leave_the_markers_unconfirmed(pair, tmp_path):
     assert codes(compare(plain, direct), "FID000", "FID019") == [("FID000", "error"), ("FID019", "error")]
 
 
-def test_unreadable_source_styles_do_not_matter(pair, tmp_path):
-    """Only the markers the source defines are compared, not who shows them."""
+def test_unreadable_source_styles_leave_the_comparison_incomplete(pair, tmp_path):
+    """They tell which paragraphs were in a list, which FID020 has to know. What
+    the source defines is still compared."""
     source, edited = pair()
     broken = repack(source, tmp_path / "broken.docx", {STYLES: b"<w:styles"})
-    assert codes(compare(broken, edited), "FID000", "FID019") == [("FID019", "error")]
-    assert codes(compare(broken, source), "FID000", "FID019") == []
+    assert codes(compare(broken, edited), "FID000", "FID019") == [("FID000", "error"), ("FID019", "error")]
+    assert codes(compare(broken, source), "FID000", "FID019") == [("FID000", "error")]
 
 
 def test_an_unreadable_copy_matters_only_if_the_source_has_markers(base_docx, tmp_path):

@@ -27,15 +27,16 @@ from pathlib import Path
 
 from . import __version__
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits
-from .coverage import CoverageReport, coverage_for
+from .coverage import CoverageReport
 from .doctor import build_report as build_doctor_report
 from .expect import Expectation
 from .finding import Finding, Severity, summarize
+from .inspector import open_for_checks
 from .introduced import REASON as INHERITED, source_findings
 from .package import LoadedPackage
 from .paths import check_report_destination, check_report_spelling, same_file
 from .policy import (
-    BASELINE_EXCLUSION_REASONS, ConfigError, DEFAULT_BASELINE, Policy,
+    BASELINE_EXCLUSION_REASONS, BASELINE_REASON, ConfigError, DEFAULT_BASELINE, Policy,
     make_baseline, read_baseline, requires_explicit_policy,
 )
 from .runner import (
@@ -49,7 +50,7 @@ from .runner import (
     json_file,
     json_payload,
     run_checks,
-    try_open,
+    run_checks_with_coverage,
 )
 from .sarif import RULE_METADATA, build as build_sarif
 
@@ -100,8 +101,8 @@ def _run_doctor(
         item["status"] == "unavailable" for item in capabilities
     )
     if json_output:
-        json.dump(report, sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+        if not _print_json(report):
+            return EXIT_USAGE
         return EXIT_FINDINGS if unavailable else EXIT_OK
 
     runtime = report["runtime"]
@@ -234,14 +235,14 @@ def build_parser() -> argparse.ArgumentParser:
     f = sub.add_parser(
         "fix",
         help="write a repaired copy of a .docx: anchor orphaned replies "
-             "(CMT005), renumber repeated revision ids (REV001), correct a "
+             "(CMT005), renumber repeated main-document revision ids (REV001), correct a "
              "related part's content type (PKG010)",
         description="Write a repaired copy of a .docx, never in place. Three "
                     "repairs, each only when its result is unique: "
                     "anchor-replies gives an orphaned reply its parent "
                     "comment's range, as Word writes a thread; "
-                    "renumber-revisions gives every repeated revision id after "
-                    "the first a fresh id; content-type gives a related part's "
+                    "renumber-revisions gives eligible duplicates in the main "
+                    "document fresh ids. Content-type gives a related part's "
                     "Override the content type its relationship type requires. "
                     "Lost content is never restored or invented. The copy is "
                     "checked again before it is written. See docs/fix.md.",
@@ -273,8 +274,8 @@ def _run_fix(args) -> int:
         print(f"ooxml-integrity: {e}", file=sys.stderr)
         return EXIT_USAGE
     if args.json:
-        json.dump(report.as_dict(), sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+        if not _print_json(report.as_dict()):
+            return EXIT_USAGE
     else:
         print(report.render())
     return report.exit_code
@@ -311,8 +312,8 @@ def _run_anonymize(args) -> int:
         print(f"ooxml-integrity: cannot anonymize: {e}", file=sys.stderr)
         return EXIT_USAGE
     if args.json:
-        json.dump(report.as_dict(), sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+        if not _print_json(report.as_dict()):
+            return EXIT_USAGE
     else:
         print(report.render(args.output_dir))
     return EXIT_OK if report.passed else EXIT_FINDINGS
@@ -339,7 +340,25 @@ def _cannot_write(option: str, path: str, error: OSError) -> None:
           f"{error.strerror or error}", file=sys.stderr)
 
 
-def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
+def _encode_json(doc: object, option: str) -> str | None:
+    """Finish encoding before printing anything or truncating an old report."""
+    try:
+        return json.dumps(doc, indent=2, ensure_ascii=option == "--json", allow_nan=False)
+    except (TypeError, ValueError, OverflowError, RecursionError) as e:
+        print(f"ooxml-integrity: {option}: cannot encode JSON report ({type(e).__name__})",
+              file=sys.stderr)
+        return None
+
+
+def _print_json(doc: object) -> bool:
+    text = _encode_json(doc, "--json")
+    if text is None:
+        return False
+    print(text)
+    return True
+
+
+def _write_json(text: str, path: str, option: str, inputs: list[Path]) -> bool:
     """Write a report file; a path that cannot be written is a usage error.
 
     Exit 1 means findings, so a crash there would read as a failing document.
@@ -347,8 +366,8 @@ def _write_json(doc, path: str, option: str, inputs: list[Path]) -> bool:
     try:
         check_report_spelling(path)
         check_report_destination(Path(path), inputs)
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(doc, fh, indent=2, ensure_ascii=False)
+        with open(path, "w", encoding="utf-8", errors="backslashreplace") as fh:
+            fh.write(text)
             fh.write("\n")
     except ValueError as e:
         print(f"ooxml-integrity: {option}: {e}", file=sys.stderr)
@@ -453,32 +472,26 @@ def main(argv: list[str] | None = None) -> int:
                 or not same_file(refresh.parent, baseline.parent)):
             protected.append(baseline)
     source_pkg = (
-        try_open(args.against, policy.archive)
+        open_for_checks(args.against, policy.archive)
         if args.against is not None else None
     )
     coverage_requested = (args.coverage or args.coverage_details) and not args.write_baseline
-    cov_source = source_pkg if source_pkg is not None else args.against
     raw: dict[Path, list[Finding]] = {}
     coverage: dict[Path, CoverageReport] = {}
     for path in paths:
-        pkg = try_open(path, policy.archive)
-        target: Path | LoadedPackage = pkg if pkg is not None else path
-        findings = run_checks(target, cov_source, policy.archive)
-        raw[path] = findings
+        target = open_for_checks(path, policy.archive)
         if coverage_requested:
-            coverage[path] = coverage_for(
-                target,
-                findings,
-                source=cov_source,
-                limits=policy.archive,
-            )
+            raw[path], coverage[path] = run_checks_with_coverage(target, source_pkg, policy.archive)
+        else:
+            raw[path] = run_checks(target, source_pkg, policy.archive)
 
     # --write-baseline records what the checks actually saw, before any policy:
     # a baseline built from already-filtered findings would silently bake the
     # config in, and changing the config later would then look like regressions.
     if args.write_baseline:
         doc = make_baseline({str(p): f for p, f in raw.items()})
-        if not _write_json(doc, args.write_baseline, "--write-baseline", protected):
+        text = _encode_json(doc, "--write-baseline")
+        if text is None or not _write_json(text, args.write_baseline, "--write-baseline", protected):
             return EXIT_USAGE
         total = sum(doc["findings"].values())
         print(f"wrote {args.write_baseline}: {total} finding(s) from "
@@ -492,11 +505,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # One source for every file, so its own findings are computed once.
     inherited_from = (
-        source_findings(
-            source_pkg if source_pkg is not None else args.against,
-            limits=policy.archive,
-        )
-        if args.introduced else None
+        source_findings(source_pkg, limits=policy.archive)
+        if args.introduced and isinstance(source_pkg, LoadedPackage) else None
     )
 
     results: dict[Path, list[Finding]] = {}
@@ -519,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
             "by_severity": summarize(visible),
             "by_code": Counter(f.code if f.code in RULE_METADATA else "other"
                                for f in visible),
-        }, sort_keys=True))
+        }, sort_keys=True, allow_nan=False))
         return EXIT_FINDINGS if failed else EXIT_OK
 
     # Validate all requested file outputs before writing any of them.
@@ -550,13 +560,7 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_USAGE
         report_targets.append((option, dest))
 
-    if args.sarif:
-        doc = build_sarif({str(p): f for p, f in results.items()},
-                          {str(p): d + matched.get(p, []) for p, d in hidden.items()})
-        if not _write_json(doc, args.sarif, "--sarif", protected):
-            return EXIT_USAGE
-
-    payload: dict | None = None
+    stdout_text = file_text = None
     if args.json or args.json_out:
         files = [
             json_file(
@@ -568,8 +572,23 @@ def main(argv: list[str] | None = None) -> int:
         ]
         payload = json_payload(files, threshold, policy, args.baseline,
                                introduced=args.introduced)
+        if args.json:
+            stdout_text = _encode_json(payload, "--json")
+            if stdout_text is None:
+                return EXIT_USAGE
+        if args.json_out:
+            file_text = _encode_json(payload, "--json-out")
+            if file_text is None:
+                return EXIT_USAGE
 
-    if args.json_out and payload is not None:
+    if args.sarif:
+        doc = build_sarif({str(p): f for p, f in results.items()},
+                          {str(p): d + matched.get(p, []) for p, d in hidden.items()})
+        text = _encode_json(doc, "--sarif")
+        if text is None or not _write_json(text, args.sarif, "--sarif", protected):
+            return EXIT_USAGE
+
+    if file_text is not None:
         if args.sarif:
             try:
                 same_as_sarif = os.path.samefile(args.sarif, args.json_out)
@@ -585,12 +604,11 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
                 return EXIT_USAGE
-        if not _write_json(payload, args.json_out, "--json-out", protected):
+        if not _write_json(file_text, args.json_out, "--json-out", protected):
             return EXIT_USAGE
 
-    if args.json and payload is not None:
-        json.dump(payload, sys.stdout, indent=2, ensure_ascii=True)
-        sys.stdout.write("\n")
+    if stdout_text is not None:
+        print(stdout_text)
     else:
         for i, (p, f) in enumerate(results.items()):
             if i:
@@ -609,18 +627,15 @@ def main(argv: list[str] | None = None) -> int:
                 for x, why in hidden[p]:
                     print(f"  [hidden] {x.code}  {why}")
         n = sum(len(v) for v in hidden.values())
-        inherited_n = sum(why == INHERITED for v in hidden.values() for _, why in v)
         if n and not args.show_suppressed:
+            inherited_n = sum(why == INHERITED for v in hidden.values() for _, why in v)
+            baseline_n = sum(why == BASELINE_REASON for v in hidden.values() for _, why in v)
+            config_n = n - inherited_n - baseline_n
             said = []
-            if n - inherited_n:
-                said.append(
-                    f"{n - inherited_n} finding(s) suppressed by "
-                    + " and ".join(
-                        x for x in (
-                            f"config ({policy.source})" if policy.source else "",
-                            f"baseline ({args.baseline})" if args.baseline else "",
-                        ) if x)
-                    + ".")
+            if config_n:
+                said.append(f"{config_n} finding(s) suppressed by config ({policy.source}).")
+            if baseline_n:
+                said.append(f"{baseline_n} finding(s) suppressed by baseline ({args.baseline}).")
             if inherited_n:
                 said.append(f"{inherited_n} finding(s) already in the source "
                             f"{args.against}, set aside by --introduced.")

@@ -37,14 +37,14 @@ from typing import Iterable, Sequence
 
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageSource
 from .finding import Finding
-from .inspector import check
-from .package import LoadedPackage, check_route, try_open
+from .inspector import check, open_for_checks
+from .package import LoadedPackage, check_route
 from .pptx_checks import check_pptx
 
 #: Findings that say part of a file was not checked.
 UNCHECKED = frozenset({
     "PKG000", "PKG001", "PKG002", "PKG006", "PKG007", "PKG008", "PKG009",
-    "XML001", "CMT006", "FTN003", "END003", "STY003", "NUM005", "PPT000",
+    "XML001", "CMT006", "FTN003", "END003", "STY003", "NUM005", "PPT000", "REV008",
 })
 
 #: Never set aside, whatever the source has.
@@ -66,10 +66,12 @@ def source_findings(source: PackageSource | LoadedPackage, *,
     """What the self-check reports on the source, with the checker its type
     takes. A source that cannot be read returns only findings that absorb
     nothing."""
-    source = try_open(source, limits) or source
-    if check_route(source) == "deck":
-        return check_pptx(source, limits=limits)
-    return check(source, limits=limits)
+    pkg = open_for_checks(source, limits)
+    if not isinstance(pkg, LoadedPackage):
+        return [pkg.finding]
+    if check_route(pkg) == "deck":
+        return check_pptx(pkg, limits=limits)
+    return check(pkg, limits=limits)
 
 
 def split(findings: Iterable[Finding], source: Sequence[Finding]

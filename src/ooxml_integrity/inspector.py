@@ -12,6 +12,7 @@ import posixpath
 import re
 import zipfile
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
 from urllib.parse import unquote, urlsplit
@@ -24,7 +25,7 @@ from .archive import (
     PackageIssue,
     PackageSource,
 )
-from .package import MACRO_DECK_REFUSAL, LoadedPackage, check_route
+from .package import MACRO_DECK_REFUSAL, LoadedPackage, _default_label, check_route
 from .finding import ERROR, INFO, WARN, Finding, check_failed
 from .comments import (
     ASCII_LOWER,
@@ -52,7 +53,8 @@ from .xmlutil import (
     alternative_branch, text_contexts, word_children, word_find, word_reads,
 )
 from .review_ids import decimal_id
-from .revision_integrity import deleted_whitespace, move_findings
+from .revision_integrity import REVISION_TAGS, deleted_whitespace, move_findings, revision_stories
+from .list_markers import lists_by_style
 from .literal_entities import surfaces as entity_surfaces, spellings as entity_spellings
 
 NS = {
@@ -101,7 +103,7 @@ _COMMENT_CONTAINERS = (_w("txbxContent"), _w("footnote"), _w("endnote"))
 
 
 def _paragraph_revision_pair(elements: list[etree._Element]) -> bool:
-    """Recognize only the verified plain whole-paragraph mark/content pair.
+    """Recognize a plain whole-paragraph mark/content pair at story level.
 
     A paragraph-mark ins/del and a content ins/del have distinct OOXML types
     (SDK Inserted/Deleted vs InsertedRun/DeletedRun). Sharing an ID between
@@ -124,8 +126,16 @@ def _paragraph_revision_pair(elements: list[etree._Element]) -> bool:
     if paragraph is None:
         return False
     owner = paragraph.getparent()
-    if owner is None or owner.tag != _w("body"):
+    if owner is None:
         return False
+    if owner.tag != _w("body"):
+        # Apply the same structural test to direct story paragraphs only.
+        # A table, text box or another nested container is outside this case.
+        root = paragraph.getroottree().getroot()
+        if not ((owner is root and root.tag in (_w("hdr"), _w("ftr")))
+                or (owner.getparent() is root and (root.tag, owner.tag) in (
+                    (_w("footnotes"), _w("footnote")), (_w("endnotes"), _w("endnote"))))):
+            return False
     mark = elements[1] if content is elements[0] else elements[0]
     props = paragraph.find(_w("pPr"))
     if (props is None or list(paragraph) != [props, content]
@@ -191,6 +201,35 @@ def _refused_escape(match: re.Match) -> str:
     return ""
 
 
+@dataclass(frozen=True)
+class ReadFailure:
+    """Keep the diagnostic and routing information without retaining the input."""
+
+    finding: Finding
+    label: str
+    path: Path | None
+
+
+def open_for_checks(
+    source: PackageSource | LoadedPackage, limits: ArchiveLimits, *, label: str | None = None,
+) -> LoadedPackage | ReadFailure:
+    """Keep the first read failure so no check has to reopen a failed input."""
+    try:
+        return LoadedPackage.open(source, limits=limits, label=label)
+    except FileNotFoundError:
+        failure = Finding("PKG000", ERROR, f"file not found: {_default_label(source)}")
+    except PackageIssue as e:
+        failure = Finding(e.code, ERROR, str(e), part=e.part)
+    except zipfile.BadZipFile as e:
+        failure = Finding("PKG002", ERROR, f"not a valid OPC package: {e}")
+    except OSError as e:
+        failure = Finding("PKG002", ERROR, f"could not read OPC package: {e}")
+    path = source.path if isinstance(source, LoadedPackage) else (
+        Path(source) if isinstance(source, (str, Path)) else None
+    )
+    return ReadFailure(failure, label if label is not None else _default_label(source), path)
+
+
 class Inspector:
     """Runs every check against one package. Reusable, but cheap to recreate."""
 
@@ -252,20 +291,12 @@ class Inspector:
 
     # ------------------------------------------------------------------ load
     def _open(self) -> LoadedPackage | None:
-        try:
-            return LoadedPackage.open(self._source, limits=self.limits)
-        except FileNotFoundError:
-            self._add("PKG000", ERROR, f"file not found: {self.path}")
-        except PackageIssue as e:
-            self._add(e.code, ERROR, str(e), part=e.part)
-        except zipfile.BadZipFile as e:
-            self._add("PKG002", ERROR, f"not a valid OPC package: {e}")
-        except OSError as e:
-            # A directory, an unreadable file, and an I/O failure are all bad
-            # inputs, not reasons for the CLI to escape with a traceback.
-            self._add("PKG002", ERROR, f"could not read OPC package: {e}")
-        self.readable = False
-        return None
+        result = open_for_checks(self._source, self.limits)
+        if isinstance(result, ReadFailure):
+            self.findings.append(result.finding)
+            self.readable = False
+            return None
+        return result
 
     def load(self) -> bool:
         pkg = self._open()
@@ -777,18 +808,15 @@ class Inspector:
                       part=relationships_part(self.main))
             return
         num = self._tree(part) if part is not None else None
-        if num is not None:
-            try:
-                style_part = styles_part(self.parts, names=set(self.names), main=self.main)
-                styles = self._tree(style_part) if style_part is not None else None
-                if styles is not None and styles.tag != _w("styles"):
-                    styles = None
-            except (ValueError, etree.XMLSyntaxError):
-                # check_styles reports a broken relationship as its own failure;
-                # numbering can still be checked without the style-link fallback.
+        try:
+            style_part = styles_part(self.parts, names=set(self.names), main=self.main)
+            styles = self._tree(style_part) if style_part is not None else None
+            if styles is not None and styles.tag != _w("styles"):
                 styles = None
-        else:
-            styles = None
+        except (ValueError, etree.XMLSyntaxError):
+            # check_styles reports a broken relationship as its own failure;
+            # the lists that paragraphs name themselves can still be checked.
+            styles = style_part = None
         if num is None and part is not None:
             # Parsing already produced XML001. Do not report every list as if
             # the related numbering part were absent.
@@ -822,25 +850,38 @@ class Inspector:
                 }
             self._inherit_numbering_style_levels(num, nums, abstracts, styles)
 
-        for npr, nid in numbering_references(doc):
-            number = _number(nid)
-            where = self._xpath(npr)
+        def undefined(nid: str | None) -> tuple[str, str] | None:
+            """The code and the reason when a named list is not defined."""
             if num is None:
-                self._add("NUM001", ERROR,
-                          f"paragraph references numId={nid} but no numbering "
-                          "part is related - the list becomes plain text", where)
-                continue
-            if number not in nums:
-                self._add("NUM002", ERROR,
-                          f"numId={nid} undefined in numbering.xml - numbering "
-                          "disappears", where)
-                continue
-            aid = nums[number]
+                return "NUM001", (f"references numId={nid} but no numbering "
+                                  "part is related - the list becomes plain text")
+            if _number(nid) not in nums:
+                return "NUM002", f"numId={nid} undefined in numbering.xml - numbering disappears"
+            aid = nums[_number(nid)]
             if _number(aid) not in abstracts:
-                self._add("NUM003", ERROR,
-                          f"numId={nid} -> abstractNumId={aid}, which does not exist",
-                          where)
+                return "NUM003", f"numId={nid} -> abstractNumId={aid}, which does not exist"
+            return None
+
+        # Reading which paragraphs use a style takes longer than asking whether
+        # any style names a list that is not there.
+        if styles is not None and any(undefined(nid) for _, nid in numbering_references(styles)):
+            for style, number in sorted(lists_by_style(doc, num, styles), key=str):
+                found = undefined(number)
+                if found is not None:
+                    code, reason = found
+                    self._add(code, ERROR,
+                              (f'style "{style}"' if style else "a style") + " of a paragraph "
+                              + ("" if code == "NUM001" else "names a list: ") + reason,
+                              part=style_part or "", item={"style": style, "numId": number})
+
+        for npr, nid in numbering_references(doc):
+            where = self._xpath(npr)
+            found = undefined(nid)
+            if found is not None:
+                code, reason = found
+                self._add(code, ERROR, ("paragraph " if code == "NUM001" else "") + reason, where)
                 continue
+            number, aid = _number(nid), nums[_number(nid)]
             ilvl_el = word_find(npr, _w("ilvl"))
             lvl = ilvl_el.get(_w("val")) if ilvl_el is not None else "0"
             if _number(lvl) not in abstracts[_number(aid)] | overrides.get(number, set()):
@@ -1077,7 +1118,17 @@ class Inspector:
         doc = self._document()
         if doc is None:
             return
+        self._check_part_revisions(self.main, doc)
+        stories = revision_stories(self.main, self.trees, self.names)
+        for part in stories.parts:
+            self._check_part_revisions(part, self.trees[part])
+        self.findings.extend(stories.failures)
 
+    def _check_part_revisions(self, part: str, doc: etree._Element) -> None:
+        if next(doc.iter(*REVISION_TAGS), None) is None:
+            return
+        # A revision ID belongs to its XML part. Two notes in one part
+        # share this namespace, two headers in different parts do not.
         by_id: dict[str, list[etree._Element]] = {}
         for tag in ("ins", "del", "moveFrom", "moveTo"):
             for el in doc.iter(_w(tag)):
@@ -1087,7 +1138,7 @@ class Inspector:
                 revision_id = decimal_id(raw)
                 if revision_id is None:
                     self._add("REV004", ERROR, f"w:{tag} has {_invalid_id(raw)}",
-                              self._xpath(el), self.main, item={"kind": tag, "id": raw})
+                              self._xpath(el), part, item={"kind": tag, "id": raw})
                     # Preserve REV001 for identical invalid spellings. They are
                     # still collisions, but fix cannot assign them a numeric id.
                     if raw is None:
@@ -1100,30 +1151,34 @@ class Inspector:
                 self._add("REV001", ERROR,
                           f"revision id {i} used {n} times - outside the verified "
                           "paragraph-mark/content pair; review for an ID collision",
-                          part=self.main, item={"id": i})
+                          part=part, item={"id": i})
 
         # w:del must carry w:delText, not w:t.
         # w:ins > w:del nesting (and the reverse) is legal and means "inserted by
         # one author, deleted by another before acceptance", so test the NEAREST
         # revision ancestor rather than any ancestor.
+        # Preserve the XPath-only baseline keys for the original main checks.
+        text_part = part if part != self.main else ""
+        boundaries: tuple[str, ...] = (_w("ins"), _w("del"))
+        if text_part:
+            # Deleting a drawing in a related part does not mark its text
+            # as deleted. Keep the original main-document traversal intact.
+            boundaries += (_w("txbxContent"),)
+
         def nearest_rev(el):
-            p = el.getparent()
-            while p is not None:
-                if p.tag in (_w("ins"), _w("del")):
-                    return p.tag
-                p = p.getparent()
-            return None
+            parent = next(el.iterancestors(*boundaries), None)
+            return parent.tag if parent is not None else None
 
         for t in doc.iter(_w("t")):
             if nearest_rev(t) == _w("del"):
                 self._add("REV002", ERROR,
                           "w:t inside w:del instead of w:delText - deleted text "
-                          "reappears when changes are accepted", self._xpath(t))
+                          "reappears when changes are accepted", self._xpath(t), text_part)
         for t in doc.iter(_w("delText")):
             if nearest_rev(t) == _w("ins"):
                 self._add("REV003", ERROR,
                           "w:delText inside w:ins with no nested w:del",
-                          self._xpath(t))
+                          self._xpath(t), text_part)
 
     def _story_trees(self) -> Iterable[tuple[str, etree._Element]]:
         if self._document() is not None:
@@ -1199,9 +1254,8 @@ class Inspector:
                 self._add("SDT001", ERROR, f"content control {i}: no sdtPr",
                           f"sdt[{i}]")
             if sdt.find(_w("sdtContent")) is None:
-                self._add("SDT002", ERROR,
-                          f"content control {i}: no sdtContent - the field "
-                          "disappears", f"sdt[{i}]")
+                self._add("SDT002", ERROR, f"content control {i}: no sdtContent element",
+                          f"sdt[{i}]")
 
     def check_whitespace(self) -> None:
         """XML edge whitespace without effective preservation risks being lost."""
@@ -1310,8 +1364,35 @@ def check(path: PackageSource | LoadedPackage, *,
 def check_many(paths: Iterable[PackageSource | LoadedPackage], *,
                limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS
                ) -> dict[str, list[Finding]]:
-    """Inspect several files. Keys are the paths as given."""
-    return {
-        (p.label if isinstance(p, LoadedPackage) else str(p)): check(p, limits=limits)
-        for p in paths
-    }
+    """Inspect each input once and return one entry per input, in order.
+
+    Keys use the path as given, package label, stream name, `<bytes>` or
+    `<stream>`. Repeated names get suffixes like ` #1` and ` #2`, skipping
+    names already in the batch. The first `str` or `Path` input with a given
+    name keeps the plain key even when another input uses that label.
+    Use distinct `LoadedPackage.open(..., label=...)` labels for stable keys.
+    """
+    # A generator can close a stream or replace a file before its next yield.
+    # Check it now, retaining only names and findings until all names are known.
+    rows: list[tuple[str, list[Finding]]] = []
+    counts: Counter[str] = Counter()
+    first_path: dict[str, int] = {}
+    for source in paths:
+        name = _default_label(source)
+        if isinstance(source, (str, Path)):
+            first_path.setdefault(name, len(rows))
+        counts[name] += 1
+        rows.append((name, check(source, limits=limits)))
+
+    results: dict[str, list[Finding]] = {}
+    next_number: dict[str, int] = {}
+    for index, (name, findings) in enumerate(rows):
+        key = name
+        if counts[name] > 1 and first_path.get(name) != index:
+            number = next_number.get(name, 2 if name in first_path else 1)
+            # A later input may itself be named e.g. "upload #2".
+            while (key := f"{name} #{number}") in counts:
+                number += 1
+            next_number[name] = number + 1
+        results[key] = findings
+    return results

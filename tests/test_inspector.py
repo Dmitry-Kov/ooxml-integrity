@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import pytest
 from conftest import read_part, repack
+from lxml import etree
 
 from ooxml_integrity import Inspector, Severity, check, summarize, worst
+from ooxml_integrity.xmlutil import fromstring
 
 DOC = "word/document.xml"
 
@@ -155,6 +157,28 @@ class TestReferentialIntegrity:
             DOC: doc.replace("<w:sdtContent>", "<w:notContent>")
                     .replace("</w:sdtContent>", "</w:notContent>").encode()})
         assert "SDT002" in codes(check(out))
+
+    @pytest.mark.parametrize("missing, expected", [
+        ((), []),
+        (("sdtPr",), ["SDT001"]),
+        (("sdtContent",), ["SDT002"]),
+        (("sdtPr", "sdtContent"), ["SDT001", "SDT002"]),
+    ])
+    def test_missing_control_nodes_are_errors_but_empty_content_is_present(
+            self, tmp_docx, tmp_path, missing, expected):
+        doc = fromstring(read_part(tmp_docx, DOC).encode())
+        sdt = doc.find(".//w:sdt", doc.nsmap)
+        sdt.find("w:sdtContent", doc.nsmap).clear()
+        for tag in missing:
+            sdt.remove(sdt.find("w:" + tag, doc.nsmap))
+        out = repack(tmp_docx, tmp_path / "controls.docx", {DOC: etree.tostring(doc)})
+        findings = [f for f in check(out) if f.code.startswith("SDT")]
+        assert [(f.code, f.severity, f.where) for f in findings] == [
+            (code, Severity.ERROR, "sdt[1]") for code in expected]
+        for finding in findings:
+            if finding.code == "SDT002":
+                assert "sdtContent" in finding.message
+                assert "disappear" not in finding.message
 
     def test_dropped_xml_space(self, tmp_docx, tmp_path):
         doc = read_part(tmp_docx, DOC)

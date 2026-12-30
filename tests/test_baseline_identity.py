@@ -9,7 +9,8 @@ from conftest import needs_evidence, read_part, repack, run_cli
 from lxml import etree
 from test_related_endnotes import endnotes_docx as endnotes_docx
 
-from ooxml_integrity import ERROR, WARN, Expectation, Finding, check
+from ooxml_integrity import ERROR, INFO, WARN, Expectation, Finding, check, check_pptx
+from ooxml_integrity.archive import read_package
 from ooxml_integrity.comments import W
 from ooxml_integrity.fonts import ResolvedFace
 from ooxml_integrity.inspector import NS
@@ -143,6 +144,134 @@ def test_story_construct_fingerprint_is_stable_across_counts():
 def test_make_baseline_writes_version_four():
     baseline = make_baseline({"edited.docx": [_count_loss("ins")]})
     assert baseline["version"] == BASELINE_VERSION == 4
+
+
+def test_old_v4_keeps_a_move_but_cannot_hide_new_losses_or_errors(tmp_path):
+    # Keys written by 0.16.0, independent of the current fingerprint writer.
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps({"version": 4, "findings": {
+        "report.docx::PKG004::[Content_Types].xml": 1,
+        "report.docx::FID016::document::fields-sha256="
+        "657c5e2fa370421116950709c583d4fff9d31cd609d3314a5034282b2d180bf2": 1,
+        "report.docx::FID014::document/p1 (source)::paragraph-change-sha256="
+        "3cb0d7434f1031aa0ba0bbb5ae5a0424b0566c9c19c782a5d0bbbcf461fba1ee": 1,
+        "report.pptx::REL002::ppt/slides/_rels/slide1.xml.rels::item-sha256="
+        "dfd5aac2b22c0aae560858c2038d6e5bd09368a6e912746beaa57e9e209165e5": 1,
+    }}), encoding="utf-8")
+    allowance = read_baseline(path)
+    clause = "A clause removed from this paragraph without a tracked deletion."
+    removed = {"story": "document", "change": "removed", "before": clause, "after": "",
+               "before_original": clause, "after_original": ""}
+    moved = Finding("FID014", INFO, "moved", where="document/p1 (source)", extra=removed)
+    lost = Finding("FID014", WARN, "lost", where=moved.where, extra={**removed, "lost": True})
+    field = Finding("FID016", ERROR, "gone", where="document", extra={
+        "story": "document", "kind": "PAGE", "before": 1, "after": 0, "lost": 1, "targets": []})
+    types = Finding("PKG004", ERROR, "uncovered", part="[Content_Types].xml")
+    # Lowering each loss to the old level must neither revive a legacy
+    # allowance nor invalidate a fresh approval of that same loss.
+    policy = Policy(severity={"FID016": "warn", "FID014": "info"})
+    lowered, _ = policy.apply("report.docx", [field, lost])
+    assert [f.severity for f in lowered] == [WARN, INFO]
+    fresh = make_baseline({"report.docx": [field, lost]})["findings"]
+    assert apply_baseline("report.docx", lowered, fresh)[0] == []
+    kept, hidden = apply_baseline("report.docx", [types, *lowered, moved], allowance)
+    assert kept == [types, *lowered]
+    assert hidden == [(moved, "in baseline")]
+    image = Finding("REL002", ERROR, "missing", part="ppt/slides/_rels/slide1.xml.rels",
+                    extra={"item": {"id": "rId2"}})
+    assert apply_baseline("report.pptx", [image], allowance) == ([image], [])
+
+
+@pytest.mark.parametrize("filename,inspect", [("base.docx", check), ("deck.pptx", check_pptx)])
+def test_cli_baseline_for_override_only_rels_does_not_cover_an_undeclared_part(
+        root, tmp_path, filename, inspect):
+    source = root / "corpus" / filename
+    target = tmp_path / filename
+    baseline = tmp_path / "baseline.json"
+    args = ("check", str(target), "--no-config")
+    part = "[Content_Types].xml"
+    package = read_package(source)
+    types = fromstring(package[part])
+    default = types.find("ct:Default[@Extension='rels']", NS)
+    types.remove(default)
+    for name in package:
+        if name.endswith(".rels"):
+            etree.SubElement(types, f"{{{NS['ct']}}}Override", PartName="/" + name,
+                             ContentType=default.get("ContentType"))
+    repack(source, target, {part: etree.tostring(types)})
+    assert [f.severity for f in inspect(target) if f.code == "PKG004"] == [WARN]
+    assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
+    control = run_cli(*args, "--baseline", str(baseline), "--fail-on", "warn")
+    assert control.returncode == 0
+
+    types.remove(types.find("ct:Override[@PartName='/_rels/.rels']", NS))
+    repack(source, target, {part: etree.tostring(types)})
+    result = run_cli(*args, "--baseline", str(baseline), "--json")
+    assert result.returncode == 1
+    [report] = json.loads(result.stdout)["files"]
+    assert [(f["code"], f["severity"]) for f in report["findings"]] == [("PKG004", "error")]
+    assert all(f["code"] != "PKG004" for f in report["suppressed"])
+
+
+def test_baseline_for_optional_relationship_does_not_cover_a_missing_image(root, tmp_path):
+    source = root / "corpus" / "deck.pptx"
+    target = tmp_path / "edited.pptx"
+    part = "ppt/slides/_rels/slide1.xml.rels"
+
+    def missing(kind, name):
+        rels = fromstring(read_package(source, members=[part])[part])
+        etree.SubElement(rels, f"{{{NS['rel']}}}Relationship", Id="rId2", Type=kind, Target=name)
+        repack(source, target, {part: etree.tostring(rels)})
+        [finding] = [f for f in check_pptx(target) if f.code == "REL002"]
+        return finding
+
+    optional = missing("http://schemas.microsoft.com/office/2007/relationships/diagramDrawing",
+                       "../diagrams/drawing1.xml")
+    image = missing("http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+                    "../media/image1.png")
+    assert (optional.severity, image.severity) == (WARN, ERROR)
+    assert optional.extra["item"] == image.extra["item"] == {"id": "rId2"}
+    allowance = make_baseline({target.name: [optional]})["findings"]
+    assert "rId2" not in json.dumps(allowance)
+    # A project may promote the warning. The accepted instance still matches
+    # exactly once, even when the error with the same ID arrives first.
+    policy = Policy(severity={"REL002": "error"})
+    [promoted], _ = policy.apply(target.name, [optional])
+    assert promoted.severity == ERROR
+    kept, hidden = apply_baseline(target.name, [image, promoted, promoted], allowance)
+    assert kept == [image, promoted]
+    assert hidden == [(promoted, "in baseline")]
+    accepted = make_baseline({target.name: [image]})["findings"]
+    assert apply_baseline(target.name, [image, image], accepted) == ([image], [(image, "in baseline")])
+
+
+def test_style_warning_cannot_cover_a_paragraph_style_at_the_same_xpath(base_docx, tmp_path):
+    def missing(body):
+        # With a default namespace lxml can give rStyle and pStyle the same wildcard XPath.
+        xml = (f'<document xmlns="{NS["w"]}" xmlns:w="{NS["w"]}">'
+               f'<body>{body}</body></document>')
+        edited = repack(base_docx, tmp_path / "edited.docx", {"word/document.xml": xml.encode()})
+        [finding] = [f for f in check(edited) if f.code == "STY001"]
+        return finding
+
+    run = missing('<p><r><rPr><rStyle w:val="Missing"/></rPr><t>A</t></r></p>')
+    paragraph = missing('<customXml w:element="block"><p><pPr><pStyle w:val="Missing"/></pPr>'
+                        '<r><t>A</t></r></p></customXml>')
+    assert (run.severity, paragraph.severity) == (WARN, ERROR)
+    assert run.where == paragraph.where
+    path = "edited.docx"
+    allowance = make_baseline({path: [run]})["findings"]
+    [lowered], _ = Policy(severity={"STY001": "warn"}).apply(path, [paragraph])
+    assert lowered.severity == WARN
+    kept, hidden = apply_baseline(path, [lowered, run], allowance)
+    assert kept == [lowered]
+    assert hidden == [(run, "in baseline")]
+
+
+def test_a_named_style_xpath_keeps_its_v4_key():
+    where = "/w:document/w:body/w:p/w:pPr/w:pStyle"
+    style = Finding("STY001", ERROR, "missing", part="word/document.xml", where=where)
+    assert fingerprint("report.docx", style) == f"report.docx::STY001::word/document.xml::where={where}"
 
 
 @pytest.mark.parametrize("part,where,location", [

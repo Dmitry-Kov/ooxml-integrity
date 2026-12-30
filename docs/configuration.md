@@ -42,7 +42,7 @@ one optional field, `path`. All three must be nonempty strings. Omitting
 `path` applies the rule to every file. An unknown field such as `paths`
 makes the CLI reject the configuration with exit code `2`.
 
-A `path` glob is matched segment by segment against the file's path as given
+An `[[ignore]]` glob is matched segment by segment against the file's path as given
 on the command line. `*`, `?` and `[...]` match within one segment; `**` as a
 whole segment matches any number of segments, including none; a pattern
 ending in `/` covers everything under that directory, and `*` alone every
@@ -92,6 +92,18 @@ part. For a dangling relationship reference (`REL001`), the identifier includes
 the relationship ID and the attribute that uses it, such as `r:embed` or
 `r:link`. Fidelity rules with their own discriminators keep using those keys.
 
+For a moved comment (`FID021`), the digest identifies its author, the
+comment text, the old and new selections and both surrounding paragraphs.
+The baseline stores no excerpts. Inserting a paragraph above the move
+leaves the key unchanged. Moving the same note to the same quoted words
+in a different clause requires a separate review.
+
+For `PKG004` and `REL002`, the key includes the severity before project
+overrides. For example, a missing optional drawing and a missing slide image
+can share a relationship ID. Accepting the drawing warning still leaves the
+image error visible. The same distinction protects `STY001` when the XPath
+does not identify the style element, as can happen with a default namespace.
+
 For `FID001` and `FID008`, losing the last occurrence of a construct has
 a different key from losing only some occurrences. For `FID004`–`FID007`,
 the same distinction applies to repeated comment, footnote, endnote,
@@ -104,10 +116,33 @@ Since 0.16.0 the key of a header, footer or note that is gone ends in
 `change=missing`, also for the backup copy of a text box. An entry that accepted
 a rewording does not hide a later loss.
 
+### Additional paragraph losses
+
 `FID003` has no amount in its key below a tenth of the text. From there on, since
 0.16.0, the key names the tenths that are gone: accepting a loss of 8% accepts
 neither 12% nor 90%. If the loss moves to another tenth, up or down, the
-finding returns.
+finding returns. While `FID003` reports the loss, the paragraph removals
+stay at `FID014` INFO by default.
+
+If the baseline accepts the main text's `FID003`, each newly missing
+[paragraph that qualifies as a loss](../evidence/docx-lost-paragraphs/README.md)
+gets a `FID014` WARN. This also applies when one paragraph returns and
+another of the same length disappears. Use `--fail-on warn` to stop the
+check. The default error threshold still passes that warning.
+
+Short labels, moves, tracked deletions and edits within a paragraph do
+not qualify. The check uses the main text, excluding the fallback copy.
+An ignore or expectation for `FID003` alone does not trigger the warning.
+Declare a requested removal with `change = "removed"` and the paragraph's
+`before` text. Matching on `lost` would miss this warning because the
+baseline adds that field after expectations run. Explicit severity settings
+for `FID014` still apply.
+
+New v4 baselines mark main-text removals that did not qualify as losses
+with `lost=false`. This keeps a move from accepting a later loss of the
+same paragraph. [Older entries can be ambiguous](compatibility.md#unreleased-after-0160).
+
+### Other fidelity findings
 
 For `FID018`, the key of a revision that is gone is the one 0.15.0 wrote. When
 something is left of it, that text and its place are part of the key. Accepting
@@ -118,6 +153,12 @@ They also distinguish partial from total loss. If the source changes, a
 recorded loss of one of two identical insertions cannot hide the loss of
 the only remaining insertion. The same applies to tracked deletions and
 to revision presence in footnotes and endnotes.
+
+For `FID016`, the key distinguishes whether any
+fields of the same kind remain in the story. Losing one of two `REF` fields
+and losing the only `REF` field are separate errors, even if the missing
+field points to the same bookmark. The key keeps the number lost and the
+bookmark names in a digest.
 
 The baseline records only eligible findings. For example, a corrupt ZIP
 (`PKG002`) prevents the checker from reading the document. The next run
@@ -184,7 +225,7 @@ Neither a baseline nor an expectation can suppress a failed check
 (`INT001`), an unavailable source comparison (`FID000`), an unmet request
 (`EXP001`) or an error that prevents part or all of a file from being
 checked (`PKG000`–`PKG002`, `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003`,
-`END003`, `STY003`, `NUM005`, `PPT000`). An `XML001` warning for an
+`END003`, `STY003`, `NUM005`, `PPT000`, `REV008`). An `XML001` warning for an
 unreachable part remains eligible. If the part later becomes reachable and
 raises an error, that warning's baseline entry cannot hide it.
 
@@ -218,6 +259,29 @@ reason = "the release step rewrites the draft number in the header"
 match = { story_kind = "header", variant = "default" }
 ```
 
+An `[[expect]]` path uses the same wildcard syntax as `[[ignore]]`. For
+files on disk, relative patterns start in the **working directory of the checker**.
+Finding a config in a parent directory or passing `--config ci/policy.toml`
+does not move that starting point. Run from the project root for patterns
+written relative to it. An absolute pattern fixes the location across runs.
+
+For example, `path = "out/*.docx"` covers `out/fee.docx`, `./out/fee.docx`,
+`out/../out/fee.docx` and the absolute path to that file. It excludes
+`out/nested/fee.docx`, `other/out/fee.docx` and `out/../other/fee.docx`.
+Use `./*` for files directly in the working directory and `./` for its
+whole tree. Bare `*` and `**` cover every file. A leading `**/` can match
+at any depth, including outside that tree.
+
+The checker recognises aliases of the working directory and of the literal
+directory prefix of an absolute pattern. Within that scope, names matter.
+A shortcut called `copy.docx` to `out/fee.docx` does not match `out/*.docx`.
+Parent steps use the host's path conventions. Put `..` before any wildcards
+in a pattern. After a wildcard it only matches a literal `..` in the supplied path.
+
+In Python, pass the edited path as `file` to `expect()` to select rules.
+Omitting it applies all supplied expectations. For bytes and streams,
+`verify()` matches the label as supplied, without looking it up on disk.
+
 Since 0.15.0, the checker reports the first addition of a tracked construct
 in the main document as `FID002` INFO. For example, use
 `--expect FID002:tag=rStyle,before=0,after=1` to require exactly one first
@@ -244,9 +308,18 @@ expectation usually names carry these:
 | `FID016` (0.10.0) | `story`, `kind`, `before`, `after`, `lost`, `targets` | `story` as for `FID012`; `kind` is the field's kind, such as `REF`, `TOC` or `PAGE`; `targets` lists the bookmarks the lost fields pointed at |
 | `FID018` | `story`, `body`, `tag`, `author`, `date`, `revision`, `lost`, `in_source` | `story` as for `FID012`; `body` is the visible text; `revision` (0.16.0) is `gone`, `shortened` or `altered`; `lost` counts the original characters no longer there in order, and is null for an altered revision too long to compare |
 | `FID019` (0.16.0) | `before`, `after`, `paragraphs` | the marker in the source, the text it became, and how many paragraphs show it |
+| `FID020` (unreleased) | `style`, `paragraphs` | the id of the paragraph style, empty when a table style or the defaults gave the list; the numbers of the paragraphs in the edited file |
+| `FID021` | `story`, `comment`, `author`, `before`, `after`, `before_paragraph`, `after_paragraph`, `before_paragraph_sha256`, `after_paragraph_sha256` | `story` is `document`. Match `comment` and the selections `before` and `after` to allow a specific move. Paragraph numbers locate the selections. The digests distinguish equal quotes in different paragraphs. |
 
-Values compare as text. `path` is a glob as for `ignore`, `reason` is required,
-and `required = false` allows a finding without requiring it, for a change the
+Values compare as text. In TOML, use strings, booleans or finite numbers
+in `match`. Quote dates and times exactly as they appear in the finding,
+for example `match = { date = "2026-08-14T16:20:00Z" }`. Parsing an unquoted
+timestamp can lose the original spelling of the time zone or fractional
+seconds. Unquoted dates and times, `nan` and infinities are configuration
+errors, even on optional expectations.
+
+Each entry needs a `reason`.
+`required = false` allows a finding without requiring it, for a change the
 checker may or may not report, such as `FID009` for a direct edit inside an
 insertion that holds another author's nested deletion. On the command line,
 `--expect FID001:tag=ins,before=2,after=1` declares one for every file checked;
@@ -254,6 +327,9 @@ values there cannot contain commas. The JSON report lists matched findings under
 `expected` with the reason, SARIF marks them suppressed with it, and a baseline
 never records or absorbs `EXP001`. In Python, `expect(findings, expectations)`
 returns the kept findings, with any `EXP001`, and the expected ones.
+When constructing an `Expectation` directly in Python, you can also pass
+values such as `datetime.date` or `Decimal`. For a value that JSON cannot
+represent, `EXP001` records the same text that the checker compared.
 
 An expectation states which change is allowed, not what the result must look
 like: `FID007` for a header accepts any change to that header's text, or only a
@@ -373,7 +449,7 @@ Never set aside, whatever the source has:
 - a check that did not complete (`INT001`) and an expectation (`EXP001`);
 - any finding that says part of the file was not checked: `PKG000`–`PKG002`,
   `PKG006`–`PKG009`, `XML001`, `CMT006`, `FTN003`, `END003`, `STY003`,
-  `NUM005` and `PPT000`.
+  `NUM005`, `PPT000` and `REV008`.
 
 A source that cannot be read absorbs nothing, and its `FID000` still fails the
 run. A `.pptx` comparison is not implemented, so its `FID000` fails the run

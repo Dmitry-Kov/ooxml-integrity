@@ -939,6 +939,18 @@ def test_cli_write_then_use_baseline(tmp_path, base_docx, runs_dir):
     assert "suppressed by baseline" in r.stdout
 
 
+def test_cli_counts_config_and_baseline_suppressions_separately(tmp_path, base_docx, runs_dir):
+    fast = runs_dir / "t4_fast_fee" / "agreement.docx"
+    baseline = tmp_path / "baseline.json"
+    cfg = write_cfg(tmp_path, '[severity]\nCMT005 = "off"\n')
+    args = ("check", str(fast), "--against", str(base_docx), "--config", str(cfg))
+    assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
+    result = run_cli(*args, "--baseline", str(baseline))
+    assert result.returncode == 0
+    assert "1 finding(s) suppressed by config" in result.stdout
+    assert "5 finding(s) suppressed by baseline" in result.stdout
+
+
 def test_baseline_is_recorded_before_policy_is_applied(tmp_path, base_docx,
                                                       runs_dir):
     """Otherwise the config gets baked into the baseline invisibly.

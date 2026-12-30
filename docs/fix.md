@@ -31,6 +31,10 @@ the input. `--against SOURCE` also proves the copy loses nothing relative to
 the source that the input did not already lose. `--force` replaces an existing
 output (never the input). `--json` prints the report as JSON.
 
+`fix --against` uses `compare()` to read the source parts needed for
+comparison. To [check the whole source package](archive-limits.md#member-read-errors),
+including the ZIP integrity of its media, run `ooxml-integrity check SOURCE`.
+
 ## The three repairs
 
 The first two are the only repairs that a survey of 3,437 findings in 3,399
@@ -66,8 +70,11 @@ answers.
   replies in the review-history benchmark. Word does not show them until they
   are anchored.
 
-**renumber-revisions (`REV001`).** The finding is a revision id used by more
-than one tracked change.
+**renumber-revisions (`REV001`).** The checker groups repeated revision IDs
+within each XML part. This repair covers only the main document. A collision
+in a footnote, endnote, header or footer is listed under `not_repaired`.
+If the same number also collides in the main document, that group remains
+eligible. A successful repair can therefore leave a finding in another part.
 - **The repair:** the first use in document order keeps the id. Every later
   use gets a fresh id above every `w:id` in the package, so it reuses no
   comment or bookmark id either.

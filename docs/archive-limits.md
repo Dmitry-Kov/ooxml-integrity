@@ -5,7 +5,23 @@ its size on disk suggests. The checker applies resource limits before
 decompressing any member. This applies to DOCX self-consistency, PPTX layout,
 and both files in a DOCX source comparison. The defaults leave room for ordinary
 Office files and bound directory metadata, entry counts and expanded data.
-Python object overhead and process RSS are not equal to these byte budgets.
+The budgets apply to each archive separately. They do not cap process memory.
+
+## How much memory to allow
+
+`LoadedPackage.open()` keeps XML bytes and parsed trees together. The number
+of elements matters. In a [controlled DOCX and PPTX comparison](../evidence/zip-memory/README.md),
+adding 4 MiB of XML to the same DOCX gave a peak resident set size (RSS) of
+46.2 MiB with long paragraphs and 72.0 MiB with many short ones. The control
+peaked at 29.9 MiB. Each figure is the median of three whole-process peaks
+on one Mac running CPython 3.12.16.
+
+By default the reader verifies binary media in chunks. `include_media=True`
+and `read_package()` retain the bytes. A DOCX comparison can hold two open
+packages at once. For a worker with a fixed memory budget, measure representative
+documents and comparisons, allow for concurrent jobs and enforce the memory
+limit on the worker. Lower the archive limits at first open to reject larger
+inputs earlier.
 
 ## Defaults
 
@@ -69,6 +85,22 @@ supported profile: preflight must select the same trailer as Python's ZIP
 reader, rather than validate a different apparent archive. This is a bounded
 OOXML package reader, not validation of every ZIP extension.
 
+## Member read errors
+
+After preflight, the checker reads XML and relationships and streams the
+remaining members, including images, to verify their ZIP integrity. A corrupt
+Deflate stream, a premature end of a member or a CRC mismatch produces
+`PKG001` with the affected part name. Unsupported compression and I/O errors
+produce `PKG002`. If the package cannot be read, coverage marks `package.read`
+as skipped. The CLI keeps the failed file in its JSON report and continues
+with the rest of the batch.
+
+For a DOCX comparison, `check --against`, MCP and Python's `verify()` report
+`FID000` if the source package fails to load. The source cannot suppress
+findings under `--introduced`. The lower-level `compare()` function reads
+selected parts and raises an exception if it cannot read a required part.
+Use `verify()` to check the whole package and get a structured report.
+
 ## Configuration
 
 Raise a limit when a trusted workload needs more room.
@@ -101,6 +133,35 @@ findings = check("report.docx", limits=limits)
 The [browser demo](../demo/README.md) keeps these package defaults and adds a
 25 MiB limit per input file and a 60-second timeout per check. It does not expose
 archive-limit overrides.
+
+## Reusing a loaded package
+
+`LoadedPackage.open()` records the archive and central directory sizes and
+each member's compressed and expanded sizes, including streamed media. Each
+check applies its own limits to that snapshot. The original stream can be
+closed and a replacement file at the same path cannot change the result.
+Tighter limits can reject the snapshot but cannot undo the work of loading
+it. Pass the intended limits at the first open to bound that work.
+
+By default the same budgets apply to a loaded package and a path. In
+`verify()`, explicit `limits` take precedence over `policy.archive`, which
+otherwise supplies the budgets for both files. To reuse higher limits for
+a trusted file, pass them again, for example `verify(pkg, limits=pkg.limits)`.
+Checking with different limits leaves `pkg.limits` unchanged.
+
+An over-budget target gives `PKG007` and skipped read coverage. An over-budget
+DOCX source gives `FID000` in `verify()` and cannot hide the edited file's
+findings. `LoadedPackage.open()` and `compare()` raise `PackageIssue` directly.
+A package without saved measurements can only be reused under the original
+or looser limits. For a tighter budget it gives `PKG007` until you open the
+original input again.
+
+Requesting missing media with `include_media=True` requires a fresh read.
+For a path, the reader checks the original snapshot first, then verifies
+that the new read has the same SHA-256 digest. If the read succeeds but the
+digest differs, the reader raises `PackageIssue` with code `PKG002`. For an
+in-memory package, open the original bytes or stream with `include_media=True`
+to retain the media.
 
 ## Reproducible measurement
 

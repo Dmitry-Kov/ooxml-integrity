@@ -15,15 +15,15 @@ from typing import Any, Sequence
 
 from . import __version__
 from .archive import DEFAULT_ARCHIVE_LIMITS, ArchiveLimits, PackageSource
-from .coverage import CoverageReport, CoverageStatus, coverage_for
+from .coverage import CoverageReport, CoverageStatus, coverage_for_checks
 from .expect import Expectation, expect as apply_expectations
-from .fidelity import compare
+from .fidelity import _RevisionCoverage, _compare
 from .finding import Finding, Severity, summarize, worst
-from .inspector import check
+from .inspector import ReadFailure, check, open_for_checks
 from .introduced import REASON as INHERITED, source_findings, split as split_inherited
-from .package import LoadedPackage, check_route, try_open as try_open
-from .policy import Policy, apply_baseline
-from .pptx_checks import check_pptx
+from .package import LoadedPackage, _default_label, check_route
+from .policy import BASELINE_REASON, Policy, _match, apply_baseline
+from .pptx_checks import _DeckCheck, _check_deck
 from .sarif import build as build_sarif
 
 SCHEMA_VERSION = 1
@@ -43,15 +43,15 @@ GAP_STATUSES = (
 )
 
 
-def _source_label(source: PackageSource | LoadedPackage) -> str:
-    if isinstance(source, LoadedPackage):
-        return source.label
-    if isinstance(source, (str, Path)):
-        return str(source)
-    if isinstance(source, (bytes, bytearray, memoryview)):
-        return "<bytes>"
-    name = getattr(source, "name", None)
-    return str(name) if isinstance(name, (str, Path)) and str(name) else "<stream>"
+def _deck_comparison_refusal(target: LoadedPackage | ReadFailure) -> Finding:
+    suffix = target.path.suffix.lower() if target.path is not None else ".pptx"
+    detail = ("the package could not be read" if isinstance(target, ReadFailure)
+              else "only layout checks were run")
+    return Finding(
+        "FID000", Severity.ERROR,
+        "comparison was NOT performed: --against source comparison "
+        f"is not implemented for {suffix} files; {detail}",
+    )
 
 
 def _macro_comparison_refusal(role: str) -> Finding:
@@ -63,51 +63,63 @@ def _macro_comparison_refusal(role: str) -> Finding:
 
 
 def run_checks(
-    target: PackageSource | LoadedPackage,
-    source: PackageSource | LoadedPackage | None = None,
+    target: PackageSource | LoadedPackage | ReadFailure,
+    source: PackageSource | LoadedPackage | ReadFailure | None = None,
     limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
 ) -> list[Finding]:
-    """Run structural (or PPTX layout) checks plus optional fidelity comparison."""
-    target = try_open(target, limits) or target
+    """Run checks on raw inputs or their first read results, including failures."""
+    return _run_checks(target, source, limits)[0]
+
+
+def run_checks_with_coverage(
+    target: LoadedPackage | ReadFailure, source: LoadedPackage | ReadFailure | None,
+    limits: ArchiveLimits,
+) -> tuple[list[Finding], CoverageReport]:
+    """Consume the check results before policy filtering or the next batch file."""
+    findings, results = _run_checks(target, source, limits)
+    return findings, coverage_for_checks(target, findings, source, limits, results=results)
+
+
+def _run_checks(
+    target: PackageSource | LoadedPackage | ReadFailure,
+    source: PackageSource | LoadedPackage | ReadFailure | None,
+    limits: ArchiveLimits,
+) -> tuple[list[Finding], _RevisionCoverage | _DeckCheck | None]:
+    if not isinstance(target, ReadFailure):
+        target = open_for_checks(target, limits)
+    if isinstance(target, ReadFailure):
+        findings = [target.finding]
+        if source is not None and target.path is not None and check_route(target.path) == "deck":
+            findings.append(_deck_comparison_refusal(target))
+        return findings, None
     route = check_route(target)
     if route == "deck":
-        file_path = target.path if isinstance(target, LoadedPackage) else (
-            Path(target) if isinstance(target, (str, Path)) else None
-        )
-        suffix = file_path.suffix.lower() if file_path is not None else ".pptx"
+        findings, deck = _check_deck(target, limits)
         if source is not None:
-            return check_pptx(target, limits=limits) + [
-                Finding(
-                    "FID000", Severity.ERROR,
-                    "comparison was NOT performed: --against source comparison "
-                    f"is not implemented for {suffix} files; "
-                    "only layout checks were run",
-                )
-            ]
-        return check_pptx(target, limits=limits)
+            findings.append(_deck_comparison_refusal(target))
+        return findings, deck
 
     findings = check(target, limits=limits)
-    unreadable = any(
-        f.code in ("PKG000", "PKG001", "PKG002", "PKG007", "PKG008")
-        for f in findings
-    )
-    if source is not None and not unreadable:
-        if route == "macro-deck":
-            return findings + [_macro_comparison_refusal("edited file")]
-        source = try_open(source, limits) or source
-        if isinstance(source, LoadedPackage) and check_route(source) == "macro-deck":
-            return findings + [_macro_comparison_refusal("source file")]
-        source_label = _source_label(source)
+    if source is None:
+        return findings, None
+    if route == "macro-deck":
+        return findings + [_macro_comparison_refusal("edited file")], None
+    if not isinstance(source, ReadFailure):
+        source = open_for_checks(source, limits)
+    if isinstance(source, ReadFailure):
+        reason = source.finding.message
+    else:
+        if check_route(source) == "macro-deck":
+            return findings + [_macro_comparison_refusal("source file")], None
         try:
-            findings = findings + compare(source, target, limits=limits)
+            changes, revisions = _compare(source, target, limits)
+            return findings + changes, revisions
         except Exception as e:
-            findings = findings + [
-                Finding(
-                    "FID000", Severity.ERROR,
-                    f"comparison was NOT performed against {source_label}: {e}",
-                )
-            ]
-    return findings
+            reason = str(e)
+    return findings + [Finding(
+        "FID000", Severity.ERROR,
+        f"comparison was NOT performed against {source.label}: {reason}",
+    )], None
 
 
 def apply_policy(
@@ -117,6 +129,8 @@ def apply_policy(
     expectations: Sequence[Expectation] = (),
     allowance: dict[str, int] | None = None,
     inherited_from: list[Finding] | None = None,
+    *,
+    path_is_label: bool = False,
 ) -> tuple[list[Finding], list[tuple[Finding, str]], list[tuple[Finding, str]]]:
     """Config, then `--introduced`, then expectations, then baseline.
 
@@ -129,9 +143,14 @@ def apply_policy(
         dropped = dropped + inherited
     matched: list[tuple[Finding, str]] = []
     if expectations:
-        kept, matched = apply_expectations(kept, list(expectations), path_str)
+        if path_is_label:
+            # Bytes and streams have logical names, independent of the filesystem.
+            scoped = [e for e in expectations if not path_str or _match(path_str, e.path)]
+            kept, matched = apply_expectations(kept, scoped)
+        else:
+            kept, matched = apply_expectations(kept, expectations, path_str)
     if allowance is not None:
-        kept, base_dropped = apply_baseline(path_str, kept, allowance)
+        kept, base_dropped = apply_baseline(path_str, kept, allowance, overrides=policy.severity)
         dropped = dropped + base_dropped
     return kept, dropped, matched
 
@@ -202,13 +221,16 @@ def format_verdict(
             f"{_codes([f for f, _ in expected])}"
         )
     inherited = [f for f, why in hidden if why == INHERITED]
-    by_config = [f for f, why in hidden if why != INHERITED]
+    by_config = [f for f, why in hidden if why not in (INHERITED, BASELINE_REASON)]
+    by_baseline = [f for f, why in hidden if why == BASELINE_REASON]
     if by_config:
         line += (
             f"; {len(by_config)} finding(s) suppressed by config"
             + (f" {_shown(config)}" if config else "")
             + f": {_codes(by_config)}"
         )
+    if by_baseline:
+        line += f"; {len(by_baseline)} finding(s) suppressed by baseline: {_codes(by_baseline)}"
     if inherited:
         line += (
             f"; {len(inherited)} finding(s) already in the original, "
@@ -400,7 +422,7 @@ class VerificationReport:
         }
 
     def to_json(self, indent: int = 2) -> str:
-        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=True)
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=True, allow_nan=False)
 
     def to_text(
         self,
@@ -501,47 +523,38 @@ def verify(
     ]
     all_expectations = active_policy.expectations + parsed_expect
 
-    display_path = label if label is not None else _source_label(target)
+    display_path = label if label is not None else _default_label(target)
     display_source = (
         source_label if source_label is not None
-        else (_source_label(against) if against is not None else None)
+        else (_default_label(against) if against is not None else None)
     )
 
-    target_pkg = try_open(target, active_limits, label=display_path)
+    target_pkg = open_for_checks(target, active_limits, label=display_path)
     source_pkg = (
-        try_open(against, active_limits, label=display_source)
+        open_for_checks(against, active_limits, label=display_source)
         if against is not None else None
     )
-    target_input: PackageSource | LoadedPackage = (
-        target_pkg if target_pkg is not None else target
-    )
-    source_input: PackageSource | LoadedPackage | None = (
-        source_pkg if source_pkg is not None else against
-    )
-
-    raw_findings = run_checks(target_input, source_input, active_limits)
-    cov_report = (
-        coverage_for(
-            target_input, raw_findings, source=source_input, limits=active_limits,
-        )
-        if coverage else None
-    )
+    if coverage:
+        raw_findings, cov_report = run_checks_with_coverage(target_pkg, source_pkg, active_limits)
+    else:
+        raw_findings = run_checks(target_pkg, source_pkg, active_limits)
+        cov_report = None
     inherited_from = (
-        source_findings(source_input, limits=active_limits)
-        if introduced and source_input is not None else None
+        source_findings(source_pkg, limits=active_limits)
+        if introduced and isinstance(source_pkg, LoadedPackage) else None
     )
 
-    policy_path = (
-        str(target_pkg.path) if target_pkg is not None and target_pkg.path is not None
-        else (str(target) if isinstance(target, (str, Path)) else display_path)
-    )
+    disk_path: str | Path | None = target_pkg.path
+    if isinstance(target_pkg, ReadFailure) and isinstance(target, (str, Path)):
+        disk_path = target
     # `apply_baseline` spends the counts it is given: one CLI run shares them
     # between its files. Here they are the caller's record of what is accepted,
     # so each call spends a copy and a repeated call gives the same verdict.
     allowance = dict(baseline) if baseline is not None else None
     kept, hidden, matched = apply_policy(
-        policy_path, raw_findings, active_policy,
+        disk_path if disk_path is not None else display_path, raw_findings, active_policy,
         all_expectations, allowance, inherited_from,
+        path_is_label=disk_path is None,
     )
 
     failed = fails(kept, threshold)
@@ -559,9 +572,9 @@ def verify(
         fail_on=threshold,
         profile=profile,
         path=display_path,
-        sha256=target_pkg.sha256 if target_pkg is not None else None,
+        sha256=target_pkg.sha256 if isinstance(target_pkg, LoadedPackage) else None,
         source_path=display_source,
-        source_sha256=source_pkg.sha256 if source_pkg is not None else None,
+        source_sha256=source_pkg.sha256 if isinstance(source_pkg, LoadedPackage) else None,
         findings=tuple(kept),
         suppressed=tuple(SuppressedFinding(f, why) for f, why in hidden),
         expected=tuple(ExpectedFinding(f, why) for f, why in matched),

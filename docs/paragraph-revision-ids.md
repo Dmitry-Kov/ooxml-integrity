@@ -1,5 +1,16 @@
 # Paragraph-mark and content revision IDs
 
+## Unreleased extension to related parts
+
+The checker now applies the same narrow exception to a paragraph directly
+under `w:hdr`, `w:ftr`, `w:footnote` or `w:endnote` in the corresponding
+related part. All occurrences of the ID in that XML part count towards
+the limit, even in different notes. A separate part starts a new group.
+The [synthetic SDK checks](../evidence/docx-story-revisions/README.md)
+cover this extension. The Word observations below concern the main document.
+
+## Original main-document correction
+
 This describes the **0.4.3 correction**; see its [release notes](releases/0.4.3.md).
 Version 0.4.2 reports
 `REV001` when a paragraph mark and its tracked content share an ID, even in a

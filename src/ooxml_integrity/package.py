@@ -14,8 +14,7 @@ resource budgets without retaining their raw bytes in memory unless
 from __future__ import annotations
 
 import posixpath
-import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from functools import cached_property
 from pathlib import Path
 from typing import Iterable, Literal
@@ -28,6 +27,7 @@ from .archive import (
     ArchiveLimits,
     PackageIssue,
     PackageSource,
+    _ArchiveMeasurements,
     read_package_for_loaded,
 )
 from .comments import (
@@ -60,7 +60,9 @@ _MACRO_DECK_TYPES = {
 }
 
 
-def _default_label(source: PackageSource) -> str:
+def _default_label(source: PackageSource | LoadedPackage) -> str:
+    if isinstance(source, LoadedPackage):
+        return source.label
     if isinstance(source, (str, Path)):
         return str(source)
     if isinstance(source, (bytes, bytearray, memoryview)):
@@ -152,6 +154,20 @@ class LoadedPackage:
     _split_cache: dict[str, tuple[etree._Element, etree._Element | None]] = field(
         default_factory=dict, repr=False,
     )
+    _measurements: _ArchiveMeasurements | None = field(default=None, repr=False, compare=False)
+
+    def _check_limits(self, limits: ArchiveLimits) -> None:
+        if self._measurements is not None:
+            self._measurements.check(limits)
+            return
+        # Older packages only record the bounds that were checked at opening.
+        for budget in fields(ArchiveLimits):
+            if getattr(limits, budget.name) < getattr(self.limits, budget.name):
+                raise PackageIssue(
+                    "PKG007",
+                    f"cannot verify stricter {budget.name.replace('_', '-')} without archive "
+                    "measurements; reopen the original input with LoadedPackage.open()",
+                )
 
     @classmethod
     def open(
@@ -162,11 +178,20 @@ class LoadedPackage:
         label: str | None = None,
         include_media: bool = False,
     ) -> LoadedPackage:
-        """Open and parse an OOXML package once under `limits`."""
+        """Open a package or check its original ZIP measurements against `limits`.
+
+        A previous call's raised limits do not carry over. Only requesting
+        missing media from a path requires another read of the original file.
+        """
+        expected_digest = None
         if isinstance(source, LoadedPackage):
+            source._check_limits(limits)
             if not include_media or len(source.parts) == len(source.names):
                 return source
             if source.path is not None:
+                expected_digest = source.sha256
+                if label is None:
+                    label = source.label
                 source = source.path
             else:
                 raise ValueError(
@@ -174,10 +199,12 @@ class LoadedPackage:
                     "opened with include_media=False; reopen the original "
                     "bytes or stream with include_media=True"
                 )
-        names, parts, digest = read_package_for_loaded(
+        names, parts, digest, measurements = read_package_for_loaded(
             source, limits, include_media=include_media,
             extra_members=_extra_word_parts,
         )
+        if expected_digest is not None and digest != expected_digest:
+            raise PackageIssue("PKG002", "cannot load media: the package has changed since opening")
         name_set = set(names)
         main = main_part(parts, names=name_set)
         stories = tuple(story_parts(parts, main, names=name_set))
@@ -232,6 +259,7 @@ class LoadedPackage:
             trees=trees,
             xml_errors=xml_errors,
             path=resolved_path,
+            _measurements=measurements,
         )
 
     def tree(self, name: str) -> etree._Element | None:
@@ -287,16 +315,3 @@ def check_route(source: PackageSource | LoadedPackage) -> Literal["word", "deck"
             if root is not None and root.tag in _PRESENTATION_ROOTS:
                 return "deck"
     return "word"
-
-
-def try_open(
-    source: PackageSource | LoadedPackage,
-    limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
-    *,
-    label: str | None = None,
-) -> LoadedPackage | None:
-    """Open once if readable. Inspectors report archive errors on the original input."""
-    try:
-        return LoadedPackage.open(source, limits=limits, label=label)
-    except (PackageIssue, zipfile.BadZipFile, OSError):
-        return None

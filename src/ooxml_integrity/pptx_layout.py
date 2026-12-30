@@ -31,6 +31,7 @@ import posixpath
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from decimal import Context, Decimal, localcontext
 from pathlib import Path
 from typing import Iterator, NoReturn
 from urllib.parse import unquote, urlsplit
@@ -111,6 +112,10 @@ class Paragraph:
     #: Size of the paragraph mark (a:endParaRPr, else inherited). An empty
     #: line takes its height from the mark that ends it: this one, or a break.
     end_size_pt: float = DEFAULT_SIZE_PT
+    space_before_lines: float = 0.0  # multiples of the first line's single spacing
+    space_after_lines: float = 0.0   # likewise for the last line
+    right_margin_emu: int = 0
+    first_line_indent_emu: int = 0   # relative to the left margin (bullet_indent_emu)
 
     @property
     def text(self) -> str:
@@ -129,7 +134,7 @@ class Shape:
     paragraphs: list[Paragraph] = field(default_factory=list)
     insets: tuple[int, int, int, int] = DEFAULT_INSETS_EMU
     wrap: bool = True
-    autofit: str = "none"            # none | normAutofit | spAutoFit
+    autofit: str = "none"            # effective fit policy: none | normAutofit | spAutoFit
     font_scale: float = 1.0          # normAutofit's stored shrink
     line_space_reduction: float = 0.0
     anchor: str = "t"
@@ -198,11 +203,31 @@ def _slide_shapes(tree: etree._Element) -> Iterator[tuple[etree._Element, str, s
         yield sp, name, ref
 
 
-def _pct(el, attr="val", default=None):
-    if el is None:
-        return default
-    v = el.get(attr)
-    return None if v is None else int(v) / 100000.0
+# ECMA-376 Part 4 §17.2.2 adds integer thousandths of a percent to the
+# percentage string form. Use the same layout limits for both spellings.
+# lnSpcReduction shares the spacing type, but subtracting more than 100%
+# would give negative line heights and hide overflow.
+_PERCENT_STRING = re.compile(r"-?[0-9]+(?:\.[0-9]+)?%")
+_RATIO_LIMITS = {
+    "val": (Decimal(0), Decimal(132)),
+    "fontScale": (Decimal("0.01"), Decimal(1)),
+    "lnSpcReduction": (Decimal(0), Decimal(1)),
+}
+
+# DrawingML ST_TextMargin and ST_TextIndent use integer EMU. Only the
+# bodyPr insets also allow ST_UniversalMeasure. See evidence/pptx-inherited-layout.
+_MEASURE = re.compile(r"(-?[0-9]+(?:\.[0-9]+)?)(mm|cm|in|pt|pc|pi)")
+_EMU_PER_UNIT = {"mm": 36000, "cm": 360000, "in": 914400,
+                 "pt": EMU_PER_POINT, "pc": 12 * EMU_PER_POINT, "pi": 12 * EMU_PER_POINT}
+
+
+def _percentage_ratio(raw: str) -> Decimal | None:
+    # Set the exponent before rounding. float("120.1") / 100 and
+    # 120100 / 100000 differ by a bit, which can change a fit verdict.
+    if _PERCENT_STRING.fullmatch(raw):
+        return Decimal(raw[:-1] + "e-2")
+    integer = decimal_id(raw)  # xsd:int allows a sign and surrounding XML whitespace
+    return Decimal(integer + "e-5") if integer is not None else None
 
 
 def _int(el, attr, default=None):
@@ -232,6 +257,7 @@ class _Package:
     def __init__(self, path: PackageSource | LoadedPackage,
                  limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS):
         if isinstance(path, LoadedPackage):
+            path._check_limits(limits)
             self.path = path.path if path.path is not None else Path(path.label)
             self.names: set[str] = set(path.names)
             self.parts = path.parts
@@ -250,6 +276,11 @@ class _Package:
             except etree.XMLSyntaxError:
                 self._trees[name] = None
         return self._trees[name]
+
+    def part_for(self, element: etree._Element) -> str:
+        """Locate a bad inherited property only when reporting a read failure."""
+        root = element.getroottree().getroot()
+        return next((name for name, tree in self._trees.items() if tree is root), "")
 
     def rels(self, part: str) -> dict[str, str]:
         d, _, base = part.rpartition("/")
@@ -409,7 +440,7 @@ class DeckReader:
                 yield sp, ph
 
     def _placeholder_sources(self, slide_part: str, ph):
-        """Resolve the same ancestors for geometry, anchor and paragraph styles.
+        """Resolve the same ancestors for geometry, text body and paragraph styles.
 
         A slide refers to one layout placeholder by numeric idx (default 0).
         The layout inherits from the master by type. Reusing idx there would
@@ -448,16 +479,8 @@ class DeckReader:
             chain.append(master_tree.find(f'{_p("txStyles")}/{_p(which)}'))
         chain.append(self.pres_default_style)
         # An explicitly positioned shape can still use its master's text
-        # defaults. Never guess a rectangle or anchor past a missing layout slot.
+        # defaults. Never guess a rectangle or bodyPr past a missing layout slot.
         return parents if len(matches) == 1 else [], [c for c in chain if c is not None]
-
-    @staticmethod
-    def _placeholder_anchor(parents) -> str | None:
-        for sp in parents:
-            bodypr = sp.find(f'{_p("txBody")}/{_a("bodyPr")}')
-            if bodypr is not None and bodypr.get("anchor"):
-                return bodypr.get("anchor")
-        return None
 
     def _run_prop_sources(self, rpr, ppr, txbody_lst, style_chain, level: int):
         """Run properties in precedence order: the run's own, then defRPr up the chain."""
@@ -509,38 +532,113 @@ class DeckReader:
             bool(bold), bool(italic),
         )
 
-    def _paragraph_spacing(self, ppr, txbody_lst, style_chain, level: int):
-        """lnSpc / spcBef / spcAft, following the same chain."""
-        sources = [ppr]
-        for src in [txbody_lst, *style_chain]:
-            sources.append(self._lvl_props(src, level))
-        sources = [s for s in sources if s is not None]
+    def _pct(self, element: etree._Element, attr: str, default: float | None = None) -> float:
+        raw = element.get(attr)
+        if raw is None and default is not None:
+            return default
+        ratio = _percentage_ratio(raw) if raw is not None else None
+        low, high = _RATIO_LIMITS[attr]
+        if ratio is None:
+            reason = "missing required value" if raw is None else "invalid percentage"
+        elif not low <= ratio <= high:
+            reason = f"percentage outside the supported range {low:.0%} to {high:.0%}"
+        elif ratio.is_zero():
+            return 0.0
+        else:
+            value = float(ratio)
+            if value > 0:
+                return value
+            reason = "percentage too small to measure"
+        field = f"a:{etree.QName(element).localname}/@{attr}"
+        raise PackageIssue("PKG002", f"cannot resolve {field}: {reason}",
+                           part=self.pkg.part_for(element))
 
-        mult, exact, before, after = None, None, None, None
-        for s in sources:
-            if mult is None and exact is None:
-                ln = s.find(_a("lnSpc"))
-                if ln is not None:
-                    pct = _pct(ln.find(_a("spcPct")))
-                    pts = _int(ln.find(_a("spcPts")), "val")
-                    if pct is not None:
-                        mult = pct
-                    elif pts is not None:
-                        exact = pts / 100.0
-            if before is None:
-                b = s.find(_a("spcBef"))
-                if b is not None:
-                    pts = _int(b.find(_a("spcPts")), "val")
-                    if pts is not None:
-                        before = pts / 100.0
-            if after is None:
-                a_ = s.find(_a("spcAft"))
-                if a_ is not None:
-                    pts = _int(a_.find(_a("spcPts")), "val")
-                    if pts is not None:
-                        after = pts / 100.0
-        return (mult if mult is not None else 1.0,
-                exact or 0.0, before or 0.0, after or 0.0)
+    def _length(self, element, attr: str, low: int, high: int, *, inset: bool = False) -> int:
+        """A declared but unreadable length must not expose a parent's value."""
+        raw = element.get(attr)
+        integer = decimal_id(raw)
+        if integer is not None and len(integer) <= 11:
+            value = int(integer)
+            if low <= value <= high:
+                return value
+        if inset and raw is not None and (match := _MEASURE.fullmatch(raw)):
+            # Every conversion increases the magnitude. Reject impossible
+            # inputs before multiplication can overflow the decimal context.
+            quantity = Decimal(match[1])
+            if low <= quantity <= high:
+                with localcontext(Context(prec=len(raw) + 6)):
+                    emu = quantity * _EMU_PER_UNIT[match[2]]
+                    if low <= emu <= high:
+                        return round(emu)
+        field = f"a:{etree.QName(element).localname}/@{attr}"
+        raise PackageIssue("PKG002", f"cannot resolve {field}: missing, invalid or "
+                           "unsupported length", part=self.pkg.part_for(element))
+
+    def _inherited_emu(self, sources, attr: str, default: int = 0) -> int:
+        for source in sources:
+            if source.get(attr) is None:
+                continue
+            if attr in ("marL", "marR", "indent"):
+                low = -51206400 if attr == "indent" else 0
+                return self._length(source, attr, low, 51206400)
+            return self._length(source, attr, -2147483648, 2147483647, inset=True)
+        return default
+
+    def _spacing(self, sources, tag: str, default: float = 0.0) -> tuple[float, float]:
+        """Resolve one spacing choice (line multiple, fixed points), including zero."""
+        for source in sources:
+            spacing = source.find(_a(tag))
+            if spacing is None:
+                continue
+            pct = spacing.find(_a("spcPct"))
+            if pct is not None:
+                return self._pct(pct, "val"), 0.0
+            pts = spacing.find(_a("spcPts"))
+            if pts is not None:
+                return default, self._length(pts, "val", 0, 158400) / 100.0
+            raise PackageIssue("PKG002", f"cannot resolve a:{tag}: missing spacing value",
+                               part=self.pkg.part_for(spacing))
+        return default, 0.0
+
+    def _first_indent(self, sources, left: int) -> int:
+        indent = self._inherited_emu(sources, "indent")
+        if indent >= 0:
+            return indent
+        # A hanging bullet occupies the outdent. With buNone it is available
+        # to the first line of text (evidence/pptx-inherited-layout).
+        for source in sources:
+            if source.find(_a("buNone")) is not None:
+                break
+            if any(source.find(_a(tag)) is not None for tag in ("buChar", "buAutoNum", "buBlip")):
+                return max(0, -indent - left)
+        return max(-left, indent)
+
+    def _paragraph(self, runs, level, ppr, txbody_lst, style_chain, end_size) -> Paragraph:
+        # A defPPr does not displace the active level's margins or spacing.
+        # Keep the existing defPPr fallback for Latin line breaking.
+        sources = [ppr] if ppr is not None else []
+        break_sources = sources.copy()
+        for style in [txbody_lst, *style_chain]:
+            if style is None:
+                continue
+            lvl = self._lvl_props(style, level)
+            if lvl is not None:
+                sources.append(lvl)
+                break_sources.append(lvl)
+            break_sources.append(style.find(_a("defPPr")))
+        latin_break = next((_bool(s, "latinLnBrk") for s in break_sources
+                            if s is not None and s.get("latinLnBrk") is not None), False)
+        mult, exact = self._spacing(sources, "lnSpc", 1.0)
+        before_lines, before_pt = self._spacing(sources, "spcBef")
+        after_lines, after_pt = self._spacing(sources, "spcAft")
+        left = self._inherited_emu(sources, "marL")
+        return Paragraph(
+            runs, level, line_spacing=mult, line_spacing_pt=exact,
+            space_before_pt=before_pt, space_after_pt=after_pt,
+            space_before_lines=before_lines, space_after_lines=after_lines,
+            bullet_indent_emu=left, right_margin_emu=self._inherited_emu(sources, "marR"),
+            first_line_indent_emu=self._first_indent(sources, left),
+            latin_line_break=latin_break, end_size_pt=end_size)
 
     # ------------------------------------------------------------------ shapes
     @staticmethod
@@ -560,31 +658,46 @@ class DeckReader:
         return (_int(off, "x", 0), _int(off, "y", 0),
                 _int(ext, "cx", 0), _int(ext, "cy", 0), rot)
 
-    def _body_properties(self, txbody):
+    def _body_properties(self, txbody, parents):
         bodypr = txbody.find(_a("bodyPr")) if txbody is not None else None
+        sources = [bodypr] if bodypr is not None else []
+        for sp in parents:
+            parent = sp.find(f'{_p("txBody")}/{_a("bodyPr")}')
+            if parent is not None:
+                sources.append(parent)
         insets = tuple(
-            _int(bodypr, k, d) for k, d in
+            self._inherited_emu(sources, k, d) for k, d in
             zip(("lIns", "tIns", "rIns", "bIns"), DEFAULT_INSETS_EMU)
         )
-        wrap = True
-        autofit, scale, reduction = "none", 1.0, 0.0
-        anchor = None                    # None: inherited, see read()
+        wrap = next((s.get("wrap") for s in sources if s.get("wrap")), "square") != "none"
+        anchor = next((s.get("anchor") for s in sources if s.get("anchor")), "t")
         vertical_text = False
         if bodypr is not None:
-            wrap = (bodypr.get("wrap") or "square") != "none"
-            anchor = bodypr.get("anchor")
             text_rotation = _int(bodypr, "rot", 0) or 0
             vertical_text = (
                 (bodypr.get("vert") or "horz") != "horz"
                 or text_rotation % (180 * 60000) != 0
             )
-            if bodypr.find(_a("normAutofit")) is not None:
-                na = bodypr.find(_a("normAutofit"))
-                autofit = "normAutofit"
-                scale = _pct(na, "fontScale", 1.0) or 1.0
-                reduction = _pct(na, "lnSpcReduction", 0.0) or 0.0
-            elif bodypr.find(_a("spAutoFit")) is not None:
-                autofit = "spAutoFit"
+
+        # The nearest choice replaces the whole parent choice. PowerPoint
+        # applied a stored shrink from an ancestor, but a request alone did
+        # not shrink the text or grow the box (evidence/pptx-inherited-layout).
+        autofit, scale, reduction = "none", 1.0, 0.0
+        for source in sources:
+            if source.find(_a("noAutofit")) is not None:
+                break
+            na = source.find(_a("normAutofit"))
+            if na is not None:
+                stored_scale = self._pct(na, "fontScale", 1.0)
+                stored_reduction = self._pct(na, "lnSpcReduction", 0.0)
+                if source is bodypr or stored_scale < 1.0:
+                    autofit = "normAutofit"
+                    scale, reduction = stored_scale, stored_reduction
+                break
+            if source.find(_a("spAutoFit")) is not None:
+                if source is bodypr:
+                    autofit = "spAutoFit"
+                break
         return insets, wrap, autofit, scale, reduction, anchor, vertical_text
 
     def _slide_parts(self) -> list[str]:
@@ -737,12 +850,9 @@ class DeckReader:
                     features["rotated_shapes"] += 1
 
                 insets, wrap, autofit, scale, reduction, anchor, vertical = \
-                    self._body_properties(txbody)
+                    self._body_properties(txbody, parents)
                 if vertical and has_text:
                     features["vertical_text_shapes"] += 1
-                if anchor is None and nv_ph is not None:
-                    anchor = self._placeholder_anchor(parents)
-                anchor = anchor or "t"
                 txbody_lst = txbody.find(_a("lstStyle")) if txbody is not None else None
 
                 paragraphs: list[Paragraph] = []
@@ -764,24 +874,10 @@ class DeckReader:
                                     ar.find(_a("rPr")), ppr, txbody_lst,
                                     style_chain, level, part)
                                 runs.append(Run("\n", size, face, False, False))
-                        mult, exact, before, after = self._paragraph_spacing(
-                            ppr, txbody_lst, style_chain, level)
-                        latin_break = False
-                        sources = [ppr]
-                        for src in [txbody_lst, *style_chain]:
-                            if src is None:
-                                continue
-                            sources.extend([self._lvl_props(src, level),
-                                            src.find(_a("defPPr"))])
-                        for source in sources:
-                            if source is not None and source.get("latinLnBrk") is not None:
-                                latin_break = _bool(source, "latinLnBrk")
-                                break
                         end_size = self._effective_size(
                             ap.find(_a("endParaRPr")), ppr, txbody_lst, style_chain, level)
-                        paragraphs.append(Paragraph(
-                            runs, level, mult, exact, before, after,
-                            _int(ppr, "marL", 0) or 0, latin_break, end_size))
+                        paragraphs.append(self._paragraph(
+                            runs, level, ppr, txbody_lst, style_chain, end_size))
 
                 shapes.append(Shape(
                     name=name, slide=slide_no, left=left, top=top,
@@ -903,6 +999,7 @@ def _split_runs(para: Paragraph, scale: float, notes: list[str],
 
 def _build_lines(pieces: list[_Piece], max_width_pt: float,
                  wrap: bool, notes: list[str], *,
+                 first_width_pt: float | None = None,
                  latin_line_break: bool = False) -> list[list[_Piece]]:
     """Greedy word wrap over pieces from mixed runs.
 
@@ -923,9 +1020,10 @@ def _build_lines(pieces: list[_Piece], max_width_pt: float,
     lines: list[list[_Piece]] = []
     current: list[_Piece] = []
     width = 0.0
+    limit = first_width_pt if first_width_pt is not None else max_width_pt
 
     def finish(mark: _Piece | None = None):
-        nonlocal current, width
+        nonlocal current, width, limit
         while current and current[-1].is_space:
             current.pop()
         if not current and mark is not None:
@@ -935,6 +1033,7 @@ def _build_lines(pieces: list[_Piece], max_width_pt: float,
             current = [_Piece("", mark.run, 0.0, True, mark.metrics, mark.size_pt)]
         lines.append(current)
         current, width = [], 0.0
+        limit = max_width_pt
 
     for group in groups:
         first = group[0]
@@ -942,7 +1041,7 @@ def _build_lines(pieces: list[_Piece], max_width_pt: float,
         if first.text == "\n":
             finish(first)
             continue
-        if not wrap or width + group_width <= max_width_pt + 1e-9:
+        if not wrap or width + group_width <= limit + 1e-9:
             current.extend(group)
             width += group_width
             continue
@@ -955,7 +1054,7 @@ def _build_lines(pieces: list[_Piece], max_width_pt: float,
         # line first. PowerPoint still breaks a word wider than that WHOLE line.
         if not latin_line_break and current:
             finish()
-        if group_width <= max_width_pt + 1e-9 and not latin_line_break:
+        if group_width <= limit + 1e-9 and not latin_line_break:
             current.extend(group)
             width = group_width
             continue
@@ -979,8 +1078,8 @@ def _build_lines(pieces: list[_Piece], max_width_pt: float,
                 advance = m.advance(cp) * factor
                 kern = m.kerning.get((previous, cp), 0) * factor if previous is not None else 0.0
                 candidate_width = width + advance + kern
-                if (current or offset > start) and candidate_width > max_width_pt + 1e-9:
-                    if candidate_width <= max_width_pt * (1 + EMERGENCY_WRAP_TOLERANCE):
+                if (current or offset > start) and candidate_width > limit + 1e-9:
+                    if candidate_width <= limit * (1 + EMERGENCY_WRAP_TOLERANCE):
                         reason = "character-wrap boundary is within 5% measurement tolerance"
                         if reason not in notes:
                             notes.append(reason)
@@ -1037,10 +1136,13 @@ def layout_shape(shape: Shape) -> LayoutResult | None:
         elif has_text:
             continue                         # not measured; `measured` says so
 
-        avail_w = max(0.0, box_w_pt - para.bullet_indent_emu / EMU_PER_POINT)
+        margins = para.bullet_indent_emu + para.right_margin_emu
+        avail_w = max(0.0, box_w_pt - margins / EMU_PER_POINT)
+        first_w = max(0.0, box_w_pt - (margins + para.first_line_indent_emu) / EMU_PER_POINT)
         if pieces:
             notes_before = len(notes)
             lines = _build_lines(pieces, avail_w, shape.wrap, notes,
+                                 first_width_pt=first_w,
                                  latin_line_break=para.latin_line_break)
             if len(notes) != notes_before:
                 confident = False
@@ -1050,9 +1152,7 @@ def layout_shape(shape: Shape) -> LayoutResult | None:
         # No space above the first paragraph, and none below the last: PowerPoint
         # and LibreOffice move no text by either under any anchor
         # (docs/pptx-empty-lines.md).
-        if i > 0:
-            rows.append((para.space_before_pt, False))
-        for line in lines:
+        for j, line in enumerate(lines):
             sizes = [p.run.size_pt * scale for p in line if not p.is_space]
             if not sizes:
                 # An empty line: as tall as the break that ends it, else the
@@ -1060,15 +1160,21 @@ def layout_shape(shape: Shape) -> LayoutResult | None:
                 sizes = [p.run.size_pt * scale for p in line] or [para.end_size_pt * scale]
             # DrawingML: the tallest run on the line sets that line's height,
             # at a flat 1.2x - see DRAWINGML_LINE_SPACING.
-            line_h = max(sizes) * DRAWINGML_LINE_SPACING * para.line_spacing
+            single = max(sizes) * DRAWINGML_LINE_SPACING
+            # Paragraph percentages use the adjacent line at single spacing,
+            # before a line multiplier, fixed pitch or line-space reduction.
+            if i > 0 and j == 0:
+                rows.append((para.space_before_pt + para.space_before_lines * single, False))
+            line_h = single * para.line_spacing
             if para.line_spacing_pt:
                 line_h = para.line_spacing_pt
             if shape.line_space_reduction:
                 line_h *= (1.0 - shape.line_space_reduction)
             rows.append((line_h, any(not p.is_space for p in line)))
-            widest = max(widest, sum(p.width_pt for p in line) + box_w_pt - avail_w)
-        if i < len(shape.paragraphs) - 1:
-            rows.append((para.space_after_pt, False))
+            if i < len(shape.paragraphs) - 1 and j == len(lines) - 1:
+                rows.append((para.space_after_pt + para.space_after_lines * single, False))
+            available = first_w if j == 0 else avail_w
+            widest = max(widest, sum(p.width_pt for p in line) + box_w_pt - available)
         total_lines += len(lines)
 
     # Blank rows above the first line of text or below the last move glyphs

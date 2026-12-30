@@ -1,7 +1,6 @@
 """Per-file checked, absent, estimated, skipped and unsupported declarations."""
 from __future__ import annotations
 
-import re
 from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
@@ -41,19 +40,27 @@ from .comments import (
 )
 from .content_types import related as related_content_types
 from .revision_growth import inventory as pending_inventory, assess as assess_insertion_growth
-from .inspector import numbering_references
+from .inspector import ReadFailure, numbering_references
 from .literal_entities import surfaces as entity_surfaces
-from .revision_integrity import move_nodes
+from .revision_integrity import REVISION_TAGS, RevisionStories, move_nodes, revision_stories
 from .fidelity import (
+    NoteRevisionComparison, _RevisionCounts, _RevisionCoverage,
     assess_note_revisions, assess_revision_text_views, note_parts_for_comparison,
     note_revision_inventory, revision_text_views, story_reference_count,
 )
 from .fonts import resolve_face
+from .pptx_checks import _DeckCheck
 from .pptx_layout import Deck, layout_shape, read_deck
 from .xmlutil import alternative_branch, fromstring as parse_xml, split_fallback
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_STORY_REVISIONS = {
+    "footnotes": "docx.footnote-revisions",
+    "endnotes": "docx.endnote-revisions",
+    "header": "docx.header-revisions",
+    "footer": "docx.footer-revisions",
+}
 
 
 class CoverageStatus(str, Enum):
@@ -115,7 +122,7 @@ CHECK_SURFACES: dict[str, tuple[str, ...]] = {
     "check_footnotes": ("docx.footnotes",),
     "check_endnotes": ("docx.endnotes",),
     "check_comments": ("docx.comments",),
-    "check_revisions": ("docx.revisions",),
+    "check_revisions": ("docx.revisions", *_STORY_REVISIONS.values()),
     "check_moves": ("docx.move-ranges",),
     "check_deleted_whitespace": ("docx.deleted-whitespace",),
     "check_tables": ("docx.tables",),
@@ -200,6 +207,12 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         pkg = LoadedPackage.open(path, limits=limits)
     except Exception as e:
         return _unreadable(str(e))
+    return _docx_coverage(pkg, findings, source, limits)
+
+
+def _docx_coverage(pkg: LoadedPackage, findings: list[Finding],
+                   source: PackageSource | LoadedPackage | None, limits: ArchiveLimits,
+                   comparison: _RevisionCoverage | None = None) -> CoverageReport:
     if check_route(pkg) == "macro-deck":
         return _macro_deck_coverage(pkg, findings)
     names = pkg.names
@@ -371,6 +384,18 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         number_error = str(e)
     number_tree = trees.get(number_part) if number_part is not None else None
     number_refs = sum(1 for _ in numbering_references(document)) if document is not None else 0
+    by_style, style_gap = 0, ""
+    if document is not None and not number_error and (
+            number_part is None or number_tree is not None and number_tree.tag == W + "numbering"):
+        try:
+            style_part = styles_part(parts, names=name_set, main=main)
+            style_tree = trees.get(style_part) if style_part is not None else None
+            if style_part is not None and (style_tree is None or style_tree.tag != W + "styles"):
+                raise ValueError(f"{style_part} could not be read as styles")
+            by_style = len(list_markers.lists_by_style(document, number_tree, style_tree))
+        except (ValueError, etree.XMLSyntaxError) as e:
+            style_gap = f"; lists that only a style names were not evaluated: {e}"
+    named = f" and {by_style} list(s) that only a style names" if by_style else ""
     if document is None:
         numbering = _item("docx.numbering", CoverageStatus.SKIPPED, gap)
     elif number_error:
@@ -393,23 +418,23 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             "not evaluated",
             number_refs,
         )
-    elif not number_refs:
+    elif not number_refs and not by_style:
         numbering = _item(
-            "docx.numbering", CoverageStatus.NOT_PRESENT,
-            "no numbered-list properties were present" if next(document.iter(W + "numPr"), None) is None else
-            "no numbered-list property names a list where Word reads it", 0,
+            "docx.numbering", CoverageStatus.SKIPPED if style_gap else CoverageStatus.NOT_PRESENT,
+            ("no numbered-list properties were present" if next(document.iter(W + "numPr"), None) is None else
+             "no numbered-list property names a list where Word reads it") + style_gap, 0,
         )
     elif number_tree is None:
         numbering = _item(
             "docx.numbering", CoverageStatus.CHECKED,
-            f"evaluated {number_refs} reference(s) against no definitions: "
-            "no numbering part is related",
-            number_refs,
+            f"evaluated {number_refs} reference(s){named} against no definitions: "
+            f"no numbering part is related{style_gap}",
+            number_refs + by_style,
         )
     else:
         numbering = _item(
             "docx.numbering", CoverageStatus.CHECKED,
-            f"evaluated {number_refs} numbered-list properties", number_refs,
+            f"evaluated {number_refs} numbered-list properties{named}{style_gap}", number_refs + by_style,
         )
     items.append(numbering)
     for kind, resolve_part, read_tree in (
@@ -434,10 +459,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     if document is None:
         revisions = _item("docx.revisions", CoverageStatus.SKIPPED, gap)
     else:
-        revision_count = sum(
-            len(list(document.iter(W + tag)))
-            for tag in ("ins", "del", "moveFrom", "moveTo")
-        )
+        revision_count = sum(1 for _ in document.iter(*REVISION_TAGS))
         revisions = _item(
             "docx.revisions",
             CoverageStatus.CHECKED if revision_count else CoverageStatus.NOT_PRESENT,
@@ -447,6 +469,26 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             revision_count,
         )
     items.append(revisions)
+    # Keep the existing main-document count stable. Missing, unreadable
+    # and inspected-but-empty related parts are different outcomes.
+    related_stories = (revision_stories(main, trees, names)
+                       if document is not None else RevisionStories())
+    for kind, identifier in _STORY_REVISIONS.items():
+        if document is None or kind in related_stories.gaps:
+            reason = gap if document is None else related_stories.gaps[kind]
+            items.append(_item(identifier, CoverageStatus.SKIPPED, reason))
+            continue
+        targets = [p for p, k in related_stories.parts.items() if k == kind]
+        if not targets:
+            items.append(_item(identifier, CoverageStatus.NOT_PRESENT,
+                               f"no related {kind} part", 0))
+            continue
+        count = sum(1 for p in targets for _ in trees[p].iter(*REVISION_TAGS))
+        items.append(_item(
+            identifier, CoverageStatus.CHECKED,
+            f"checked {len(targets)} {kind} part(s) for revision markup across all "
+            "branches and revision IDs in the primary view of each part", count,
+        ))
     items.extend((
         _element_surface(document, "tbl", "docx.tables", "table", gap=gap),
         _element_surface(document, "sdt", "docx.content-controls",
@@ -488,17 +530,17 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         entity_count,
     ))
 
-    story_names = [
-        name for name in parts
-        if re.match(r"word/(?:header|footer)[^/]*\.xml$", name)
-    ]
+    header_count = sum(kind in ("header", "footer") for kind in related_stories.parts.values())
+    header_gap = gap if document is None else next(
+        (related_stories.gaps[k] for k in ("header", "footer") if k in related_stories.gaps), ""
+    )
     items.append(_item(
         "docx.header-footer-semantics",
-        CoverageStatus.UNSUPPORTED if story_names else CoverageStatus.NOT_PRESENT,
-        ("header/footer XML and relationships were checked, but their Word "
-         "semantics and layout were not" if story_names else
-         "no header or footer parts were present"),
-        len(story_names),
+        CoverageStatus.SKIPPED if header_gap else
+        CoverageStatus.UNSUPPORTED if header_count else CoverageStatus.NOT_PRESENT,
+        header_gap or ("header/footer Word semantics and layout are outside the model"
+                       if header_count else "no related header or footer parts"),
+        None if header_gap else header_count,
     ))
 
     media = [
@@ -524,26 +566,28 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
     source_pkg = source if isinstance(source, LoadedPackage) else None
     # A failure that names a surface concerns that surface alone.
     comparison_failure = next((f for f in findings if f.code == "FID000" and "surface" not in f.extra), None)
-    if source is None:
-        fidelity_status = CoverageStatus.SKIPPED
-        fidelity_reason = "source comparison was not requested"
-        source_parts: dict[str, bytes] = {}
-    elif comparison_failure is not None:
+    if comparison_failure is not None:
         fidelity_status = CoverageStatus.SKIPPED
         fidelity_reason = comparison_failure.message
+        source_parts: dict[str, bytes] = {}
+    elif source is None:
+        fidelity_status = CoverageStatus.SKIPPED
+        fidelity_reason = "source comparison was not requested"
         source_parts = {}
     else:
         fidelity_status = CoverageStatus.CHECKED
         fidelity_reason = "source and edited main-story fidelity was compared"
-        if isinstance(source, LoadedPackage):
-            source_parts = source.parts
-            source_names: set[str] = set(source.names)
-        else:
-            try:
+        try:
+            if isinstance(source, LoadedPackage):
+                source._check_limits(limits)
+                source_parts = source.parts
+                source_names = set(source.names)
+            else:
                 source_parts = read_package(source, limits)
-            except Exception:
-                source_parts = {}
-            source_names = set(source_parts)
+                source_names = set(source_parts)
+        except Exception as e:
+            fidelity_status = CoverageStatus.SKIPPED
+            fidelity_reason = f"could not read the source package: {e}"
 
     items.append(_item(
         "docx.fidelity.main-story", fidelity_status, fidelity_reason,
@@ -579,7 +623,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         try:
             if doc_split_error is not None:
                 raise doc_split_error
-            text_result = assess_revision_text_views(
+            text_result = comparison.text if comparison is not None else assess_revision_text_views(
                 revision_text_views(source_primary, source_fallback),
                 revision_text_views(edited_primary, edited_fallback),
             )
@@ -608,7 +652,7 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         try:
             if doc_split_error is not None:
                 raise doc_split_error
-            growth = assess_insertion_growth(
+            growth = comparison.growth if comparison is not None else assess_insertion_growth(
                 pending_inventory(source_primary), pending_inventory(edited_primary),
             )
             if not growth.source_count:
@@ -639,28 +683,32 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                 raise ValueError('source package unavailable for note revision coverage')
             if doc_split_error is not None:
                 raise doc_split_error
-            src_main = (
-                source_pkg.main
-                if source_pkg is not None
-                else main_part(source_parts, names=source_names)
-            )
-            src_footnotes, src_endnotes = note_parts_for_comparison(
-                source_parts, source_primary, names=source_names, main=src_main,
-            )
-            ed_footnotes, ed_endnotes = note_parts_for_comparison(
-                parts, edited_primary, names=name_set, main=main,
-            )
-            note_result = assess_note_revisions(
-                note_revision_inventory(
-                    source_parts,
-                    trees=source_pkg.trees if source_pkg is not None else None,
-                    footnotes=src_footnotes,
-                    endnotes=src_endnotes,
-                ),
-                note_revision_inventory(
-                    parts, trees=trees, footnotes=ed_footnotes, endnotes=ed_endnotes,
-                ),
-            )
+            note_result: _RevisionCounts | NoteRevisionComparison
+            if comparison is not None:
+                note_result = comparison.notes
+            else:
+                src_main = (
+                    source_pkg.main
+                    if source_pkg is not None
+                    else main_part(source_parts, names=source_names)
+                )
+                src_footnotes, src_endnotes = note_parts_for_comparison(
+                    source_parts, source_primary, names=source_names, main=src_main,
+                )
+                ed_footnotes, ed_endnotes = note_parts_for_comparison(
+                    parts, edited_primary, names=name_set, main=main,
+                )
+                note_result = assess_note_revisions(
+                    note_revision_inventory(
+                        source_parts,
+                        trees=source_pkg.trees if source_pkg is not None else None,
+                        footnotes=src_footnotes,
+                        endnotes=src_endnotes,
+                    ),
+                    note_revision_inventory(
+                        parts, trees=trees, footnotes=ed_footnotes, endnotes=ed_endnotes,
+                    ),
+                )
             if not note_result.source_count:
                 note_status = CoverageStatus.NOT_PRESENT
                 note_reason = 'no source note insertion/deletion presence to compare'
@@ -766,8 +814,9 @@ def docx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             CoverageStatus.SKIPPED if problem else
             CoverageStatus.CHECKED if before.defined else CoverageStatus.NOT_PRESENT,
             problem or (
-                "source list markers were compared for characters escaped again; "
-                "other marker changes are not reported" if before.defined else
+                "source list markers were compared for characters escaped again and, in the main "
+                "text, for items that lost the one of their style; other marker changes are not "
+                "reported" if before.defined else
                 "the source defines no list markers"),
             len(before.defined),
         ))
@@ -880,7 +929,11 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
         deck = read_deck(pkg, limits=limits)
     except Exception as e:
         return _unreadable(str(e))
+    return _deck_coverage(deck, findings, source is not None)
 
+
+def _deck_coverage(deck: Deck, findings: list[Finding], source_requested: bool,
+                   approximate: int | None = None) -> CoverageReport:
     features = deck.features
     items = _pptx_package_items(features.get("entries", 0))
 
@@ -927,12 +980,16 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
             if font_item.status in (CoverageStatus.CHECKED, CoverageStatus.ESTIMATED)
             else font_item.reason
         )
-        if overflow_status is CoverageStatus.CHECKED:
+        # _report marks the failed check skipped. Never retry a partial layout.
+        if overflow_status is CoverageStatus.CHECKED and not any(
+            f.code == "INT001" and f.extra.get("check") == "check_text_overflow" for f in findings
+        ):
             try:
-                approximate = sum(
-                    1 for shape in eligible_text
-                    if (result := layout_shape(shape)) is not None and not result.confident
-                )
+                if approximate is None:
+                    approximate = sum(
+                        1 for shape in eligible_text
+                        if (result := layout_shape(shape)) is not None and not result.confident
+                    )
             except Exception:
                 overflow_status = CoverageStatus.SKIPPED
                 overflow_reason = "text layout confidence could not be evaluated"
@@ -996,13 +1053,32 @@ def pptx_coverage(path: PackageSource | LoadedPackage, findings: list[Finding], 
                  "text objects defined only on masters or layouts"),
     ))
 
+    requested = source_requested or any(f.code == "FID000" for f in findings)
     items.append(_item(
         "pptx.fidelity.source",
-        CoverageStatus.UNSUPPORTED if source is not None else CoverageStatus.SKIPPED,
-        ("PPTX source comparison is not implemented" if source is not None
+        CoverageStatus.UNSUPPORTED if requested else CoverageStatus.SKIPPED,
+        ("PPTX source comparison is not implemented" if requested
          else "source comparison was not requested"),
     ))
     return _report(items, findings)
+
+
+def coverage_for_checks(
+    target: LoadedPackage | ReadFailure, findings: list[Finding],
+    source: LoadedPackage | ReadFailure | None, limits: ArchiveLimits,
+    *, results: _RevisionCoverage | _DeckCheck | None = None,
+) -> CoverageReport:
+    """Inventory only packages that the checks could read."""
+    if isinstance(target, ReadFailure):
+        return _unreadable(target.finding.message)
+    source_pkg = source if isinstance(source, LoadedPackage) else None
+    if isinstance(results, _DeckCheck):
+        if results.deck is None:
+            return _unreadable(results.read_error)
+        return _deck_coverage(results.deck, findings, source_pkg is not None, results.approximate)
+    if results is not None:
+        return _docx_coverage(target, findings, source_pkg, limits, results)
+    return coverage_for(target, findings, limits=limits, source=source_pkg)
 
 
 def coverage_for(path: PackageSource | LoadedPackage, findings: list[Finding], *,

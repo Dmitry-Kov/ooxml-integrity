@@ -22,6 +22,11 @@ The human output prints one count per status and expands only
 confidence gap exists, a file with no findings is described as `no findings in
 checked surfaces`, not simply `clean`.
 
+The CLI and `verify()` use the same DOCX revision comparisons for findings and
+coverage. For PPTX they reuse the slide model and text layout confidence from
+the overflow check. Each file in a batch has its own results. Calling
+`coverage_for()` separately runs an independent inventory.
+
 The five statuses are:
 
 | status | meaning |
@@ -84,6 +89,9 @@ DOCX reports:
   `docx.comments`,
   `docx.revisions`, `docx.tables`, `docx.content-controls`, and
   `docx.text-whitespace`;
+- [revision checks in related parts](#revision-checks-in-related-parts)
+  (`docx.footnote-revisions`, `docx.endnote-revisions`,
+  `docx.header-revisions`, `docx.footer-revisions`);
 - `docx.deleted-whitespace` and `docx.move-ranges` (0.16.0) for
   [deleted text and tracked moves](../evidence/docx-revision-integrity/README.md)
 - `docx.literal-entities` for the scoped numeric punctuation/symbol spelling
@@ -96,13 +104,39 @@ DOCX reports:
   `docx.fidelity.headers-footers`, and `docx.fidelity.list-markers`
   (0.16.0).
 
-The new items count primary-view `w:delText` elements and move markers
+`docx.deleted-whitespace` and `docx.move-ranges` count primary-view
+`w:delText` elements and move markers
 (range starts, ends and inline wrappers) respectively across the main
 document and related headers, footers, footnotes and endnotes. A paragraph
 mark in `w:rPr` is excluded from the move count. A range crossing paragraphs
 still has two boundaries. An unreadable story makes both items `skipped`.
 Existing `docx.revisions` and `docx.text-whitespace` counts keep their
 main-document scope.
+
+#### Revision checks in related parts
+
+The checker follows internal relationships with the Transitional types
+for headers, footers, footnotes and endnotes, including renamed parts.
+Repeated links to the same header or footer count once. Each related
+part is checked even when no current section selects it. An unlinked
+file named `word/header1.xml` is ignored. A Strict relationship type
+in a Transitional document does not select a part for these checks.
+
+Each kind of related part has its own coverage item. With no related
+part, the item is `not-present`. A readable part with no tracked changes
+is `checked` with count zero. If a required part cannot be resolved or
+read, the item is `skipped` with a reason. Readable siblings can still
+produce findings. `docx.header-footer-semantics` remains `unsupported`
+for related headers and footers because layout and section behaviour
+are outside these structural checks.
+
+The count includes `w:ins`, `w:del`, `w:moveFrom` and `w:moveTo` in all
+branches of `mc:AlternateContent`. The checker tests text element placement
+in all branches (`REV002`, `REV003`). ID checks (`REV001`, `REV004`) use
+only the first branch and restart for each XML part. These checks do not
+compare an edit against its source. [Cases and limits](../evidence/docx-story-revisions/README.md).
+
+#### Other DOCX coverage details
 
 `package.xml` counts every member the loader parsed or attempted to parse as
 XML, including a main-document related part whose declared content type is
@@ -180,6 +214,8 @@ not references evaluated. The JSON schema and identifiers are unchanged.
 `word/document.xml` against the numbering part named by the typed relationship.
 `count` holds those that name a list (`w:numId`) where Word reads it. A `w:numId` of
 0, however spelled, takes a list away and refers to none, so it is not counted.
+Unreleased: each list that only the style of a paragraph with text names is counted once
+for each style.
 An absent relationship leaves each `numId` without definitions (`NUM001`). If
 the related part cannot be safely parsed, `XML001` is reported and the surface
 is `skipped`; the checker does not turn every list into a false `NUM001`. A
@@ -192,12 +228,13 @@ relationships. It is `not-present` only when neither input references any such
 story; relationship or part renumbering does not change the status.
 
 `docx.fidelity.list-markers` counts the distinct list markers the source
-defines, compared for characters an edit escaped again (`FID019`). It is
+defines, compared for characters an edit escaped again (`FID019`) and, in the main
+text, for items that lost the marker of their style (`FID020`, unreleased). It is
 `not-present` when the source defines none. It is `skipped`, with the reason, when
 the source's numbering cannot be read, or the source defines markers and the
-edited file's numbering or styles cannot be read. The source's styles matter only
-when an edited paragraph shows a spelled-out marker that the source also defines.
-The comparison then also
+edited file's numbering or styles cannot be read. Unreleased: the same holds for
+the source's styles, which mattered in 0.16.0 only when an edited paragraph showed a
+spelled-out marker that the source also defined. The comparison then also
 reports `FID000` with `extra.surface` set to this item, whether or not coverage
 was requested. Other fidelity items keep their own status.
 
@@ -217,13 +254,15 @@ extension or main content type, coverage reports `package.read` and
 items are `unsupported`, with the reason for the refusal. An unreadable archive
 has only the `package.read` item, marked `skipped`.
 
-`pptx.autofit-grow-shape` is `skipped` when parsed, ungrouped text shapes request
-`spAutoFit`, with their number in `count`. Their overflow is **not checked**;
-the setting does not establish that the text fits or that a viewer will resize
+`pptx.autofit-grow-shape` is `skipped` when parsed, ungrouped text shapes
+explicitly request `spAutoFit` on the slide, with their number in `count`.
+Their overflow is **not checked**.
+The setting does not establish that the text fits or that a viewer will resize
 the box. This reason is reported even when font metrics are unavailable. With
 no such text shapes, the item is `not-present`, count zero; empty shapes do not
 require an overflow verdict. Groups and shapes without usable geometry retain
-their existing coverage limitations.
+their existing coverage limitations. A grow request only on the layout or
+master keeps the stored box in the [overflow check](../evidence/pptx-inherited-layout/README.md).
 
 `pptx.text-overflow.count` excludes grow-shape autofit, as well as vertical text
 and shapes without usable geometry. A deck containing only ordinary grow-shape

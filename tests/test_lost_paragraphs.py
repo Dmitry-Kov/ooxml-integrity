@@ -2,15 +2,18 @@
 content, and INFO for every other change of a paragraph."""
 from __future__ import annotations
 
+import json
 import re
 from xml.sax.saxutils import escape
 
 import pytest
 from conftest import read_part, repack, run_cli
 
+from ooxml_integrity import Policy, check, verify
 from ooxml_integrity.expect import Expectation, expect
-from ooxml_integrity.fidelity import compare
+from ooxml_integrity.fidelity import _fallback_warning, compare
 from ooxml_integrity.finding import Severity
+from ooxml_integrity.policy import apply_baseline, make_baseline
 
 HEADING = "Limits and term"
 LIABILITY = ("The Supplier's total liability under this Agreement is limited to the fees paid "
@@ -137,6 +140,26 @@ def test_a_baseline_entry_for_the_removed_paragraph_accepts_the_warning(make, tm
     assert again.returncode == 1 and "ninety days" in again.stdout
 
 
+def test_a_baselined_move_does_not_accept_the_loss_of_the_same_clause(make, tmp_path):
+    source = make("source", SOURCE)
+    edited = make("edited", [*with_clauses(TERM, LAW), LIABILITY])
+    [moved] = [f for f in changes(source, edited) if f.extra["change"] == "removed"]
+    assert (moved.severity, moved.extra["before"]) == (Severity.INFO, LIABILITY)
+    baseline = tmp_path / "baseline.json"
+    args = ("check", str(edited), "--against", str(source), "--no-config")
+    assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
+    assert LIABILITY not in baseline.read_text(encoding="utf-8")
+    control = run_cli(*args, "--baseline", str(baseline), "--fail-on", "info")
+    assert control.returncode == 0
+
+    make("edited", with_clauses(TERM, LAW))
+    result = run_cli(*args, "--baseline", str(baseline), "--fail-on", "warn", "--json")
+    assert result.returncode == 1
+    [lost] = json.loads(result.stdout)["files"][0]["findings"]
+    assert (lost["code"], lost["severity"], lost["where"]) == ("FID014", "warn", moved.where)
+    assert lost["extra"]["lost"] is True and lost["extra"]["before"] == LIABILITY
+
+
 def test_a_short_paragraph_stays_information(make):
     source = make("source", SOURCE)
     edited = make("edited", [p for p in SOURCE if p != HEADING])
@@ -155,6 +178,105 @@ def test_a_loss_that_fid003_reports_is_not_counted_twice(make):
     findings = compare(source, edited)
     assert "FID003" in {f.code for f in findings if f.severity is Severity.ERROR}
     assert warned(source, edited) == []
+
+
+CLAUSES = [f"Clause {n:03}: the supplier must replace lost items within ten days."
+           for n in range(1, 101)]
+
+
+def accepted_edit(source, edited):
+    return make_baseline({str(edited): check(edited) + compare(source, edited)})["findings"]
+
+
+def test_only_the_new_loss_warns_when_the_baseline_accepts_fid003(make, tmp_path):
+    source = make("source", CLAUSES)
+    edited = make("edited", CLAUSES[:-6])
+    baseline = tmp_path / "known.json"
+    args = ("check", str(edited), "--against", str(source), "--no-config")
+    assert run_cli(*args, "--write-baseline", str(baseline)).returncode == 0
+    known = json.loads(baseline.read_text())
+    assert known["version"] == 4 and f"{edited.as_posix()}::FID003::" in known["findings"]
+    assert CLAUSES[-1] not in baseline.read_text()
+    gate = (*args, "--baseline", str(baseline), "--json")
+    assert run_cli(*gate, "--fail-on", "info").returncode == 0
+
+    make("edited", CLAUSES[:-7])
+    default = run_cli(*gate)
+    strict = run_cli(*gate, "--fail-on", "warn")
+    assert (default.returncode, strict.returncode) == (0, 1)
+    for result in (default, strict):
+        [new] = json.loads(result.stdout)["files"][0]["findings"]
+        assert (new["code"], new["severity"], new["where"]) == ("FID014", "warn", "document/p94 (source)")
+        assert new["extra"]["lost"] is True and new["extra"]["before"] == CLAUSES[-7]
+        assert "item" not in new["extra"]
+
+    make("edited", CLAUSES[:-12])
+    larger = run_cli(*gate)
+    assert larger.returncode == 1
+    assert [(f["code"], f["severity"]) for f in json.loads(larger.stdout)["files"][0]["findings"]
+            if f["severity"] != "info"] == [("FID003", "error")]
+
+
+def test_new_loss_in_an_accepted_tenth_respects_policy_and_expectations(make):
+    source = make("source", CLAUSES)
+    edited = make("edited", CLAUSES[:-12])
+    baseline = accepted_edit(source, edited)
+    make("edited", CLAUSES[:-13])
+    options = dict(against=source, baseline=baseline, fail_on="warn")
+    for level, expected in ((None, 1), ("info", 0), ("error", 1), ("off", 0)):
+        report = verify(edited, **options, policy=Policy(severity={"FID014": level} if level else {}))
+        assert report.exit_code == expected
+        assert [f.severity.value for f in report.findings] == ([] if level == "off" else [level or "warn"])
+    requested = Expectation("FID014", {"change": "removed", "before": CLAUSES[-13]})
+    report = verify(edited, **options, expect=[requested])
+    assert not report.findings and len(report.expected) == 1
+    accepted = verify(edited, **options, expect=["FID003"])
+    assert [(f.code, f.severity) for f in accepted.findings] == [("FID014", Severity.INFO)]
+
+    # Restore one accepted paragraph and lose a different one of the same length.
+    make("edited", CLAUSES[1:-11])
+    [loss] = verify(edited, **options).findings
+    assert (loss.severity, loss.extra["before"]) == (Severity.WARN, CLAUSES[0])
+
+
+def test_accepting_only_the_fallback_does_not_duplicate_the_main_volume_loss(make):
+    source, edited = make("source", CLAUSES), make("edited", CLAUSES[:-6])
+    findings = compare(source, edited)
+    [volume] = [f for f in findings if f.code == "FID003"]
+    fallback = _fallback_warning(volume)
+    allowance = make_baseline({str(edited): [fallback]})["findings"]
+    kept, _ = apply_baseline(str(edited), [*findings, fallback], allowance)
+    assert [f for f in kept if f.severity != Severity.INFO] == [volume]
+
+
+def test_accepted_volume_loss_does_not_turn_moves_or_tracked_deletions_into_warnings(make):
+    source = make("source", CLAUSES)
+    edited = make("edited", CLAUSES[:-6])
+    known = accepted_edit(source, edited)
+    make("edited", [*CLAUSES[1:-7], tracked("del", CLAUSES[-7]), CLAUSES[0]])
+    report = verify(edited, against=source, baseline=known, fail_on="warn")
+    assert any(s.finding.code == "FID003" for s in report.suppressed)
+    changes = [f for f in report.findings if f.code == "FID014"]
+    assert changes and all(f.severity is Severity.INFO for f in changes)
+
+
+def test_a_move_accepted_alongside_fid003_does_not_accept_a_later_loss(make):
+    source = make("source", CLAUSES)
+    edited = make("edited", [*CLAUSES[1:-6], CLAUSES[0]])
+    baseline = accepted_edit(source, edited)
+    assert not verify(edited, against=source, baseline=baseline).findings
+
+    # Older v4 writers recorded the move without a discriminator.
+    legacy = {k.removesuffix("::lost=false"): v for k, v in baseline.items()}
+    assert not verify(edited, against=source, baseline=legacy).findings
+    make("edited", [*CLAUSES[1:-7], CLAUSES[0]])
+    more = verify(edited, against=source, baseline=legacy)
+    assert [f.extra["before"] for f in more.findings if f.severity is Severity.WARN] == [CLAUSES[-7]]
+
+    make("edited", CLAUSES[1:-6])
+    report = verify(edited, against=source, baseline=baseline, fail_on="warn")
+    [loss] = report.findings
+    assert (loss.code, loss.severity, loss.extra["before"]) == ("FID014", Severity.WARN, CLAUSES[0])
 
 
 def test_an_unchanged_document_and_one_with_an_added_clause_are_quiet(make):

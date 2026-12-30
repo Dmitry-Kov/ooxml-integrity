@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import collections
 import re
-from collections.abc import Hashable, Iterable, Iterator, Mapping
+from collections.abc import Hashable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple, Optional
 
@@ -56,6 +56,7 @@ from .xmlutil import fromstring as parse_xml, word_children, word_find, word_rea
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 PARAGRAPH_ID = "{http://schemas.microsoft.com/office/word/2010/wordml}paraId"
+DOCUMENT = W + "document"
 #: The coverage surface of this comparison, also named by its FID000.
 SURFACE = "docx.fidelity.list-markers"
 _REFERENCE = re.compile(r"&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));")
@@ -93,6 +94,15 @@ class _Shown(NamedTuple):
     place: tuple[str | None, str | None] = (None, None)
     #: w14:paraId
     id: str = ""
+    #: the paragraph style through which it is in a list, "" for another style;
+    #: None when it names the list itself or has none
+    style: str | None = None
+    #: its list is not defined, or a tracked change took it out of one
+    excused: bool = False
+
+    @property
+    def marked(self) -> bool:
+        return self.level is not None and self.level.marker != ""
 
 
 @dataclass
@@ -102,12 +112,18 @@ class ListMarkers:
     defined: collections.Counter = field(default_factory=collections.Counter)
     #: marker text -> paragraphs that show it
     shown: collections.Counter = field(default_factory=collections.Counter)
-    #: story -> its paragraphs, only when a marker here spells out a reference
+    #: story -> its paragraphs: all when a marker here spells out a reference, the
+    #: main text also when a style puts paragraphs in a list, here or in the source
     paragraphs: dict[str, list[_Shown]] = field(default_factory=dict)
-    #: (list id, level) -> marker text, likewise
+    #: (list id, level) -> marker text, only when a marker here spells out a reference
     levels: dict[tuple[str | None, str | None], str] = field(default_factory=dict)
     #: why the markers could not be read; check() reports the broken part
     problem: str = ""
+
+    @property
+    def by_style(self) -> bool:
+        """Whether a paragraph of the main text shows a marker its style gives it."""
+        return any(p.style is not None and p.marked for p in self.paragraphs.get(DOCUMENT, ()))
 
 
 def _children(node, tag: str) -> Iterator[Any]:
@@ -178,6 +194,7 @@ class _Numbering:
         self._owner: dict[tuple[str | None, str], str | None] | None = None
         self._uses: dict[str | None, _Use] = {}
         self._table_uses: dict[str | None, _Use] = {}
+        self._table_styles: dict[etree._Element, str | None] = {}
         reserved: dict[tuple[str | None, str], str | None] = {}
         for name in paragraph_styles:
             key = self._level_of(self._style_use(name))
@@ -255,7 +272,10 @@ class _Numbering:
         table = next((a for a in paragraph.iterancestors(W + "tbl", W + "txbxContent")), None)
         if table is None or table.tag != W + "tbl":
             return _Use()
-        style = name = _value(table, "tblPr", "tblStyle") or self.default_table
+        # Without tblPr, finding the default would scan every row for every cell.
+        if table not in self._table_styles:
+            self._table_styles[table] = _value(table, "tblPr", "tblStyle") or self.default_table
+        style = name = self._table_styles[table]
         if style not in self._table_uses:
             use, seen = _Use(), set()
             while name in self.styles and name not in seen:
@@ -265,11 +285,17 @@ class _Numbering:
             self._table_uses[style] = use
         return self._table_uses[style]
 
-    def shown(self, paragraph) -> tuple[_Level | None, tuple[str | None, str | None]]:
-        """The level a paragraph uses, and its list id and level number."""
-        properties = _find(paragraph, "pPr")
+    def style_of(self, properties) -> str | None:
+        """The paragraph style Word uses, by the w:pPr of a paragraph."""
         style = _value(properties, "pStyle")
-        use = _use(properties).over(self._style_use(style if style in self.styles else self.default))
+        return style if style in self.styles else self.default
+
+    def shown(self, paragraph, former=None) -> tuple[_Level | None, tuple[str | None, str | None]]:
+        """The level a paragraph uses, and its list id and level number.
+
+        `former` is the w:pPr it had before a tracked change."""
+        properties = _find(paragraph, "pPr") if former is None else former
+        use = _use(properties).over(self._style_use(self.style_of(properties)))
         if use.number is None:
             use = use.over(self._table_use(paragraph))
         found = self.lists.get(use.number)
@@ -279,6 +305,38 @@ class _Numbering:
     def marker(self, paragraph) -> str | None:
         level, _ = self.shown(paragraph)
         return None if level is None else level.marker
+
+    def by_style(self, paragraph, number: str | None) -> str | None:
+        """The style through which a paragraph is in list `number`, see `_Shown.style`."""
+        properties = _find(paragraph, "pPr")
+        if number in (None, "0") or _use(properties).number is not None:
+            return None
+        style = self.style_of(properties)
+        return (style or "") if self._style_use(style).number is not None else ""
+
+    def excused(self, paragraph, place: tuple[str | None, str | None]) -> bool:
+        """Whether another rule or a reviewer sees that a paragraph shows no marker."""
+        if place[0] not in (None, "0") and place[0] not in self.lists:
+            return True
+        former = _find(paragraph, "pPr", "pPrChange", "pPr")
+        level = None if former is None else self.shown(paragraph, former)[0]
+        return level is not None and level.marker != ""
+
+
+def lists_by_style(document, numbering, styles) -> collections.Counter[tuple[str, str | None]]:
+    """(paragraph style, list id) -> paragraphs with text that are in the list only
+    through the style. The list need not be defined."""
+    out: collections.Counter[tuple[str, str | None]] = collections.Counter()
+    if styles is None or next(styles.iter(W + "numPr"), None) is None:
+        return out
+    reader = _Numbering(etree.Element(W + "numbering") if numbering is None else numbering, styles)
+    for paragraph in document.iter(W + "p"):
+        if word_reads(paragraph) and any((t.text or "").strip() for t in paragraph.iter(W + "t")):
+            number = reader.shown(paragraph)[1][0]
+            style = reader.by_style(paragraph, number)
+            if style is not None:
+                out[style, number] += 1
+    return out
 
 
 def noted(document, notes, kind: str) -> Iterator[Any]:
@@ -301,12 +359,17 @@ def noted(document, notes, kind: str) -> Iterator[Any]:
 # --- comparison ---------------------------------------------------------------------
 
 def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
-         names: set[str], main: str, stories: Iterable[Any] = ()) -> ListMarkers:
+         names: set[str], main: str, stories: Iterable[Any] = (),
+         texts: Sequence[str] | None = None, items: bool = False) -> ListMarkers:
     """The markers a document defines, and those the paragraphs of `stories` show.
 
     `stories` are elements of the parts as stored, with every branch of
     mc:AlternateContent. Those with one tag, such as all footnotes, are one
     story when the paragraphs of two files are compared.
+
+    `texts` are those of all paragraphs of the main text, when they are known.
+    `items` asks for its paragraphs even if no style puts one in a list: the file
+    this one is compared with has such paragraphs.
     """
     try:
         part = numbering_part(parts, names=names, main=main)
@@ -327,19 +390,32 @@ def read(parts: dict[str, bytes], trees: Mapping[str, Any] | None, *,
     out = ListMarkers(part, problem=problem)
     out.defined.update(text for level in root.iter(W + "lvlText")
                        if word_reads(level) and (text := level.get(W + "val")))
-    # Few documents have such a marker. Only they need to be read paragraph by paragraph.
+    # Few documents have such a marker. Only they need every story paragraph by
+    # paragraph; the main text is read so for FID020.
     spelled_out = any(decoded(marker) != marker for marker in out.defined)
+    by_style = styles is not None and next(styles.iter(W + "numPr"), None) is not None
     for element in stories:
+        # Reading a text takes longer than finding its list, so that comes later.
+        main_text: list[tuple[Any, _Shown]] | None = [] if element.tag == DOCUMENT and not spelled_out else None
         for paragraph in element.iter(W + "p"):
             if not word_reads(paragraph):
                 continue
             level, place = numbering.shown(paragraph)
             if level is not None and level.marker:
                 out.shown[level.marker] += 1
-            if spelled_out:
-                out.paragraphs.setdefault(element.tag, []).append(
-                    _Shown(paragraph_text(paragraph, "current", _skipped), level, place,
-                           (paragraph.get(PARAGRAPH_ID) or "").upper()))
+            if spelled_out or main_text is not None and (by_style or items):
+                item = _Shown("", level, place, (paragraph.get(PARAGRAPH_ID) or "").upper(),
+                              numbering.by_style(paragraph, place[0]) if by_style else None,
+                              numbering.excused(paragraph, place))
+                if main_text is not None:
+                    main_text.append((paragraph, item))
+                else:
+                    out.paragraphs.setdefault(element.tag, []).append(
+                        item._replace(text=paragraph_text(paragraph, "current", _skipped)))
+        if main_text and (items or any(item.style is not None and item.marked for _, item in main_text)):
+            known = texts if texts is not None and len(texts) == len(main_text) else [
+                paragraph_text(paragraph, "current", _skipped) for paragraph, _ in main_text]
+            out.paragraphs[element.tag] = [item._replace(text=text) for (_, item), text in zip(main_text, known)]
     if spelled_out:
         out.levels = {(number, index): level.marker for number, found in numbering.lists.items()
                       for index, level in found.levels.items()}
@@ -366,9 +442,8 @@ def incomplete(source: ListMarkers, edited: ListMarkers) -> str:
     # Without a marker in the source, none can have been escaped.
     if edited.problem and source.defined:
         return f"edited {edited.problem}"
-    # The source's styles matter only when it has to be asked what its paragraphs showed.
-    if source.problem and any(decoded(m) != m and decoded(m) in source.defined and m in source.defined
-                              for m in edited.shown):
+    # Its styles say which paragraphs were items of a list.
+    if source.problem and source.defined:
         return f"source {source.problem}"
     return ""
 

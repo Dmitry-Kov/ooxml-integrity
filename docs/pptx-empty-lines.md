@@ -28,10 +28,8 @@ overflowing when nothing was drawn outside it. 0.8.3 fixes both.
   which are treated as `t`), `trail` for `b`, and `|lead - trail|` for `ctr`.
   Blank rows between lines of text always count.
 - **The anchor is inherited.** A placeholder without `anchor` takes it from
-  its layout placeholder (the one with its `idx`, else the first of its
-  type), then from the master's; a master has one title and one body
-  placeholder, so `ctrTitle` reads the title's and `subTitle` and `obj` read
-  the body's.
+  its layout placeholder, then from the matching master placeholder.
+  See [placeholder matching](support-matrix.md#pptx-layout).
 
 ## Evidence
 
@@ -107,5 +105,5 @@ lines now counted among the lines); every other finding is identical.
 - A paragraph mark's size is never taken into a line that has text, and an
   empty line made by wrapping leading spaces takes the paragraph mark's size.
 - Grow-to-fit (`spAutoFit`) stays outside the model, as before.
-- Only `anchor` is inherited from layout and master placeholders here; their
-  insets, wrapping and autofit are not.
+- This experiment covered anchor inheritance. [Later measurements](../evidence/pptx-inherited-layout/README.md)
+  cover insets, wrapping, spacing and stored shrink.

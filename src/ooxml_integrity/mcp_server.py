@@ -35,6 +35,7 @@ make (`expect`), which is reported and fails when it did not happen.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import sys
@@ -59,8 +60,8 @@ verdict = format_verdict
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 STRUCTURED_SINCE = "2025-06-18"
 
-PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS = (
-    -32700, -32600, -32601, -32602)
+PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR = (
+    -32700, -32600, -32601, -32602, -32603)
 
 INSTRUCTIONS = (
     "Checks .docx and .pptx files on this machine for structural defects and "
@@ -68,7 +69,7 @@ INSTRUCTIONS = (
     "headers. After editing a document, call compare with the original as "
     "source and your output as edited, and fix or report what it finds before "
     "returning the file. For uniquely repairable .docx defects (orphaned "
-    "comment replies CMT005, duplicate revision ids REV001, mismatched "
+    "comment replies CMT005, duplicate main-document revision ids REV001, mismatched "
     "related content types PKG010), call fix with a new output path. If the "
     "user asked for a change that removes something, such as accepting a "
     "tracked change, declare it in expect. Use check when there is no "
@@ -189,7 +190,7 @@ TOOLS: list[dict[str, Any]] = [
             "Write a repaired, re-checked copy of a .docx to output (never in "
             "place). Applies the three deterministic repairs whose result is "
             "unique: anchor-replies (CMT005 on a reply whose parent is "
-            "anchored), renumber-revisions (REV001 duplicate revision w:id), "
+            "anchored), renumber-revisions (REV001 in the main document only), "
             "and content-type (PKG010 mismatched related Override content "
             "type). Same as `ooxml-integrity fix PATH -o OUTPUT --json`. "
             "Lost content is never invented. Nothing is written unless "
@@ -441,8 +442,10 @@ class Server:
 
     def call(self, params: dict) -> dict:
         name = params.get("name")
+        if not isinstance(name, str):
+            raise _RpcError(INVALID_PARAMS, "tool name must be a string")
         known_names = {t["name"] for t in TOOLS}
-        if not isinstance(name, str) or name not in known_names:
+        if name not in known_names:
             raise _RpcError(INVALID_PARAMS, f"unknown tool: {name!r}")
         args = params.get("arguments") or {}
         if not isinstance(args, dict):
@@ -457,6 +460,18 @@ class Server:
             if name == "fix" and args.get("output") is None:
                 raise ToolError("fix needs output, the destination .docx path")
             outcome = self._tool(name, args)
+            report = json.dumps(outcome["report"], indent=2, ensure_ascii=True,
+                                allow_nan=False)
+            result = {
+                "content": [
+                    {"type": "text", "text": outcome["verdict"]},
+                    {"type": "text", "text": report},
+                ],
+                "isError": False,
+            }
+            if self.protocol is not None and self.protocol >= STRUCTURED_SINCE:
+                result["structuredContent"] = outcome
+            return result
         except ToolError as e:
             return {"content": [{"type": "text", "text": str(e)}],
                     "isError": True}
@@ -464,18 +479,6 @@ class Server:
             return {"content": [{"type": "text", "text":
                                  f"internal error: {type(e).__name__}: {e}"}],
                     "isError": True}
-        result = {
-            "content": [
-                {"type": "text", "text": outcome["verdict"]},
-                {"type": "text",
-                 "text": json.dumps(outcome["report"], indent=2,
-                                    ensure_ascii=True)},
-            ],
-            "isError": False,
-        }
-        if self.protocol is not None and self.protocol >= STRUCTURED_SINCE:
-            result["structuredContent"] = outcome
-        return result
 
     # ------------------------------------------------------------ protocol
     def initialize(self, params: dict) -> dict:
@@ -496,9 +499,11 @@ class Server:
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
             return _error(None, INVALID_REQUEST, "not a JSON-RPC 2.0 message")
         method, rid = message.get("method"), message.get("id")
+        if not isinstance(method, str) and ("result" in message or "error" in message):
+            return None  # a response; this server sends no requests
+        if not _valid_id(rid):
+            return _error(None, INVALID_REQUEST, "invalid request id")
         if not isinstance(method, str):
-            if "result" in message or "error" in message:
-                return None  # a response; this server sends no requests
             return _error(rid, INVALID_REQUEST, "method must be a string")
         if "id" not in message:
             return None  # notifications/initialized, cancelled, ...
@@ -526,6 +531,20 @@ def _error(rid: Any, code: int, message: str) -> dict:
             "error": {"code": code, "message": message}}
 
 
+def _valid_id(value: Any) -> bool:
+    # JSON booleans are not numbers, even though bool subclasses int.
+    return (value is None or type(value) in (str, int)
+            or isinstance(value, float) and math.isfinite(value))
+
+
+def _finite_number(token: str) -> float:
+    # parse_constant catches NaN and Infinity, parse_float catches 1e999.
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("expected a finite JSON number")
+    return value
+
+
 def serve(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None,
           **options: Any) -> int:
     """Answer messages from `stdin` until it closes."""
@@ -541,14 +560,22 @@ def serve(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None,
                 continue
             reply: dict | None
             try:
-                message = json.loads(raw)
-            except ValueError as e:
+                message = json.loads(raw, parse_constant=_finite_number,
+                                     parse_float=_finite_number)
+            except (ValueError, RecursionError) as e:
                 reply = _error(None, PARSE_ERROR, f"parse error: {e}")
             else:
                 reply = server.handle(message)
             if reply is not None:
-                out.write(json.dumps(reply, ensure_ascii=True).encode("ascii")
-                          + b"\n")
+                try:
+                    text = json.dumps(reply, ensure_ascii=True, allow_nan=False)
+                except (TypeError, ValueError, OverflowError, RecursionError):
+                    # Only the validated request id is safe to echo on failure.
+                    rid = reply.get("id")
+                    error = _error(rid if _valid_id(rid) else None, INTERNAL_ERROR,
+                                   "cannot encode JSON response")
+                    text = json.dumps(error, ensure_ascii=True, allow_nan=False)
+                out.write(text.encode("ascii") + b"\n")
                 out.flush()
     finally:
         sys.stdout = saved

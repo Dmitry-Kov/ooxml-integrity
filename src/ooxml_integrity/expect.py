@@ -30,10 +30,12 @@ Like the rest of the policy layer this never alters what `check()` and
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from .finding import ERROR, Finding
+from .finding import ERROR, Finding, check_failed
 
 #: Keys that read a Finding attribute rather than a key of its `extra`.
 ATTRIBUTES = ("part", "where")
@@ -82,6 +84,15 @@ class Expectation:
         return cls(code, match, reason=reason)
 
 
+def _reported_value(value: Any) -> Any:
+    """Python callers may match arbitrary objects by their text."""
+    try:
+        json.dumps(value, allow_nan=False)
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        return str(value)
+    return value
+
+
 def unmet(expectation: Expectation) -> Finding:
     """EXP001: a declared change that the edited file does not show."""
     because = f" ({expectation.reason})" if expectation.reason else ""
@@ -89,19 +100,26 @@ def unmet(expectation: Expectation) -> Finding:
         "EXP001", ERROR,
         f"expected finding did not occur: {expectation.describe()}{because} - the "
         "requested change was not made, or not the way it was declared",
-        extra={"expected": expectation.code, "match": dict(expectation.match),
+        extra={"expected": expectation.code,
+               "match": {k: _reported_value(v) for k, v in expectation.match.items()},
                "reason": expectation.reason},
     )
 
 
 def expect(findings: Iterable[Finding], expectations: Iterable[Expectation],
-           file: str = "") -> tuple[list[Finding], list[tuple[Finding, str]]]:
+           file: str | Path = "") -> tuple[list[Finding], list[tuple[Finding, str]]]:
     """Returns (kept, [(expected finding, why)]). `kept` gains one EXP001 for
-    every expectation that applies to `file` and matched nothing."""
-    from .policy import _match, requires_explicit_policy
+    every expectation that applies to `file` and matched nothing. Relative
+    paths use the working directory. Omitting `file` applies every rule."""
+    from .policy import _file_expectations, requires_explicit_policy
 
     findings = list(findings)
-    applying = [e for e in expectations if not file or _match(file, e.path)]
+    applying = list(expectations)
+    if file:
+        try:
+            applying = _file_expectations(Path(file), applying)
+        except (OSError, RuntimeError, ValueError) as exc:
+            return findings + [check_failed("expectation paths", exc)], []
     kept: list[Finding] = []
     matched: list[tuple[Finding, str]] = []
     used = set()

@@ -31,7 +31,9 @@ reported as paragraphs removed and added.
 
 A removed paragraph of the main text is a WARN when its content is gone too
 (`_lost`): a clause dropped from a long document is far below the text volume
-FID003 needs. A tracked deletion keeps the text, and a clause that was moved,
+FID003 needs. When FID003 reports the loss, the paragraph stays INFO unless
+the baseline accepts the volume drop but not this removal.
+A tracked deletion keeps the text, and a clause that was moved,
 split, joined to another one or rewritten in place is not gone. The rule reads
 words, not meaning: a clause replaced by one about another subject stands "one
 for one" and stays INFO.
@@ -111,6 +113,72 @@ def _words(text: str) -> set[str]:
     return {w if w[0].isdigit() else w[:5] for w in _WORDS.findall(text.lower())}
 
 
+def _suffix_start(values: list[ParagraphText], change: int) -> int:
+    """Where SequenceMatcher first matches the text following a single edit."""
+    suffix = values[change + 1:]
+    if change >= len(suffix):
+        # The common prefix wins (also on a tie). Only the changed position
+        # itself remains as a possible earlier start for the suffix.
+        if suffix and values[change:-1] == suffix:
+            return change
+        return change + 1
+
+    # The suffix wins. Find its first occurrence even in a table of identical
+    # rows. Knuth-Morris-Pratt reuses a matching prefix after a mismatch.
+    prefix = [0] * len(suffix)
+
+    def extend(length: int, text: ParagraphText) -> int:
+        while length and suffix[length] != text:
+            length = prefix[length - 1]
+        return length + (suffix[length] == text)
+
+    for i in range(1, len(suffix)):
+        prefix[i] = extend(prefix[i - 1], suffix[i])
+    matched = 0
+    for i in range(len(values) - 1):
+        matched = extend(matched, values[i])
+        if matched == len(suffix):
+            return i + 1 - matched
+    return change + 1
+
+
+def _single_edit(old: list[ParagraphText], new: list[ParagraphText]
+                 ) -> Sequence[tuple[str, int, int, int, int]] | None:
+    """The non-equal opcodes of SequenceMatcher, or None for a general diff."""
+    n = len(old)
+    if n != len(new):
+        return None
+    i = next((j for j in range(n) if old[j] != new[j]), n)
+    if i == n:
+        return []
+    if any(old[j] != new[j] for j in range(i + 1, n)):
+        return None
+
+    def isolated(a: list[ParagraphText], b: list[ParagraphText]) -> bool:
+        # If both unchanged runs have length >= 2, a lone matching cell
+        # cannot win. A longer match has to share at least one neighbour.
+        if min(i, n - i - 1) < 2:
+            return a[i] not in b
+        return all((j == 0 or b[j - 1] != a[i - 1]) and (j + 1 == n or b[j + 1] != a[i + 1])
+                   for j, text in enumerate(b) if text == a[i])
+
+    # On the isolated side the longest block must be the entire prefix or
+    # suffix. Look for its earliest match on the other side.
+    new_isolated = isolated(new, old)
+    if not new_isolated and not isolated(old, new):
+        return None
+    start = _suffix_start(old if new_isolated else new, i)
+    if start == i + 1:
+        return [("replace", i, i + 1, i, i + 1)]
+
+    # An earlier copy of the suffix won. Everything before it matches in
+    # place, leaving a gap before that copy and another at the end.
+    end = start + (n - i - 1)
+    if new_isolated:
+        return [("insert", start, start, start, i + 1), ("delete", end, n, n, n)]
+    return [("delete", start, i + 1, start, start), ("insert", n, n, end, n)]
+
+
 def _lost(old: list[ParagraphText], new: list[ParagraphText],
           blocks: Sequence[tuple[str, int, int, int, int]]) -> set[int]:
     """Which paragraphs of the source are gone with their content.
@@ -123,35 +191,44 @@ def _lost(old: list[ParagraphText], new: list[ParagraphText],
     """
     known = {text for p in old for text in p if text}
     fresh = {j: p.current for j, p in enumerate(new) if p.current and p.current not in known}
-    shorter: list[tuple[int, list[str]]] = []
+    shorter: list[tuple[int, set[str]]] = []
     everything: str | None = None
     for op, i1, i2, j1, j2 in blocks:
         if op in ("equal", "insert"):
             continue
         if everything is None:
-            everything = "\n".join(text for p in new for text in p if text)
+            # The two views usually coincide. Search each distinct text once.
+            everything = "\n".join({text for p in new for text in p if text})
         # Text that was only proposed has no original: FID001 and FID002 report its loss.
         gone = [i for i in range(i1, i2) if len(old[i].current) >= LOST_LENGTH and old[i].original
-                and old[i].current not in everything and old[i].original not in everything]
+                and old[i].current not in everything
+                and (old[i].original == old[i].current or old[i].original not in everything)]
         here = [fresh[j] for j in range(j1, j2) if j in fresh]
         if len(gone) > len(here):
-            shorter += [(i, here) for i in gone]
+            # All removals in a replacement share the same new text.
+            beside = {w for text in here for w in _words(text)}
+            shorter.extend((i, beside) for i in gone)
     if not shorter:
         return set()
+    if not fresh:
+        # No new text can retain any of the source words.
+        return {i for i, _ in shorter if _words(old[i].current)}
     spread = collections.Counter(w for p in old for w in _words(p.current))
     holders = collections.defaultdict(list)
     for j, text in fresh.items():
         for w in _words(text):
             holders[w].append(j)
     out = set()
-    for i, here in shorter:
+    for i, beside in shorter:
         words = _words(old[i].current)
         total = sum(1 / spread[w] for w in words)
         shares: collections.Counter = collections.Counter()
-        for w in words:
-            for j in holders.get(w, ()):
-                shares[j] += 1 / spread[w]  # type: ignore[assignment]
-        beside = set().union(*map(_words, here)) if here else set()
+        # If this block holds all the new words, no single paragraph
+        # anywhere in the edit can share more of the source text.
+        if len(beside) < len(holders):
+            for w in words:
+                for j in holders.get(w, ()):
+                    shares[j] += 1 / spread[w]  # type: ignore[assignment]
         best = max([*shares.values(), sum(1 / spread[w] for w in words & beside)], default=0)
         if best < KEPT_SHARE * total:
             out.add(i)
@@ -159,12 +236,14 @@ def _lost(old: list[ParagraphText], new: list[ParagraphText],
 
 
 def _finding(story: str, change: str, number: int,
-             before: ParagraphText | None, after: ParagraphText | None, lost: bool = False) -> Finding:
+             before: ParagraphText | None, after: ParagraphText | None, lost: bool = False,
+             volume_loss: bool = False) -> Finding:
     empty = ParagraphText("", "")
     b, a = before or empty, after or empty
+    warn = lost and not volume_loss
     if change == "added":
         what = f"paragraph {number} added: {_short(a.current)!r}"
-    elif lost:
+    elif warn:
         what = (f"source paragraph {number} is gone without a tracked deletion, and no new "
                 f"text reads like it: {_short(b.current)!r}")
     elif change == "removed":
@@ -174,28 +253,37 @@ def _finding(story: str, change: str, number: int,
     else:
         what = (f"paragraph {number} changed with its tracked changes rejected: "
                 f"{_short(b.original)!r} -> {_short(a.original)!r}")
+    detail: dict[str, Any] = {}
+    if lost:
+        # Keep the original INFO report and v4 key while FID003 covers this
+        # loss. Only the baseline needs to know which removals lost content.
+        detail = {"item": {"covered_by": "FID003"}} if volume_loss else {"lost": True}
     return Finding(
-        "FID014", WARN if lost else INFO, f"{story}: {what}",
+        "FID014", WARN if warn else INFO, f"{story}: {what}",
         where=f"{story}/p{number}" + ("" if change != "removed" else " (source)"),
         extra={"story": story, "change": change,
                "before": b.current, "after": a.current,
                "before_original": b.original, "after_original": a.original,
-               **({"lost": True} if lost else {})},
+               **detail},
     )
 
 
 def assess(story: str, before: list[ParagraphText], after: list[ParagraphText], *,
-           losses: bool = False) -> list[Finding]:
+           losses: bool = False, volume_loss: bool = False) -> list[Finding]:
     """FID014 for one story: the paragraphs that differ, in reading order.
-    With `losses`, a removed one whose content is gone too is a WARN."""
+    With `losses`, a removed one whose content is gone too is a WARN
+    unless the main text volume finding already reports the loss."""
     # Align the paragraphs that hold text; number them as they stand.
     old = [(n, p) for n, p in enumerate(before, 1) if p.current or p.original]
     new = [(n, p) for n, p in enumerate(after, 1) if p.current or p.original]
+    a, b = [p for _, p in old], [p for _, p in new]
+    blocks = _single_edit(a, b)
+    if blocks is None:
+        blocks = difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+    if not blocks:
+        return []
+    lost = _lost(a, b, blocks) if losses else set()
     out: list[Finding] = []
-    matcher = difflib.SequenceMatcher(None, [p for _, p in old], [p for _, p in new],
-                                      autojunk=False)
-    blocks = matcher.get_opcodes()
-    lost = _lost([p for _, p in old], [p for _, p in new], blocks) if losses else set()
     for op, i1, i2, j1, j2 in blocks:
         if op == "equal":
             continue
@@ -203,6 +291,8 @@ def assess(story: str, before: list[ParagraphText], after: list[ParagraphText], 
             out.extend(_finding(story, "changed", new[j][0], old[i][1], new[j][1])
                        for i, j in zip(range(i1, i2), range(j1, j2)))
             continue
-        out.extend(_finding(story, "removed", old[i][0], old[i][1], None, i in lost) for i in range(i1, i2))
+        out.extend(_finding(story, "removed", old[i][0], old[i][1], None,
+                            lost=i in lost, volume_loss=volume_loss)
+                   for i in range(i1, i2))
         out.extend(_finding(story, "added", new[j][0], None, new[j][1]) for j in range(j1, j2))
     return out

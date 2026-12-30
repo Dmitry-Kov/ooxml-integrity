@@ -1,0 +1,28 @@
+w:t 46 sha256 4d687140af232d257bf0c4d700bb953ae54fbc978c6cdb23cb59558b0d632309
+sdt 20
+sdtPr 20
+sdtContent 20
+tbl 5
+tr 17
+tc 34
+index	parent	properties	alias	contents	text
+1	p	yes	run-complete	r	Run0Text
+2	body	yes	block-complete	p	Block0Text
+3	tr	yes	cell-complete	tc	Cell0Text
+4	tbl	yes	row-complete	tr	Row0Start Row0Text
+5	p	yes	-	r	Run1Text
+6	body	yes	-	p	Block1Text
+7	tr	yes	-	tc	Cell1Text
+8	tbl	yes	-	tr	Row1Start Row1Text
+9	p	yes	run-no-content	empty	-
+10	tc	yes	block-no-content	p	Cell2Start
+11	tc	yes	cell-no-content	p	-
+12	tc	yes	row-no-content	p	Row2End
+13	p	yes	run-empty-content	empty	-
+14	tc	yes	block-empty-content	p	Cell3Start
+15	tc	yes	cell-empty-content	p	-
+16	tc	yes	row-empty-content	p	Row3End
+17	p	yes	-	empty	-
+18	tc	yes	-	p	Cell4Start
+19	tc	yes	-	p	-
+20	tc	yes	-	p	Row4End

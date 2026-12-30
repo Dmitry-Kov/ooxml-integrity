@@ -7,14 +7,149 @@ correcting a missed defect can make an existing CI job fail. Check the
 
 ## Unreleased: after 0.16.0
 
+**Pass raised archive limits again when reusing a package.** Python checks
+now apply the same [archive limits](archive-limits.md#reusing-a-loaded-package)
+to a `LoadedPackage` as to a path. If a trusted file needs higher limits,
+call `verify(pkg, limits=pkg.limits)` or supply a policy with those limits.
+Otherwise a previously accepted package can now give `PKG007`, or `FID000`
+when it is the comparison source.
+
+**Recheck slides that use placeholders or lists.** Inherited insets and
+wrapping, paragraph margins, first-line indents and percentage gaps can
+change line breaks and overflow verdicts. A stored font shrink from the
+layout or master can make a previous finding disappear. An inherited
+autofit request alone cannot downgrade an overflow or skip the check.
+The [PowerPoint measurements](../evidence/pptx-inherited-layout/README.md)
+include a case where a word near the line boundary wrapped differently.
+An unreadable inset, paragraph margin, indent, interval or shrink setting
+selected for measurement now gives `PKG002` with the part that supplied
+it. This prevents a malformed override from exposing a parent's value.
+
+**Review comments that changed selections.** A DOCX comparison that
+previously passed can now exit `1` with `FID021` when a comment moves to
+another preserved passage in the main text. Each moved comment has its
+own finding. A reciprocal exchange keeps its single `FID017` finding and
+baseline key. To allow an intentional move, [declare the comment and
+both selections](configuration.md#changes-the-edit-was-asked-to-make).
+Checking the edited file alone cannot detect this change.
+
+If you tested the development branch that reported moved comments as
+`FID020`, change any expectations, ignores and severity overrides for those
+moves to `FID021`. Review the moves again before updating their baseline
+entries. `FID020` now identifies missing list numbers or bullets.
+
+**Review tracked changes in notes, headers and footers.** A check that
+passed before can now fail on a repeated revision ID (`REV001`), misplaced
+text in a deletion or insertion (`REV002`, `REV003`), or a missing or
+invalid ID (`REV004`). IDs are compared within each XML part. Two footnotes
+in one part share an ID space. Separate headers can reuse the same number.
+An unresolved header or footer that prevents inspection can produce
+`REV008`. [Coverage](coverage.md#revision-checks-in-related-parts) adds
+one item per kind of related part. Main-document baseline keys and the
+`docx.revisions` count retain their scope. [Automatic renumbering](fix.md)
+still applies only to the main document.
+
+**Recheck slides that reported `PKG002` for a percentage.** Line spacing,
+font scale and line-space reduction now accept [both DrawingML
+spellings](support-matrix.md#pptx-layout). A slide that previously failed
+to load can now report an overflow. A missing `val` on a line-spacing
+`a:spcPct` or a value outside the supported range stops layout with `PKG002`.
+For example, excessive line-space reduction could previously produce
+a negative text height and hide an overflow. Check the part named in
+the finding, which can be the source of an inherited style.
+
+**Quote dates and times in [expectations](configuration.md#changes-the-edit-was-asked-to-make).**
+In TOML `match` tables, use the exact text from the finding, for example
+`date = "2026-08-14T16:20:00Z"`. An unquoted date could match in some
+files and interrupt the JSON report in others. Unquoted dates and times
+and non-finite numbers now fail configuration loading, including for
+`required = false`. The CLI exits with code `2` before checking any files
+or starting the MCP server. Quoted values and finite numbers keep their
+existing comparison rules.
+
+**Check the source package if a comparison now reports `FID000`.** A failed
+[ZIP member read](archive-limits.md#member-read-errors) stops comparison
+even when the document text can still be read. Previously, a retry that
+read only the parts needed for comparison could overlook a damaged image.
+The edited document still gets its own checks. The report format is unchanged.
+
+**Check every entry returned by Python's `check_many()`.** The dictionary now
+keeps each result in the order supplied. Previously a later document with the
+same label could overwrite earlier findings. Paths keep their spelling and
+pre-opened packages use their labels. Raw `bytes`, `bytearray` and
+`memoryview` inputs use `<bytes>`. A stream uses its nonempty string or
+`Path` name, or `<stream>` when neither is available.
+
+Repeated labels get numbered keys such as `<bytes> #1` and `<bytes> #2`.
+The first direct `str` or `Path` input for a given path keeps its original
+key, even if a package label or stream name also uses it. For example, if
+the path is `fee.docx`, extra entries start at `fee.docx #2`. Numbering
+skips names supplied anywhere in the batch. For stable keys across
+reordered batches, pass a distinct `label` to `LoadedPackage.open()` for
+each in-memory document.
+
 `FID014` is a WARN when a paragraph is gone from the main text without a tracked
 deletion. It was INFO, so a job with `--fail-on warn` can now stop on output that
 passed before. If the removal was asked for,
-[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate and
-the code do not change, and `FID014` stays INFO for every other change. Expectations
-and baseline entries for it keep matching: a baseline written by 0.16.0 holds the
-removed paragraphs it saw, and goes on accepting them.
+[declare it](configuration.md#changes-the-edit-was-asked-to-make). The default gate
+and rule code are unchanged. Other paragraph changes stay INFO.
 [Cases and measurements](../evidence/docx-lost-paragraphs/README.md).
+
+**Review [path-scoped expectations](configuration.md#changes-the-edit-was-asked-to-make).**
+For files on disk, `[[expect]]` now handles absolute paths and parent steps
+consistently with paths relative to the checker's working directory.
+A missed edit can now fail with `EXP001`. A matching finding can also move
+from `findings` to `expected`, even with `required = false`. Keep `match`
+specific. A path that leaves the selected directory through `..` no longer
+inherits its rule. Use `out/*.docx` for a project folder. A leading slash
+in `/out/*.docx` selects a folder at the filesystem root. An explicit `./`
+limits a pattern to the working directory tree. This fix leaves report
+paths, `[[ignore]]` matching and baseline keys unchanged.
+
+In Python, `expect(..., file=...)` interprets strings and `Path` objects as
+filesystem paths. For bytes and streams, `verify()` still matches the label
+as supplied.
+
+**Existing v4 baselines remain readable.** The file format and counts are
+unchanged. Ambiguous keys no longer match, so the following findings need
+one review when upgrading from 0.16.0 or an earlier v4 writer.
+
+- All `PKG004` and `REL002` entries, including accepted warnings. The key
+  now records the original severity. This also applies to `STY001` when
+  the XPath is missing or its last step is a wildcard.
+- All `FID016` entries, including partial losses. The key now distinguishes
+  losing the last field of a kind from losing some of them, even when both
+  findings are errors.
+- A `FID014` entry for a move still covers the move. A standalone warning
+  for a lost paragraph needs fresh review, even if 0.16.0 recorded the removal.
+
+**If your baseline accepts a main-text `FID003`**, a newly lost paragraph
+in the same range can now [stop a check with `--fail-on warn`](configuration.md#additional-paragraph-losses).
+Previously accepted removals still match. Older v4 records used the same
+removal key for a move and a loss covered by `FID003`. If you accepted
+a move alongside that finding, the old key can still hide a later loss
+of that paragraph. Review the original edit and refresh that baseline
+from the approved files to distinguish them.
+
+This change leaves other keys alone. Fix unexpected changes first. For findings you
+accept, [write and check a new baseline](configuration.md#migrate-to-baseline-v4)
+using the reviewed inputs and the same paths as CI.
+
+`NUM001`–`NUM003` also report a list that only a paragraph style names, when the list is
+not defined and a paragraph with text uses the style. **This ERROR can fail the default
+gate on output that passed before.** There is one finding for each style and list, in
+the styles part. `--introduced` sets it aside if the source has the same mistake.
+
+New `FID020` WARN: list items that showed a number or bullet of their style in the source
+show none in the edited file. The default gate does not change; a job with
+`--fail-on warn` can stop. Declare a change you asked for with
+`--expect FID020:style=NAME`.
+
+A comparison now also fails, with `FID000`, when the source defines list markers and its
+styles cannot be read: they tell which paragraphs were list items. Coverage of
+`docx.numbering` counts the lists that styles name, so a document without any `w:numPr`
+in its text can be `checked` where it was `not-present`.
+[Cases and measurements](../evidence/docx-style-lists/README.md).
 
 ## Upgrading from 0.15.0 to 0.16.0
 

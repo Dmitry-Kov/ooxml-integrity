@@ -108,6 +108,10 @@ This can find losses even when the edited file has no broken references.
 ooxml-integrity check edited.docx --against original.docx
 ```
 
+In this checkout, the comparison can also catch a review comment that
+moved from the fee to the renewal date even though both passages and
+the comment survived. [Moved comments and limits](evidence/docx-moved-comment-anchors/README.md).
+
 When the original may already be broken, as with a document a user uploads to
 an agent, add `--introduced` (0.10.0) to fail only on what the edit added. A
 finding the original already has is listed as suppressed instead; lost content
@@ -206,7 +210,8 @@ ooxml-integrity fix edited.docx -o repaired.docx
   given its parent's range, in the order Word writes a thread. In Word for Mac,
   the reply appears in its thread only after the repair.
 - **renumber-revisions** (`REV001`) assigns fresh numeric IDs to eligible
-  duplicates. It skips ambiguous alternate representations and invalid IDs.
+  duplicates in the main document. It leaves notes, headers, footers,
+  ambiguous alternate representations and invalid IDs alone.
 - **content-type** (`PKG010`): a related part's `Override` in
   `[Content_Types].xml` gets the content type its relationship type requires.
   Word for Mac refused all five Codex outputs that `fix` repairs this way, and
@@ -312,6 +317,12 @@ for f in check("edited.docx"):
 for f in compare("original.docx", "edited.docx"):
     print(f.code, f.message)
 ```
+
+For a batch of DOCX files, import `check_many` from `ooxml_integrity` and
+iterate over `check_many(inputs).items()`. Each input has its own entry in
+order. For documents in memory, use a unique label such as
+`LoadedPackage.open(data, label="contract.docx")` to keep the same key
+across batches. See [how repeated names are handled](docs/compatibility.md#unreleased-after-0160).
 
 Python 3.9+. One core dependency: `lxml` (plus `tomli` on 3.10 and older,
 only to read the config file); install `ooxml-integrity[pptx]` for `fonttools`

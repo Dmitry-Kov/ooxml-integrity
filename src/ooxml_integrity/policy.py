@@ -40,10 +40,13 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import json
+import math
 import os
 from dataclasses import dataclass, field, replace
+from datetime import date, time
+from glob import escape as escape_glob
 from pathlib import Path
-from typing import Any, Iterable, cast
+from typing import Any, Container, Iterable, cast
 
 from .archive import ArchiveLimits
 from .expect import Expectation
@@ -158,6 +161,74 @@ def _match(file: str, pattern: str) -> bool:
         if not reach:
             return False
     return len(names) in reach
+
+
+def _parent_steps(path: Path) -> Path:
+    """Resolve through the last '..', keeping later names even if they are links."""
+    if ".." not in path.parts:
+        return path
+    if path.drive:
+        # Windows normalises '..' before following links. Keep the drive
+        # letter here, since resolve() can replace it with a UNC share.
+        return Path(os.path.normpath(path))
+    split = len(path.parts) - path.parts[::-1].index("..")
+    return Path(*path.parts[:split]).resolve().joinpath(*path.parts[split:])
+
+
+def _at_base(path: Path, base: Path) -> Path:
+    """Recognise another name for the base directory, e.g. /tmp on macOS."""
+    if path.is_relative_to(base) or path.drive.lower() != base.drive.lower():
+        return path
+    try:
+        directory = base.stat()
+    except OSError:
+        return path
+    for parent in path.parents:
+        try:
+            if os.path.samestat(parent.stat(), directory):
+                return base / path.relative_to(parent)
+        except OSError:
+            continue
+    return path
+
+
+def _file_expectations(file: Path, rules: list[Expectation]) -> list[Expectation]:
+    """Scope disk inputs without changing ignore, baseline or display paths."""
+    if all(e.path in ("*", "**") for e in rules):
+        return rules
+    cwd = Path.cwd()
+    path = _parent_steps(cwd / file)
+    local = _at_base(path, cwd)
+
+    def applies(pattern: str) -> bool:
+        pattern = pattern.replace("\\", "/")
+        if pattern.endswith("/"):
+            pattern += "**"
+        if pattern in ("*", "**"):
+            return True
+        glob_path = Path(pattern)
+        parts = glob_path.parts
+        # A literal directory can have aliases. Keep wildcards out of
+        # filesystem lookups, and never fold a wildcard away against '..'.
+        split = next((i for i, part in enumerate(parts[:-1])
+                      if any(c in part for c in "*?[")), len(parts) - 1)
+        if ".." in parts[split:]:
+            return _match(str(file), pattern)
+        if pattern.startswith("**/"):
+            return _match(str(path), pattern) or _match(str(local), pattern)
+
+        prefix = cwd / Path(*parts[:split])
+        if prefix.drive.lower() != path.drive.lower():
+            return False
+        prefix = _parent_steps(prefix)
+        target = _at_base(path, prefix) if glob_path.is_absolute() else local
+        if prefix.parent == prefix and parts[split:] == ("*",):
+            # _match treats a bare '*' as universal, even after a leading '/'.
+            return target.parent == prefix
+        anchored = os.path.join(escape_glob(str(prefix)), *parts[split:])
+        return _match(str(target), anchored)
+
+    return [e for e in rules if applies(e.path)]
 
 
 @dataclass
@@ -295,9 +366,20 @@ class Policy:
                     "so it is not accepted."
                 )
             match = entry.get("match", {})
-            if not isinstance(match, dict) or any(
-                    isinstance(v, (dict, list)) for v in match.values()):
+            if not isinstance(match, dict):
                 raise ConfigError(f"expect[{i}].match must be a table of single values")
+            for key, value in match.items():
+                field_name = f"expect[{i}].match.{key}"
+                # TOML discards the original spelling (e.g. Z vs +00:00).
+                # The same instant can be different text in a revision.
+                if isinstance(value, (date, time)):
+                    raise ConfigError(
+                        f"{field_name}: quote dates and times to match their exact text")
+                if isinstance(value, float) and not math.isfinite(value):
+                    raise ConfigError(f"{field_name} must be a finite number")
+                # MCP can also supply the JSON scalar null.
+                if value is not None and not isinstance(value, (str, int, float, bool)):
+                    raise ConfigError(f"{field_name}: match accepts only single values")
             expectations.append(Expectation(str(entry["code"]), match, reason=reason,
                                             path=str(entry.get("path", "**")),
                                             required=entry.get("required", True)))
@@ -355,13 +437,15 @@ class Policy:
 
 
 # ---------------------------------------------------------------- baseline
+BASELINE_REASON = "in baseline"
 _BODY_LOSSES = ("FID004", "FID005", "FID006", "FID007")
 _REVISION_LOSSES = ("FID009", "FID010")
+_LEVEL_SENSITIVE = ("PKG004", "REL002", "PPT001", "PPT003", "PPT004", "PPT006")
 
 
 def _loss_scope(f: Finding) -> str | None:
     """Distinguish the last occurrence without keying on exact counts."""
-    if f.code in ("FID001", "FID008"):
+    if f.code in ("FID001", "FID008", "FID016"):
         after = f.extra.get("after")
         if type(after) is int and after >= 0:
             return "total" if after == 0 else "partial"
@@ -382,6 +466,10 @@ def _fingerprint_field(value: str) -> str:
     if "::" in value or value.startswith(":") or value.endswith(":"):
         return value.replace(":", "%3A")
     return value
+
+
+def _covered_paragraph_loss(f: Finding) -> bool:
+    return f.code == "FID014" and f.extra.get("item") == {"covered_by": "FID003"}
 
 
 def fingerprint(file: str, f: Finding) -> str:
@@ -453,9 +541,7 @@ def fingerprint(file: str, f: Finding) -> str:
                                           separators=(",", ":")).encode("utf-8")).hexdigest()
         stable = f"wide-replacement-sha256={digest}"
     elif f.code == "FID014":
-        # Story, kind of change and both texts in both views, hashed: the same
-        # paragraph change is the same finding wherever the paragraph moved,
-        # and no document text enters the baseline.
+        # Hash both views of the paragraph so no text enters the baseline.
         identity = [f.extra.get(key, "") for key in (
             "story", "change", "before", "after", "before_original", "after_original")]
         digest = hashlib.sha256(json.dumps(identity, ensure_ascii=True,
@@ -497,10 +583,23 @@ def fingerprint(file: str, f: Finding) -> str:
         # A partial and a total loss may both be errors (or both warnings
         # in a fallback). Keep the scope independent of the rule severity.
         fields.append(f"loss={scope}")
-    if scope is not None or f.code in ("PPT001", "PPT003", "PPT004", "PPT006"):
-        # Measurements may drift within a level. A known layout warning
-        # must not absorb an error, even if policy maps both to one level.
-        level = f.original_severity or f.severity
+    if f.code == "FID014" and f.extra.get("lost") is True:
+        fields.append("lost=true")
+    elif (f.code == "FID014" and f.extra.get("story") == "document"
+          and f.extra.get("change") == "removed" and not _covered_paragraph_loss(f)):
+        # Keep the original v4 key for losses covered by FID003. A move
+        # has the same source-side removal, so mark it separately.
+        fields.append("lost=false")
+    # A named XPath already distinguishes rStyle from pStyle and tblStyle.
+    # A default namespace can leave only a wildcard in the last step.
+    unnamed_style = f.code == "STY001" and (
+        not f.where or f.where.rpartition("/")[2].startswith("*")
+    )
+    # Compare the checker's levels even when policy maps both to one level.
+    # Ordinary paragraph edits keep their original v4 keys.
+    level = f.original_severity or f.severity
+    if (scope is not None or f.code in _LEVEL_SENSITIVE or unnamed_style
+            or (f.code == "FID014" and level != Severity.INFO)):
         fields.append(f"level={level.value}")
     if f.code in _BODY_LOSSES and f.extra.get("change") == "missing":
         # 0.15.0 recorded a rewording with the key of a loss, and a backup copy
@@ -596,21 +695,39 @@ def read_baseline(path: str | os.PathLike) -> dict[str, int]:
     return {str(k): v for k, v in counts.items()}
 
 
-def apply_baseline(file: str, findings: list[Finding], allowance: dict[str, int]
+def apply_baseline(file: str, findings: list[Finding], allowance: dict[str, int], *,
+                   overrides: Container[str] = (),
                    ) -> tuple[list[Finding], list[tuple[Finding, str]]]:
     """Drop findings the baseline already accounts for, one per recorded count.
 
     Counting rather than set membership: if a shape had one overflow recorded
     and now has two, the second is new and must be reported. A set would hide
-    it.
+    it. Explicit severity overrides still apply to a newly exposed loss.
     """
     kept: list[Finding] = []
     dropped: list[tuple[Finding, str]] = []
     for f in findings:
         key = fingerprint(file, f)
+        if f.code == "FID014" and not allowance.get(key):
+            # Older v4 writers did not distinguish a move from a removal
+            # covered by FID003. An existing approval still covers the move.
+            key = key.removesuffix("::lost=false")
         if not requires_explicit_policy(f) and allowance.get(key, 0) > 0:
             allowance[key] -= 1
-            dropped.append((f, "in baseline"))
+            dropped.append((f, BASELINE_REASON))
         else:
             kept.append(f)
+    # Match the original v4 removals first. Only the main text's FID003
+    # covers paragraph losses, and only a baseline accepts individual ones.
+    if any(f.code == "FID003" and f.extra.get("branch") != "fallback" for f, _ in dropped):
+        for i, f in enumerate(kept):
+            if not _covered_paragraph_loss(f):
+                continue
+            overridden = f.code in overrides or f.original_severity is not None
+            level = f.severity if overridden else Severity.WARN
+            kept[i] = replace(
+                f, severity=level, original_severity=Severity.WARN if level != Severity.WARN else None,
+                message=f"{f.message} (additional loss beyond the baseline)",
+                extra={**f.extra, "lost": True},
+            )
     return kept, dropped

@@ -2,12 +2,79 @@
 
 ## Unreleased
 
+- When a baseline accepts `FID003`, a [newly lost paragraph](docs/configuration.md#additional-paragraph-losses)
+  in the same range now gives `FID014` WARN. `--fail-on warn` stops the
+  check. [Review older baselines](docs/compatibility.md#unreleased-after-0160)
+  that accepted a move alongside the volume loss.
+- Python checks now enforce [archive limits](docs/archive-limits.md#reusing-a-loaded-package)
+  on a previously opened `LoadedPackage`, including media that was streamed
+  and discarded. Pass raised limits again to keep using them.
+- DOCX comparisons now align repeated table cells faster when the text is
+  unchanged or a single edit can be located unambiguously. List checks
+  resolve the table style once even when table properties are absent.
+- [Coverage](docs/coverage.md#per-file-coverage) now reuses DOCX revision
+  comparisons and PPTX layout results from the same check. If the overflow
+  check fails, coverage reports it as skipped without retrying layout.
+- PPTX overflow checks now use [inherited insets, wrapping and stored font
+  shrink](evidence/pptx-inherited-layout/README.md), paragraph margins,
+  first-line indents and percentage gaps. A layout or master asking for
+  autofit alone still leaves the slide's text subject to overflow checks.
+  Unreadable [distances](evidence/pptx-inherited-layout/README.md#reading-distances)
+  selected for measurement give `PKG002`.
+- `SDT002` identifies the missing content element without predicting that
+  the field disappears. [Word for Mac](evidence/docx-content-controls/README.md)
+  kept the controls but changed which text some enclosed. Both content
+  control rules remain errors.
+- Comparing a DOCX with its source now flags a [moved review comment](evidence/docx-moved-comment-anchors/README.md)
+  when both passages are still identifiable. Each move gives a `FID021`
+  error, including moves in a chain or cycle. A reciprocal exchange still
+  gives one `FID017`.
+- A DOCX can now fail on [tracked changes](docs/compatibility.md#unreleased-after-0160)
+  in a footnote, endnote, header or footer. The checker looks for misplaced
+  text and invalid or repeated revision IDs within each related XML part.
+  [Coverage](docs/coverage.md#revision-checks-in-related-parts) reports
+  these checks separately. Automatic renumbering still covers the main
+  document only.
+- The [PPTX layout check](docs/support-matrix.md#pptx-layout) now reads
+  percentage strings, including fractions, for line spacing and stored
+  autofit settings. A [missing required value or unsupported percentage](docs/compatibility.md#unreleased-after-0160)
+  reports `PKG002` with the XML part that supplied it.
+- [Quote dates and times](docs/configuration.md#changes-the-edit-was-asked-to-make)
+  in TOML `match` tables. Unquoted dates and times and non-finite numbers now
+  give a configuration error before the CLI writes any reports. The
+  [MCP server](docs/mcp.md#protocol) keeps the session open when it cannot
+  encode a reply as JSON.
+- A [damaged ZIP member](docs/archive-limits.md#member-read-errors) in a DOCX or
+  PPTX now produces `PKG001` with the part name. Batch checks continue to the
+  next file. An unreadable DOCX comparison source produces `FID000`, even
+  when only a media part failed to decompress.
+- Python's [`check_many()`](docs/compatibility.md#unreleased-after-0160)
+  keeps a separate result for each input, even when labels repeat. Keys for
+  binary inputs no longer contain document bytes or object addresses.
+- [Path-scoped expectations](docs/configuration.md#changes-the-edit-was-asked-to-make)
+  now apply to the same file whether the CLI, MCP server or Python caller
+  gives an absolute path or a path relative to the working directory, including
+  parent steps. A required edit that was skipped can now raise `EXP001`.
+  Use `out/*.docx` for a project folder and `/out/*.docx` for one at the filesystem root.
+  [Review the scope of accepted changes](docs/compatibility.md#unreleased-after-0160).
+- A baseline can no longer hide a new error for a relationship part
+  (`PKG004`), a relationship target (`REL002`) or an ambiguous style location
+  (`STY001`) behind a warning. Losing the last field of a kind (`FID016`)
+  and losing a previously moved paragraph (`FID014`) also require separate
+  review. [Existing v4 baselines remain readable](docs/compatibility.md#unreleased-after-0160).
+  The CLI and Python verdict now count baseline and config suppressions separately.
 - A paragraph that an edit drops from the main text is now a [warning](evidence/docx-lost-paragraphs/README.md)
   (`FID014`). Before, a clause below 5% of a long document passed also with
   `--fail-on warn`. The default gate does not change. A clause that was moved, split,
   joined or rewritten stays INFO, and so does one that was replaced by another subject.
   **With `--fail-on warn`, declare a removal you asked for:**
   `--expect "FID014:change=removed,before=..."`.
+- Lists that only a [paragraph style numbers](evidence/docx-style-lists/README.md) are
+  checked. `NUM001`-`NUM003` (ERROR) also follow the list a style names, so **an edited
+  file can fail the default gate** that passed before. The new `FID020` (WARN) names
+  items that no longer show the number or bullet of their style.
+- A comparison ends in `FID000` ERROR when the source defines list markers and its styles
+  cannot be read. Before, only the styles of the edited file mattered.
 
 ## 0.16.0 — 2026-12-28
 

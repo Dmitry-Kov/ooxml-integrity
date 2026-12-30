@@ -1,0 +1,47 @@
+w:t 46 sha256 4d687140af232d257bf0c4d700bb953ae54fbc978c6cdb23cb59558b0d632309
+sdt 20
+sdtPr 12
+sdtContent 12
+tbl 10
+tr 17
+tc 31
+TBL002 warn tbl[5]/tr[1]
+TBL002 warn tbl[7]/tr[1]
+TBL002 warn tbl[9]/tr[1]
+SDT001 error sdt[5]
+SDT001 error sdt[6]
+SDT001 error sdt[7]
+SDT001 error sdt[8]
+SDT002 error sdt[9]
+SDT002 error sdt[10]
+SDT002 error sdt[11]
+SDT002 error sdt[12]
+SDT001 error sdt[17]
+SDT002 error sdt[17]
+SDT001 error sdt[18]
+SDT002 error sdt[18]
+SDT001 error sdt[19]
+SDT002 error sdt[19]
+SDT001 error sdt[20]
+SDT002 error sdt[20]
+index	parent	properties	alias	contents	text
+1	p	yes	run-complete	r	Run0Text
+2	body	yes	block-complete	p	Block0Text
+3	tr	yes	cell-complete	tc	Cell0Text
+4	tbl	yes	row-complete	tr	Row0Start Row0Text
+5	p	no	-	r	Run1Text
+6	body	no	-	p	Block1Text
+7	tr	no	-	tc	Cell1Text
+8	tbl	no	-	tr	Row1Start Row1Text
+9	p	yes	run-no-content	missing	-
+10	body	yes	block-no-content	missing	-
+11	tr	yes	cell-no-content	missing	-
+12	tbl	yes	row-no-content	missing	-
+13	p	yes	run-empty-content	empty	-
+14	body	yes	block-empty-content	empty	-
+15	tr	yes	cell-empty-content	empty	-
+16	tbl	yes	row-empty-content	empty	-
+17	p	no	-	missing	-
+18	body	no	-	missing	-
+19	tr	no	-	missing	-
+20	tbl	no	-	missing	-

@@ -5,6 +5,22 @@ is research-alpha: what it claims is limited to what `evidence/` measured.
 [CONTRIBUTING.md](CONTRIBUTING.md) is the full guide; this file is the short
 version an agent needs on every task.
 
+## Team roles
+
+- Astra is the permanent technical lead and developer. Astra coordinates the
+  work, makes all code and test changes, and integrates the review feedback.
+- Claude Opus 5.6 owns architecture and code review, including compatibility
+  and regression risks.
+- Gemini Neon owns QA, performance and independent verification, including
+  edge cases and test coverage.
+
+For each substantial task, Astra involves both reviewers in parallel without
+waiting for a reminder. In T3 Code, resume their existing threads with
+`t3_thread_send` when available. Both reviewers work read-only. For changes,
+send both the final diff for independent review and wait for both conclusions.
+Astra verifies the findings and resolves disagreements before reporting back.
+If a reviewer is unavailable, say so explicitly.
+
 ## Commands
 
 ```sh

@@ -21,7 +21,7 @@ from urllib.parse import unquote, urlsplit
 
 from lxml import etree
 
-from . import comment_anchors, list_markers, revision_borders
+from . import comment_anchors, list_items, list_markers, revision_borders
 from .assignment import Assignment
 from .archive import (
     DEFAULT_ARCHIVE_LIMITS,
@@ -56,7 +56,8 @@ from .revision_text import (
 from .replacements import Replacement, assess as assess_replacements, replacements as replacement_inventory
 from .paragraphs import ParagraphText, assess as assess_paragraphs, paragraph_views
 from .revision_growth import (
-    PendingInsertions, inventory as pending_inventory, assess as assess_insertion_growth,
+    GrowthComparison, PendingInsertions, inventory as pending_inventory,
+    assess as assess_insertion_growth,
 )
 from .references import References, assess as assess_references
 from .runtext import TAGS as _TEXT_TAGS, is_character, shown
@@ -1396,18 +1397,21 @@ class _Snapshot:
     #: bookmarks, fields and internal links of every story
     references: References
     markers: list_markers.ListMarkers
-    anchors: dict[comment_anchors.Comment, comment_anchors.Anchor]
+    anchors: comment_anchors.Inventory
 
 
-def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Snapshot:
-    """Read one bounded package, retain only the fidelity facts, then release it."""
+def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits, *,
+              list_items: bool = False) -> _Snapshot:
+    """Read one bounded package, retain only the fidelity facts, then release it.
+
+    `list_items`: the source has list items to look for, see `list_markers.read`."""
     pkg: LoadedPackage | None = None
     comments_root = None
     if isinstance(path, LoadedPackage):
         # LoadedPackage.open() already streams-verifies binary media without
         # retaining its bytes in memory, so reusing it here keeps large media
         # out of fidelity memory while avoiding redundant ZIP reads.
-        pkg = path
+        pkg = LoadedPackage.open(path, limits=limits)
         parts = pkg.parts
         names = set(pkg.names)
         main = pkg.main
@@ -1533,7 +1537,10 @@ def _snapshot(path: PackageSource | LoadedPackage, limits: ArchiveLimits) -> _Sn
             references.read(story, notes)
             shown_in[note_part] = list(list_markers.noted(raw_doc, raw_notes, story[:-1]))
     markers = list_markers.read(parts, cached_trees, names=names, main=main,
-                                stories=itertools.chain.from_iterable(shown_in.values()))
+                                stories=itertools.chain.from_iterable(shown_in.values()),
+                                # Without mc:AlternateContent both read the same paragraphs.
+                                texts=[p.current for p in paragraphs["document"]] if fallback is None else None,
+                                items=list_items)
     return _Snapshot(
         _body_counts(doc), _body_counts(fallback), bodies, fallback_bodies, authors,
         stories,
@@ -1588,19 +1595,18 @@ def _wide_replacements(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
     return out
 
 
-def _paragraph_changes(source: _Snapshot, edited: _Snapshot) -> list[Finding]:
+def _paragraph_changes(source: _Snapshot, edited: _Snapshot, *, volume_loss: bool) -> list[Finding]:
     """FID014: paragraphs whose text differs, per story, in reading order.
 
     A paragraph gone from the main text is a WARN, unless FID003 already
     reports that much text is gone. Headers and notes have rules of their own.
     """
     out = []
-    losses = not _text_loss(source.primary, edited.primary)
     stories = set(source.paragraphs) | set(edited.paragraphs)
     for story in sorted(stories, key=lambda s: (_STORY_ORDER.index(s.split("/")[0]), s)):
         out.extend(assess_paragraphs(story, source.paragraphs.get(story, []),
                                      edited.paragraphs.get(story, []),
-                                     losses=losses and story == "document"))
+                                     losses=story == "document", volume_loss=volume_loss))
     return out
 
 
@@ -1717,6 +1723,24 @@ def _construct_changes(source: _BodyCounts, edited: _BodyCounts) -> list[Finding
     return out
 
 
+class _RevisionCounts(NamedTuple):
+    source_count: int
+    compared: int
+    skipped: tuple[str, ...]
+
+    @classmethod
+    def from_result(cls, result: TextComparison | GrowthComparison | NoteRevisionComparison
+                    ) -> _RevisionCounts:
+        return cls(result.source_count, result.compared, tuple(result.skipped))
+
+
+class _RevisionCoverage(NamedTuple):
+    """Only the totals and reasons survive the comparison, never the snapshots."""
+    text: _RevisionCounts
+    growth: _RevisionCounts
+    notes: _RevisionCounts
+
+
 def compare(source: PackageSource | LoadedPackage,
             edited: PackageSource | LoadedPackage, *,
             limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS) -> list[Finding]:
@@ -1728,24 +1752,30 @@ def compare(source: PackageSource | LoadedPackage,
     only the list markers cannot be read, the result has that finding, with
     `extra["surface"]`, beside those of the rest of the comparison.
     """
+    return _compare(source, edited, limits)[0]
+
+
+def _compare(source: PackageSource | LoadedPackage, edited: PackageSource | LoadedPackage,
+             limits: ArchiveLimits) -> tuple[list[Finding], _RevisionCoverage]:
     source_snapshot = _snapshot(source, limits)
-    edited_snapshot = _snapshot(edited, limits)
+    edited_snapshot = _snapshot(edited, limits, list_items=source_snapshot.markers.by_style)
     out = _construct_changes(source_snapshot.primary, edited_snapshot.primary)
     out.extend(_fallback_warning(f)
                for f in _construct_changes(source_snapshot.fallback, edited_snapshot.fallback)
                if f.code == "FID001")
     out.extend(_revision_additions(source_snapshot, edited_snapshot))
     out.extend(_wide_replacements(source_snapshot, edited_snapshot))
-    out.extend(_paragraph_changes(source_snapshot, edited_snapshot))
+    volume = _text_loss(source_snapshot.primary, edited_snapshot.primary)
+    out.extend(_paragraph_changes(source_snapshot, edited_snapshot, volume_loss=bool(volume)))
     out.extend(comment_anchors.assess(source_snapshot.anchors, edited_snapshot.anchors,
                                      edited_snapshot.main))
 
-    note_findings = assess_note_revisions(
+    notes = assess_note_revisions(
         source_snapshot.note_revisions, edited_snapshot.note_revisions,
-    ).findings
+    )
     # Do not duplicate an existing FID010 on the same note group and kind.
     note_losses = {(f.part, f.extra["body"], f.extra["tag"], f.extra.get("branch") == "fallback")
-                   for f in note_findings}
+                   for f in notes.findings}
     for part, tag, code, label in BODY_PARTS:
         # A source item whose current text is empty has nothing to lose here.
         src_bodies = [item for item in source_snapshot.bodies[part] if item[0]]
@@ -1829,22 +1859,29 @@ def compare(source: PackageSource | LoadedPackage,
         source_snapshot.references, edited_snapshot.references,
     ))
     out.extend(list_markers.assess(source_snapshot.markers, edited_snapshot.markers))
-    out.extend(assess_revision_text_views(
+    out.extend(list_items.assess(source_snapshot.markers, edited_snapshot.markers))
+    text = assess_revision_text_views(
         source_snapshot.inline_revision_text, edited_snapshot.inline_revision_text,
         part=source_snapshot.main,
-    ).findings)
+    )
+    out.extend(text.findings)
     # A narrow growth witness, not proof of which editor performed the change.
-    out.extend(assess_insertion_growth(
+    growth = assess_insertion_growth(
         source_snapshot.pending_insertions,
         edited_snapshot.pending_insertions,
         part=source_snapshot.main,
-    ).findings)
-    out.extend(note_findings)
+    )
+    out.extend(growth.findings)
+    out.extend(notes.findings)
 
-    out.extend(_text_loss(source_snapshot.primary, edited_snapshot.primary))
+    out.extend(volume)
     out.extend(_fallback_warning(f)
                for f in _text_loss(source_snapshot.fallback, edited_snapshot.fallback))
-    return out
+    return out, _RevisionCoverage(
+        _RevisionCounts.from_result(text),
+        _RevisionCounts.from_result(growth),
+        _RevisionCounts.from_result(notes),
+    )
 
 
 def _text_loss(source: _BodyCounts, edited: _BodyCounts) -> list[Finding]:
